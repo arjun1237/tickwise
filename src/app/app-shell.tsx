@@ -102,7 +102,7 @@ function TopBar() {
                 <Link
                   {...page}
                   activeOptions={{ exact: page.to === '/' }}
-                  className="block border-b-2 border-transparent pt-1 pb-2.5 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground aria-[current=page]:border-primary aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+                  className="block border-b-2 border-transparent pt-1 pb-2.5 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
                 >
                   {label}
                 </Link>

@@ -136,6 +136,8 @@
   }
   html {
     @apply font-sans;
+    /* Always leaves room for the scrollbar, so long and short pages line up */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground tabular-nums antialiased;
