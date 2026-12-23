@@ -93,10 +93,9 @@
 2. **Phase 2, step 2: live chart**, which draws these indicators.
 
 ## Open items
-- **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
-- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo; the user was offered an update and has not answered.
+- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo. The user wants it updated at the end of the project, not now, so don't ask again before then.
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
 - Loading about 11 years of daily candles for one stock took around 0.4 s, including the simulated delay. Measure again when the screener needs many stocks.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
