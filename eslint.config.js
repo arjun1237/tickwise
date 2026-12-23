@@ -111,6 +111,11 @@ export default defineConfig([
     rules: { 'react-refresh/only-export-components': 'off' },
   },
   {
+    // Tests of the colour helpers need sample colours, and tests never reach the UI
+    files: ['src/**/*.test.ts'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
+  {
     files: ['src/lib/**'],
     rules: {
       'no-restricted-imports': [

@@ -4,203 +4,239 @@
     "name": "Tata Consultancy Services",
     "market": "IN",
     "sector": "Technology",
-    "basePrice": 3100
+    "basePrice": 3100,
+    "sharesOutstanding": 3620000000
   },
   {
     "symbol": "NSE:INFY",
     "name": "Infosys",
     "market": "IN",
     "sector": "Technology",
-    "basePrice": 1550
+    "basePrice": 1550,
+    "sharesOutstanding": 4150000000
   },
   {
     "symbol": "NSE:HCLTECH",
     "name": "HCL Technologies",
     "market": "IN",
     "sector": "Technology",
-    "basePrice": 1550
+    "basePrice": 1550,
+    "sharesOutstanding": 2710000000
   },
   {
     "symbol": "NSE:WIPRO",
     "name": "Wipro",
     "market": "IN",
     "sector": "Technology",
-    "basePrice": 245
+    "basePrice": 245,
+    "sharesOutstanding": 10480000000
   },
   {
     "symbol": "NSE:HDFCBANK",
     "name": "HDFC Bank",
     "market": "IN",
     "sector": "Financials",
-    "basePrice": 980
+    "basePrice": 980,
+    "sharesOutstanding": 15360000000
   },
   {
     "symbol": "NSE:ICICIBANK",
     "name": "ICICI Bank",
     "market": "IN",
     "sector": "Financials",
-    "basePrice": 1380
+    "basePrice": 1380,
+    "sharesOutstanding": 7140000000
   },
   {
     "symbol": "NSE:SBIN",
     "name": "State Bank of India",
     "market": "IN",
     "sector": "Financials",
-    "basePrice": 950
+    "basePrice": 950,
+    "sharesOutstanding": 9230000000
   },
   {
     "symbol": "NSE:AXISBANK",
     "name": "Axis Bank",
     "market": "IN",
     "sector": "Financials",
-    "basePrice": 1230
+    "basePrice": 1230,
+    "sharesOutstanding": 3100000000
   },
   {
     "symbol": "NSE:BAJFINANCE",
     "name": "Bajaj Finance",
     "market": "IN",
     "sector": "Financials",
-    "basePrice": 1000
+    "basePrice": 1000,
+    "sharesOutstanding": 6220000000
   },
   {
     "symbol": "NSE:RELIANCE",
     "name": "Reliance Industries",
     "market": "IN",
     "sector": "Energy",
-    "basePrice": 1400
+    "basePrice": 1400,
+    "sharesOutstanding": 13530000000
   },
   {
     "symbol": "NSE:ONGC",
     "name": "Oil & Natural Gas Corporation",
     "market": "IN",
     "sector": "Energy",
-    "basePrice": 240
+    "basePrice": 240,
+    "sharesOutstanding": 12580000000
   },
-  { "symbol": "NSE:NTPC", "name": "NTPC", "market": "IN", "sector": "Utilities", "basePrice": 340 },
+  {
+    "symbol": "NSE:NTPC",
+    "name": "NTPC",
+    "market": "IN",
+    "sector": "Utilities",
+    "basePrice": 340,
+    "sharesOutstanding": 9700000000
+  },
   {
     "symbol": "NSE:POWERGRID",
     "name": "Power Grid Corporation of India",
     "market": "IN",
     "sector": "Utilities",
-    "basePrice": 290
+    "basePrice": 290,
+    "sharesOutstanding": 9300000000
   },
   {
     "symbol": "NSE:HINDUNILVR",
     "name": "Hindustan Unilever",
     "market": "IN",
     "sector": "Consumer Staples",
-    "basePrice": 2350
+    "basePrice": 2350,
+    "sharesOutstanding": 2350000000
   },
   {
     "symbol": "NSE:ITC",
     "name": "ITC",
     "market": "IN",
     "sector": "Consumer Staples",
-    "basePrice": 400
+    "basePrice": 400,
+    "sharesOutstanding": 12520000000
   },
   {
     "symbol": "NSE:NESTLEIND",
     "name": "Nestlé India",
     "market": "IN",
     "sector": "Consumer Staples",
-    "basePrice": 1240
+    "basePrice": 1240,
+    "sharesOutstanding": 1930000000
   },
   {
     "symbol": "NSE:TITAN",
     "name": "Titan Company",
     "market": "IN",
     "sector": "Consumer Discretionary",
-    "basePrice": 3850
+    "basePrice": 3850,
+    "sharesOutstanding": 888000000
   },
   {
     "symbol": "NSE:MARUTI",
     "name": "Maruti Suzuki India",
     "market": "IN",
     "sector": "Consumer Discretionary",
-    "basePrice": 16000
+    "basePrice": 16000,
+    "sharesOutstanding": 314000000
   },
   {
     "symbol": "NSE:M&M",
     "name": "Mahindra & Mahindra",
     "market": "IN",
     "sector": "Consumer Discretionary",
-    "basePrice": 3600
+    "basePrice": 3600,
+    "sharesOutstanding": 1240000000
   },
   {
     "symbol": "NSE:ETERNAL",
     "name": "Eternal (Zomato)",
     "market": "IN",
     "sector": "Consumer Discretionary",
-    "basePrice": 300
+    "basePrice": 300,
+    "sharesOutstanding": 9650000000
   },
   {
     "symbol": "NSE:SUNPHARMA",
     "name": "Sun Pharmaceutical Industries",
     "market": "IN",
     "sector": "Health Care",
-    "basePrice": 1780
+    "basePrice": 1780,
+    "sharesOutstanding": 2400000000
   },
   {
     "symbol": "NSE:DRREDDY",
     "name": "Dr. Reddy's Laboratories",
     "market": "IN",
     "sector": "Health Care",
-    "basePrice": 1270
+    "basePrice": 1270,
+    "sharesOutstanding": 834000000
   },
   {
     "symbol": "NSE:CIPLA",
     "name": "Cipla",
     "market": "IN",
     "sector": "Health Care",
-    "basePrice": 1500
+    "basePrice": 1500,
+    "sharesOutstanding": 808000000
   },
   {
     "symbol": "NSE:APOLLOHOSP",
     "name": "Apollo Hospitals Enterprise",
     "market": "IN",
     "sector": "Health Care",
-    "basePrice": 7200
+    "basePrice": 7200,
+    "sharesOutstanding": 144000000
   },
   {
     "symbol": "NSE:BHARTIARTL",
     "name": "Bharti Airtel",
     "market": "IN",
     "sector": "Communication",
-    "basePrice": 2080
+    "basePrice": 2080,
+    "sharesOutstanding": 6000000000
   },
   {
     "symbol": "NSE:LT",
     "name": "Larsen & Toubro",
     "market": "IN",
     "sector": "Industrials",
-    "basePrice": 4050
+    "basePrice": 4050,
+    "sharesOutstanding": 1375000000
   },
   {
     "symbol": "NSE:ADANIPORTS",
     "name": "Adani Ports and SEZ",
     "market": "IN",
     "sector": "Industrials",
-    "basePrice": 1480
+    "basePrice": 1480,
+    "sharesOutstanding": 2200000000
   },
   {
     "symbol": "NSE:TATASTEEL",
     "name": "Tata Steel",
     "market": "IN",
     "sector": "Materials",
-    "basePrice": 170
+    "basePrice": 170,
+    "sharesOutstanding": 12480000000
   },
   {
     "symbol": "NSE:ULTRACEMCO",
     "name": "UltraTech Cement",
     "market": "IN",
     "sector": "Materials",
-    "basePrice": 11700
+    "basePrice": 11700,
+    "sharesOutstanding": 295000000
   },
   {
     "symbol": "NSE:ASIANPAINT",
     "name": "Asian Paints",
     "market": "IN",
     "sector": "Materials",
-    "basePrice": 2800
+    "basePrice": 2800,
+    "sharesOutstanding": 959000000
   }
 ]

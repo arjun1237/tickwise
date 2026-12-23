@@ -28,6 +28,8 @@ export const stockSchema = z.object({
   name: z.string().min(1),
   market: marketSchema,
   sector: sectorSchema,
+  /** Times the price, this is what the whole company is worth. */
+  sharesOutstanding: z.number().int().positive(),
 })
 
 export const quoteSchema = z.object({

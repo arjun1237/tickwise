@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, steps 1 to 4 are merged. Steps 5 (market layer, PR #6) and 6 (app shell, branch `feat/app-shell`, stacked on step 5) are in review. Next: step 7 (first screens).**
+**Phase 1, steps 1 to 6 are merged. Step 7 (first screens) is in review on branch `feat/first-screens`. Once it is merged, Phase 1 is done. Next: Phase 2, step 1 (indicator library).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -59,7 +59,6 @@
 - MSW 3 answers `/api/*` and `/api/stream`. It loads only when `VITE_DATA_SOURCE=simulated`, set for development and production. After upgrading MSW, run `pnpm exec msw init public`.
 - Delays, failures and a replay clock: `simulation` in the browser console (see `README.md`).
 - `SectionBoundary` in `ui-lib/common` gives a section its skeleton and its error state with retry.
-- The home page is a temporary list of live prices until step 7.
 
 ## Phase 1, step 5: market layer (2026-12-24)
 - `src/lib/market`: `markets.ts` (currency, locale, hours, main indices), `symbols.ts` (reads `NSE:RELIANCE`), `holidays.ts` and `sessions.ts`. `marketStatus()` is ready for the market clock in step 6.
@@ -78,9 +77,18 @@
 - Tab titles come from each route's `head`, through `pageTitle()`. `index.html` has no title on purpose.
 - Phones show only "NSE open" or "NSE closed" in the clock, without the time.
 
+## Phase 1, step 7: first screens (2026-12-24)
+- `features/overview`: index tiles, mood meter, sector heatmap, top gainers and losers. `features/watchlist`: the list and the star button. The routes combine them.
+- `src/lib/market/overview.ts` holds the calculations. The mood score is the average of three equal parts: share of stocks up, average move (±2% is the limit), and how close prices are to the day's high.
+- Stocks now have `sharesOutstanding` in the contract, for company value. The fixture figures are rough, from memory, like `basePrice`.
+- The heatmap uses ECharts through `ui-lib/charts/treemap.tsx`, loaded lazily (150 kB gzipped). Set `animation: false` on the series, not the chart, or live redraws leave boxes overlapping. Labels in small boxes are cut off; the tooltip has the full text.
+- The heatmap is drawn on a canvas, so the keyboard can't reach its boxes. Screen readers get a summary by sector, and search reaches every stock.
+- The watchlist is in IndexedDB through Dexie (`src/data/storage`). New table layouts need a new version number there. It shows both markets, the selected one first.
+- `SectionBoundary` takes a `resetKey`, so an error for one market doesn't stay after switching to the other.
+
 ## Next steps
-1. **Merge PR #6** (step 5), then the step 6 PR, once the user says so.
-2. **Phase 1, step 7: first screens** (see `ROADMAP.md`): market overview and watchlist. The overview replaces the temporary price list in `src/routes/index.tsx`.
+1. **Merge the step 7 PR** once the user says so.
+2. **Phase 2, step 1: indicator library** (see `ROADMAP.md`): pure TypeScript in `src/lib/indicators`, with tests.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
