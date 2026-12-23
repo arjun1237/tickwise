@@ -33,6 +33,7 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 - Charts get colours from `useChartColors()` in `ui-lib/charts`.
 - Price moves use `text-up` and `text-down`. `destructive` is for errors and deleting, not for price moves.
 - Never show up or down by colour alone. Add a sign, arrow or label.
+- Format prices, percentages and large numbers with `lib/format/numbers`, never by hand.
 - Prices use `font-mono`. Digits are tabular everywhere by default.
 
 ## Loading and errors

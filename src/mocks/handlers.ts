@@ -12,11 +12,11 @@ import {
 } from '@/lib/schemas/market-data'
 
 import { simulatedNow } from './clock'
-import { findStock, stocks, type StockFixture } from './fixtures'
+import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
 import { candlesUntil, quoteAt } from './simulator/prices'
 
-const quote = (stock: StockFixture) => quoteAt(stock, simulatedNow(stock.market))
+const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
 
 const problem = (status: number, message: string) => HttpResponse.json({ message }, { status })
 
@@ -57,7 +57,7 @@ export const handlers = [
     const failure = await simulateNetwork('quotes')
     if (failure) return failure
     const symbols = new URL(request.url).searchParams.getAll('symbol')
-    const found = symbols.map(findStock).filter((stock) => stock !== undefined)
+    const found = symbols.map(findInstrument).filter((stock) => stock !== undefined)
     if (found.length !== symbols.length) return problem(404, 'Unknown symbol')
     return HttpResponse.json(found.map(quote))
   }),
@@ -66,7 +66,7 @@ export const handlers = [
     const failure = await simulateNetwork('candles')
     if (failure) return failure
     const search = new URL(request.url).searchParams
-    const stock = findStock(search.get('symbol') ?? '')
+    const stock = findInstrument(search.get('symbol') ?? '')
     if (!stock) return problem(404, 'Unknown symbol')
     const params = candleParams.safeParse(Object.fromEntries(search))
     if (!params.success) return problem(400, 'Unknown timeframe or limit')
@@ -76,27 +76,27 @@ export const handlers = [
 
   stream.addEventListener('connection', ({ client }) => {
     /** Subscribed stocks, with the time of the last quote sent for each. */
-    const lastSent = new Map<StockFixture, number>()
+    const lastSent = new Map<Instrument, number>()
     let turn = 0
 
-    const send = (due: StockFixture[]) => {
+    const send = (due: Instrument[]) => {
       const quotes = due.map(quote).filter((next, i) => next.time !== lastSent.get(due[i]!))
       if (quotes.length === 0) return
-      quotes.forEach((next) => lastSent.set(findStock(next.symbol)!, next.time))
+      quotes.forEach((next) => lastSent.set(findInstrument(next.symbol)!, next.time))
       client.send(JSON.stringify({ type: 'quotes', quotes } satisfies StreamMessage))
     }
 
     client.addEventListener('message', ({ data }) => {
       if (typeof data !== 'string') return
       const { type, symbols } = streamRequestSchema.parse(JSON.parse(data))
-      const requested = symbols.map(findStock).filter((stock) => stock !== undefined)
+      const requested = symbols.map(findInstrument).filter((stock) => stock !== undefined)
       if (type === 'subscribe') send(requested)
       else requested.forEach((stock) => lastSent.delete(stock))
     })
 
     const timer = setInterval(() => {
       turn = (turn + 1) % SPREAD
-      send([...lastSent.keys()].filter((stock) => stocks.indexOf(stock) % SPREAD === turn))
+      send([...lastSent.keys()].filter((stock) => instruments.indexOf(stock) % SPREAD === turn))
     }, TICK)
     client.addEventListener('close', () => clearInterval(timer))
   }),

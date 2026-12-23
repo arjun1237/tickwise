@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { symbolPattern } from '@/lib/market/symbols'
+
 // The contract between the UI and any backend, simulated or real.
 // All times are milliseconds since the Unix epoch, in UTC.
 
@@ -18,8 +20,8 @@ export const sectorSchema = z.enum([
   'Utilities',
 ])
 
-/** Exchange and ticker, such as `NSE:RELIANCE` or `NASDAQ:AAPL`. */
-export const symbolSchema = z.string().regex(/^(NSE|BSE|NYSE|NASDAQ):[A-Z0-9&.-]+$/)
+/** Such as `NSE:RELIANCE` or `NASDAQ:AAPL`. */
+export const symbolSchema = z.string().regex(symbolPattern)
 
 export const stockSchema = z.object({
   symbol: symbolSchema,

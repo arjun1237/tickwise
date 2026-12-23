@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, steps 1 to 3 are merged. Step 4 (fake backend) is built and in review on branch `feat/fake-backend`. Next: step 5 (market layer).**
+**Phase 1, steps 1 to 4 are merged. Step 5 (market layer) is built and in review on branch `feat/market-layer`. Next: step 6 (app shell).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -60,16 +60,23 @@
 - MSW 3 answers `/api/*` and `/api/stream`. It loads only when `VITE_DATA_SOURCE=simulated`, set for development and production. After upgrading MSW, run `pnpm exec msw init public`.
 - Delays, failures and a replay clock: `simulation` in the browser console (see `README.md`).
 - `SectionBoundary` in `ui-lib/common` gives a section its skeleton and its error state with retry.
-- `src/lib/market/sessions.ts` has trading hours without holidays, so the simulator trades on them. Step 5 adds holidays.
 - The home page is a temporary list of live prices until step 7.
 
+## Phase 1, step 5: market layer (2026-12-24)
+- `src/lib/market`: `markets.ts` (currency, locale, hours, main indices), `symbols.ts` (reads `NSE:RELIANCE`), `holidays.ts` and `sessions.ts`. `marketStatus()` is ready for the market clock in step 6.
+- `src/lib/format/numbers.ts`: prices, percentages, and lakh/crore or M/B amounts. Use `direction()` to pick the up/down colour, so a move that rounds to 0.00% stays neutral.
+- Holidays: US 2026 to 2028 from NYSE's own page. India 2026 and 2027 from brokers' lists, as NSE's site didn't answer. The 2027 ones cite NSE circular NSE/FAOP/78112. Earlier years have none, so simulated history trades on every weekday before 2026.
+- NSE's closing auction (15:30 to 15:40 since 7 December 2026) and weekend sessions such as Muhurat trading are left out.
+- The simulator also prices the six main indices and skips holidays.
+
 ## Next steps
-1. Merge the step 4 PR once the user says so.
-2. **Phase 1, step 5: market layer** (see `ROADMAP.md`). Then steps 6 and 7.
+1. Merge the step 5 PR once the user says so.
+2. **Phase 1, step 6: app shell** (see `ROADMAP.md`). Then step 7.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
+- Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
 - Decide hosting: Vercel or Netlify.
 - Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.

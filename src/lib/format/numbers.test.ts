@@ -1,0 +1,50 @@
+import { expect, it } from 'vitest'
+
+import {
+  direction,
+  formatAmount,
+  formatCount,
+  formatLevel,
+  formatPercent,
+  formatPrice,
+} from './numbers'
+
+it('formats prices and index levels the way each market writes them', () => {
+  expect(formatPrice(123456.7, 'IN')).toBe('₹1,23,456.70')
+  expect(formatPrice(123456.7, 'US')).toBe('$123,456.70')
+  expect(formatPrice(-58.1, 'IN')).toBe('−₹58.10')
+  expect(formatLevel(26000, 'IN')).toBe('26,000.00')
+})
+
+it.each([
+  [18943210000000, 'IN', '₹18,94,321 Cr'],
+  [12500000, 'IN', '₹1.25 Cr'],
+  [250000, 'IN', '₹2.5 L'],
+  [9999990, 'IN', '₹1 Cr'],
+  [99999, 'IN', '₹1 L'],
+  [5000, 'IN', '₹5,000'],
+  [-12500000, 'IN', '−₹1.25 Cr'],
+  [2.95e12, 'US', '$2.95T'],
+  [999_999_999, 'US', '$1B'],
+  [4_200_000, 'US', '$4.2M'],
+  [0, 'US', '$0'],
+] as const)('shortens %d for %s to %s', (amount, market, text) => {
+  expect(formatAmount(amount, market)).toBe(text)
+})
+
+it('shortens counts without a currency', () => {
+  expect(formatCount(12_500_000, 'IN')).toBe('1.25 Cr')
+  expect(formatCount(12_500_000, 'US')).toBe('12.5M')
+})
+
+it.each([
+  [0.0124, '+1.24%', 'up'],
+  [-0.0193, '−1.93%', 'down'],
+  [0, '0.00%', 'flat'],
+  [0.00004, '0.00%', 'flat'],
+  [-0.00004, '0.00%', 'flat'],
+  [0.00006, '+0.01%', 'up'],
+] as const)('shows a move of %d as %s, %s', (ratio, text, way) => {
+  expect(formatPercent(ratio)).toBe(text)
+  expect(direction(ratio)).toBe(way)
+})
