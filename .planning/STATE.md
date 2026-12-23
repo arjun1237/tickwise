@@ -70,13 +70,19 @@
 - The simulator also prices the six main indices and skips holidays.
 
 ## Next steps
-1. Merge the step 5 PR once the user says so.
+1. **Merge PR #6** (step 5) once the user says so. They were asked but have not answered yet. Its checks passed. Then update `main` and branch from it.
 2. **Phase 1, step 6: app shell** (see `ROADMAP.md`). Then step 7.
+   - Top bar: logo, market switch, search, navigation, market clock (`marketStatus()`), Beginner ⇄ Pro, `ThemeToggle`. Reuse `Segmented` for the switches; nothing uses it at the moment.
+   - Empty route pages. Keep the "Simulated data" label on every page.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
+- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo; the user was offered an update and has not answered.
+- Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
+- Loading about 11 years of daily candles for one stock took around 0.4 s, including the simulated delay. Measure again when the screener needs many stocks.
+- The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Decide hosting: Vercel or Netlify.
 - Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
