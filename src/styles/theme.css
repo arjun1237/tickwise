@@ -127,6 +127,10 @@
 }
 
 @layer base {
+  /* Pro mode is denser: every spacing and size on the page shrinks by an eighth */
+  [data-level='pro'] {
+    --spacing: 0.21875rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }

@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Stock } from '@/lib/schemas/market-data'
+
+import { searchStocks } from './search'
+
+const stock = (symbol: string, name: string, market: Stock['market']): Stock => ({
+  symbol,
+  name,
+  market,
+  sector: 'Technology',
+})
+const stocks = [
+  stock('NSE:HDFCBANK', 'HDFC Bank', 'IN'),
+  stock('NSE:TCS', 'Tata Consultancy Services', 'IN'),
+  stock('NSE:TATASTEEL', 'Tata Steel', 'IN'),
+  stock('NSE:M&M', 'Mahindra & Mahindra', 'IN'),
+  stock('NYSE:BAC', 'Bank of America', 'US'),
+  stock('NYSE:T', 'AT&T', 'US'),
+]
+const search = (text: string, market: Stock['market'] = 'IN', limit?: number) =>
+  searchStocks(stocks, text, market, limit).map(({ symbol }) => symbol)
+
+describe('searchStocks', () => {
+  it.each([
+    ['a ticker', 'tcs', ['NSE:TCS']],
+    ['a full symbol', 'nse:m&m', ['NSE:M&M']],
+    ['a later word of the name', 'consultancy', ['NSE:TCS']],
+    ['extra spaces', '  tata   steel ', ['NSE:TATASTEEL']],
+    ['nothing typed', '  ', []],
+    ['no match', 'zzz', []],
+  ])('finds by %s', (_, text, expected) => {
+    expect(search(text)).toEqual(expected)
+  })
+
+  it('puts an exact ticker first, even from the other market', () => {
+    expect(search('t')[0]).toBe('NYSE:T')
+  })
+
+  it('puts the start of a name before a later word', () => {
+    expect(search('bank')).toEqual(['NYSE:BAC', 'NSE:HDFCBANK'])
+  })
+
+  it('breaks ties with the selected market', () => {
+    const twins = [stock('NSE:ABC', 'Abc', 'IN'), stock('NYSE:ABC', 'Abc', 'US')]
+    expect(searchStocks(twins, 'abc', 'US')[0]?.market).toBe('US')
+  })
+
+  it('stops at the limit', () => {
+    expect(search('a', 'IN', 2)).toHaveLength(2)
+  })
+})
