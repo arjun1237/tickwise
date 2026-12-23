@@ -81,4 +81,6 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | shadcn on Radix, not Base UI | Matches the agreed stack; shadcn now defaults to Base UI, so it is set explicitly |
 | Exact versions for TanStack Router | Its npm packages were compromised in May 2026; upgrades should be deliberate |
 | Checks at commit, push and PR | Commit stays fast (staged files only); typecheck needs the whole project, so it runs at push; CI catches skipped hooks |
+| husky + lint-staged over lefthook | Plain JavaScript; Windows Smart App Control blocks lefthook's unsigned binary |
+| Skeleton per data section, `loading` prop only for buttons, tables and stat tiles | With Suspense, components only render once their data exists, so they need no empty-data handling |
 | Fictional companies in mockups | Real names with sample numbers could mislead |

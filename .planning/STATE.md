@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) is built, in review on `feat/scaffold`. Next: Phase 1, step 2 (rules and tooling).**
+**Phase 1, step 1 (scaffold) is merged. Step 2 (rules and tooling) is built, in review on `feat/tooling`. Next: step 3 (design tokens).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -32,13 +32,21 @@
 - **TanStack Router packages are pinned to exact versions.** nvm's malware firewall blocks them by bare name because of the May 2026 npm compromise (GHSA-g7cv-rxg3-hmpx). Before upgrading, check the new version against the advisory, then install with an exact version.
 - pnpm reports pending "skills" approvals for the TanStack packages; left unapproved.
 
+## Phase 1, step 2: rules and tooling (2026-12-23)
+- ESLint 10 (import boundaries, raw-colour ban, React and type-aware rules), Prettier, Vitest. `tests/lint-rules.test.ts` proves the custom rules still report problems.
+- Hooks with husky + lint-staged: format and lint staged files at commit, typecheck and tests at push. GitHub Actions runs everything plus the build on PRs.
+- **Not lefthook:** Windows Smart App Control blocks its unsigned binary, and pnpm blocks its install script.
+- **No `eslint-config-prettier`:** not needed, as our rule sets contain no formatting rules. nvm's firewall also blocks it by bare name (npm compromise, July 2025).
+- `CLAUDE.md` holds the coding rules, including the loading and code-splitting approach.
+- `Skeleton` and `Spinner` primitives, and a `loading` prop on `Button`.
+- shadcn MCP in `.mcp.json`, run through pnpm.
+
 ## Next steps
-1. Review and merge the scaffold PR.
-2. **Phase 1, step 2: rules and tooling**, then steps 3–7 (see `ROADMAP.md`).
+1. Review and merge the tooling PR.
+2. **Phase 1, step 3: design tokens**, then steps 4–7 (see `ROADMAP.md`).
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
-- shadcn MCP: set up in step 2.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Decide hosting: Vercel or Netlify.
 - Pick the ~30 Indian and ~30 US stocks for fixtures (plus the Cross-Border Twin pairs).
