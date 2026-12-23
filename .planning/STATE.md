@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) is merged. Step 2 (rules and tooling) is built, in review on `feat/tooling`. Next: step 3 (design tokens).**
+**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Next: step 3 (design tokens).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -36,13 +36,13 @@
 - ESLint 10 (import boundaries, raw-colour ban, React and type-aware rules), Prettier, Vitest. `tests/lint-rules.test.ts` proves the custom rules still report problems.
 - Hooks with husky + lint-staged: format and lint staged files at commit, typecheck and tests at push. GitHub Actions runs everything plus the build on PRs.
 - **Not lefthook:** Windows Smart App Control blocks its unsigned binary, and pnpm blocks its install script.
-- **`eslint-config-prettier` is pinned to 10.2.0.** nvm's firewall blocks it by bare name (npm compromise, July 2025: GHSA-f29h-pxvx-f335). Check the advisory before upgrading, then install an exact version.
+- **`eslint-config-prettier` uses `^10.2.0`; the lockfile holds 10.2.0.** nvm's firewall blocks it by bare name (npm compromise, July 2025: GHSA-f29h-pxvx-f335). Check the advisory before updating it.
 - `CLAUDE.md` holds the coding rules, including the loading and code-splitting approach.
 - `Skeleton` and `Spinner` primitives, and a `loading` prop on `Button`.
 - shadcn MCP in `.mcp.json`, run through pnpm.
 
 ## Next steps
-1. Review and merge the tooling PR.
+1. Start from an up-to-date `main`.
 2. **Phase 1, step 3: design tokens**, then steps 4–7 (see `ROADMAP.md`).
 
 ## Open items
