@@ -28,19 +28,12 @@ function contrast(a: string, b: string) {
 
 const light = tokens(':root')
 const dark = tokens('.dark')
-const blueOrange = "[data-palette='blue-orange']"
-const themes = {
-  light,
-  dark,
-  'light, blue/orange': { ...light, ...tokens(`:root${blueOrange}`) },
-  'dark, blue/orange': { ...dark, ...tokens(`.dark${blueOrange}`) },
-}
 
 it('defines the same colours in both themes', () => {
   expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort())
 })
 
-describe.each(Object.entries(themes))('%s', (_, theme) => {
+describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
   const surfaces = ['background', 'header', 'card', 'inset']
   const texts = ['foreground', 'secondary-foreground', 'muted-foreground', 'primary', 'warning']
   const pairs = [

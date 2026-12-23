@@ -1,0 +1,200 @@
+[
+  {
+    "symbol": "NASDAQ:AAPL",
+    "name": "Apple",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 270
+  },
+  {
+    "symbol": "NASDAQ:MSFT",
+    "name": "Microsoft",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 485
+  },
+  {
+    "symbol": "NASDAQ:NVDA",
+    "name": "NVIDIA",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 185
+  },
+  {
+    "symbol": "NASDAQ:AVGO",
+    "name": "Broadcom",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 345
+  },
+  {
+    "symbol": "NYSE:ORCL",
+    "name": "Oracle",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 195
+  },
+  {
+    "symbol": "NYSE:ACN",
+    "name": "Accenture",
+    "market": "US",
+    "sector": "Technology",
+    "basePrice": 270
+  },
+  {
+    "symbol": "NASDAQ:GOOGL",
+    "name": "Alphabet",
+    "market": "US",
+    "sector": "Communication",
+    "basePrice": 310
+  },
+  {
+    "symbol": "NASDAQ:META",
+    "name": "Meta Platforms",
+    "market": "US",
+    "sector": "Communication",
+    "basePrice": 660
+  },
+  {
+    "symbol": "NASDAQ:NFLX",
+    "name": "Netflix",
+    "market": "US",
+    "sector": "Communication",
+    "basePrice": 95
+  },
+  {
+    "symbol": "NYSE:VZ",
+    "name": "Verizon Communications",
+    "market": "US",
+    "sector": "Communication",
+    "basePrice": 40
+  },
+  {
+    "symbol": "NASDAQ:AMZN",
+    "name": "Amazon",
+    "market": "US",
+    "sector": "Consumer Discretionary",
+    "basePrice": 230
+  },
+  {
+    "symbol": "NASDAQ:TSLA",
+    "name": "Tesla",
+    "market": "US",
+    "sector": "Consumer Discretionary",
+    "basePrice": 480
+  },
+  {
+    "symbol": "NASDAQ:DASH",
+    "name": "DoorDash",
+    "market": "US",
+    "sector": "Consumer Discretionary",
+    "basePrice": 230
+  },
+  {
+    "symbol": "NYSE:MCD",
+    "name": "McDonald's",
+    "market": "US",
+    "sector": "Consumer Discretionary",
+    "basePrice": 310
+  },
+  {
+    "symbol": "NYSE:JPM",
+    "name": "JPMorgan Chase",
+    "market": "US",
+    "sector": "Financials",
+    "basePrice": 320
+  },
+  {
+    "symbol": "NYSE:BAC",
+    "name": "Bank of America",
+    "market": "US",
+    "sector": "Financials",
+    "basePrice": 55
+  },
+  { "symbol": "NYSE:V", "name": "Visa", "market": "US", "sector": "Financials", "basePrice": 350 },
+  {
+    "symbol": "NYSE:AXP",
+    "name": "American Express",
+    "market": "US",
+    "sector": "Financials",
+    "basePrice": 380
+  },
+  {
+    "symbol": "NASDAQ:WMT",
+    "name": "Walmart",
+    "market": "US",
+    "sector": "Consumer Staples",
+    "basePrice": 112
+  },
+  {
+    "symbol": "NYSE:PG",
+    "name": "Procter & Gamble",
+    "market": "US",
+    "sector": "Consumer Staples",
+    "basePrice": 143
+  },
+  {
+    "symbol": "NYSE:KO",
+    "name": "Coca-Cola",
+    "market": "US",
+    "sector": "Consumer Staples",
+    "basePrice": 70
+  },
+  {
+    "symbol": "NYSE:JNJ",
+    "name": "Johnson & Johnson",
+    "market": "US",
+    "sector": "Health Care",
+    "basePrice": 205
+  },
+  {
+    "symbol": "NYSE:LLY",
+    "name": "Eli Lilly",
+    "market": "US",
+    "sector": "Health Care",
+    "basePrice": 1070
+  },
+  {
+    "symbol": "NYSE:UNH",
+    "name": "UnitedHealth Group",
+    "market": "US",
+    "sector": "Health Care",
+    "basePrice": 325
+  },
+  {
+    "symbol": "NYSE:XOM",
+    "name": "Exxon Mobil",
+    "market": "US",
+    "sector": "Energy",
+    "basePrice": 118
+  },
+  { "symbol": "NYSE:CVX", "name": "Chevron", "market": "US", "sector": "Energy", "basePrice": 150 },
+  {
+    "symbol": "NYSE:CAT",
+    "name": "Caterpillar",
+    "market": "US",
+    "sector": "Industrials",
+    "basePrice": 580
+  },
+  {
+    "symbol": "NYSE:GE",
+    "name": "GE Aerospace",
+    "market": "US",
+    "sector": "Industrials",
+    "basePrice": 315
+  },
+  {
+    "symbol": "NYSE:NEE",
+    "name": "NextEra Energy",
+    "market": "US",
+    "sector": "Utilities",
+    "basePrice": 80
+  },
+  {
+    "symbol": "NASDAQ:LIN",
+    "name": "Linde",
+    "market": "US",
+    "sector": "Materials",
+    "basePrice": 425
+  }
+]

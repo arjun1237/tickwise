@@ -24,21 +24,20 @@ function readColors(): ChartColors {
 let cached: { key: string; colors: ChartColors } | undefined
 
 function getSnapshot() {
-  const { className, dataset } = document.documentElement
-  const key = `${className}|${dataset.palette ?? ''}`
+  const key = document.documentElement.className
   if (cached?.key !== key) cached = { key, colors: readColors() }
   return cached.colors
 }
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributeFilter: ['class', 'data-palette'] })
+  observer.observe(document.documentElement, { attributeFilter: ['class'] })
   return () => observer.disconnect()
 }
 
 /**
  * Colours from theme.css as plain values, for chart libraries that draw on a canvas and can't
- * use CSS variables. Updates when the theme or palette changes.
+ * use CSS variables. Updates when the theme changes.
  */
 export function useChartColors() {
   return useSyncExternalStore(subscribe, getSnapshot)

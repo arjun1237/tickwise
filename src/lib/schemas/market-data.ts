@@ -1,0 +1,75 @@
+import { z } from 'zod'
+
+// The contract between the UI and any backend, simulated or real.
+// All times are milliseconds since the Unix epoch, in UTC.
+
+export const marketSchema = z.enum(['IN', 'US'])
+
+export const sectorSchema = z.enum([
+  'Communication',
+  'Consumer Discretionary',
+  'Consumer Staples',
+  'Energy',
+  'Financials',
+  'Health Care',
+  'Industrials',
+  'Materials',
+  'Technology',
+  'Utilities',
+])
+
+/** Exchange and ticker, such as `NSE:RELIANCE` or `NASDAQ:AAPL`. */
+export const symbolSchema = z.string().regex(/^(NSE|BSE|NYSE|NASDAQ):[A-Z0-9&.-]+$/)
+
+export const stockSchema = z.object({
+  symbol: symbolSchema,
+  name: z.string().min(1),
+  market: marketSchema,
+  sector: sectorSchema,
+})
+
+export const quoteSchema = z.object({
+  symbol: symbolSchema,
+  price: z.number().positive(),
+  previousClose: z.number().positive(),
+  open: z.number().positive(),
+  high: z.number().positive(),
+  low: z.number().positive(),
+  /** Shares traded so far in the session. */
+  volume: z.number().nonnegative(),
+  /** When the price last changed. */
+  time: z.number(),
+})
+
+export const timeframeSchema = z.enum(['1m', '5m', '15m', '1h', '1D', '1W', '1M'])
+
+export const candleSchema = z.object({
+  /** Start of the candle. */
+  time: z.number(),
+  open: z.number(),
+  high: z.number(),
+  low: z.number(),
+  close: z.number(),
+  volume: z.number(),
+})
+
+/** Sent by the browser over the live stream. */
+export const streamRequestSchema = z.object({
+  type: z.enum(['subscribe', 'unsubscribe']),
+  symbols: z.array(symbolSchema),
+})
+
+/** Sent by the server over the live stream. Holds only the quotes that changed. */
+export const streamMessageSchema = z.object({
+  type: z.literal('quotes'),
+  quotes: z.array(quoteSchema),
+})
+
+export type Market = z.infer<typeof marketSchema>
+export type Sector = z.infer<typeof sectorSchema>
+export type Stock = z.infer<typeof stockSchema>
+export type Quote = z.infer<typeof quoteSchema>
+export type Timeframe = z.infer<typeof timeframeSchema>
+export type Candle = z.infer<typeof candleSchema>
+export type StreamRequest = z.infer<typeof streamRequestSchema>
+export type StreamMessage = z.infer<typeof streamMessageSchema>

@@ -1,0 +1,206 @@
+[
+  {
+    "symbol": "NSE:TCS",
+    "name": "Tata Consultancy Services",
+    "market": "IN",
+    "sector": "Technology",
+    "basePrice": 3100
+  },
+  {
+    "symbol": "NSE:INFY",
+    "name": "Infosys",
+    "market": "IN",
+    "sector": "Technology",
+    "basePrice": 1550
+  },
+  {
+    "symbol": "NSE:HCLTECH",
+    "name": "HCL Technologies",
+    "market": "IN",
+    "sector": "Technology",
+    "basePrice": 1550
+  },
+  {
+    "symbol": "NSE:WIPRO",
+    "name": "Wipro",
+    "market": "IN",
+    "sector": "Technology",
+    "basePrice": 245
+  },
+  {
+    "symbol": "NSE:HDFCBANK",
+    "name": "HDFC Bank",
+    "market": "IN",
+    "sector": "Financials",
+    "basePrice": 980
+  },
+  {
+    "symbol": "NSE:ICICIBANK",
+    "name": "ICICI Bank",
+    "market": "IN",
+    "sector": "Financials",
+    "basePrice": 1380
+  },
+  {
+    "symbol": "NSE:SBIN",
+    "name": "State Bank of India",
+    "market": "IN",
+    "sector": "Financials",
+    "basePrice": 950
+  },
+  {
+    "symbol": "NSE:AXISBANK",
+    "name": "Axis Bank",
+    "market": "IN",
+    "sector": "Financials",
+    "basePrice": 1230
+  },
+  {
+    "symbol": "NSE:BAJFINANCE",
+    "name": "Bajaj Finance",
+    "market": "IN",
+    "sector": "Financials",
+    "basePrice": 1000
+  },
+  {
+    "symbol": "NSE:RELIANCE",
+    "name": "Reliance Industries",
+    "market": "IN",
+    "sector": "Energy",
+    "basePrice": 1400
+  },
+  {
+    "symbol": "NSE:ONGC",
+    "name": "Oil & Natural Gas Corporation",
+    "market": "IN",
+    "sector": "Energy",
+    "basePrice": 240
+  },
+  { "symbol": "NSE:NTPC", "name": "NTPC", "market": "IN", "sector": "Utilities", "basePrice": 340 },
+  {
+    "symbol": "NSE:POWERGRID",
+    "name": "Power Grid Corporation of India",
+    "market": "IN",
+    "sector": "Utilities",
+    "basePrice": 290
+  },
+  {
+    "symbol": "NSE:HINDUNILVR",
+    "name": "Hindustan Unilever",
+    "market": "IN",
+    "sector": "Consumer Staples",
+    "basePrice": 2350
+  },
+  {
+    "symbol": "NSE:ITC",
+    "name": "ITC",
+    "market": "IN",
+    "sector": "Consumer Staples",
+    "basePrice": 400
+  },
+  {
+    "symbol": "NSE:NESTLEIND",
+    "name": "Nestlé India",
+    "market": "IN",
+    "sector": "Consumer Staples",
+    "basePrice": 1240
+  },
+  {
+    "symbol": "NSE:TITAN",
+    "name": "Titan Company",
+    "market": "IN",
+    "sector": "Consumer Discretionary",
+    "basePrice": 3850
+  },
+  {
+    "symbol": "NSE:MARUTI",
+    "name": "Maruti Suzuki India",
+    "market": "IN",
+    "sector": "Consumer Discretionary",
+    "basePrice": 16000
+  },
+  {
+    "symbol": "NSE:M&M",
+    "name": "Mahindra & Mahindra",
+    "market": "IN",
+    "sector": "Consumer Discretionary",
+    "basePrice": 3600
+  },
+  {
+    "symbol": "NSE:ETERNAL",
+    "name": "Eternal (Zomato)",
+    "market": "IN",
+    "sector": "Consumer Discretionary",
+    "basePrice": 300
+  },
+  {
+    "symbol": "NSE:SUNPHARMA",
+    "name": "Sun Pharmaceutical Industries",
+    "market": "IN",
+    "sector": "Health Care",
+    "basePrice": 1780
+  },
+  {
+    "symbol": "NSE:DRREDDY",
+    "name": "Dr. Reddy's Laboratories",
+    "market": "IN",
+    "sector": "Health Care",
+    "basePrice": 1270
+  },
+  {
+    "symbol": "NSE:CIPLA",
+    "name": "Cipla",
+    "market": "IN",
+    "sector": "Health Care",
+    "basePrice": 1500
+  },
+  {
+    "symbol": "NSE:APOLLOHOSP",
+    "name": "Apollo Hospitals Enterprise",
+    "market": "IN",
+    "sector": "Health Care",
+    "basePrice": 7200
+  },
+  {
+    "symbol": "NSE:BHARTIARTL",
+    "name": "Bharti Airtel",
+    "market": "IN",
+    "sector": "Communication",
+    "basePrice": 2080
+  },
+  {
+    "symbol": "NSE:LT",
+    "name": "Larsen & Toubro",
+    "market": "IN",
+    "sector": "Industrials",
+    "basePrice": 4050
+  },
+  {
+    "symbol": "NSE:ADANIPORTS",
+    "name": "Adani Ports and SEZ",
+    "market": "IN",
+    "sector": "Industrials",
+    "basePrice": 1480
+  },
+  {
+    "symbol": "NSE:TATASTEEL",
+    "name": "Tata Steel",
+    "market": "IN",
+    "sector": "Materials",
+    "basePrice": 170
+  },
+  {
+    "symbol": "NSE:ULTRACEMCO",
+    "name": "UltraTech Cement",
+    "market": "IN",
+    "sector": "Materials",
+    "basePrice": 11700
+  },
+  {
+    "symbol": "NSE:ASIANPAINT",
+    "name": "Asian Paints",
+    "market": "IN",
+    "sector": "Materials",
+    "basePrice": 2800
+  }
+]

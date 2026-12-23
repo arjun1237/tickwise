@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Step 3 (design tokens) is built and ready to merge: PR #4, branch `feat/design-tokens`. Next: step 4 (fake backend), which needs one decision from the user first (see "Next steps").**
+**Phase 1, steps 1 to 3 are merged. Step 4 (fake backend) is built and in review on branch `feat/fake-backend`. Next: step 5 (market layer).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -17,8 +17,8 @@
 6. **Design:** "Calm Pro" look, dark default, balanced density + Pro toggle. Stock page mockups for **dark and light are both approved**:
    https://claude.ai/artifact/WqV7kTedRRowwTd6xXbpNj
    Key tokens:
-   - Dark: bg `#0B0F17`, surface `#121826`, inner `#0F1420`, border `#232C3D`, text `#E6EAF2` / `#C3CAD6` / `#8B95A8`, accent `#2DD4BF`, up/down `#3DDC97` / `#FF6B6B` (CB-safe `#4EA8FF` / `#FF9F43`), MA line `#A78BFA`, warning `#F5C451`
-   - Light: bg `#F6F7F9`, surface `#FFFFFF`, inner `#F3F5F8`, border `#E3E7EE`, text `#0F172A` / `#334155` / `#5B6678`, accent `#0F766E`, up/down `#15803D` / `#C62828` (CB-safe `#1D63D8` / `#C2410C`), MA line `#7C3AED`, warning `#92400E`
+   - Dark: bg `#0B0F17`, surface `#121826`, inner `#0F1420`, border `#232C3D`, text `#E6EAF2` / `#C3CAD6` / `#8B95A8`, accent `#2DD4BF`, up/down `#3DDC97` / `#FF6B6B`, MA line `#A78BFA`, warning `#F5C451`
+   - Light: bg `#F6F7F9`, surface `#FFFFFF`, inner `#F3F5F8`, border `#E3E7EE`, text `#0F172A` / `#334155` / `#5B6678`, accent `#0F766E`, up/down `#15803D` / `#C62828`, MA line `#7C3AED`, warning `#92400E`
    - Fonts: Inter (UI), JetBrains Mono (prices); tabular numbers
 7. **Repo:** git initialised (`main`), private GitHub repo **https://github.com/arjun1237/tickwise** (remote `origin`, SSH). First commit pushed.
 8. **Tooling:** MCPs Playwright, Context7 and GitHub added. `gh` CLI logged in via browser (SSH protocol). SSH key set up; git uses Windows OpenSSH (`core.sshCommand`).
@@ -41,33 +41,41 @@
 - shadcn MCP in `.mcp.json`, run through pnpm.
 
 ## Phase 1, step 3: design tokens (2026-12-24)
-- `src/styles/theme.css` holds every colour from the approved mockups, for both themes and both price palettes. `tests/theme.test.ts` checks that both themes define the same tokens and that text has at least 4.5:1 contrast.
+- `src/styles/theme.css` holds every colour from the approved mockups, for both themes. `tests/theme.test.ts` checks that both themes define the same tokens and that text has at least 4.5:1 contrast.
 - Added from the mockups: `header`, `inset`, `up`, `down`, `warning`, `chart-grid`, `chart-ma`. Removed shadcn's unused `sidebar-*` and `chart-1` to `chart-5`. Choose series colours for comparing stocks in Phase 4.
 - Spacing is Tailwind's 4px grid, which the mockups follow. Compact Pro density comes with the Beginner ⇄ Pro toggle in step 6.
-- `src/stores/preferences.ts` (Zustand, localStorage) keeps the theme and palette. `src/app/theme.ts` applies them to `<html>` and follows other tabs. A small script in `index.html` applies them before first paint; keep its key and shape in step with the store.
+- `src/stores/preferences.ts` (Zustand, localStorage) keeps the theme. `src/app/theme.ts` applies it to `<html>` and follows other tabs. A small script in `index.html` applies it before first paint; keep its key and shape in step with the store.
 - `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
 - `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
-- The home page is a temporary token preview until step 7. Move `ThemeToggle` and `PaletteSwitch` into the top bar in step 6.
-- Dev server runs on port 3000 (the user's choice) and stops with an error if the port is taken.
+- The blue/orange palette was removed on 2026-12-24 at the user's request: green/red only.
+- Move `ThemeToggle` into the top bar in step 6.
+- Dev server prefers port 3000 and moves to the next free port if it is taken, so Playwright checks can run beside the user's server.
 - Enabled buttons show a pointer cursor through one base rule in `theme.css`.
 
+## Phase 1, step 4: fake backend (2026-12-24)
+- The user chose **real stock names** with simulated prices. `__root.tsx` shows a "Simulated data" label on every page; keep it when the app shell arrives in step 6.
+- 30 Indian and 30 US stocks in `src/mocks/fixtures/*.json`. `basePrice` is a rough level for the simulator, not a market price.
+- `src/mocks/simulator/prices.ts`: every price depends only on the stock and the time, so quotes, candles and the live stream agree.
+- `src/lib/schemas/market-data.ts` is the API contract. `src/data` has the client, queries and one shared, reconnecting WebSocket (`useLiveQuotes`).
+- MSW 3 answers `/api/*` and `/api/stream`. It loads only when `VITE_DATA_SOURCE=simulated`, set for development and production. After upgrading MSW, run `pnpm exec msw init public`.
+- Delays, failures and a replay clock: `simulation` in the browser console (see `README.md`).
+- `SectionBoundary` in `ui-lib/common` gives a section its skeleton and its error state with retry.
+- `src/lib/market/sessions.ts` has trading hours without holidays, so the simulator trades on them. Step 5 adds holidays.
+- The home page is a temporary list of live prices until step 7.
+
 ## Next steps
-1. **Merge PR #4** once the user says so. They were asked but have not answered yet. Then update `main` and branch from it.
-2. **Get the user's decision on fixture stocks.** Not answered yet:
-   - Recommended: real, well-known names with simulated prices and a permanent "Simulated data" label. Realistic for search and India ⇄ US twins; the label stops prices being mistaken for real ones.
-   - Alternative: made-up companies.
-   - With real names, Claude picks about 30 large stocks per market across sectors, and the user can change the list in the PR.
-3. **Phase 1, step 4: fake backend** (see `ROADMAP.md`): MSW, seeded price simulator, live tick stream, adjustable delays and failures, fixtures. Load MSW and fixtures with a dynamic import only. Then steps 5–7.
+1. Merge the step 4 PR once the user says so.
+2. **Phase 1, step 5: market layer** (see `ROADMAP.md`). Then steps 6 and 7.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Decide hosting: Vercel or Netlify.
-- Pick the ~30 Indian and ~30 US stocks for fixtures, plus the Cross-Border Twin pairs (waits on the decision above).
+- Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
 ## Working in this environment
-- Vite allows one dev server per project. If the user's is running on port 3000, check the UI there and don't stop it.
+- For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
 - To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
 - nvm's firewall blocks some packages by bare name. Check the exact version against the OSV advisory database, then ask the user before installing it. `nvm firewall allow` doesn't work in this build of nvm.
 - Windows Smart App Control blocks unsigned binaries. Prefer tools written in plain JavaScript.

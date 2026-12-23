@@ -1,13 +1,11 @@
 import { PREFERENCES_KEY, usePreferences } from '@/stores/preferences'
 
 function applyTheme() {
-  const { theme, palette } = usePreferences.getState()
-  const root = document.documentElement
-  root.classList.toggle('dark', theme === 'dark')
-  root.dataset.palette = palette
+  const { theme } = usePreferences.getState()
+  document.documentElement.classList.toggle('dark', theme === 'dark')
 }
 
-/** Keeps the attributes on <html> that theme.css depends on in step with the preferences. */
+/** Keeps the class on <html> that theme.css depends on in step with the saved theme. */
 export function startThemeSync() {
   applyTheme()
   usePreferences.subscribe(applyTheme)

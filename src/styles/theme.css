@@ -51,11 +51,6 @@
   --radius: 0.625rem;
 }
 
-:root[data-palette='blue-orange'] {
-  --up: #1d63d8;
-  --down: #c2410c;
-}
-
 .dark {
   color-scheme: dark;
 
@@ -87,11 +82,6 @@
   --down: #ff6b6b;
   --chart-grid: #1c2433;
   --chart-ma: #a78bfa;
-}
-
-.dark[data-palette='blue-orange'] {
-  --up: #4ea8ff;
-  --down: #ff9f43;
 }
 
 @theme inline {

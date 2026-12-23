@@ -5,7 +5,8 @@ India and US stock analysis web app. UI only for now, on simulated data. Start w
 ## Commands
 | Command | Does |
 |---|---|
-| `pnpm dev` | Dev server on http://localhost:3000 |
+| `pnpm dev` | Dev server on http://localhost:3000, or the next free port |
+| `pnpm dev --bypass-lock` | A second dev server beside a running one, on the next free port |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
 | `pnpm typecheck` | TypeScript, whole project |
 | `pnpm test` | Vitest |
@@ -30,7 +31,7 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 ## Styling
 - Colours come from tokens in `src/styles/theme.css`. Raw colours (`#fff`, `rgb()`, `bg-red-500`, `text-white`) fail lint. New tokens need a value in both `:root` and `.dark`, written as hex.
 - Charts get colours from `useChartColors()` in `ui-lib/charts`.
-- Price moves use `text-up` and `text-down`. `destructive` is for errors and deleting, and stays red in both palettes.
+- Price moves use `text-up` and `text-down`. `destructive` is for errors and deleting, not for price moves.
 - Never show up or down by colour alone. Add a sign, arrow or label.
 - Prices use `font-mono`. Digits are tabular everywhere by default.
 
@@ -53,5 +54,5 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 
 ## Product rules
 - Signals are historical statistics with a disclaimer, never advice.
-- Use fictional companies with made-up numbers in mockups.
+- Use real company names with simulated numbers, and always show the "Simulated data" label with them.
 - `VITE_` variables ship to the browser. Never put secrets in them.

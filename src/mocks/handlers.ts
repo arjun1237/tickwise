@@ -1,0 +1,103 @@
+import { delay, HttpResponse } from 'msw'
+import { http } from 'msw/http'
+import { ws } from 'msw/ws'
+import { z } from 'zod'
+
+import { endpoints, streamUrl } from '@/data/api/endpoints'
+import {
+  marketSchema,
+  streamRequestSchema,
+  timeframeSchema,
+  type StreamMessage,
+} from '@/lib/schemas/market-data'
+
+import { simulatedNow } from './clock'
+import { findStock, stocks, type StockFixture } from './fixtures'
+import { getSimulation, type Endpoint } from './settings'
+import { candlesUntil, quoteAt } from './simulator/prices'
+
+const quote = (stock: StockFixture) => quoteAt(stock, simulatedNow(stock.market))
+
+const problem = (status: number, message: string) => HttpResponse.json({ message }, { status })
+
+/** Waits as long as the settings ask for, then returns an error if this request should fail. */
+async function simulateNetwork(endpoint: Endpoint) {
+  const { delay: range, failureRate, only } = getSimulation()
+  if (only && only !== endpoint) return
+  const [shortest, longest] = range
+  await delay(shortest + Math.random() * Math.max(0, longest - shortest))
+  if (Math.random() < failureRate) return problem(503, 'Simulated failure')
+}
+
+const candleParams = z.object({
+  timeframe: timeframeSchema,
+  limit: z.coerce.number().int().min(1).max(5000),
+})
+
+// Quotes go out every second, each stock in its own second, so they don't all move at once
+const TICK = 1000
+const SPREAD = 5
+
+const stream = ws.link(streamUrl())
+
+export const handlers = [
+  http.get(endpoints.stocks, async ({ request }) => {
+    const failure = await simulateNetwork('stocks')
+    if (failure) return failure
+    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    if (!market.success) return problem(400, 'Unknown market')
+    return HttpResponse.json(
+      stocks
+        .filter((stock) => stock.market === market.data)
+        .map(({ symbol, name, market, sector }) => ({ symbol, name, market, sector })),
+    )
+  }),
+
+  http.get(endpoints.quotes, async ({ request }) => {
+    const failure = await simulateNetwork('quotes')
+    if (failure) return failure
+    const symbols = new URL(request.url).searchParams.getAll('symbol')
+    const found = symbols.map(findStock).filter((stock) => stock !== undefined)
+    if (found.length !== symbols.length) return problem(404, 'Unknown symbol')
+    return HttpResponse.json(found.map(quote))
+  }),
+
+  http.get(endpoints.candles, async ({ request }) => {
+    const failure = await simulateNetwork('candles')
+    if (failure) return failure
+    const search = new URL(request.url).searchParams
+    const stock = findStock(search.get('symbol') ?? '')
+    if (!stock) return problem(404, 'Unknown symbol')
+    const params = candleParams.safeParse(Object.fromEntries(search))
+    if (!params.success) return problem(400, 'Unknown timeframe or limit')
+    const { timeframe, limit } = params.data
+    return HttpResponse.json(candlesUntil(stock, timeframe, limit, simulatedNow(stock.market)))
+  }),
+
+  stream.addEventListener('connection', ({ client }) => {
+    /** Subscribed stocks, with the time of the last quote sent for each. */
+    const lastSent = new Map<StockFixture, number>()
+    let turn = 0
+
+    const send = (due: StockFixture[]) => {
+      const quotes = due.map(quote).filter((next, i) => next.time !== lastSent.get(due[i]!))
+      if (quotes.length === 0) return
+      quotes.forEach((next) => lastSent.set(findStock(next.symbol)!, next.time))
+      client.send(JSON.stringify({ type: 'quotes', quotes } satisfies StreamMessage))
+    }
+
+    client.addEventListener('message', ({ data }) => {
+      if (typeof data !== 'string') return
+      const { type, symbols } = streamRequestSchema.parse(JSON.parse(data))
+      const requested = symbols.map(findStock).filter((stock) => stock !== undefined)
+      if (type === 'subscribe') send(requested)
+      else requested.forEach((stock) => lastSent.delete(stock))
+    })
+
+    const timer = setInterval(() => {
+      turn = (turn + 1) % SPREAD
+      send([...lastSent.keys()].filter((stock) => stocks.indexOf(stock) % SPREAD === turn))
+    }, TICK)
+    client.addEventListener('close', () => clearInterval(timer))
+  }),
+]
