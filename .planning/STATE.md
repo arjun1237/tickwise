@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Next: step 3 (design tokens).**
+**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Step 3 (design tokens) is built, in review on `feat/design-tokens`. Next: step 4 (fake backend).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -26,7 +26,6 @@
 ## Phase 1, step 1: scaffold (2026-12-23)
 - Vite 8, React 19, TanStack Router (file-based, code-split), Tailwind v4, shadcn/ui on Radix. Home and not-found routes only.
 - shadcn aliases point into `src/ui-lib/` (`primitives/`, `common/`, `hooks/`, `utils.ts`). Other agreed folders are added when they get their first file.
-- `theme.css` still has shadcn's default neutral colours; approved tokens come in step 3. Inter is installed; JetBrains Mono is not yet.
 - Run shadcn with `pnpm exec shadcn add <name>`; `npx shadcn` crashed inside this repo.
 - **TypeScript is held at 6.0.x:** `typescript-eslint` does not support 7 yet.
 - **TanStack Router packages are pinned to exact versions.** nvm's malware firewall blocks them by bare name because of the May 2026 npm compromise (GHSA-g7cv-rxg3-hmpx). Before upgrading, check the new version against the advisory, then install with an exact version.
@@ -41,9 +40,18 @@
 - `Skeleton` and `Spinner` primitives, and a `loading` prop on `Button`.
 - shadcn MCP in `.mcp.json`, run through pnpm.
 
+## Phase 1, step 3: design tokens (2026-12-24)
+- `src/styles/theme.css` holds every colour from the approved mockups, for both themes and both price palettes. `tests/theme.test.ts` checks that both themes define the same tokens and that text has at least 4.5:1 contrast.
+- Added from the mockups: `header`, `inset`, `up`, `down`, `warning`, `chart-grid`, `chart-ma`. Removed shadcn's unused `sidebar-*` and `chart-1` to `chart-5`. Choose series colours for comparing stocks in Phase 4.
+- Spacing is Tailwind's 4px grid, which the mockups follow. Compact Pro density comes with the Beginner ⇄ Pro toggle in step 6.
+- `src/stores/preferences.ts` (Zustand, localStorage) keeps the theme and palette. `src/app/theme.ts` applies them to `<html>` and follows other tabs. A small script in `index.html` applies them before first paint; keep its key and shape in step with the store.
+- `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
+- `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
+- The home page is a temporary token preview until step 7. Move `ThemeToggle` and `PaletteSwitch` into the top bar in step 6.
+
 ## Next steps
-1. Start from an up-to-date `main`.
-2. **Phase 1, step 3: design tokens**, then steps 4–7 (see `ROADMAP.md`).
+1. Review and merge the design tokens PR.
+2. **Phase 1, step 4: fake backend**, then steps 5–7 (see `ROADMAP.md`).
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).

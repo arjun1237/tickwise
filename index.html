@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tickwise</title>
+    <script>
+      // Runs before the first paint so a saved light theme doesn't flash dark.
+      // Same key and shape as src/stores/preferences.ts.
+      try {
+        const saved = JSON.parse(localStorage.getItem('tickwise-preferences')).state
+        document.documentElement.classList.toggle('dark', saved.theme !== 'light')
+        document.documentElement.dataset.palette = saved.palette
+      } catch {
+        // Nothing saved yet, or storage is blocked: keep the dark default
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

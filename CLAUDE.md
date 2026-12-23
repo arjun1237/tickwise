@@ -28,9 +28,11 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 - Use the `@/` alias across folders and relative paths inside a feature.
 
 ## Styling
-- Colours come from tokens in `src/styles/theme.css`. Raw colours (`#fff`, `rgb()`, `bg-red-500`, `text-white`) fail lint. Charts read the same CSS variables.
+- Colours come from tokens in `src/styles/theme.css`. Raw colours (`#fff`, `rgb()`, `bg-red-500`, `text-white`) fail lint. New tokens need a value in both `:root` and `.dark`, written as hex.
+- Charts get colours from `useChartColors()` in `ui-lib/charts`.
+- Price moves use `text-up` and `text-down`. `destructive` is for errors and deleting, and stays red in both palettes.
 - Never show up or down by colour alone. Add a sign, arrow or label.
-- Use tabular numbers for prices.
+- Prices use `font-mono`. Digits are tabular everywhere by default.
 
 ## Loading and errors
 - A section that fetches data uses `useSuspenseQuery` and has its own skeleton beside it in the feature folder: `QuoteHeader` and `QuoteHeaderSkeleton`. Build skeletons from `ui-lib/primitives/skeleton`.
