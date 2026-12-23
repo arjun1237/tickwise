@@ -58,7 +58,7 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 ## Design
 - **Look:** "Calm Pro", with dark as the default theme and light via a toggle. Balanced density; Pro mode is more compact.
 - **Type:** Inter (UI), JetBrains Mono (prices).
-- **Up/down colours:** green/red by default, with a colour-blind-safe blue/orange option.
+- **Up/down colours:** green/red, always with a sign, arrow or label so colour is never the only cue.
 - **Mockups:** dark and light stock page on the Tickwise design canvas (both approved).
 
 ## Constraints
@@ -85,4 +85,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Skeleton per data section, `loading` prop only for buttons, tables and stat tiles | With Suspense, components only render once their data exists, so they need no empty-data handling |
 | Real company names with simulated prices | Realistic search and India ⇄ US twins; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
 | Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
+| Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |

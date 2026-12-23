@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { stocksQuery } from '@/data/queries/stocks'
-import { PaletteSwitch, ThemeToggle } from '@/features/preferences'
+import { ThemeToggle } from '@/features/preferences'
 import type { Market } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -34,10 +34,7 @@ function Home() {
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight">Tickwise</h1>
-        <div className="flex items-center gap-2">
-          <PaletteSwitch />
-          <ThemeToggle />
-        </div>
+        <ThemeToggle />
       </header>
 
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">

@@ -27,7 +27,7 @@ pnpm install
 pnpm dev
 ```
 
-The app opens on http://localhost:3000. `pnpm typecheck` checks types and `pnpm build` makes a production build.
+The app opens on http://localhost:3000, or the next free port if that one is taken. `pnpm typecheck` checks types and `pnpm build` makes a production build.
 
 ## Simulated data
 

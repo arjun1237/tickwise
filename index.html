@@ -11,7 +11,6 @@
       try {
         const saved = JSON.parse(localStorage.getItem('tickwise-preferences')).state
         document.documentElement.classList.toggle('dark', saved.theme !== 'light')
-        document.documentElement.dataset.palette = saved.palette
       } catch {
         // Nothing saved yet, or storage is blocked: keep the dark default
       }
