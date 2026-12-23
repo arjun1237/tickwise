@@ -7,6 +7,8 @@ interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
+  /** `neutral` is quieter, for a choice that shouldn't stand out. */
+  tone?: 'accent' | 'neutral'
   className?: string
 }
 
@@ -16,6 +18,7 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  tone = 'accent',
   className,
 }: SegmentedProps<T>) {
   return (
@@ -34,7 +37,12 @@ export function Segmented<T extends string>({
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          className="min-h-8 rounded-md px-3 text-xs font-semibold whitespace-nowrap text-secondary-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          className={cn(
+            'min-h-8 rounded-md px-2 text-xs font-semibold whitespace-nowrap text-secondary-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-3',
+            tone === 'accent'
+              ? 'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+              : 'data-[state=on]:bg-input data-[state=on]:text-foreground',
+          )}
         >
           {option.label}
         </ToggleGroup.Item>

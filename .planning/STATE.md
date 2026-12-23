@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, steps 1 to 4 are merged. Step 5 (market layer) is built and in review on branch `feat/market-layer`. Next: step 6 (app shell).**
+**Phase 1, steps 1 to 4 are merged. Steps 5 (market layer, PR #6) and 6 (app shell, branch `feat/app-shell`, stacked on step 5) are in review. Next: step 7 (first screens).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -48,7 +48,6 @@
 - `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
 - `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
 - The blue/orange palette was removed on 2026-12-24 at the user's request: green/red only.
-- Move `ThemeToggle` into the top bar in step 6.
 - Dev server prefers port 3000 and moves to the next free port if it is taken, so Playwright checks can run beside the user's server.
 - Enabled buttons show a pointer cursor through one base rule in `theme.css`.
 
@@ -69,11 +68,19 @@
 - NSE's closing auction (15:30 to 15:40 since 7 December 2026) and weekend sessions such as Muhurat trading are left out.
 - The simulator also prices the six main indices and skips holidays.
 
+## Phase 1, step 6: app shell (2026-12-24)
+- `src/app/app-shell.tsx` frames every page: "Simulated data" label, top bar, `<main>`. Pages don't render their own `<main>`.
+- The navigation has its own row under the controls. The mockup had it inline, but with the Watchlist link and theme toggle it no longer fits.
+- Market and experience level are saved with the theme in `src/stores/preferences.ts`. On a stock page the top bar follows the stock's market, and switching market there goes to the overview.
+- Stock pages are at `/stocks/NSE:RELIANCE`. Pages not built yet use `src/app/planned-page.tsx`; delete it when the last one is replaced.
+- Pro mode is denser through `data-level` on `<main>`, which shrinks Tailwind's spacing unit by an eighth (`theme.css`). The top bar keeps its size.
+- Search (`/` to focus) covers both markets. Its ranking is in `src/lib/market/search.ts`. It is hand-written, so there is no `cmdk` dependency.
+- Tab titles come from each route's `head`, through `pageTitle()`. `index.html` has no title on purpose.
+- Phones show only "NSE open" or "NSE closed" in the clock, without the time.
+
 ## Next steps
-1. **Merge PR #6** (step 5) once the user says so. They were asked but have not answered yet. Its checks passed. Then update `main` and branch from it.
-2. **Phase 1, step 6: app shell** (see `ROADMAP.md`). Then step 7.
-   - Top bar: logo, market switch, search, navigation, market clock (`marketStatus()`), Beginner ⇄ Pro, `ThemeToggle`. Reuse `Segmented` for the switches; nothing uses it at the moment.
-   - Empty route pages. Keep the "Simulated data" label on every page.
+1. **Merge PR #6** (step 5), then the step 6 PR, once the user says so.
+2. **Phase 1, step 7: first screens** (see `ROADMAP.md`): market overview and watchlist. The overview replaces the temporary price list in `src/routes/index.tsx`.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).

@@ -1,16 +1,19 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
+import { useDeferredValue } from 'react'
 
+import { pageTitle } from '@/app/page-title'
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { stocksQuery } from '@/data/queries/stocks'
-import { ThemeToggle } from '@/features/preferences'
 import { direction, formatLevel, formatPercent, formatPrice } from '@/lib/format/numbers'
 import { markets } from '@/lib/market/markets'
-import { marketSchema, type Market } from '@/lib/schemas/market-data'
+import type { Market } from '@/lib/schemas/market-data'
+import { usePreferences } from '@/stores/preferences'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
 export const Route = createFileRoute('/')({
+  head: pageTitle('Markets'),
   component: Home,
 })
 
@@ -19,24 +22,17 @@ export const Route = createFileRoute('/')({
 const moveColour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
 
 function Home() {
+  // Deferred, so the old market stays visible until the new one has loaded
+  const market = useDeferredValue(usePreferences((state) => state.market))
   return (
-    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-6 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Tickwise</h1>
-        <ThemeToggle />
-      </header>
-
-      <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-        {marketSchema.options.map((market) => (
-          <section key={market} className="rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 font-semibold">{markets[market].name}</h2>
-            <SectionBoundary errorTitle="Couldn't load prices" skeleton={<PricesSkeleton />}>
-              <Prices market={market} />
-            </SectionBoundary>
-          </section>
-        ))}
-      </div>
-    </main>
+    <div className="grid grid-cols-1 gap-4">
+      <h1 className="text-2xl font-bold tracking-tight">{markets[market].name}</h1>
+      <section aria-label="Prices" className="rounded-xl border bg-card">
+        <SectionBoundary errorTitle="Couldn't load prices" skeleton={<PricesSkeleton />}>
+          <Prices market={market} />
+        </SectionBoundary>
+      </section>
+    </div>
   )
 }
 

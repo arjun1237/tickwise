@@ -4,11 +4,11 @@ import { defaultPreferences, parsePreferences } from './preferences'
 
 describe('parsePreferences', () => {
   it('keeps valid saved values', () => {
-    const saved = { theme: 'light' }
+    const saved = { theme: 'light', market: 'US', level: 'pro' }
     expect(parsePreferences(saved)).toEqual(saved)
   })
 
-  it.each([undefined, null, 'light', 42, {}, { theme: 'sepia' }])(
+  it.each([undefined, null, 'light', 42, {}, { theme: 'sepia', market: 'UK', level: 'expert' }])(
     'falls back to the defaults for %j',
     (saved) => {
       expect(parsePreferences(saved)).toEqual(defaultPreferences)
@@ -16,6 +16,10 @@ describe('parsePreferences', () => {
   )
 
   it('drops settings that no longer exist', () => {
-    expect(parsePreferences({ theme: 'light', palette: 'blue-orange' })).toEqual({ theme: 'light' })
+    expect(parsePreferences({ palette: 'blue-orange' })).toEqual(defaultPreferences)
+  })
+
+  it('keeps the settings saved before newer ones were added', () => {
+    expect(parsePreferences({ theme: 'light' })).toEqual({ ...defaultPreferences, theme: 'light' })
   })
 })

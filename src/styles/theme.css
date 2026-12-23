@@ -127,11 +127,17 @@
 }
 
 @layer base {
+  /* Pro mode is denser: every spacing and size on the page shrinks by an eighth */
+  [data-level='pro'] {
+    --spacing: 0.21875rem;
+  }
   * {
     @apply border-border outline-ring/50;
   }
   html {
     @apply font-sans;
+    /* Always leaves room for the scrollbar, so long and short pages line up */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground tabular-nums antialiased;
