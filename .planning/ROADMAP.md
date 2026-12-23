@@ -1,22 +1,55 @@
 # Tickwise: Roadmap
 
-## Phase 0: Plan and design ✅ (current, nearly done)
-Stack, competitor research, feature list, folder structure, dark and light stock-page designs.
+Each phase ends with something usable in the browser, on simulated data.
+Workflow: one branch + pull request per step; update `STATE.md` after every step.
 
-## Phase 1: Foundation
-Scaffold (Vite, Tailwind, shadcn, router, ESLint boundaries), design tokens in `theme.css`, app shell, India ⇄ US switch, search, market overview, watchlist, MSW + price simulator + fixtures.
+## Phase 0: Plan and design ✅ Done
+Stack, competitor research, feature list, folder structure, dark + light stock-page designs, planning docs, GitHub repo.
+
+## Phase 1: Foundation ⏭ Next
+1. **Scaffold:** Vite + React + TS (pnpm), Tailwind v4, shadcn/ui, TanStack Router, in the agreed folder structure.
+2. **Rules and tooling:** ESLint (incl. `eslint-plugin-boundaries` import rules, lint ban on raw colours), Prettier, Vitest, `CLAUDE.md` with coding rules, shadcn MCP (`npx shadcn@latest mcp init --client claude`).
+3. **Design tokens:** approved dark/light colours, fonts, spacing in `src/styles/theme.css`; theme toggle; Green/Red ⇄ Blue/Orange palette switch. Charts read the same CSS variables.
+4. **Fake backend:** MSW, seeded price simulator, simulated live tick stream (same interface as the future WebSocket), fixtures for ~30 IN + ~30 US stocks.
+5. **Market layer:** IN/US config (currency, lakh/crore vs M/B, trading hours, holidays, indices); symbols with exchange prefix (`NSE:RELIANCE`, `NASDAQ:AAPL`).
+6. **App shell:** top bar (logo, market switch, search, nav, market clock, Beginner ⇄ Pro), layout, empty route pages.
+7. **First screens:** market overview (indices, gainers/losers, sector heatmap, market mood) and watchlist (Dexie).
+
+Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 
 ## Phase 2: Stock page
-Live chart (Lightweight Charts), indicators library, timeframes, fundamentals, **Horizon Lens**. Afterwards: add Playwright smoke tests.
+1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend…).
+2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts.
+3. Quote header: price, change, day and 52-week ranges, actions.
+4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding.
+5. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
+6. Add Playwright smoke tests for the main journeys.
+
+Done when: stock page matches the approved mockup with a working chart.
 
 ## Phase 3: Signals
-**Buy Zones + Signal Receipts** (backtest engine in a Web Worker), plain-language indicators, Beginner ⇄ Pro.
+1. Backtest engine in a Web Worker (Comlink).
+2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target.
+3. **Signal receipts:** occurrences, win rate, average gain, worst loss, list of past trades.
+4. Plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check.
+
+Done when: every stock shows buy zones with backtested receipts for all three horizons.
 
 ## Phase 4: Compare
-Multi-stock comparison, battle mode, **Cross-Border Twins**.
+1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector.
+2. Battle mode: head-to-head scorecard and factor radar.
+3. **Cross-Border Twins:** IN ⇄ US pairs, currency-adjusted returns, valuation gaps.
+
+Done when: any mix of IN and US stocks can be compared and shared as a link.
 
 ## Phase 5: Differentiators
-**Time Machine**, **Thesis Tracker**, screener, what-if valuation.
+1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time.
+2. **Thesis Tracker:** checkable conditions, alert when one breaks.
+3. Screener: fundamental + technical filters, saved screens, virtualised table.
+4. What-if valuation (growth / P/E sliders, reverse DCF).
+5. "Why is it moving" chart markers, alerts UI, dual market clock polish.
 
-## Later
-Python/FastAPI backend, licensed data, auth, payments, mobile app.
+Done when: every planned feature works on simulated data, so the UI is complete.
+
+## Later: backend and launch
+Python/FastAPI backend following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
