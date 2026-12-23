@@ -1,10 +1,10 @@
 # Tickwise: Current state
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Step 3 (design tokens) is built, in review on `feat/design-tokens`. Next: step 4 (fake backend).**
+**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Step 3 (design tokens) is built and ready to merge: PR #4, branch `feat/design-tokens`. Next: step 4 (fake backend), which needs one decision from the user first (see "Next steps").**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -48,18 +48,33 @@
 - `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
 - `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
 - The home page is a temporary token preview until step 7. Move `ThemeToggle` and `PaletteSwitch` into the top bar in step 6.
+- Dev server runs on port 3000 (the user's choice) and stops with an error if the port is taken.
+- Enabled buttons show a pointer cursor through one base rule in `theme.css`.
 
 ## Next steps
-1. Review and merge the design tokens PR.
-2. **Phase 1, step 4: fake backend**, then steps 5–7 (see `ROADMAP.md`).
+1. **Merge PR #4** once the user says so. They were asked but have not answered yet. Then update `main` and branch from it.
+2. **Get the user's decision on fixture stocks.** Not answered yet:
+   - Recommended: real, well-known names with simulated prices and a permanent "Simulated data" label. Realistic for search and India ⇄ US twins; the label stops prices being mistaken for real ones.
+   - Alternative: made-up companies.
+   - With real names, Claude picks about 30 large stocks per market across sectors, and the user can change the list in the PR.
+3. **Phase 1, step 4: fake backend** (see `ROADMAP.md`): MSW, seeded price simulator, live tick stream, adjustable delays and failures, fixtures. Load MSW and fixtures with a dynamic import only. Then steps 5–7.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Decide hosting: Vercel or Netlify.
-- Pick the ~30 Indian and ~30 US stocks for fixtures (plus the Cross-Border Twin pairs).
+- Pick the ~30 Indian and ~30 US stocks for fixtures, plus the Cross-Border Twin pairs (waits on the decision above).
+- Optional: branch protection on `main`, so a PR can't merge while its checks fail.
+
+## Working in this environment
+- Vite allows one dev server per project. If the user's is running on port 3000, check the UI there and don't stop it.
+- To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
+- nvm's firewall blocks some packages by bare name. Check the exact version against the OSV advisory database, then ask the user before installing it. `nvm firewall allow` doesn't work in this build of nvm.
+- Windows Smart App Control blocks unsigned binaries. Prefer tools written in plain JavaScript.
 
 ## Working agreements
+- Merge a PR only when the user says so.
+- After each completed step, show a progress table for the phase.
 - One branch + PR per step; never commit straight to `main`.
 - Explain trade-offs and only adopt outside ideas that fit Tickwise. Don't copy patterns just because another project uses them.
 - Signals are always framed as historical statistics with disclaimers, never advice.
