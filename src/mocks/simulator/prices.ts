@@ -2,12 +2,12 @@ import {
   latestSession,
   marketDate,
   sessionOn,
-  weekdaysBetween,
+  tradingDaysBetween,
   type Session,
 } from '@/lib/market/sessions'
 import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
 
-import type { StockFixture } from '../fixtures'
+import type { Instrument } from '../fixtures'
 import { seededRandom } from './random'
 
 // Every price depends only on the stock and the time. Quotes, candles and the live stream
@@ -33,11 +33,12 @@ const round = (price: number, market: Market) => {
 }
 
 const sessionDates = new Map<string, string[]>()
-function datesUntil(date: string) {
-  let dates = sessionDates.get(date)
+function datesUntil(date: string, market: Market) {
+  const key = `${market}|${date}`
+  let dates = sessionDates.get(key)
   if (!dates) {
-    dates = weekdaysBetween(HISTORY_START, date)
-    sessionDates.set(date, dates)
+    dates = tradingDaysBetween(HISTORY_START, date, market)
+    sessionDates.set(key, dates)
   }
   return dates
 }
@@ -57,21 +58,22 @@ function marketMove(market: Market, date: string) {
 const histories = new Map<string, { until: string; days: Map<string, Day> }>()
 
 /** Open, close and volume of every session up to a date. */
-function history(stock: StockFixture, date: string) {
+function history(stock: Instrument, date: string) {
   const known = histories.get(stock.symbol)
   if (known && known.until >= date) return known.days
 
   const random = seededRandom(stock.symbol)
-  const volatility = 0.007 + random.uniform() * 0.009
-  const beta = 0.6 + random.uniform() * 0.8
+  // An index follows its market closely and has no trades of its own
+  const volatility = stock.isIndex ? 0.0015 : 0.007 + random.uniform() * 0.009
+  const beta = stock.isIndex ? 1 : 0.6 + random.uniform() * 0.8
   const drift = 0.0001 + random.uniform() * 0.0006
-  const typicalVolume = (2e8 + random.uniform() * 2e9) / stock.basePrice
+  const typicalVolume = stock.isIndex ? 0 : (2e8 + random.uniform() * 2e9) / stock.basePrice
 
   // Always run to the anchor date at least, as prices are scaled to match it
   const until = date > ANCHOR_DATE ? date : ANCHOR_DATE
   let level = 0
   let anchorLevel = 0
-  const levels = datesUntil(until).map((day) => {
+  const levels = datesUntil(until, stock.market).map((day) => {
     const previous = level
     const open = previous + random.normal() * volatility * 0.3
     level = previous + drift + beta * marketMove(stock.market, day) + random.normal() * volatility
@@ -100,7 +102,7 @@ interface Path {
 }
 
 /** The session minute by minute, starting at the day's open and ending at its close. */
-function minutePath(stock: StockFixture, session: Session, day: Day): Path {
+function minutePath(stock: Instrument, session: Session, day: Day): Path {
   const random = seededRandom(`${stock.symbol}|${session.date}`)
   const minutes = Math.round((session.close - session.open) / MINUTE)
 
@@ -124,7 +126,7 @@ function minutePath(stock: StockFixture, session: Session, day: Day): Path {
 
 // The live stream asks for the same session every second, so keep the last one per stock
 const latestPaths = new Map<string, { date: string; path: Path }>()
-function livePath(stock: StockFixture, session: Session, day: Day) {
+function livePath(stock: Instrument, session: Session, day: Day) {
   const known = latestPaths.get(stock.symbol)
   if (known?.date === session.date) return known.path
   const path = minutePath(stock, session, day)
@@ -132,7 +134,7 @@ function livePath(stock: StockFixture, session: Session, day: Day) {
   return path
 }
 
-function dayOf(stock: StockFixture, session: Session) {
+function dayOf(stock: Instrument, session: Session) {
   const day = history(stock, session.date).get(session.date)
   if (!day) throw new Error(`No simulated session on ${session.date}`)
   return day
@@ -140,7 +142,7 @@ function dayOf(stock: StockFixture, session: Session) {
 
 /** Candles of `size` minutes for one session, stopping at `now`. */
 function sessionCandles(
-  stock: StockFixture,
+  stock: Instrument,
   session: Session,
   path: Path,
   size: number,
@@ -185,11 +187,11 @@ function sessionCandles(
 }
 
 /** The whole session as one candle. */
-function dayCandle(stock: StockFixture, session: Session, path: Path, now: number) {
+function dayCandle(stock: Instrument, session: Session, path: Path, now: number) {
   return sessionCandles(stock, session, path, path.prices.length, now)[0]
 }
 
-export function quoteAt(stock: StockFixture, now: number): Quote {
+export function quoteAt(stock: Instrument, now: number): Quote {
   const session = latestSession(now, stock.market)
   const day = dayOf(stock, session)
   const elapsed = Math.min(now, session.close) - session.open
@@ -219,12 +221,12 @@ function periodOf(date: string, timeframe: '1D' | '1W' | '1M') {
 
 /** The last `limit` candles up to `now`, oldest first. The last one can still be forming. */
 export function candlesUntil(
-  stock: StockFixture,
+  stock: Instrument,
   timeframe: Timeframe,
   limit: number,
   now: number,
 ): Candle[] {
-  const dates = datesUntil(marketDate(now, stock.market))
+  const dates = datesUntil(marketDate(now, stock.market), stock.market)
   const intraday = timeframe !== '1D' && timeframe !== '1W' && timeframe !== '1M'
 
   const candles: Candle[] = []

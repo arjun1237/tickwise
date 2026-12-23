@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { sessionOn } from '@/lib/market/sessions'
+import { parseSymbol } from '@/lib/market/symbols'
 import { candleSchema, quoteSchema, timeframeSchema } from '@/lib/schemas/market-data'
 
-import { findStock, stocks } from '../fixtures'
+import { findInstrument, instruments, stocks } from '../fixtures'
 import { candlesUntil, quoteAt } from './prices'
 
-const reliance = findStock('NSE:RELIANCE')!
-const apple = findStock('NASDAQ:AAPL')!
+const reliance = findInstrument('NSE:RELIANCE')!
+const apple = findInstrument('NASDAQ:AAPL')!
 const session = sessionOn('2026-12-23', 'IN')
 const midSession = session.open + 2 * 3_600_000 + 37_000
 
@@ -17,11 +18,15 @@ describe('fixtures', () => {
     expect(stocks.filter(({ market }) => market === 'US')).toHaveLength(30)
     expect(new Set(stocks.map(({ symbol }) => symbol)).size).toBe(60)
   })
+
+  it('lists each stock under the market its symbol belongs to', () => {
+    for (const { symbol, market } of stocks) expect(parseSymbol(symbol).market).toBe(market)
+  })
 })
 
 describe('quoteAt', () => {
   it('gives a valid quote for every stock', () => {
-    for (const stock of stocks) {
+    for (const stock of instruments) {
       const quote = quoteSchema.parse(quoteAt(stock, midSession))
       expect(quote.low).toBeLessThanOrEqual(Math.min(quote.price, quote.open))
       expect(quote.high).toBeGreaterThanOrEqual(Math.max(quote.price, quote.open))
@@ -47,13 +52,23 @@ describe('quoteAt', () => {
     expect(quoteAt(reliance, session.close + 5 * 3_600_000)).toEqual(atClose)
   })
 
+  it('reports no volume for an index', () => {
+    expect(quoteAt(findInstrument('NSE:NIFTY')!, midSession).volume).toBe(0)
+  })
+
+  it('has no candle on a holiday', () => {
+    const [before, after] = candlesUntil(reliance, '1D', 2, sessionOn('2026-12-28', 'IN').close)
+    expect(before!.time).toBe(sessionOn('2026-12-24', 'IN').open)
+    expect(after!.time).toBe(sessionOn('2026-12-28', 'IN').open)
+  })
+
   it('starts the next day from the last close', () => {
     const nextDay = sessionOn('2026-12-24', 'IN').open
     expect(quoteAt(reliance, nextDay).previousClose).toBe(quoteAt(reliance, session.close).price)
   })
 
   it('matches the base price on the anchor date', () => {
-    for (const stock of stocks) {
+    for (const stock of instruments) {
       const { close } = sessionOn('2026-12-01', stock.market)
       expect(quoteAt(stock, close).price).toBeCloseTo(stock.basePrice, 1)
     }

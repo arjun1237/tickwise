@@ -4,7 +4,9 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { stocksQuery } from '@/data/queries/stocks'
 import { ThemeToggle } from '@/features/preferences'
-import type { Market } from '@/lib/schemas/market-data'
+import { direction, formatLevel, formatPercent, formatPrice } from '@/lib/format/numbers'
+import { markets } from '@/lib/market/markets'
+import { marketSchema, type Market } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
@@ -14,20 +16,7 @@ export const Route = createFileRoute('/')({
 
 // Temporary: shows the live simulated prices until the market overview replaces it
 // (Phase 1, step 7)
-const markets = [
-  { market: 'IN', title: 'India', price: priceFormat('en-IN', 'INR') },
-  { market: 'US', title: 'United States', price: priceFormat('en-US', 'USD') },
-] as const
-
-const percentFormat = new Intl.NumberFormat('en', {
-  style: 'percent',
-  minimumFractionDigits: 2,
-  signDisplay: 'exceptZero',
-})
-
-function priceFormat(locale: string, currency: string) {
-  return new Intl.NumberFormat(locale, { style: 'currency', currency })
-}
+const moveColour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
 
 function Home() {
   return (
@@ -38,11 +27,11 @@ function Home() {
       </header>
 
       <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2">
-        {markets.map(({ market, title, price }) => (
+        {marketSchema.options.map((market) => (
           <section key={market} className="rounded-xl border bg-card">
-            <h2 className="border-b px-4 py-3 font-semibold">{title}</h2>
+            <h2 className="border-b px-4 py-3 font-semibold">{markets[market].name}</h2>
             <SectionBoundary errorTitle="Couldn't load prices" skeleton={<PricesSkeleton />}>
-              <Prices market={market} price={price} />
+              <Prices market={market} />
             </SectionBoundary>
           </section>
         ))}
@@ -51,13 +40,15 @@ function Home() {
   )
 }
 
-function Prices({ market, price }: { market: Market; price: Intl.NumberFormat }) {
+function Prices({ market }: { market: Market }) {
   const { data: stocks } = useSuspenseQuery(stocksQuery(market))
-  const quotes = useLiveQuotes(stocks.map(({ symbol }) => symbol))
+  const { indices } = markets[market]
+  const rows = [...indices, ...stocks]
+  const quotes = useLiveQuotes(rows.map(({ symbol }) => symbol))
 
   return (
     <ul className="divide-y">
-      {stocks.map((stock, i) => {
+      {rows.map((stock, i) => {
         const quote = quotes[i]!
         const change = quote.price / quote.previousClose - 1
         return (
@@ -67,10 +58,8 @@ function Prices({ market, price }: { market: Market; price: Intl.NumberFormat })
               <p className="text-xs text-muted-foreground">{stock.symbol}</p>
             </div>
             <div className="shrink-0 text-right font-mono text-sm">
-              <p>{price.format(quote.price)}</p>
-              <p className={change < 0 ? 'text-xs text-down' : 'text-xs text-up'}>
-                {percentFormat.format(change)}
-              </p>
+              <p>{(i < indices.length ? formatLevel : formatPrice)(quote.price, market)}</p>
+              <p className={`text-xs ${moveColour[direction(change)]}`}>{formatPercent(change)}</p>
             </div>
           </li>
         )
@@ -82,7 +71,7 @@ function Prices({ market, price }: { market: Market; price: Intl.NumberFormat })
 function PricesSkeleton() {
   return (
     <div className="divide-y">
-      {Array.from({ length: 30 }, (_, i) => (
+      {Array.from({ length: 33 }, (_, i) => (
         <div key={i} className="flex h-14 items-center justify-between gap-4 px-4">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-8 w-20" />
