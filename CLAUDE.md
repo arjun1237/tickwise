@@ -5,7 +5,7 @@ India and US stock analysis web app. UI only for now, on simulated data. Start w
 ## Commands
 | Command | Does |
 |---|---|
-| `pnpm dev` | Dev server |
+| `pnpm dev` | Dev server on http://localhost:3000 |
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
 | `pnpm typecheck` | TypeScript, whole project |
 | `pnpm test` | Vitest |
