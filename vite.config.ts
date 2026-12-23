@@ -12,6 +12,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  // Fail if 3000 is taken, rather than quietly moving to another port
+  server: { port: 3000, strictPort: true },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

@@ -1,10 +1,10 @@
 # Tickwise: Current state
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Next: step 3 (design tokens).**
+**Phase 1, step 1 (scaffold) and step 2 (rules and tooling) are merged. Step 3 (design tokens) is built and ready to merge: PR #4, branch `feat/design-tokens`. Next: step 4 (fake backend), which needs one decision from the user first (see "Next steps").**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -26,7 +26,6 @@
 ## Phase 1, step 1: scaffold (2026-12-23)
 - Vite 8, React 19, TanStack Router (file-based, code-split), Tailwind v4, shadcn/ui on Radix. Home and not-found routes only.
 - shadcn aliases point into `src/ui-lib/` (`primitives/`, `common/`, `hooks/`, `utils.ts`). Other agreed folders are added when they get their first file.
-- `theme.css` still has shadcn's default neutral colours; approved tokens come in step 3. Inter is installed; JetBrains Mono is not yet.
 - Run shadcn with `pnpm exec shadcn add <name>`; `npx shadcn` crashed inside this repo.
 - **TypeScript is held at 6.0.x:** `typescript-eslint` does not support 7 yet.
 - **TanStack Router packages are pinned to exact versions.** nvm's malware firewall blocks them by bare name because of the May 2026 npm compromise (GHSA-g7cv-rxg3-hmpx). Before upgrading, check the new version against the advisory, then install with an exact version.
@@ -41,17 +40,41 @@
 - `Skeleton` and `Spinner` primitives, and a `loading` prop on `Button`.
 - shadcn MCP in `.mcp.json`, run through pnpm.
 
+## Phase 1, step 3: design tokens (2026-12-24)
+- `src/styles/theme.css` holds every colour from the approved mockups, for both themes and both price palettes. `tests/theme.test.ts` checks that both themes define the same tokens and that text has at least 4.5:1 contrast.
+- Added from the mockups: `header`, `inset`, `up`, `down`, `warning`, `chart-grid`, `chart-ma`. Removed shadcn's unused `sidebar-*` and `chart-1` to `chart-5`. Choose series colours for comparing stocks in Phase 4.
+- Spacing is Tailwind's 4px grid, which the mockups follow. Compact Pro density comes with the Beginner ⇄ Pro toggle in step 6.
+- `src/stores/preferences.ts` (Zustand, localStorage) keeps the theme and palette. `src/app/theme.ts` applies them to `<html>` and follows other tabs. A small script in `index.html` applies them before first paint; keep its key and shape in step with the store.
+- `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
+- `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
+- The home page is a temporary token preview until step 7. Move `ThemeToggle` and `PaletteSwitch` into the top bar in step 6.
+- Dev server runs on port 3000 (the user's choice) and stops with an error if the port is taken.
+- Enabled buttons show a pointer cursor through one base rule in `theme.css`.
+
 ## Next steps
-1. Start from an up-to-date `main`.
-2. **Phase 1, step 3: design tokens**, then steps 4–7 (see `ROADMAP.md`).
+1. **Merge PR #4** once the user says so. They were asked but have not answered yet. Then update `main` and branch from it.
+2. **Get the user's decision on fixture stocks.** Not answered yet:
+   - Recommended: real, well-known names with simulated prices and a permanent "Simulated data" label. Realistic for search and India ⇄ US twins; the label stops prices being mistaken for real ones.
+   - Alternative: made-up companies.
+   - With real names, Claude picks about 30 large stocks per market across sectors, and the user can change the list in the PR.
+3. **Phase 1, step 4: fake backend** (see `ROADMAP.md`): MSW, seeded price simulator, live tick stream, adjustable delays and failures, fixtures. Load MSW and fixtures with a dynamic import only. Then steps 5–7.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Decide hosting: Vercel or Netlify.
-- Pick the ~30 Indian and ~30 US stocks for fixtures (plus the Cross-Border Twin pairs).
+- Pick the ~30 Indian and ~30 US stocks for fixtures, plus the Cross-Border Twin pairs (waits on the decision above).
+- Optional: branch protection on `main`, so a PR can't merge while its checks fail.
+
+## Working in this environment
+- Vite allows one dev server per project. If the user's is running on port 3000, check the UI there and don't stop it.
+- To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
+- nvm's firewall blocks some packages by bare name. Check the exact version against the OSV advisory database, then ask the user before installing it. `nvm firewall allow` doesn't work in this build of nvm.
+- Windows Smart App Control blocks unsigned binaries. Prefer tools written in plain JavaScript.
 
 ## Working agreements
+- Merge a PR only when the user says so.
+- After each completed step, show a progress table for the phase.
 - One branch + PR per step; never commit straight to `main`.
 - Explain trade-offs and only adopt outside ideas that fit Tickwise. Don't copy patterns just because another project uses them.
 - Signals are always framed as historical statistics with disclaimers, never advice.

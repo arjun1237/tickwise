@@ -1,0 +1,44 @@
+import { cn } from 'cn'
+import { ToggleGroup } from 'radix-ui'
+
+interface SegmentedProps<T extends string> {
+  /** Read out by screen readers */
+  label: string
+  options: readonly { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+  className?: string
+}
+
+/** A row of buttons where exactly one is selected, such as Day / Month / Year. */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+}: SegmentedProps<T>) {
+  return (
+    <ToggleGroup.Root
+      type="single"
+      aria-label={label}
+      value={value}
+      onValueChange={(next) => {
+        // Radix sends '' when the selected option is clicked again
+        const option = options.find((item) => item.value === next)
+        if (option) onChange(option.value)
+      }}
+      className={cn('inline-flex gap-0.5 rounded-lg border bg-card p-[3px]', className)}
+    >
+      {options.map((option) => (
+        <ToggleGroup.Item
+          key={option.value}
+          value={option.value}
+          className="min-h-8 rounded-md px-3 text-xs font-semibold whitespace-nowrap text-secondary-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+        >
+          {option.label}
+        </ToggleGroup.Item>
+      ))}
+    </ToggleGroup.Root>
+  )
+}
