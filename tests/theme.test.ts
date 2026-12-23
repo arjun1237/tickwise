@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
+import { heatColour } from '../src/lib/color.ts'
+
 const css = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8')
 
 function tokens(selector: string) {
@@ -48,5 +50,10 @@ describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
   // 4.5:1 is the WCAG AA minimum for normal text
   it.each(pairs)('%s is readable on %s', (text, surface) => {
     expect(contrast(theme[text] ?? '', theme[surface] ?? '')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each(['up', 'down'])('heatmap labels are readable on the strongest %s colour', (move) => {
+    const tile = heatColour(1, { up: theme[move] ?? '', down: '#000000', flat: theme.muted ?? '' })
+    expect(contrast(theme.foreground ?? '', tile)).toBeGreaterThanOrEqual(4.5)
   })
 })

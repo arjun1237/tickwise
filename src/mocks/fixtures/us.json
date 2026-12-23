@@ -4,197 +4,239 @@
     "name": "Apple",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 270
+    "basePrice": 270,
+    "sharesOutstanding": 14800000000
   },
   {
     "symbol": "NASDAQ:MSFT",
     "name": "Microsoft",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 485
+    "basePrice": 485,
+    "sharesOutstanding": 7430000000
   },
   {
     "symbol": "NASDAQ:NVDA",
     "name": "NVIDIA",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 185
+    "basePrice": 185,
+    "sharesOutstanding": 24300000000
   },
   {
     "symbol": "NASDAQ:AVGO",
     "name": "Broadcom",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 345
+    "basePrice": 345,
+    "sharesOutstanding": 4720000000
   },
   {
     "symbol": "NYSE:ORCL",
     "name": "Oracle",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 195
+    "basePrice": 195,
+    "sharesOutstanding": 2850000000
   },
   {
     "symbol": "NYSE:ACN",
     "name": "Accenture",
     "market": "US",
     "sector": "Technology",
-    "basePrice": 270
+    "basePrice": 270,
+    "sharesOutstanding": 620000000
   },
   {
     "symbol": "NASDAQ:GOOGL",
     "name": "Alphabet",
     "market": "US",
     "sector": "Communication",
-    "basePrice": 310
+    "basePrice": 310,
+    "sharesOutstanding": 12100000000
   },
   {
     "symbol": "NASDAQ:META",
     "name": "Meta Platforms",
     "market": "US",
     "sector": "Communication",
-    "basePrice": 660
+    "basePrice": 660,
+    "sharesOutstanding": 2520000000
   },
   {
     "symbol": "NASDAQ:NFLX",
     "name": "Netflix",
     "market": "US",
     "sector": "Communication",
-    "basePrice": 95
+    "basePrice": 95,
+    "sharesOutstanding": 4240000000
   },
   {
     "symbol": "NYSE:VZ",
     "name": "Verizon Communications",
     "market": "US",
     "sector": "Communication",
-    "basePrice": 40
+    "basePrice": 40,
+    "sharesOutstanding": 4220000000
   },
   {
     "symbol": "NASDAQ:AMZN",
     "name": "Amazon",
     "market": "US",
     "sector": "Consumer Discretionary",
-    "basePrice": 230
+    "basePrice": 230,
+    "sharesOutstanding": 10700000000
   },
   {
     "symbol": "NASDAQ:TSLA",
     "name": "Tesla",
     "market": "US",
     "sector": "Consumer Discretionary",
-    "basePrice": 480
+    "basePrice": 480,
+    "sharesOutstanding": 3330000000
   },
   {
     "symbol": "NASDAQ:DASH",
     "name": "DoorDash",
     "market": "US",
     "sector": "Consumer Discretionary",
-    "basePrice": 230
+    "basePrice": 230,
+    "sharesOutstanding": 430000000
   },
   {
     "symbol": "NYSE:MCD",
     "name": "McDonald's",
     "market": "US",
     "sector": "Consumer Discretionary",
-    "basePrice": 310
+    "basePrice": 310,
+    "sharesOutstanding": 713000000
   },
   {
     "symbol": "NYSE:JPM",
     "name": "JPMorgan Chase",
     "market": "US",
     "sector": "Financials",
-    "basePrice": 320
+    "basePrice": 320,
+    "sharesOutstanding": 2720000000
   },
   {
     "symbol": "NYSE:BAC",
     "name": "Bank of America",
     "market": "US",
     "sector": "Financials",
-    "basePrice": 55
+    "basePrice": 55,
+    "sharesOutstanding": 7300000000
   },
-  { "symbol": "NYSE:V", "name": "Visa", "market": "US", "sector": "Financials", "basePrice": 350 },
+  {
+    "symbol": "NYSE:V",
+    "name": "Visa",
+    "market": "US",
+    "sector": "Financials",
+    "basePrice": 350,
+    "sharesOutstanding": 1930000000
+  },
   {
     "symbol": "NYSE:AXP",
     "name": "American Express",
     "market": "US",
     "sector": "Financials",
-    "basePrice": 380
+    "basePrice": 380,
+    "sharesOutstanding": 689000000
   },
   {
     "symbol": "NASDAQ:WMT",
     "name": "Walmart",
     "market": "US",
     "sector": "Consumer Staples",
-    "basePrice": 112
+    "basePrice": 112,
+    "sharesOutstanding": 7970000000
   },
   {
     "symbol": "NYSE:PG",
     "name": "Procter & Gamble",
     "market": "US",
     "sector": "Consumer Staples",
-    "basePrice": 143
+    "basePrice": 143,
+    "sharesOutstanding": 2340000000
   },
   {
     "symbol": "NYSE:KO",
     "name": "Coca-Cola",
     "market": "US",
     "sector": "Consumer Staples",
-    "basePrice": 70
+    "basePrice": 70,
+    "sharesOutstanding": 4300000000
   },
   {
     "symbol": "NYSE:JNJ",
     "name": "Johnson & Johnson",
     "market": "US",
     "sector": "Health Care",
-    "basePrice": 205
+    "basePrice": 205,
+    "sharesOutstanding": 2410000000
   },
   {
     "symbol": "NYSE:LLY",
     "name": "Eli Lilly",
     "market": "US",
     "sector": "Health Care",
-    "basePrice": 1070
+    "basePrice": 1070,
+    "sharesOutstanding": 945000000
   },
   {
     "symbol": "NYSE:UNH",
     "name": "UnitedHealth Group",
     "market": "US",
     "sector": "Health Care",
-    "basePrice": 325
+    "basePrice": 325,
+    "sharesOutstanding": 906000000
   },
   {
     "symbol": "NYSE:XOM",
     "name": "Exxon Mobil",
     "market": "US",
     "sector": "Energy",
-    "basePrice": 118
+    "basePrice": 118,
+    "sharesOutstanding": 4220000000
   },
-  { "symbol": "NYSE:CVX", "name": "Chevron", "market": "US", "sector": "Energy", "basePrice": 150 },
+  {
+    "symbol": "NYSE:CVX",
+    "name": "Chevron",
+    "market": "US",
+    "sector": "Energy",
+    "basePrice": 150,
+    "sharesOutstanding": 2000000000
+  },
   {
     "symbol": "NYSE:CAT",
     "name": "Caterpillar",
     "market": "US",
     "sector": "Industrials",
-    "basePrice": 580
+    "basePrice": 580,
+    "sharesOutstanding": 468000000
   },
   {
     "symbol": "NYSE:GE",
     "name": "GE Aerospace",
     "market": "US",
     "sector": "Industrials",
-    "basePrice": 315
+    "basePrice": 315,
+    "sharesOutstanding": 1055000000
   },
   {
     "symbol": "NYSE:NEE",
     "name": "NextEra Energy",
     "market": "US",
     "sector": "Utilities",
-    "basePrice": 80
+    "basePrice": 80,
+    "sharesOutstanding": 2080000000
   },
   {
     "symbol": "NASDAQ:LIN",
     "name": "Linde",
     "market": "US",
     "sector": "Materials",
-    "basePrice": 425
+    "basePrice": 425,
+    "sharesOutstanding": 467000000
   }
 ]

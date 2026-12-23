@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react'
 const tokens = {
   background: '--card',
   text: '--muted-foreground',
+  strongText: '--foreground',
+  tile: '--muted',
   grid: '--chart-grid',
   border: '--border',
   up: '--up',

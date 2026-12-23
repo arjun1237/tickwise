@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { PlannedPage } from '@/app/planned-page'
 import { stocksQuery } from '@/data/queries/stocks'
+import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -32,8 +33,11 @@ function StockIntro({ symbol }: { symbol: string }) {
   const stock = stocks.find((item) => item.symbol === symbol)
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
-    <PlannedPage title={stock.name}>
-      {`${symbol} · ${stock.sector}. Its live chart, indicators and fundamentals will be here.`}
-    </PlannedPage>
+    <div className="grid justify-items-start gap-4">
+      <PlannedPage title={stock.name}>
+        {`${symbol} · ${stock.sector}. Its live chart, indicators and fundamentals will be here.`}
+      </PlannedPage>
+      <WatchButton stock={stock} showText />
+    </div>
   )
 }

@@ -9,6 +9,7 @@ const stock = (symbol: string, name: string, market: Stock['market']): Stock => 
   name,
   market,
   sector: 'Technology',
+  sharesOutstanding: 1,
 })
 const stocks = [
   stock('NSE:HDFCBANK', 'HDFC Bank', 'IN'),
