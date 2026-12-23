@@ -80,4 +80,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | TypeScript 6.0 over 7 (for now) | `typescript-eslint`, needed for the import-boundary rules, does not support 7 yet |
 | shadcn on Radix, not Base UI | Matches the agreed stack; shadcn now defaults to Base UI, so it is set explicitly |
 | Exact versions for TanStack Router | Its npm packages were compromised in May 2026; upgrades should be deliberate |
+| Checks at commit, push and PR | Commit stays fast (staged files only); typecheck needs the whole project, so it runs at push; CI catches skipped hooks |
 | Fictional companies in mockups | Real names with sample numbers could mislead |
