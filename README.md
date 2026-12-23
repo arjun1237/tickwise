@@ -2,7 +2,7 @@
 
 A market analysis web app for **Indian (NSE/BSE) and US stocks**: live charts, technical and fundamental analysis, comparisons, and backtested buy signals for day, month and year horizons.
 
-> Status: planning and design. The first phase is a **UI-only** build that runs on simulated data, with no backend.
+> Status: early build. The first phase is a **UI-only** build that runs on simulated data, with no backend.
 
 ## Signature features
 - **Horizon Lens:** one Day / Month / Year toggle reshapes the whole stock page for how long you plan to hold.
@@ -15,6 +15,14 @@ A market analysis web app for **Indian (NSE/BSE) and US stocks**: live charts, t
 Vite · React · TypeScript · TanStack Router / Query / Table · Tailwind CSS v4 · shadcn/ui · Lightweight Charts · ECharts · Zustand · Dexie · MSW · Zod · Vitest
 
 See [.planning/PROJECT.md](.planning/PROJECT.md) for the full plan and decisions.
+
+## Run locally
+Needs Node 22.12+ and pnpm 12.
+```
+pnpm install
+pnpm dev
+```
+`pnpm typecheck` checks types and `pnpm build` makes a production build.
 
 ## Disclaimer
 Signals are historical statistics, not investment advice.

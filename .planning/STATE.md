@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 0 (plan and design) is complete. Next: Phase 1, step 1 (scaffold).**
+**Phase 1, step 1 (scaffold) is built, in review on `feat/scaffold`. Next: Phase 1, step 2 (rules and tooling).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -23,13 +23,23 @@
 7. **Repo:** git initialised (`main`), private GitHub repo **https://github.com/arjun1237/tickwise** (remote `origin`, SSH). First commit pushed.
 8. **Tooling:** MCPs Playwright, Context7 and GitHub added. `gh` CLI logged in via browser (SSH protocol). SSH key set up; git uses Windows OpenSSH (`core.sshCommand`).
 
+## Phase 1, step 1: scaffold (2026-12-23)
+- Vite 8, React 19, TanStack Router (file-based, code-split), Tailwind v4, shadcn/ui on Radix. Home and not-found routes only.
+- shadcn aliases point into `src/ui-lib/` (`primitives/`, `common/`, `hooks/`, `utils.ts`). Other agreed folders are added when they get their first file.
+- `theme.css` still has shadcn's default neutral colours; approved tokens come in step 3. Inter is installed; JetBrains Mono is not yet.
+- Run shadcn with `pnpm exec shadcn add <name>`; `npx shadcn` crashed inside this repo.
+- **TypeScript is held at 6.0.x:** `typescript-eslint` does not support 7 yet.
+- **TanStack Router packages are pinned to exact versions.** nvm's malware firewall blocks them by bare name because of the May 2026 npm compromise (GHSA-g7cv-rxg3-hmpx). Before upgrading, check the new version against the advisory, then install with an exact version.
+- pnpm reports pending "skills" approvals for the TanStack packages; left unapproved.
+
 ## Next steps
-1. **Phase 1, step 1: scaffold** on a feature branch → pull request for review.
-2. Then Phase 1, steps 2–7 (see `ROADMAP.md`).
+1. Review and merge the scaffold PR.
+2. **Phase 1, step 2: rules and tooling**, then steps 3–7 (see `ROADMAP.md`).
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
-- shadcn MCP: set up right after the scaffold.
+- shadcn MCP: set up in step 2.
+- nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Decide hosting: Vercel or Netlify.
 - Pick the ~30 Indian and ~30 US stocks for fixtures (plus the Cross-Border Twin pairs).
 
