@@ -29,6 +29,19 @@ pnpm dev
 
 The app opens on http://localhost:3000. `pnpm typecheck` checks types and `pnpm build` makes a production build.
 
+## Simulated data
+
+The app answers its own API requests in the browser: real company names, invented prices. To try slow or failing requests, use `simulation` in the browser console. Settings survive a reload.
+
+```js
+simulation.set({ delay: [3000, 5000] }) // Slow responses, in milliseconds
+simulation.set({ failureRate: 1, only: 'quotes' }) // Fail one endpoint: stocks, quotes or candles
+simulation.set({ clock: 'replay' }) // Keep prices moving while the markets are closed
+simulation.reset()
+```
+
+Set `VITE_DATA_SOURCE` to anything but `simulated` to use a real API.
+
 ## Disclaimer
 
 Signals are historical statistics, not investment advice.

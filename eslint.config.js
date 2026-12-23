@@ -35,7 +35,14 @@ const rawColours = [
 const colourMessage = 'Use a design token from src/styles/theme.css instead of a raw colour.'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'src/routeTree.gen.ts', '.playwright-mcp', '.tanstack']),
+  globalIgnores([
+    'dist',
+    'coverage',
+    'src/routeTree.gen.ts',
+    'public/mockServiceWorker.js',
+    '.playwright-mcp',
+    '.tanstack',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

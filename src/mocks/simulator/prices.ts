@@ -1,0 +1,261 @@
+import {
+  latestSession,
+  marketDate,
+  sessionOn,
+  weekdaysBetween,
+  type Session,
+} from '@/lib/market/sessions'
+import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
+
+import type { StockFixture } from '../fixtures'
+import { seededRandom } from './random'
+
+// Every price depends only on the stock and the time. Quotes, candles and the live stream
+// therefore always agree, and a reload shows the same history.
+
+const HISTORY_START = '2016-01-01'
+/** The day each stock closes at its `basePrice`. Fixed, so history never shifts. */
+const ANCHOR_DATE = '2026-12-01'
+const MINUTE = 60_000
+/** A stock's price can change once per step. */
+const STEP = 5_000
+
+interface Day {
+  previousClose: number
+  open: number
+  close: number
+  volume: number
+}
+
+const round = (price: number, market: Market) => {
+  const perUnit = market === 'IN' ? 20 : 100 // Smallest move: ₹0.05 or $0.01
+  return Math.max(1, Math.round(price * perUnit)) / perUnit
+}
+
+const sessionDates = new Map<string, string[]>()
+function datesUntil(date: string) {
+  let dates = sessionDates.get(date)
+  if (!dates) {
+    dates = weekdaysBetween(HISTORY_START, date)
+    sessionDates.set(date, dates)
+  }
+  return dates
+}
+
+/** Daily moves shared by a whole market, so stocks tend to rise and fall together. */
+const marketMoves = new Map<string, number>()
+function marketMove(market: Market, date: string) {
+  const key = `${market}|${date}`
+  let move = marketMoves.get(key)
+  if (move === undefined) {
+    move = seededRandom(key).normal() * 0.007
+    marketMoves.set(key, move)
+  }
+  return move
+}
+
+const histories = new Map<string, { until: string; days: Map<string, Day> }>()
+
+/** Open, close and volume of every session up to a date. */
+function history(stock: StockFixture, date: string) {
+  const known = histories.get(stock.symbol)
+  if (known && known.until >= date) return known.days
+
+  const random = seededRandom(stock.symbol)
+  const volatility = 0.007 + random.uniform() * 0.009
+  const beta = 0.6 + random.uniform() * 0.8
+  const drift = 0.0001 + random.uniform() * 0.0006
+  const typicalVolume = (2e8 + random.uniform() * 2e9) / stock.basePrice
+
+  // Always run to the anchor date at least, as prices are scaled to match it
+  const until = date > ANCHOR_DATE ? date : ANCHOR_DATE
+  let level = 0
+  let anchorLevel = 0
+  const levels = datesUntil(until).map((day) => {
+    const previous = level
+    const open = previous + random.normal() * volatility * 0.3
+    level = previous + drift + beta * marketMove(stock.market, day) + random.normal() * volatility
+    if (day === ANCHOR_DATE) anchorLevel = level
+    const volume = Math.round(typicalVolume * Math.exp(random.normal() * 0.35))
+    return { day, previous, open, close: level, volume }
+  })
+
+  const toPrice = (value: number) =>
+    round(stock.basePrice * Math.exp(value - anchorLevel), stock.market)
+  const days = new Map(
+    levels.map(({ day, previous, open, close, volume }) => [
+      day,
+      { previousClose: toPrice(previous), open: toPrice(open), close: toPrice(close), volume },
+    ]),
+  )
+  histories.set(stock.symbol, { until, days })
+  return days
+}
+
+interface Path {
+  /** Price at the start of each minute, plus the close. */
+  prices: number[]
+  /** Shares traded before the start of each minute, plus the day's total. */
+  volumes: number[]
+}
+
+/** The session minute by minute, starting at the day's open and ending at its close. */
+function minutePath(stock: StockFixture, session: Session, day: Day): Path {
+  const random = seededRandom(`${stock.symbol}|${session.date}`)
+  const minutes = Math.round((session.close - session.open) / MINUTE)
+
+  const wander = [0]
+  const traded = [0]
+  for (let i = 1; i <= minutes; i++) {
+    wander.push(wander[i - 1]! + random.normal() * 0.0006)
+    // Trading is busiest near the open and the close
+    const distance = Math.abs(i / minutes - 0.5) * 2
+    traded.push(traded[i - 1]! + (0.4 + distance ** 2) * (0.5 + random.uniform()))
+  }
+
+  const start = Math.log(day.open)
+  const slope = Math.log(day.close) - start - wander[minutes]!
+  const prices = wander.map((value, i) =>
+    round(Math.exp(start + value + (slope * i) / minutes), stock.market),
+  )
+  const volumes = traded.map((value) => Math.round((value / traded[minutes]!) * day.volume))
+  return { prices, volumes }
+}
+
+// The live stream asks for the same session every second, so keep the last one per stock
+const latestPaths = new Map<string, { date: string; path: Path }>()
+function livePath(stock: StockFixture, session: Session, day: Day) {
+  const known = latestPaths.get(stock.symbol)
+  if (known?.date === session.date) return known.path
+  const path = minutePath(stock, session, day)
+  latestPaths.set(stock.symbol, { date: session.date, path })
+  return path
+}
+
+function dayOf(stock: StockFixture, session: Session) {
+  const day = history(stock, session.date).get(session.date)
+  if (!day) throw new Error(`No simulated session on ${session.date}`)
+  return day
+}
+
+/** Candles of `size` minutes for one session, stopping at `now`. */
+function sessionCandles(
+  stock: StockFixture,
+  session: Session,
+  path: Path,
+  size: number,
+  now: number,
+): Candle[] {
+  const { prices, volumes } = path
+  const elapsed = Math.min(now, session.close) - session.open
+  if (elapsed < 0) return []
+
+  const minutes = prices.length - 1
+  const minute = Math.min(Math.floor(elapsed / MINUTE), minutes)
+  const candles: Candle[] = []
+  for (let start = 0; start < minutes && start <= minute; start += size) {
+    const end = Math.min(start + size, minutes, minute)
+    const seen = prices.slice(start, end + 1)
+    let volume = volumes[end]! - volumes[start]!
+
+    // The minute in progress. Prices stay between its start and end, so highs and lows
+    // seen live match the finished candle.
+    if (minute < minutes && minute < start + size) {
+      const from = prices[minute]!
+      const to = prices[minute + 1]!
+      const steps = Math.floor((elapsed - minute * MINUTE) / STEP)
+      const random = seededRandom(`${stock.symbol}|${session.open + minute * MINUTE}`)
+      for (let i = 0; i < steps; i++) {
+        seen.push(round(from + (to - from) * random.uniform(), stock.market))
+      }
+      const share = (steps * STEP) / MINUTE
+      volume += Math.round((volumes[minute + 1]! - volumes[minute]!) * share)
+    }
+
+    candles.push({
+      time: session.open + start * MINUTE,
+      open: seen[0]!,
+      high: Math.max(...seen),
+      low: Math.min(...seen),
+      close: seen.at(-1)!,
+      volume,
+    })
+  }
+  return candles
+}
+
+/** The whole session as one candle. */
+function dayCandle(stock: StockFixture, session: Session, path: Path, now: number) {
+  return sessionCandles(stock, session, path, path.prices.length, now)[0]
+}
+
+export function quoteAt(stock: StockFixture, now: number): Quote {
+  const session = latestSession(now, stock.market)
+  const day = dayOf(stock, session)
+  const elapsed = Math.min(now, session.close) - session.open
+  const candle = dayCandle(stock, session, livePath(stock, session, day), now)!
+  return {
+    symbol: stock.symbol,
+    price: candle.close,
+    previousClose: day.previousClose,
+    open: candle.open,
+    high: candle.high,
+    low: candle.low,
+    volume: candle.volume,
+    time: session.open + Math.floor(elapsed / STEP) * STEP,
+  }
+}
+
+const minutesPerCandle = { '1m': 1, '5m': 5, '15m': 15, '1h': 60 } as const
+
+/** Weekly candles start on Monday, monthly ones on the 1st. */
+function periodOf(date: string, timeframe: '1D' | '1W' | '1M') {
+  if (timeframe === '1D') return date
+  if (timeframe === '1M') return date.slice(0, 7)
+  const day = new Date(date)
+  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7))
+  return day.toISOString().slice(0, 10)
+}
+
+/** The last `limit` candles up to `now`, oldest first. The last one can still be forming. */
+export function candlesUntil(
+  stock: StockFixture,
+  timeframe: Timeframe,
+  limit: number,
+  now: number,
+): Candle[] {
+  const dates = datesUntil(marketDate(now, stock.market))
+  const intraday = timeframe !== '1D' && timeframe !== '1W' && timeframe !== '1M'
+
+  const candles: Candle[] = []
+  let period = ''
+  // Newest first, so it can stop as soon as there are enough
+  for (let i = dates.length - 1; i >= 0; i--) {
+    const session = sessionOn(dates[i]!, stock.market)
+    if (session.open > now) continue
+    const path = minutePath(stock, session, dayOf(stock, session))
+
+    if (intraday) {
+      const size = minutesPerCandle[timeframe]
+      candles.push(...sessionCandles(stock, session, path, size, now).reverse())
+      if (candles.length >= limit) break
+      continue
+    }
+
+    const candle = dayCandle(stock, session, path, now)!
+    const candlePeriod = periodOf(session.date, timeframe)
+    const later = candles.at(-1)
+    if (later && candlePeriod === period) {
+      later.time = candle.time
+      later.open = candle.open
+      later.high = Math.max(later.high, candle.high)
+      later.low = Math.min(later.low, candle.low)
+      later.volume += candle.volume
+    } else {
+      if (candles.length === limit) break
+      period = candlePeriod
+      candles.push(candle)
+    }
+  }
+  return candles.slice(0, limit).reverse()
+}

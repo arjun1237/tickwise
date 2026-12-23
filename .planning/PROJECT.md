@@ -83,4 +83,6 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Checks at commit, push and PR | Commit stays fast (staged files only); typecheck needs the whole project, so it runs at push; CI catches skipped hooks |
 | husky + lint-staged over lefthook | Plain JavaScript; Windows Smart App Control blocks lefthook's unsigned binary |
 | Skeleton per data section, `loading` prop only for buttons, tables and stat tiles | With Suspense, components only render once their data exists, so they need no empty-data handling |
-| Fictional companies in mockups | Real names with sample numbers could mislead |
+| Real company names with simulated prices | Realistic search and India ⇄ US twins; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
+| Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
+| The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |

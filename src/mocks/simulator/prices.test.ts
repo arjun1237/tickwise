@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest'
+
+import { sessionOn } from '@/lib/market/sessions'
+import { candleSchema, quoteSchema, timeframeSchema } from '@/lib/schemas/market-data'
+
+import { findStock, stocks } from '../fixtures'
+import { candlesUntil, quoteAt } from './prices'
+
+const reliance = findStock('NSE:RELIANCE')!
+const apple = findStock('NASDAQ:AAPL')!
+const session = sessionOn('2026-12-23', 'IN')
+const midSession = session.open + 2 * 3_600_000 + 37_000
+
+describe('fixtures', () => {
+  it('has 30 different stocks per market', () => {
+    expect(stocks.filter(({ market }) => market === 'IN')).toHaveLength(30)
+    expect(stocks.filter(({ market }) => market === 'US')).toHaveLength(30)
+    expect(new Set(stocks.map(({ symbol }) => symbol)).size).toBe(60)
+  })
+})
+
+describe('quoteAt', () => {
+  it('gives a valid quote for every stock', () => {
+    for (const stock of stocks) {
+      const quote = quoteSchema.parse(quoteAt(stock, midSession))
+      expect(quote.low).toBeLessThanOrEqual(Math.min(quote.price, quote.open))
+      expect(quote.high).toBeGreaterThanOrEqual(Math.max(quote.price, quote.open))
+    }
+  })
+
+  it('never shrinks the day range or volume as the session goes on', () => {
+    let previous = quoteAt(reliance, session.open)
+    const prices = new Set<number>()
+    for (let now = session.open; now <= session.close; now += 5_000) {
+      const quote = quoteAt(reliance, now)
+      expect(quote.high).toBeGreaterThanOrEqual(previous.high)
+      expect(quote.low).toBeLessThanOrEqual(previous.low)
+      expect(quote.volume).toBeGreaterThanOrEqual(previous.volume)
+      prices.add(quote.price)
+      previous = quote
+    }
+    expect(prices.size).toBeGreaterThan(50)
+  })
+
+  it('stays at the close while the market is shut', () => {
+    const atClose = quoteAt(reliance, session.close)
+    expect(quoteAt(reliance, session.close + 5 * 3_600_000)).toEqual(atClose)
+  })
+
+  it('starts the next day from the last close', () => {
+    const nextDay = sessionOn('2026-12-24', 'IN').open
+    expect(quoteAt(reliance, nextDay).previousClose).toBe(quoteAt(reliance, session.close).price)
+  })
+
+  it('matches the base price on the anchor date', () => {
+    for (const stock of stocks) {
+      const { close } = sessionOn('2026-12-01', stock.market)
+      expect(quoteAt(stock, close).price).toBeCloseTo(stock.basePrice, 1)
+    }
+  })
+})
+
+describe('candlesUntil', () => {
+  it.each(timeframeSchema.options)(
+    '%s candles are valid, in order and agree with the quote',
+    (tf) => {
+      const candles = candlesUntil(reliance, tf, 100, midSession)
+      expect(candles).toHaveLength(100)
+      candles.forEach((candle, i) => {
+        candleSchema.parse(candle)
+        expect(candle.high).toBeGreaterThanOrEqual(Math.max(candle.open, candle.close))
+        expect(candle.low).toBeLessThanOrEqual(Math.min(candle.open, candle.close))
+        if (i > 0) expect(candle.time).toBeGreaterThan(candles[i - 1]!.time)
+      })
+      expect(candles.at(-1)!.close).toBe(quoteAt(reliance, midSession).price)
+    },
+  )
+
+  it('agrees with the quote on the day so far', () => {
+    const quote = quoteAt(apple, sessionOn('2026-12-23', 'US').open + 5_000_000)
+    const [day] = candlesUntil(apple, '1D', 1, sessionOn('2026-12-23', 'US').open + 5_000_000)
+    expect(day).toMatchObject({
+      open: quote.open,
+      high: quote.high,
+      low: quote.low,
+      close: quote.price,
+      volume: quote.volume,
+    })
+  })
+
+  it('does not change finished candles later', () => {
+    const before = candlesUntil(reliance, '1D', 50, session.close)
+    const after = candlesUntil(reliance, '1D', 51, sessionOn('2026-12-24', 'IN').close)
+    expect(after.slice(0, 50)).toEqual(before)
+  })
+})

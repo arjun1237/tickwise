@@ -1,0 +1,11 @@
+/** Every address the app talks to. The simulator answers the same ones. */
+export const endpoints = {
+  stocks: '/api/stocks',
+  quotes: '/api/quotes',
+  candles: '/api/candles',
+} as const
+
+export function streamUrl() {
+  const { protocol, host } = window.location
+  return `${protocol === 'https:' ? 'wss:' : 'ws:'}//${host}/api/stream`
+}

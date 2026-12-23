@@ -6,3 +6,4 @@ src/routeTree.gen.ts
 .planning
 CLAUDE.md
 .playwright-mcp
+public/mockServiceWorker.js
