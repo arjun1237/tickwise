@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, steps 1 to 6 are merged. Step 7 (first screens) is in review on branch `feat/first-screens`. Once it is merged, Phase 1 is done. Next: Phase 2, step 1 (indicator library).**
+**Phase 1 is done: all seven steps are merged (last one PR #8, 2026-12-24). Phase 2 (stock page) hasn't started. Next: Phase 2, step 1 (indicator library), on branch `feat/indicators`, which so far only has this progress update.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -87,8 +87,10 @@
 - `SectionBoundary` takes a `resetKey`, so an error for one market doesn't stay after switching to the other.
 
 ## Next steps
-1. **Merge the step 7 PR** once the user says so.
-2. **Phase 2, step 1: indicator library** (see `ROADMAP.md`): pure TypeScript in `src/lib/indicators`, with tests.
+1. **Phase 2, step 1: indicator library** (see `ROADMAP.md`). The user was asked whether to start and chose to continue in a new session.
+   - Pure TypeScript in `src/lib/indicators`, with tests beside the code: SMA, EMA, RSI, MACD, Bollinger Bands, ATR, VWAP, Supertrend.
+   - Input is `Candle[]` from `src/lib/schemas/market-data.ts`. Nothing changes on screen in this step.
+2. **Phase 2, step 2: live chart**, which draws these indicators.
 
 ## Open items
 - **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
@@ -100,6 +102,7 @@
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Decide hosting: Vercel or Netlify.
 - Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
+- The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
 ## Working in this environment

@@ -6,7 +6,7 @@ Workflow: one branch + pull request per step; update `STATE.md` after every step
 ## Phase 0: Plan and design ✅ Done
 Stack, competitor research, feature list, folder structure, dark + light stock-page designs, planning docs, GitHub repo.
 
-## Phase 1: Foundation ⏭ Next
+## Phase 1: Foundation ✅ Done
 1. **Scaffold:** Vite + React + TS (pnpm), Tailwind v4, shadcn/ui, TanStack Router, in the agreed folder structure.
 2. **Rules and tooling:** ESLint (incl. `eslint-plugin-boundaries` import rules, lint ban on raw colours), Prettier, Vitest, `CLAUDE.md` with coding rules, shadcn MCP (`npx shadcn@latest mcp init --client claude`). Automatic checks: Prettier + ESLint on staged files at commit; typecheck + Vitest at push; all of these plus the build in GitHub Actions on every PR.
 3. **Design tokens:** approved dark/light colours, fonts, spacing in `src/styles/theme.css`; theme toggle. Charts read the same CSS variables.
@@ -17,7 +17,7 @@ Stack, competitor research, feature list, folder structure, dark + light stock-p
 
 Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 
-## Phase 2: Stock page
+## Phase 2: Stock page ⏭ Next
 1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend…).
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts.
 3. Quote header: price, change, day and 52-week ranges, actions.
