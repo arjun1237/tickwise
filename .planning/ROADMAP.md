@@ -10,10 +10,10 @@ Stack, competitor research, feature list, folder structure, dark + light stock-p
 1. **Scaffold:** Vite + React + TS (pnpm), Tailwind v4, shadcn/ui, TanStack Router, in the agreed folder structure.
 2. **Rules and tooling:** ESLint (incl. `eslint-plugin-boundaries` import rules, lint ban on raw colours), Prettier, Vitest, `CLAUDE.md` with coding rules, shadcn MCP (`npx shadcn@latest mcp init --client claude`). Automatic checks: Prettier + ESLint on staged files at commit; typecheck + Vitest at push; all of these plus the build in GitHub Actions on every PR.
 3. **Design tokens:** approved dark/light colours, fonts, spacing in `src/styles/theme.css`; theme toggle; Green/Red ⇄ Blue/Orange palette switch. Charts read the same CSS variables.
-4. **Fake backend:** MSW, seeded price simulator, simulated live tick stream (same interface as the future WebSocket), fixtures for ~30 IN + ~30 US stocks.
+4. **Fake backend:** MSW, seeded price simulator, simulated live tick stream (same interface as the future WebSocket), adjustable response delay and failures to exercise loading and error states, fixtures for ~30 IN + ~30 US stocks.
 5. **Market layer:** IN/US config (currency, lakh/crore vs M/B, trading hours, holidays, indices); symbols with exchange prefix (`NSE:RELIANCE`, `NASDAQ:AAPL`).
 6. **App shell:** top bar (logo, market switch, search, nav, market clock, Beginner ⇄ Pro), layout, empty route pages.
-7. **First screens:** market overview (indices, gainers/losers, sector heatmap, market mood) and watchlist (Dexie).
+7. **First screens:** market overview (indices, gainers/losers, sector heatmap, market mood) and watchlist (Dexie). Each section with its own skeleton and an error state with retry; heatmap lazy-loaded.
 
 Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 

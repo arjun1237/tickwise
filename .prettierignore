@@ -1,0 +1,8 @@
+dist
+coverage
+pnpm-lock.yaml
+src/routeTree.gen.ts
+# Hand-formatted tables
+.planning
+CLAUDE.md
+.playwright-mcp
