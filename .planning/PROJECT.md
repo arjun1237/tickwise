@@ -1,0 +1,80 @@
+# Tickwise: Project
+
+## Vision
+A market analysis web app for India and US stocks that combines technical and fundamental analysis in one place, gives evidence-backed buy signals for day, month and year horizons, and works for both beginners and experienced traders.
+
+## Scope
+- **Markets:** India (NSE/BSE) and US, switchable in the UI.
+- **Platform:** web only for now.
+- **Phase 1:** UI only, on simulated data. No backend or data layer, and no feature may depend on one.
+- **Data budget:** ₹0 now. Estimated ~₹50k–70k/month at launch (delayed data for free users, real-time for paid), to be confirmed with vendor quotes.
+
+## Features
+**Core:** stock page (live chart, indicators, timeframes, fundamentals), market overview, screener, watchlists, alerts UI, search, multi-stock comparison.
+
+**Signature:**
+1. Horizon Lens (Day / Month / Year)
+2. Buy Zones + Signal Receipts
+3. Cross-Border Twins (India ⇄ US, currency-adjusted)
+4. Time Machine (practice mode)
+5. Thesis Tracker
+
+**Supporting:** plain-language indicators, Beginner ⇄ Pro toggle, market mood meter, comparison battle mode, "why is it moving" chart markers, what-if valuation, risk reality check, FOMO check, dual market clock.
+
+## Stack (Phase 1)
+| Area | Choice |
+|---|---|
+| Build / framework | Vite + React + TypeScript, pnpm, single app (no monorepo) |
+| Routing | TanStack Router (file-based, `src/routes`) |
+| Styling | Tailwind CSS v4 + shadcn/ui (Radix) |
+| Charts | Lightweight Charts v5 (price), ECharts (heatmaps, radar, fundamentals) |
+| Data | TanStack Query, MSW (fake API), seeded price simulator, JSON fixtures |
+| Schemas | Zod (`lib/schemas`, doubles as the future API contract) |
+| State / storage | Zustand, Dexie (IndexedDB) |
+| Tables | TanStack Table + TanStack Virtual |
+| Heavy compute | Web Workers + Comlink |
+| Lint / format | ESLint (with `eslint-plugin-boundaries`) + Prettier |
+| Tests | Vitest; Playwright added after Phase 2 |
+| Hosting | Vercel or Netlify (static) |
+
+**Not used (decided):** Next.js, Material UI, Testing Library, Storybook, the Motion library, Nx/Turborepo.
+
+## Folder structure
+```
+src/
+  app/        providers, router, layout
+  routes/     thin route files
+  features/   one folder per product feature, public API via index.ts
+  ui-lib/     primitives (shadcn), charts, common – no stock knowledge
+  data/       api (client, endpoints), queries, realtime, storage
+  stores/     Zustand
+  lib/        indicators, signals, valuation, market, format, schemas – pure TS, no React
+  workers/    backtest, scan
+  mocks/      MSW handlers, simulator, fixtures/{in,us}
+  styles/     theme.css – design tokens, single source for UI and charts
+```
+Import direction: `routes → features → ui-lib / data / stores → lib`.
+
+## Design
+- **Look:** "Calm Pro", with dark as the default theme and light via a toggle. Balanced density; Pro mode is more compact.
+- **Type:** Inter (UI), JetBrains Mono (prices).
+- **Up/down colours:** green/red by default, with a colour-blind-safe blue/orange option.
+- **Mockups:** dark and light stock page on the Tickwise design canvas (both approved).
+
+## Constraints
+- Signals are shown as backtested historical probabilities with disclaimers, never as personal advice, until a SEBI/SEC registration path is decided.
+- Never put secrets in `VITE_` environment variables; they are bundled into the browser.
+- Free market-data APIs are for development only; public display needs licensed data.
+
+## Decisions log
+| Decision | Why |
+|---|---|
+| Vite over Next.js | Phase 1 is fully client-side; SSR adds friction with charts and MSW |
+| Tailwind + shadcn over MUI | Distinct look, no CSS-in-JS runtime cost on live ticks, components we own |
+| Single app over monorepo | One app, and the Python backend can't import TS packages anyway |
+| Kept `routes/` (not `pages/`) | Files define layouts, params and search validation, not just pages; router convention |
+| `components/` → `ui-lib/`, `contracts/` → `schemas/` | Clearer names |
+| No Testing Library or Storybook | Risk sits in pure logic (Vitest); building in the running app is faster for us |
+| No Motion library or `motion/`/`a11y/` folders | Price flashes are cheaper in CSS; announcements are handled by Sonner and Radix |
+| Design tokens in `theme.css` | Chart libraries need JS colour values that must match the Tailwind UI exactly |
+| Fictional companies in mockups | Real names with sample numbers could mislead |
