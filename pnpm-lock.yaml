@@ -237,6 +237,9 @@ importers:
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
+      eslint-config-prettier:
+        specifier: 10.2.0
+        version: 10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
       eslint-import-resolver-typescript:
         specifier: ^4.4.6
         version: 4.4.6(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)
@@ -2043,6 +2046,12 @@ packages:
   escape-string-regexp@4.0.0:
     resolution: {integrity: sha512-TtpcNJ3XAzx3Gq8sWRzJaVajRs0uVxA2YAkdb1jm2YkPz4G6egUFAyA3n5vtEIZefPk5Wa4UXbKuS5fKkJWdgA==}
     engines: {node: '>=10'}
+
+  eslint-config-prettier@10.2.0:
+    resolution: {integrity: sha512-cHIX3FC55lfB6ZTW6Gim/z4/y5kXu+GMGvlU8TJ6QzZFMs3M4SPiUvTx1jp8F7lE/hPv0pXAB3J7AcBo/DINvA==}
+    hasBin: true
+    peerDependencies:
+      eslint: '>=7.0.0'
 
   eslint-import-context@0.2.2:
     resolution: {integrity: sha512-YHdR+e47b1f3Ys+MZlgZ4oF+C9R9wJ39gAM0XfIaUyA7/08TfgbxT2vdr7i3CBfsXZDL5EUuvykIKs25sgAAng==}
@@ -5147,6 +5156,10 @@ snapshots:
   escalade@3.2.0: {}
 
   escape-string-regexp@4.0.0: {}
+
+  eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0)):
+    dependencies:
+      eslint: 10.17.0(jiti@2.7.0)(supports-color@7.2.0)
 
   eslint-import-context@0.2.2(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(unrs-resolver@1.13.0):
     dependencies:

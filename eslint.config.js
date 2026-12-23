@@ -1,4 +1,5 @@
 import js from '@eslint/js'
+import prettier from 'eslint-config-prettier/flat'
 import boundaries from 'eslint-plugin-boundaries'
 import reactHooks from 'eslint-plugin-react-hooks'
 import { reactRefresh } from 'eslint-plugin-react-refresh'
@@ -112,4 +113,6 @@ export default defineConfig([
     },
   },
   { files: ['*.config.{js,ts}', 'tests/**'], languageOptions: { globals: globals.node } },
+  // Last, so it can switch off rules that conflict with Prettier
+  prettier,
 ])

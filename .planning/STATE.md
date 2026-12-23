@@ -36,7 +36,7 @@
 - ESLint 10 (import boundaries, raw-colour ban, React and type-aware rules), Prettier, Vitest. `tests/lint-rules.test.ts` proves the custom rules still report problems.
 - Hooks with husky + lint-staged: format and lint staged files at commit, typecheck and tests at push. GitHub Actions runs everything plus the build on PRs.
 - **Not lefthook:** Windows Smart App Control blocks its unsigned binary, and pnpm blocks its install script.
-- **No `eslint-config-prettier`:** not needed, as our rule sets contain no formatting rules. nvm's firewall also blocks it by bare name (npm compromise, July 2025).
+- **`eslint-config-prettier` is pinned to 10.2.0.** nvm's firewall blocks it by bare name (npm compromise, July 2025: GHSA-f29h-pxvx-f335). Check the advisory before upgrading, then install an exact version.
 - `CLAUDE.md` holds the coding rules, including the loading and code-splitting approach.
 - `Skeleton` and `Spinner` primitives, and a `loading` prop on `Button`.
 - shadcn MCP in `.mcp.json`, run through pnpm.
