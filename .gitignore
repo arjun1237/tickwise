@@ -5,6 +5,12 @@ node_modules/
 dist/
 *.tsbuildinfo
 
+# TanStack Router temp files
+.tanstack/
+
+# Playwright MCP logs
+.playwright-mcp/
+
 # Environment – .env.development is committed (no secrets, VITE_ vars ship to the browser)
 .env
 .env.local
