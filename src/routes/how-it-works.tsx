@@ -66,7 +66,8 @@ function HowItWorks() {
           </li>
           <li>
             <strong>Similar companies</strong>: up to two in the same sector or of a similar size
-            with stronger figures, and where they are weaker. Day leaves this out too.
+            with stronger figures, where they are weaker, and how this stock ranks in its own
+            sector. Day leaves this out too.
           </li>
           <li>
             <strong>The signal receipt</strong>: what those buy zones did on past prices, with every

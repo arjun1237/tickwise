@@ -98,6 +98,21 @@ function DataAndMethods() {
               meaning:
                 'Compares P/E (lower is better), ROE (higher), Debt / Equity (lower) and EPS growth (higher). Differences within 10% count as equal, and so do those within 1 point of ROE or growth or 0.05 of debt. A company is listed if it is better on at least two more ratios than it is worse on, and made a profit. The same sector comes first, then companies in other sectors between half and twice the market cap. Dividend yield is left out, as a high one can come from a falling price.',
             },
+            {
+              name: 'Price over a year',
+              meaning:
+                'The latest price compared with the close a year ago. It has no effect on which companies are listed.',
+            },
+            {
+              name: 'Years profit rose',
+              meaning:
+                'How often net profit was higher than the year before, over the last ten years. It has no effect on which companies are listed either.',
+            },
+            {
+              name: 'Place in the sector',
+              meaning:
+                'Among the companies in the same sector and market that Tickwise covers, for each of the four ratios. Equal values share a place. Needs at least three companies.',
+            },
           ]}
         />
       </InfoSection>
