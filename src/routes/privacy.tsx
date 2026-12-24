@@ -25,6 +25,11 @@ function Privacy() {
               meaning:
                 'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, and the layouts you saved.',
             },
+            {
+              name: 'Risk check',
+              meaning:
+                'The amount to invest and the most you can accept to lose, one pair for each market.',
+            },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {
               name: 'Scroll position',
@@ -63,7 +68,7 @@ function Privacy() {
           Accounts or real market data would change what is stored and sent. We will update this
           page before that happens.
         </p>
-        <p className="text-sm text-muted-foreground">Last updated 24 December 2026</p>
+        <p className="text-sm text-muted-foreground">Last updated 25 December 2026</p>
       </InfoSection>
     </InfoPage>
   )
