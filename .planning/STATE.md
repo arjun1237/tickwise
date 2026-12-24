@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 to 4 are merged (PRs #17 to #20). The user added two steps on 2026-12-25: 5 (change beside the ranges, branch `feat/range-change`) and 6 (stronger similar companies, branch `feat/stronger-peers`). After them: Phase 4 (Compare), step 1.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 to 5 are merged (PRs #17 to #21). Step 6 (stronger similar companies) is PR #22, waiting for the user to merge it. After them: Phase 4 (Compare), step 1.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -198,10 +198,12 @@
 - `features/peers`, below the buy zone: up to two companies with clearly stronger ratios, and where they are weaker. It names nothing if none is clearly stronger. It is a comparison and not a suggestion to buy, because of the rule on advice. Hidden in Day, like the fundamentals.
 - The rules are in `lib/valuation/peers.ts`: same sector first, then half to twice the market cap. Ratios across sectors compare badly, so size only fills up what the sector leaves empty.
 - New endpoint `/api/ratios` with the ratios of a whole market in one request. The Phase 5 screener can use it too.
+- Added after looking at Screener.in, Trendlyne, Seeking Alpha and others: the market cap, the price over a year, the years when profit rose, the place of this stock in its sector, and a watchlist star. The first three don't decide which companies are listed. A single grade was left out on purpose, as it hides the reasons and reads like advice.
+- The full table with columns to choose belongs in Phase 4. Add a "Compare these" link here then.
 - The list has no fixed height, as it holds none, one or two companies. Its skeleton has room for two.
 
 ## Next steps
-1. Merge steps 5 and 6 when the user says so.
+1. Merge step 6 when the user says so.
 2. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
 
 ## Where data lives
