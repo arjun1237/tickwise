@@ -27,12 +27,13 @@ const rowHeight = 'h-14'
 const SKELETON_ROWS = 10
 
 /** How each sector did over a day, a week, a month and a year. */
-export function SectorPeriods({ market }: { market: Market }) {
+export function SectorPeriods({ market, className }: { market: Market; className?: string }) {
   return (
     <Panel
       title="How sectors have done"
       note="Price changes. Bigger companies count for more."
       help={<HelpTip terms={explain('sectorPeriods', 'sector')} />}
+      className={className}
     >
       <SectionBoundary
         errorTitle="Couldn't load the past year"
