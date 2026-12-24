@@ -13,6 +13,8 @@ export interface Signal {
   /** Finished trades, oldest first. */
   trades: Trade[]
   receipt: Receipt | null
+  /** Start of the first candle that could be tested, or null with too little history. */
+  testedFrom: number | null
 }
 
 /**
@@ -22,10 +24,12 @@ export interface Signal {
 export function findSignal(candles: Candle[], market: Market, horizon: Horizon): Signal {
   const { zones, exits, rules } = applyRule(candles, market, horizon)
   const { trades, openTrade } = simulateTrades(candles, zones, rules)
+  const firstTested = exits.findIndex((exit) => exit !== null)
   return {
     zone: zones.at(-1) ?? null,
     openTrade,
     trades,
     receipt: makeReceipt(trades, buyAnyTime(candles, exits, rules)),
+    testedFrom: candles[firstTested]?.time ?? null,
   }
 }
