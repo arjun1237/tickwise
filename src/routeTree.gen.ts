@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DataAndMethodsRouteImport } from './routes/data-and-methods'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
+import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
@@ -38,6 +39,11 @@ const DataAndMethodsRoute = DataAndMethodsRouteImport.update({
 const DisclaimerRoute = DisclaimerRouteImport.update({
   id: '/disclaimer',
   path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreenerRoute = ScreenerRouteImport.update({
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/data-and-methods': typeof DataAndMethodsRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/data-and-methods': typeof DataAndMethodsRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/data-and-methods': typeof DataAndMethodsRoute
   '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/data-and-methods'
     | '/disclaimer'
+    | '/glossary'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/data-and-methods'
     | '/disclaimer'
+    | '/glossary'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/data-and-methods'
     | '/disclaimer'
+    | '/glossary'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -152,6 +164,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   DataAndMethodsRoute: typeof DataAndMethodsRoute
   DisclaimerRoute: typeof DisclaimerRoute
+  GlossaryRoute: typeof GlossaryRoute
   ScreenerRoute: typeof ScreenerRoute
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
@@ -188,6 +201,13 @@ declare module '@tanstack/react-router' {
       path: '/disclaimer'
       fullPath: '/disclaimer'
       preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screener': {
@@ -240,6 +260,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   DataAndMethodsRoute: DataAndMethodsRoute,
   DisclaimerRoute: DisclaimerRoute,
+  GlossaryRoute: GlossaryRoute,
   ScreenerRoute: ScreenerRoute,
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,
