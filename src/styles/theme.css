@@ -155,6 +155,11 @@
   body {
     @apply bg-background text-foreground tabular-nums antialiased;
   }
+  /* Radix hides the page's scrollbar while a dropdown is open. A small list shouldn't do that. */
+  body[data-scroll-locked]:has([data-slot='select-content']) {
+    overflow: visible !important;
+    margin-right: 0 !important;
+  }
   /* Tailwind leaves buttons with the default arrow cursor */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
