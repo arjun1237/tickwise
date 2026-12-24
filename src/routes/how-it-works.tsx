@@ -91,8 +91,9 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="4. Keep the ones you follow">
         <p>
-          Use the star to add a stock to your <Link to="/watchlist">Watchlist</Link>. It is saved in
-          this browser only, so you won&apos;t see it on another device.
+          Use the star to add a stock to your <Link to="/watchlist">Watchlist</Link>. It remembers
+          the price then and your reason, and tells you what changed since your last visit. It is
+          saved in this browser only, so you won&apos;t see it on another device.
         </p>
       </InfoSection>
       <InfoSection title="5. Compare before you choose">

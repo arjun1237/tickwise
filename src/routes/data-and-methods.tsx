@@ -167,6 +167,27 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
+      <InfoSection title="Watchlist">
+        <Definitions
+          items={[
+            {
+              name: 'Since added',
+              meaning:
+                'The latest price compared with the price when you pressed the star. If that price is missing, the close of that day is used. Dividends are not included.',
+            },
+            {
+              name: 'Since you last looked',
+              meaning:
+                'Measured from your last visit, which ends after four hours away. A move is unusual from twice the standard deviation of the 60 daily moves before that visit, times the square root of the trading days since. New 52-week highs and lows and reaching the buy zone for Month are mentioned too.',
+            },
+            {
+              name: 'How varied is this list?',
+              meaning:
+                'Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
+            },
+          ]}
+        />
+      </InfoSection>
       <InfoSection title="Horizon Lens">
         <p>
           Each horizon starts with a chart that is common for that way of trading. It doesn&apos;t

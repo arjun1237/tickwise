@@ -19,7 +19,16 @@ function Privacy() {
         <Definitions
           items={[
             { name: 'Preferences', meaning: 'Your theme, market, and Beginner or Pro.' },
-            { name: 'Watchlist', meaning: 'The stocks you starred, and when you added them.' },
+            {
+              name: 'Watchlist',
+              meaning:
+                'The stocks you starred, when and at what price you added them, and the reasons you wrote.',
+            },
+            {
+              name: 'Last visit',
+              meaning:
+                'When you last opened the watchlist and the prices then, to show what changed since.',
+            },
             {
               name: 'Chart',
               meaning:
