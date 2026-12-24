@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 5 are merged (PRs #9 to #13). Step 6 (explanations and Learn page) is done on branch `feat/learn`, with its PR waiting to be merged. Next: Phase 2, step 7 (Horizon Lens).**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 6 are merged (PRs #9 to #14). Next: Phase 2, step 7 (Horizon Lens), on branch `feat/horizon-lens`, which so far only has this progress update.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -137,7 +137,7 @@
 - Add explanations for new terms with each new feature, such as buy zones and win rate in Phase 3.
 
 ## Next steps
-1. **Phase 2, step 7: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
+1. **Phase 2, step 7: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Proposed to the user: each horizon starts with its own defaults and remembers the user's changes, and loading a saved layout changes only the current horizon. They raised no objection but haven't confirmed it, so check before building.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
@@ -169,5 +169,6 @@
 - Merge a PR only when the user says so.
 - After each completed step, show a progress table for the phase.
 - One branch + PR per step; never commit straight to `main`.
+- Small, meaningful commits. Never a whole step in one.
 - Explain trade-offs and only adopt outside ideas that fit Tickwise. Don't copy patterns just because another project uses them.
 - Signals are always framed as historical statistics with disclaimers, never advice.
