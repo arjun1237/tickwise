@@ -185,7 +185,7 @@
 - `ReadingsPanel` in `features/chart`, below the chart: what each indicator on the chart says, at the chart's timeframe. `lib/indicators/readings.ts` reads the values, `reading-words.ts` words them. A new indicator needs both. It counts which way they point but gives no "strong buy" verdict on purpose, as the indicators share the same prices.
 - `features/reality-check` has the other two, below the receipt. The calculations are in `lib/signals/risk.ts` and `run-up.ts`, the hooks in `data/queries/reality.ts`.
 - **Risk reality check:** the user enters an amount and the most they can accept to lose. It shows what past falls within the holding time would have done to it, and which amount fits. It uses the lowest point on the way, not the end. Day uses daily candles, as three weeks of 5-minute ones hold too few days.
-- **FOMO check:** whether the latest move is among the stock's biggest 10% up or down, and how often the price was higher after such moves, beside any other moment. Under 10 past cases it gives no share, which is always so for Year.
+- **FOMO check:** whether the latest move is among the stock's biggest 10% up or down, and how often the price was higher after such moves, beside any other moment. Under 10 past cases it gives no share, which is nearly always so for Year.
 - The amounts are examples until the user changes them (₹50,000 and ₹2,500, or $1,000 and $50). They are kept per market in `stores/risk.ts`.
 - Beginner explains, Pro shows the figures behind it instead, in all three.
 - Learn has two new topics in the risk lesson, and the glossary "Bad stretch" and "FOMO".
