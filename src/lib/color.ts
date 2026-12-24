@@ -13,7 +13,7 @@ export function mixHex(from: string, to: string, share: number) {
 }
 
 /** A move this large, or larger, gets the strongest colour. */
-export const HEAT_LIMIT = 0.03
+export const HEAT_LIMIT = 0.02
 /** Keeps the tile dark or light enough for its label. */
 const STRONGEST = 0.4
 
