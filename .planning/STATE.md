@@ -226,7 +226,8 @@
 
 ## Next steps
 1. **Phase 4, step 2:** battle mode, a head-to-head scorecard and factor radar. Build it on `features/compare`.
-2. After it, Phase 5. Cross-Border Twins was dropped.
+2. **Phase 4, step 3:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+3. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
