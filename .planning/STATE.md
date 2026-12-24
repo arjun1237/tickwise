@@ -120,9 +120,13 @@
 - `formatAmount` drops decimals from 1,000 units up: ₹19,34,452 Cr.
 - Table only, without charts, as in the mockup.
 
-## Phase 2, step 5: footer (2026-12-24)
-- `Footer` in `src/app/app-shell.tsx`: name, the same page list as the top bar, the disclaimer and, with simulated data only, a note about it. On short pages it sits at the bottom of the window.
-- Legal and company links come at launch (see "Later" in `ROADMAP.md`). Don't link to pages that don't exist.
+## Phase 2, step 5: footer and information pages (2026-12-24)
+- The first footer only repeated the top bar, and the user doubted it. We compared 12 finance sites (TradingView, Screener.in, Zerodha and others): almost all link to About, help, privacy and terms, and many name their data source and the risks.
+- `src/app/footer.tsx`: links under Product, Learn and Tickwise, the risk text, the simulated data note and the copyright line. Product lists only pages that work, so add Screener, Compare and the others there when they are built.
+- New pages: How it works, Glossary, Data and methods, About, Disclaimer and Privacy. `src/app/info-page.tsx` has their shared layout, and the text is in the route files.
+- **Keep the text true.** Update Data and methods when a calculation or indicator changes, Privacy when something new is stored or sent, and About when a planned feature is built. Real data changes nearly all of them.
+- Checked for Privacy: the app sets no cookies and sends no requests to other servers.
+- The disclaimer says Tickwise isn't registered with SEBI or the SEC. Change it if that changes.
 
 ## Next steps
 1. **Phase 2, step 6: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.

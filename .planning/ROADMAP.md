@@ -22,7 +22,7 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts. ✅
 3. Quote header: price, change, day and 52-week ranges, actions. ✅
 4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding. ✅
-5. Footer on every page: Tickwise name, links to the main pages, disclaimer, simulated data note. ✅
+5. Footer on every page, with six information pages: How it works, Glossary, Data and methods, About, Disclaimer, Privacy. ✅
 6. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
 7. Add Playwright smoke tests for the main journeys.
 
@@ -55,4 +55,6 @@ Done when: every planned feature works on simulated data, so the UI is complete.
 ## Later: backend and launch
 Python/FastAPI backend following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
 
-Footer at launch: About, Contact, Terms, Privacy, the source of the market data and any regulatory details (SEBI/SEC). They wait for the data provider and registration decisions.
+Footer at launch: Contact (needs a public address), Terms (needs a legal entity and a lawyer's review), the source and delay of the market data, and any regulatory details (SEBI/SEC). Also have Privacy and Disclaimer reviewed. They wait for the data provider and registration decisions.
+
+Check before using real Indian prices: SEBI limits how recent the prices used for education may be, which could affect Time Machine. The delay was three months and is reported to be 30 days now. This comes from news summaries, so read SEBI's circulars.
