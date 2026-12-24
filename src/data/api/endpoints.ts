@@ -3,6 +3,7 @@ export const endpoints = {
   stocks: '/api/stocks',
   quotes: '/api/quotes',
   candles: '/api/candles',
+  fundamentals: '/api/fundamentals',
 } as const
 
 export function streamUrl() {

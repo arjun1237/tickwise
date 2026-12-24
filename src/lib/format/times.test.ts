@@ -2,7 +2,13 @@ import { expect, it } from 'vitest'
 
 import { sessionOn } from '@/lib/market/sessions'
 
-import { formatAxisTime, formatCandleTime, formatQuoteTime } from './times'
+import {
+  formatAxisTime,
+  formatCandleTime,
+  formatFinancialYear,
+  formatMonth,
+  formatQuoteTime,
+} from './times'
 
 const india = sessionOn('2026-12-23', 'IN').open
 const us = sessionOn('2026-07-01', 'US').open
@@ -24,4 +30,9 @@ it('keeps axis labels short', () => {
 
 it('dates a quote to the second', () => {
   expect(formatQuoteTime(india + 65_000, 'IN')).toBe('23 Dec 2026, 09:16:05 IST')
+})
+
+it('names the periods of company accounts', () => {
+  expect(formatFinancialYear('2026-03-31')).toBe('FY26')
+  expect(formatMonth('2026-06-30')).toBe('Jun 2026')
 })
