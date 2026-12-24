@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. Phase 3 (Signals) is built: steps 1 to 3 are merged (PRs #17 to #19), and step 4 is on branch `feat/plain-language`, waiting for the user to merge its PR. Next: Phase 4 (Compare), step 1.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 to 4 are merged (PRs #17 to #20). The user added two steps on 2026-12-25: 5 (change beside the ranges, branch `feat/range-change`) and 6 (stronger similar companies, branch `feat/stronger-peers`). After them: Phase 4 (Compare), step 1.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -190,8 +190,12 @@
 - Beginner explains, Pro shows the figures behind it instead, in all three.
 - Learn has two new topics in the risk lesson, and the glossary "Bad stretch" and "FOMO".
 
+## Phase 3, step 5: change beside the ranges (2026-12-25)
+- The day range shows the change since the open, as the change since the previous close is already beside the price. The two can point in different ways after a jump at the open.
+- The 52-week range shows the change from the close a year ago, and nothing for a stock with a shorter history.
+
 ## Next steps
-1. Merge step 4 when the user says so.
+1. Merge steps 5 and 6 when the user says so.
 2. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
 
 ## Where data lives
