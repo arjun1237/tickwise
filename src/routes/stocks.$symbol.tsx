@@ -26,6 +26,7 @@ export const Route = createFileRoute('/stocks/$symbol')({
 })
 
 const watchButton = (stock: Stock) => <WatchButton stock={stock} showText />
+const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function StockPage() {
   const { symbol } = Route.useParams()
@@ -51,7 +52,7 @@ function StockIntro({ symbol }: { symbol: string }) {
         <div className="grid grid-cols-1 gap-4 xl:row-span-2">
           <BuyZonePanel symbol={symbol} />
           {/* About fundamentals, which Day leaves out */}
-          {horizon !== 'day' && <StrongerCompanies stock={stock} />}
+          {horizon !== 'day' && <StrongerCompanies stock={stock} action={smallWatchButton} />}
         </div>
         <ReadingsPanel symbol={symbol} />
       </div>
