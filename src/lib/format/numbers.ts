@@ -16,6 +16,7 @@ const money = (extra: Intl.NumberFormatOptions) =>
   })
 
 const prices = money({})
+const roundMoney = money({ maximumFractionDigits: 0 })
 const priceMoves = money({ signDisplay: 'exceptZero' })
 const levels = perMarket(
   (market) =>
@@ -40,6 +41,10 @@ const ratios = { 1: decimals(1), 2: decimals(2) }
 /** `₹1,23,456.70` or `$123,456.70`. */
 export const formatPrice = (price: number, market: Market) =>
   withMinus(prices[market].format(price))
+
+/** Money without decimals, for amounts that are only a rough guide: `₹47,500`. */
+export const formatRoundMoney = (amount: number, market: Market) =>
+  withMinus(roundMoney[market].format(amount))
 
 /** A move in money, with its sign: `+₹36.20`. */
 export const formatPriceMove = (move: number, market: Market) =>
