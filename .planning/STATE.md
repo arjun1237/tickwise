@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17), 2 (buy zone panel, PR #18) and 3 (signal receipts, PR #19) are merged. Next: step 4 (plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check), on branch `feat/plain-language`, which so far only has this progress update. Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. Phase 3 (Signals) is built: steps 1 to 3 are merged (PRs #17 to #19), and step 4 is on branch `feat/plain-language`, waiting for the user to merge its PR. Next: Phase 4 (Compare), step 1.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -181,13 +181,23 @@
 - The verdict is per stock, so by luck a few stocks look better or worse. Reliance is "worse" in Month at the moment. The texts say so.
 - Learn has a topic on reading a receipt, and Data and methods the exact rules.
 
+## Phase 3, step 4: plain words, risk and FOMO checks (2026-12-25)
+- `ReadingsPanel` in `features/chart`, below the chart: what each indicator on the chart says, at the chart's timeframe. `lib/indicators/readings.ts` reads the values, `reading-words.ts` words them. A new indicator needs both. It counts which way they point but gives no "strong buy" verdict on purpose, as the indicators share the same prices.
+- `features/reality-check` has the other two, below the receipt. The calculations are in `lib/signals/risk.ts` and `run-up.ts`, the hooks in `data/queries/reality.ts`.
+- **Risk reality check:** the user enters an amount and the most they can accept to lose. It shows what past falls within the holding time would have done to it, and which amount fits. It uses the lowest point on the way, not the end. Day uses daily candles, as three weeks of 5-minute ones hold too few days.
+- **FOMO check:** whether the latest move is among the stock's biggest 10% up or down, and how often the price was higher after such moves, beside any other moment. Under 10 past cases it gives no share, which is always so for Year.
+- The amounts are examples until the user changes them (₹50,000 and ₹2,500, or $1,000 and $50). They are kept per market in `stores/risk.ts`.
+- Beginner explains, Pro shows the figures behind it instead, in all three.
+- Learn has two new topics in the risk lesson, and the glossary "Bad stretch" and "FOMO".
+
 ## Next steps
-1. **Phase 3, step 4:** plain-language indicators, Beginner ⇄ Pro content, risk reality check and FOMO check.
+1. Merge step 4 when the user says so.
+2. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
-- **Zustand (localStorage):** `tickwise-preferences` and `tickwise-chart`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart` and `tickwise-risk`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
