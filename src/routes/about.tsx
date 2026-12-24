@@ -28,8 +28,8 @@ function About() {
             explains how the figures are calculated.
           </li>
           <li>
-            <strong>Evidence, not tips.</strong> Signals will come with their past record, including
-            the losses. They are never advice.
+            <strong>Evidence, not tips.</strong> Signals come with their past record, including the
+            losses. They are never advice.
           </li>
           <li>
             <strong>Say what we don&apos;t know.</strong> When a ratio would mislead, we leave it
@@ -40,10 +40,10 @@ function About() {
       <InfoSection title="Where it stands">
         <p>
           Tickwise is an early version that runs on <strong>simulated data</strong>. The market
-          overview, stock pages with buy zones, and watchlist work today. Still to come:
+          overview, stock pages with buy zones and their past record, and watchlist work today.
+          Still to come:
         </p>
         <ul>
-          <li>The record of our buy zones on past prices.</li>
           <li>Comparing stocks, also between India and the US.</li>
           <li>A stock screener.</li>
           <li>Time Machine, to practise on past charts.</li>
