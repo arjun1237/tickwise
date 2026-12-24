@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest'
 import type { KeyRatios } from '@/lib/schemas/fundamentals'
 import type { Sector } from '@/lib/schemas/market-data'
 
-import { compareRatios, countBetter, findStronger, rankInSector, type Company } from './peers'
+import {
+  compareRatios,
+  countBetter,
+  findStronger,
+  findStrongest,
+  rankInSector,
+  valueAgainstSector,
+  type Company,
+} from './peers'
 
 const usual: KeyRatios = {
   priceToEarnings: 20,
@@ -124,5 +132,50 @@ describe('rankInSector', () => {
       ['debtToEquity', 3],
       ['earningsGrowth', 4],
     ])
+  })
+})
+
+describe('findStrongest', () => {
+  it('knows which way is better', () => {
+    expect(findStrongest('priceToEarnings', [30, 15, null])).toEqual([false, true, false])
+    expect(findStrongest('returnOnEquity', [0.3, 0.15])).toEqual([true, false])
+  })
+
+  it('shares the place when it is too close to call', () => {
+    expect(findStrongest('priceToEarnings', [15, 15.9, 30])).toEqual([true, true, false])
+  })
+
+  it('names none when all are alike or there is nothing to compare', () => {
+    expect(findStrongest('debtToEquity', [0.5, 0.52])).toEqual([false, false])
+    expect(findStrongest('debtToEquity', [0.5, null])).toEqual([false, false])
+    expect(findStrongest('debtToEquity', [null, null])).toEqual([false, false])
+  })
+})
+
+describe('valueAgainstSector', () => {
+  const cheap = company('CHEAP', { priceToEarnings: 15, returnOnEquity: 0.1 })
+
+  it('compares the price and the returns with the middle of the sector', () => {
+    const others = [cheap, mine, company('A'), company('B', {}, { sector: 'Technology' })]
+    expect(valueAgainstSector(cheap, others)).toEqual({
+      priceToEarnings: 15,
+      sectorPriceToEarnings: 20,
+      premium: -0.25,
+      price: 'below',
+      returns: 'below',
+    })
+    expect(valueAgainstSector(mine, others)).toMatchObject({ premium: 0, price: 'near' })
+  })
+
+  it('keeps the markets apart', () => {
+    const american = company('US')
+    american.stock.market = 'US'
+    expect(valueAgainstSector(mine, [mine, cheap, american])).toBe('few-peers')
+  })
+
+  it('says why there is no answer', () => {
+    const loss = company('LOSS', { priceToEarnings: null })
+    expect(valueAgainstSector(loss, [loss, mine, cheap])).toBe('loss')
+    expect(valueAgainstSector(mine, [mine])).toBe('few-peers')
   })
 })
