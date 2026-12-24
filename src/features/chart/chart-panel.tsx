@@ -1,0 +1,113 @@
+import { lazy, useDeferredValue } from 'react'
+
+import type { ChartSetup, ChartType } from '@/lib/schemas/chart'
+import type { Timeframe } from '@/lib/schemas/market-data'
+import { useChartSetup } from '@/stores/chart'
+import { usePreferences } from '@/stores/preferences'
+import { Panel } from '@/ui-lib/common/panel'
+import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { Segmented } from '@/ui-lib/common/segmented'
+import { cn } from '@/ui-lib/utils'
+
+import { ChartSkeleton } from './chart-skeleton'
+import { IndicatorMenu } from './indicator-menu'
+import { LayoutMenu } from './layout-menu'
+
+// Brings in Lightweight Charts, so it loads after the page
+const PriceChart = lazy(() => import('./price-chart'))
+
+const timeframes: { value: Timeframe; label: string }[] = [
+  { value: '1m', label: '1m' },
+  { value: '5m', label: '5m' },
+  { value: '15m', label: '15m' },
+  { value: '1h', label: '1H' },
+  { value: '1D', label: '1D' },
+  { value: '1W', label: '1W' },
+  { value: '1M', label: '1M' },
+]
+
+const chartTypes: { value: ChartType; label: string }[] = [
+  { value: 'candles', label: 'Candles' },
+  { value: 'line', label: 'Line' },
+  { value: 'heikin-ashi', label: 'Heikin-Ashi' },
+]
+
+/** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
+export function ChartPanel({ symbol }: { symbol: string }) {
+  const setup = useChartSetup((state) => state.setup)
+  const changeSetup = useChartSetup((state) => state.changeSetup)
+  const level = usePreferences((state) => state.level)
+
+  // Deferred, so the old chart stays visible until the new candles have loaded
+  const shownSymbol = useDeferredValue(symbol)
+  const shownTimeframe = useDeferredValue(setup.timeframe)
+  const isChanging = shownSymbol !== symbol || shownTimeframe !== setup.timeframe
+
+  return (
+    <Panel title="Price chart">
+      <div className="grid grid-cols-1 gap-3 p-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Timeframe"
+            tone="neutral"
+            options={timeframes}
+            value={setup.timeframe}
+            onChange={(timeframe) => changeSetup({ timeframe })}
+          />
+          <Segmented
+            label="Chart type"
+            tone="neutral"
+            options={chartTypes}
+            value={setup.type}
+            onChange={(type) => changeSetup({ type })}
+          />
+          <div className="flex gap-2 sm:ml-auto">
+            <IndicatorMenu
+              chosen={setup.indicators}
+              timeframe={setup.timeframe}
+              onChange={(indicators) => changeSetup({ indicators })}
+            />
+            <LayoutMenu setup={setup} onApply={changeSetup} />
+          </div>
+        </div>
+        <SectionBoundary
+          errorTitle="Couldn't load the chart"
+          skeleton={<ChartSkeleton setup={setup} />}
+          resetKey={`${shownSymbol} ${shownTimeframe}`}
+        >
+          <div
+            aria-busy={isChanging}
+            className={cn('grid grid-cols-1 gap-2 transition-opacity', isChanging && 'opacity-50')}
+          >
+            <PriceChart symbol={shownSymbol} timeframe={shownTimeframe} setup={setup} />
+          </div>
+        </SectionBoundary>
+        {level === 'beginner' && <ReadingHelp setup={setup} />}
+      </div>
+    </Panel>
+  )
+}
+
+const candleLength: Record<Timeframe, string> = {
+  '1m': 'one minute',
+  '5m': '5 minutes',
+  '15m': '15 minutes',
+  '1h': 'one hour',
+  '1D': 'one day',
+  '1W': 'one week',
+  '1M': 'one month',
+}
+
+function ReadingHelp({ setup: { type, timeframe } }: { setup: ChartSetup }) {
+  const length = candleLength[timeframe]
+  const help = {
+    candles: `each candle covers ${length}. The thick part runs from the first to the last price, and the thin lines reach the highest and lowest. Green candles closed higher than they opened, red ones lower.`,
+    line: `the line joins the last price of every ${length.replace(/^one /, '')}.`,
+    'heikin-ashi': `each candle covers ${length} and is averaged with the one before, which makes trends easier to see. Its prices were never traded: read those from the line above the chart.`,
+  }
+  return (
+    <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
+      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]}
+    </p>
+  )
+}

@@ -1,3 +1,4 @@
+import { isIntraday, minutesPerCandle, periodOf } from '@/lib/market/candles'
 import {
   latestSession,
   marketDate,
@@ -208,17 +209,6 @@ export function quoteAt(stock: Instrument, now: number): Quote {
   }
 }
 
-const minutesPerCandle = { '1m': 1, '5m': 5, '15m': 15, '1h': 60 } as const
-
-/** Weekly candles start on Monday, monthly ones on the 1st. */
-function periodOf(date: string, timeframe: '1D' | '1W' | '1M') {
-  if (timeframe === '1D') return date
-  if (timeframe === '1M') return date.slice(0, 7)
-  const day = new Date(date)
-  day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7))
-  return day.toISOString().slice(0, 10)
-}
-
 /** The last `limit` candles up to `now`, oldest first. The last one can still be forming. */
 export function candlesUntil(
   stock: Instrument,
@@ -227,7 +217,6 @@ export function candlesUntil(
   now: number,
 ): Candle[] {
   const dates = datesUntil(marketDate(now, stock.market), stock.market)
-  const intraday = timeframe !== '1D' && timeframe !== '1W' && timeframe !== '1M'
 
   const candles: Candle[] = []
   let period = ''
@@ -237,7 +226,7 @@ export function candlesUntil(
     if (session.open > now) continue
     const path = minutePath(stock, session, dayOf(stock, session))
 
-    if (intraday) {
+    if (isIntraday(timeframe)) {
       const size = minutesPerCandle[timeframe]
       candles.push(...sessionCandles(stock, session, path, size, now).reverse())
       if (candles.length >= limit) break

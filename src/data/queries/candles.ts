@@ -1,11 +1,19 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { z } from 'zod'
 
 import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
+import { subscribeToQuotes } from '@/data/realtime/quote-stream'
+import { isIntraday, withQuote } from '@/lib/market/candles'
+import { parseSymbol } from '@/lib/market/symbols'
 import { candleSchema, type Timeframe } from '@/lib/schemas/market-data'
 
-export const candlesQuery = (symbol: string, timeframe: Timeframe, limit = 300) =>
+/** Far more than a chart shows at first, as long averages need history from before that. */
+const CANDLES = 1000
+const MINUTE = 60_000
+
+export const candlesQuery = (symbol: string, timeframe: Timeframe, limit = CANDLES) =>
   queryOptions({
     queryKey: ['candles', symbol, timeframe, limit],
     queryFn: ({ signal }) =>
@@ -20,3 +28,29 @@ export const candlesQuery = (symbol: string, timeframe: Timeframe, limit = 300) 
         signal,
       ),
   })
+
+/** Candles, oldest first, kept up to date by the live stream. */
+export function useLiveCandles(symbol: string, timeframe: Timeframe) {
+  const queryClient = useQueryClient()
+  const { data } = useSuspenseQuery({
+    ...candlesQuery(symbol, timeframe),
+    // Corrects what the stream missed, such as moves between two quotes
+    refetchInterval: isIntraday(timeframe) ? MINUTE : 5 * MINUTE,
+  })
+
+  useEffect(() => {
+    const { queryKey } = candlesQuery(symbol, timeframe)
+    const { market } = parseSymbol(symbol)
+    return subscribeToQuotes([symbol], ([quote]) => {
+      if (!quote) return
+      queryClient.setQueryData(
+        queryKey,
+        (candles) => candles && withQuote(candles, quote, timeframe, market),
+        // Not a fresh load, so gaps still get filled when the user comes back to the tab
+        { updatedAt: queryClient.getQueryState(queryKey)?.dataUpdatedAt },
+      )
+    })
+  }, [symbol, timeframe, queryClient])
+
+  return data
+}
