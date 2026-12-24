@@ -57,6 +57,20 @@ export const candleSchema = z.object({
   volume: z.number(),
 })
 
+/** The session in progress, or the last one, for every stock of a market. */
+export const marketDaySchema = z.object({
+  /** The open, then every five minutes, then the latest price or the close. */
+  times: z.array(z.number()).min(1),
+  stocks: z.array(
+    z.object({
+      symbol: symbolSchema,
+      previousClose: z.number().positive(),
+      /** One for each of `times`. */
+      prices: z.array(z.number().positive()),
+    }),
+  ),
+})
+
 /** Sent by the browser over the live stream. */
 export const streamRequestSchema = z.object({
   type: z.enum(['subscribe', 'unsubscribe']),
@@ -75,5 +89,6 @@ export type Stock = z.infer<typeof stockSchema>
 export type Quote = z.infer<typeof quoteSchema>
 export type Timeframe = z.infer<typeof timeframeSchema>
 export type Candle = z.infer<typeof candleSchema>
+export type MarketDay = z.infer<typeof marketDaySchema>
 export type StreamRequest = z.infer<typeof streamRequestSchema>
 export type StreamMessage = z.infer<typeof streamMessageSchema>
