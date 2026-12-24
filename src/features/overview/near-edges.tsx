@@ -13,7 +13,7 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { listHeight, ROWS } from './layout'
-import { StockRow, type StockAction } from './stock-row'
+import { NoStocks, StockRow, type StockAction } from './stock-row'
 
 const sides = {
   high: { title: 'Near the 52-week high', isNew: 'New high today', away: 'below' },
@@ -28,15 +28,19 @@ interface NearEdgesProps {
   className?: string
 }
 
-/**
- * The stocks closest to their highest and lowest price of the year. A list without any stock is
- * left out, and without both there is nothing at all.
- */
+const columns = 'grid gap-4 sm:grid-cols-2 xl:grid-cols-1 xl:grid-rows-2'
+
+/** The stocks closest to their highest and lowest price of the year. */
 export function NearEdges({ market, action, className }: NearEdgesProps) {
   return (
     <SectionBoundary
       errorTitle="Couldn't load the 52-week highs and lows"
-      skeleton={<Skeleton className={cn('min-h-82 rounded-xl', className)} />}
+      skeleton={
+        <div className={cn(columns, className)}>
+          <Skeleton className="min-h-82 rounded-xl" />
+          <Skeleton className="min-h-82 rounded-xl" />
+        </div>
+      }
       resetKey={market}
     >
       {/* A new market starts with the short lists again */}
@@ -47,29 +51,10 @@ export function NearEdges({ market, action, className }: NearEdgesProps) {
 
 function Lists({ market, action, className }: NearEdgesProps) {
   const { rows } = useMarketYear(market)
-  const lists = (['high', 'low'] as const)
-    .map((side) => ({ side, found: nearEdge(rows, side) }))
-    .filter(({ found }) => found.length > 0)
-  if (lists.length === 0) return null
-  const isPair = lists.length === 2
   return (
-    <div
-      className={cn(
-        'grid gap-4',
-        isPair ? 'sm:grid-cols-2 xl:grid-cols-1' : 'xl:self-start',
-        className,
-      )}
-    >
-      {lists.map(({ side, found }) => (
-        <EdgeList
-          key={side}
-          side={side}
-          found={found}
-          // A list on its own has the room of both
-          limit={isPair ? ROWS : 2 * ROWS}
-          action={action}
-        />
-      ))}
+    <div className={cn(columns, className)}>
+      <EdgeList side="high" found={nearEdge(rows, 'high')} action={action} />
+      <EdgeList side="low" found={nearEdge(rows, 'low')} action={action} />
     </div>
   )
 }
@@ -77,32 +62,35 @@ function Lists({ market, action, className }: NearEdgesProps) {
 function EdgeList({
   side,
   found,
-  limit,
   action,
 }: {
   side: Side
   found: EdgeStock[]
-  limit: number
   action?: StockAction
 }) {
   const [showsAll, setShowsAll] = useState(false)
   const { title, isNew } = sides[side]
   return (
     <Panel title={title} help={<HelpTip terms={explain('nearEdge', 'yearRange')} />}>
-      <ul className={listHeight}>
-        {found.slice(0, showsAll ? undefined : limit).map((row) => (
-          <StockRow
-            key={row.stock.symbol}
-            row={row}
-            note={row.isNew ? isNew : undefined}
-            figure={
-              <span className="text-xs text-muted-foreground">{describeDistance(row, side)}</span>
-            }
-            action={action}
-          />
-        ))}
-      </ul>
-      {found.length > limit && (
+      {found.length === 0 && (
+        <NoStocks>{`No stock is within 2% of its ${side}. That is common.`}</NoStocks>
+      )}
+      {found.length > 0 && (
+        <ul className={listHeight}>
+          {found.slice(0, showsAll ? undefined : ROWS).map((row) => (
+            <StockRow
+              key={row.stock.symbol}
+              row={row}
+              note={row.isNew ? isNew : undefined}
+              figure={
+                <span className="text-xs text-muted-foreground">{describeDistance(row, side)}</span>
+              }
+              action={action}
+            />
+          ))}
+        </ul>
+      )}
+      {found.length > ROWS && (
         <div className="border-t p-1 text-center">
           <Button
             variant="ghost"

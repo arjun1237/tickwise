@@ -43,7 +43,6 @@ function MarketsPage() {
         </div>
       </div>
       <UnusualToday market={market} />
-      {/* The lists can be empty and gone. The sectors then take the full width. */}
       <div className="flex flex-col gap-4 xl:flex-row">
         <SectorPeriods market={market} className="min-w-0 flex-1" />
         <NearEdges market={market} action={watchButton} className="xl:w-84" />
