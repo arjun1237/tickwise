@@ -29,8 +29,15 @@ export const keyRatiosSchema = z.object({
   dividendYield: z.number().nullable(),
 })
 
-/** The ratios of one company, as sent for a whole market. */
-export const companyRatiosSchema = z.object({ symbol: symbolSchema, ratios: keyRatiosSchema })
+/** The key figures of one company, as sent for a whole market. */
+export const companyRatiosSchema = z.object({
+  symbol: symbolSchema,
+  ratios: keyRatiosSchema,
+  /** Of the price since the close a year ago. Nothing for a stock with a shorter history. */
+  yearChange: z.number().nullable(),
+  /** In how many of the last years, ten at most, the net profit was higher than the year before. */
+  profitRises: z.object({ risen: z.number().int(), years: z.number().int() }),
+})
 
 /** India reports promoters and two kinds of institutions, the US insiders and institutions. */
 export const holderSchema = z.enum([

@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest'
 
 import { fundamentalsSchema } from '@/lib/schemas/fundamentals'
+import { yearRange } from '@/lib/market/ranges'
 import { keyRatios } from '@/lib/valuation/ratios'
 
 import { findInstrument, stocks } from '../fixtures'
 import { fundamentalsAt, ratiosAt } from './fundamentals'
-import { quoteAt } from './prices'
+import { candlesUntil, quoteAt } from './prices'
 
 const now = Date.parse('2026-12-24T06:00:00Z')
 
@@ -53,4 +54,11 @@ it('gives the same ratios for a whole market as for one company', () => {
   const { symbol, ratios: first } = ratios[0]!
   const { price } = quoteAt(findInstrument(symbol)!, now)
   expect(first).toEqual(keyRatios(price, fundamentalsAt(symbol, now)!.years))
+})
+
+it.each(['IN', 'US'] as const)('measures the year like the 52-week range in %s', (market) => {
+  for (const { symbol, yearChange } of ratiosAt(market, now).slice(0, 5)) {
+    const range = yearRange(candlesUntil(findInstrument(symbol)!, '1D', 260, now))
+    expect(yearChange).toBeCloseTo(range!.change!, 10)
+  }
 })

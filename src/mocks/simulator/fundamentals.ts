@@ -1,4 +1,4 @@
-import { marketDate } from '@/lib/market/sessions'
+import { latestSession, marketDate } from '@/lib/market/sessions'
 import type {
   CompanyRatios,
   FinancialYear,
@@ -7,7 +7,7 @@ import type {
   Shareholding,
 } from '@/lib/schemas/fundamentals'
 import type { Market, Sector } from '@/lib/schemas/market-data'
-import { keyRatios, sectorMedians } from '@/lib/valuation/ratios'
+import { keyRatios, profitRises, sectorMedians } from '@/lib/valuation/ratios'
 
 import { stocks } from '../fixtures'
 import { closeOn, quoteAt } from './prices'
@@ -135,11 +135,27 @@ function shareholding(stock: Company, today: string): Shareholding[] {
 const ratiosOf = (stock: Company, now: number) =>
   keyRatios(quoteAt(stock, now).price, financialYears(stock, marketDate(now, stock.market)))
 
-/** The ratios of every company in a market. */
-export const ratiosAt = (market: Market, now: number): CompanyRatios[] =>
-  stocks
+const YEAR = 365 * 86_400_000
+
+/** The key figures of every company in a market. */
+export function ratiosAt(market: Market, now: number): CompanyRatios[] {
+  const today = marketDate(now, market)
+  // Counted from the last trading day, like the 52-week range
+  const lastDay = latestSession(now, market).date
+  const yearAgo = new Date(Date.parse(lastDay) - YEAR).toISOString().slice(0, 10)
+  return stocks
     .filter((stock) => stock.market === market)
-    .map((stock) => ({ symbol: stock.symbol, ratios: ratiosOf(stock, now) }))
+    .map((stock) => {
+      const years = financialYears(stock, today)
+      const { price } = quoteAt(stock, now)
+      return {
+        symbol: stock.symbol,
+        ratios: keyRatios(price, years),
+        yearChange: price / closeOn(stock, yearAgo) - 1,
+        profitRises: profitRises(years),
+      }
+    })
+}
 
 export function fundamentalsAt(symbol: string, now: number): Fundamentals | undefined {
   const stock = stocks.find((item) => item.symbol === symbol)

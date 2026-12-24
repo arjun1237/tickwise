@@ -28,7 +28,7 @@ const companiesQuery = (market: Market) =>
         return found ? [{ ...found, stock, value: stock.sharesOutstanding * quotes[i]!.price }] : []
       })
     },
-    staleTime: 60 * 60_000, // Like the fundamentals: accounts change once a year
+    staleTime: 5 * 60_000, // Some figures follow the price
   })
 
 export const useCompanies = (market: Market) => useSuspenseQuery(companiesQuery(market)).data
