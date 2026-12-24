@@ -133,7 +133,7 @@
 - `src/lib/glossary.ts` holds every term, what it stands for and its lesson. The "?" (`HelpTip` in `ui-lib/common`) and the glossary page both read it. It opens on a click, because hovering doesn't work on phones, and shows in Beginner and Pro.
 - `features/learn` has six lessons. The drawings are SVG in theme colours, 340 units wide so that text stays readable on a phone. The indicator drawings use `lib/indicators`, so they match the real chart.
 - `features/learn/contents.ts` holds the titles of all lessons and topics, for the headings and the linked list at the top of the page. A test checks that every term's lesson link is in it.
-- `info-page.tsx` moved to `ui-lib/common`.
+- `info-page.tsx` moved to `ui-lib/common`. Text pages are 768px wide so that lines stay readable. Learn and Glossary set `wide`: from 1280px up, Learn has its list in a column on the left that follows the reader, and Glossary has two columns.
 - Add explanations for new terms with each new feature, such as buy zones and win rate in Phase 3.
 
 ## Next steps
