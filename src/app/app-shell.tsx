@@ -84,6 +84,7 @@ function TopBar() {
             <StockSearch
               className="min-w-0 flex-1"
               market={market}
+              hasShortcut
               onSelect={(selected) =>
                 void navigate({ to: '/stocks/$symbol', params: { symbol: selected } })
               }
