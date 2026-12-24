@@ -73,7 +73,14 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
         <p className="text-xs text-muted-foreground">Updated {formatQuoteTime(time, market)}</p>
       </div>
       <div className={layout.ranges}>
-        <RangeBar label="Day range" price={price} low={low} high={high} market={market} />
+        <RangeBar
+          label="Day range"
+          term="dayRange"
+          price={price}
+          low={low}
+          high={high}
+          market={market}
+        />
         {/* Needs a year of candles, so it can arrive later than the price or fail on its own */}
         <SectionBoundary
           errorTitle="Couldn't load the 52-week range"
@@ -90,5 +97,5 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
 function YearRange({ symbol, market }: Pick<Stock, 'symbol' | 'market'>) {
   // The same candles as the daily chart, so the two share one request
   const range = yearRange(useLiveCandles(symbol, '1D'))
-  return range && <RangeBar label="52-week range" {...range} market={market} />
+  return range && <RangeBar label="52-week range" term="yearRange" {...range} market={market} />
 }
