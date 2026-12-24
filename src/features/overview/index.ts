@@ -1,7 +1,7 @@
 export { DayStory } from './day-story'
 export { MarketIndices } from './market-indices'
 export { MarketMood } from './market-mood'
-export { NearEdge } from './near-edge'
+export { NearEdges } from './near-edges'
 export { SectorHeatmap } from './sector-heatmap'
 export { SectorPeriods } from './sector-periods'
 export { TopMovers } from './top-movers'

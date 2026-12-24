@@ -6,7 +6,7 @@ import {
   DayStory,
   MarketIndices,
   MarketMood,
-  NearEdge,
+  NearEdges,
   SectorHeatmap,
   SectorPeriods,
   TopMovers,
@@ -43,14 +43,12 @@ function MarketsPage() {
         </div>
       </div>
       <UnusualToday market={market} />
-      <SectorHeatmap market={market} />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <SectorPeriods market={market} />
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 xl:grid-rows-2">
-          <NearEdge market={market} side="high" action={watchButton} />
-          <NearEdge market={market} side="low" action={watchButton} />
-        </div>
+      {/* The lists can be empty and gone. The sectors then take the full width. */}
+      <div className="flex flex-col gap-4 xl:flex-row">
+        <SectorPeriods market={market} className="min-w-0 flex-1" />
+        <NearEdges market={market} action={watchButton} className="xl:w-84" />
       </div>
+      <SectorHeatmap market={market} />
     </div>
   )
 }
