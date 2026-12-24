@@ -1,0 +1,55 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
+
+import { InfoPage, InfoSection } from '@/app/info-page'
+import { pageTitle } from '@/app/page-title'
+
+export const Route = createFileRoute('/about')({
+  head: pageTitle('About'),
+  component: About,
+})
+
+function About() {
+  return (
+    <InfoPage
+      title="About Tickwise"
+      intro="Tickwise brings price charts and company fundamentals together, for Indian and US stocks."
+    >
+      <InfoSection title="Why it exists">
+        <p>
+          Charts, company accounts and explanations are often spread over different tools, and many
+          cover only one country. Tickwise puts them on one page, in words a beginner can follow,
+          with the detail an experienced trader expects.
+        </p>
+      </InfoSection>
+      <InfoSection title="What we stick to">
+        <ul>
+          <li>
+            <strong>Show the working.</strong> <Link to="/data-and-methods">Data and methods</Link>{' '}
+            explains how the figures are calculated.
+          </li>
+          <li>
+            <strong>Evidence, not tips.</strong> Signals will come with their past record, including
+            the losses. They are never advice.
+          </li>
+          <li>
+            <strong>Say what we don&apos;t know.</strong> When a ratio would mislead, we leave it
+            out.
+          </li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="Where it stands">
+        <p>
+          Tickwise is an early version that runs on <strong>simulated data</strong>. The market
+          overview, stock pages and watchlist work today. Still to come:
+        </p>
+        <ul>
+          <li>Buy zones, with their record on past prices.</li>
+          <li>Comparing stocks, also between India and the US.</li>
+          <li>A stock screener.</li>
+          <li>Time Machine, to practise on past charts.</li>
+          <li>Thesis Tracker, to write down why you bought and see when that changes.</li>
+        </ul>
+      </InfoSection>
+    </InfoPage>
+  )
+}
