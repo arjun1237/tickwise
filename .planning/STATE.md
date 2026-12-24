@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is built on branch `feat/battle-mode`. Next: step 3, dividends.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). In progress: step 3, the watchlist, on branch `feat/watchlist`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -233,8 +233,10 @@
 - The radar is plain SVG (`ui-lib/charts/radar.tsx`) and not ECharts as first planned: one shape isn't worth loading a chart library on this page.
 
 ## Next steps
-1. **Phase 4, step 3:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
-2. After it, Phase 5. Cross-Border Twins was dropped.
+1. **Phase 4, step 3:** the watchlist.
+2. **Phase 4, step 4:** more on the overview, below the heatmap. Research it further before building.
+3. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+4. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
