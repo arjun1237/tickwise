@@ -1,17 +1,27 @@
 import type { ReactNode } from 'react'
 
+import { cn } from '@/ui-lib/utils'
+
 /** A page of text, such as About or the glossary. */
 export function InfoPage({
   title,
   intro,
+  wide = false,
   children,
 }: {
   title: string
   intro: string
+  /** Uses more of a wide screen. Only for pages that fill it with more than long lines. */
+  wide?: boolean
   children: ReactNode
 }) {
   return (
-    <article className="mx-auto grid max-w-3xl gap-8 leading-relaxed text-secondary-foreground [&_a]:rounded-sm [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring">
+    <article
+      className={cn(
+        'mx-auto grid max-w-3xl grid-cols-1 gap-8 leading-relaxed text-secondary-foreground [&_a]:rounded-sm [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_a]:outline-none [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-ring',
+        wide && 'xl:max-w-[75rem]',
+      )}
+    >
       <header className="grid gap-2">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
         <p className="text-lg leading-relaxed">{intro}</p>
