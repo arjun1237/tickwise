@@ -12,6 +12,11 @@ const tokens = {
   movingAverage: '--chart-ma',
   accent: '--primary',
   warning: '--warning',
+  series1: '--series-1',
+  series2: '--series-2',
+  series3: '--series-3',
+  series4: '--series-4',
+  series5: '--series-5',
 } as const
 
 export type ChartColors = Record<keyof typeof tokens, string>

@@ -52,6 +52,11 @@ describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
     expect(contrast(theme[text] ?? '', theme[surface] ?? '')).toBeGreaterThanOrEqual(4.5)
   })
 
+  // 3:1 is the WCAG minimum for lines and other shapes
+  it.each([1, 2, 3, 4, 5])('the line of compared stock %s stands out', (number) => {
+    expect(contrast(theme[`series-${number}`] ?? '', theme.card ?? '')).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(['up', 'down'])('heatmap labels are readable on the strongest %s colour', (move) => {
     const tile = heatColour(1, { up: theme[move] ?? '', down: '#000000', flat: theme.muted ?? '' })
     expect(contrast(theme.foreground ?? '', tile)).toBeGreaterThanOrEqual(4.5)
