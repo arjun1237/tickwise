@@ -1,0 +1,78 @@
+import { createFileRoute, Link } from '@tanstack/react-router'
+
+import { InfoPage, InfoSection } from '@/app/info-page'
+import { pageTitle } from '@/app/page-title'
+
+export const Route = createFileRoute('/how-it-works')({
+  head: pageTitle('How it works'),
+  component: HowItWorks,
+})
+
+function HowItWorks() {
+  return (
+    <InfoPage
+      title="How it works"
+      intro="A short tour, from the whole market down to a single stock."
+    >
+      <InfoSection title="1. Choose a market">
+        <p>
+          Switch between India and the US at the top of the page. The clock beside the search box
+          shows whether that market is open.
+        </p>
+      </InfoSection>
+      <InfoSection title="2. See how the day is going">
+        <p>
+          <Link to="/">Markets</Link> is the overview of one market:
+        </p>
+        <ul>
+          <li>The main indices and how far they have moved today.</li>
+          <li>Market mood, a score from 0 to 100 for how strong the day is.</li>
+          <li>
+            A map of every stock by sector. Bigger boxes are bigger companies, and the colour and
+            percentage show today&apos;s move.
+          </li>
+          <li>The stocks that rose and fell the most.</li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="3. Open a stock">
+        <p>
+          Select a stock anywhere, or search for its name or symbol. Press{' '}
+          <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
+          the search box. Its page has three parts:
+        </p>
+        <ul>
+          <li>
+            <strong>The price</strong>, today&apos;s change, and where the price stands between its
+            lowest and highest of the day and of the last 52 weeks.
+          </li>
+          <li>
+            <strong>The chart</strong>, from one minute to one month per candle. Add indicators to
+            it, and save a set you like as a layout to use on any stock.
+          </li>
+          <li>
+            <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
+            is, its yearly results, and who owns it.
+          </li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="4. Keep the ones you follow">
+        <p>
+          Use the star to add a stock to your <Link to="/watchlist">Watchlist</Link>. It is saved in
+          this browser only, so you won&apos;t see it on another device.
+        </p>
+      </InfoSection>
+      <InfoSection title="Beginner or Pro">
+        <p>
+          Beginner explains the chart and the figures as you go. Pro leaves the explanations out and
+          fits more on the screen. The figures are the same in both.
+        </p>
+      </InfoSection>
+      <InfoSection title="Go further">
+        <p>
+          The <Link to="/glossary">glossary</Link> explains the terms, and{' '}
+          <Link to="/data-and-methods">data and methods</Link> shows how each figure is worked out.
+        </p>
+      </InfoSection>
+    </InfoPage>
+  )
+}
