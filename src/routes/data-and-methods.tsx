@@ -66,6 +66,21 @@ function DataAndMethods() {
               name: 'Sector change',
               meaning: 'The average move of its stocks, in which bigger companies count for more.',
             },
+            {
+              name: 'Unusual move',
+              meaning:
+                'From twice the standard deviation of the 60 daily moves before today. "Biggest rise in 4 months" means that no day since then rose as much, from close to close. It looks back one year. When at least 20% of the stocks have an unusual move, the page says that much of the market is moving.',
+            },
+            {
+              name: 'How sectors have done',
+              meaning:
+                'What the companies of a sector are worth now, compared with the last close at least 7, 30 or 365 days ago, at the same number of shares. Dividends are left out. In words, a month within ±1% and a year within ±3% count as little changed.',
+            },
+            {
+              name: 'Near the 52-week high or low',
+              meaning:
+                'Within 2% of the highest or lowest price of the last 365 days, today included. "New high today" stays when the price has fallen back a little since.',
+            },
           ]}
         />
       </InfoSection>

@@ -31,7 +31,12 @@ function HowItWorks() {
             A map of every stock by sector. Bigger boxes are bigger companies, and the colour and
             percentage show today&apos;s move.
           </li>
-          <li>The stocks that rose and fell the most.</li>
+          <li>
+            The stocks that rose and fell the most, and which of those moves are rare for that
+            stock.
+          </li>
+          <li>How each sector did over a day, a week, a month and a year.</li>
+          <li>The stocks close to their highest or lowest price of the year.</li>
         </ul>
       </InfoSection>
       <InfoSection title="3. Open a stock">
