@@ -15,7 +15,7 @@ import { simulatedNow } from './clock'
 import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
 import { fundamentalsAt, ratiosAt } from './simulator/fundamentals'
-import { candlesUntil, marketDayAt, quoteAt } from './simulator/prices'
+import { candlesUntil, marketDayAt, marketYearAt, quoteAt } from './simulator/prices'
 
 const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
 
@@ -106,6 +106,15 @@ export const handlers = [
     if (!market.success) return problem(400, 'Unknown market')
     const members = stocks.filter((stock) => stock.market === market.data)
     return HttpResponse.json(marketDayAt(members, market.data, simulatedNow(market.data)))
+  }),
+
+  http.get(endpoints.year, async ({ request }) => {
+    const failure = await simulateNetwork('year')
+    if (failure) return failure
+    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    if (!market.success) return problem(400, 'Unknown market')
+    const members = stocks.filter((stock) => stock.market === market.data)
+    return HttpResponse.json(marketYearAt(members, market.data, simulatedNow(market.data)))
   }),
 
   stream.addEventListener('connection', ({ client }) => {

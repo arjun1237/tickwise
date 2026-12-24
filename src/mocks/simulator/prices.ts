@@ -6,7 +6,14 @@ import {
   tradingDaysBetween,
   type Session,
 } from '@/lib/market/sessions'
-import type { Candle, Market, MarketDay, Quote, Timeframe } from '@/lib/schemas/market-data'
+import type {
+  Candle,
+  Market,
+  MarketDay,
+  MarketYear,
+  Quote,
+  Timeframe,
+} from '@/lib/schemas/market-data'
 
 import type { Instrument } from '../fixtures'
 import { seededRandom } from './random'
@@ -236,6 +243,41 @@ export function marketDayAt(stocks: Instrument[], market: Market, now: number): 
       return { symbol: stock.symbol, previousClose: day.previousClose, prices }
     }),
   }
+}
+
+const YEAR = 365 * 86_400_000
+/** Trading days that always reach back further than a year. */
+const YEAR_DAYS = 265
+
+// Only changes when a new session opens, and takes about half a second to work out
+const latestYears = new Map<Market, MarketYear>()
+
+/** The year before the latest session, for all stocks of a market. */
+export function marketYearAt(stocks: Instrument[], market: Market, now: number): MarketYear {
+  const { date, open: today } = latestSession(now, market)
+  const known = latestYears.get(market)
+  if (known?.today === today) return known
+
+  const sessions = datesUntil(date, market)
+    .slice(-YEAR_DAYS - 1, -1)
+    .map((day) => sessionOn(day, market))
+  const year = {
+    today,
+    times: sessions.map(({ open }) => open),
+    stocks: stocks.map((stock) => {
+      const range = sessions
+        .filter(({ open }) => open > today - YEAR)
+        .flatMap((session) => minutePath(stock, session, dayOf(stock, session)).prices)
+      return {
+        symbol: stock.symbol,
+        closes: sessions.map((session) => dayOf(stock, session).close),
+        low: range.reduce((low, price) => Math.min(low, price)),
+        high: range.reduce((high, price) => Math.max(high, price)),
+      }
+    }),
+  }
+  latestYears.set(market, year)
+  return year
 }
 
 /** The last `limit` candles up to `now`, oldest first. The last one can still be forming. */
