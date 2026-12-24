@@ -41,10 +41,12 @@ function About() {
         <p>
           Tickwise is an early version that runs on <strong>simulated data</strong>. The market
           overview, stock pages with buy zones, their past record, a risk check and similar
-          companies, and watchlist work today. Still to come:
+          companies, comparing up to five stocks, and watchlist work today. Still to come:
         </p>
         <ul>
-          <li>Comparing stocks, also between India and the US.</li>
+          <li>
+            Head-to-head scores for compared stocks, and pairs of similar Indian and US companies.
+          </li>
           <li>A stock screener.</li>
           <li>Time Machine, to practise on past charts.</li>
           <li>Thesis Tracker, to write down why you bought and see when that changes.</li>

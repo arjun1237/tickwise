@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview, lib/valuation/ratios, lib/indicators, lib/signals and the default
+// Describes lib/market/overview and performance, lib/valuation, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -122,6 +122,37 @@ function DataAndMethods() {
               name: 'Place in the sector',
               meaning:
                 'Among the companies in the same sector and market that Tickwise covers, for each of the four ratios. Equal values share a place. Needs at least three companies.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Comparing stocks">
+        <Definitions
+          items={[
+            {
+              name: 'Performance',
+              meaning:
+                'The latest price compared with the last close on or before the first day of the range. YTD starts from the last close of the previous year. All stocks start on the same day: if one has a shorter history, all start later. On days when only one market trades, the others keep their last close.',
+            },
+            {
+              name: 'Currencies and dividends',
+              meaning:
+                'Each stock is measured in its own currency, without changes in the exchange rate. Dividends are not included.',
+            },
+            {
+              name: 'Worst fall',
+              meaning:
+                'The deepest fall from the highest close before it, within the range. It uses closing prices, so falls within a day are left out.',
+            },
+            {
+              name: 'Strongest figure',
+              meaning:
+                'Follows the same four ratios and the same limits for a small difference as similar companies. All that are too close to the best to call are marked, and none if that is every company.',
+            },
+            {
+              name: 'Price against the sector',
+              meaning:
+                'P/E ÷ the sector figure. ROE is compared with its sector figure in the same way. Differences within 3% count as about the same.',
             },
           ]}
         />

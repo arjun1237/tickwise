@@ -95,6 +95,27 @@ function HowItWorks() {
           this browser only, so you won&apos;t see it on another device.
         </p>
       </InfoSection>
+      <InfoSection title="5. Compare before you choose">
+        <p>
+          <Link to="/compare">Compare</Link> puts up to five stocks side by side, from India, the US
+          or both:
+        </p>
+        <ul>
+          <li>
+            <strong>Performance</strong>: how much each rose or fell since the same day, and its
+            worst fall on the way.
+          </li>
+          <li>
+            <strong>Side by side</strong>: size, ratios and profit growth, with the strongest figure
+            marked.
+          </li>
+          <li>
+            <strong>Price against the sector</strong>: whether each costs more or less than is usual
+            in its own sector and market.
+          </li>
+        </ul>
+        <p>The address of the page holds your choice, so you can share it with Copy link.</p>
+      </InfoSection>
       <InfoSection title="Beginner or Pro">
         <p>
           Beginner explains the chart and the figures as you go. Pro replaces the explanations with
