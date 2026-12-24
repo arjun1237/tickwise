@@ -6,23 +6,22 @@ export function Risk() {
   return (
     <Lesson
       id="risk"
-      title="6. Risk, and why the past doesn't repeat"
       remember="Decide how much you can afford to lose before you think about how much you could gain."
     >
-      <Topic>Losses weigh more than gains</Topic>
+      <Topic id="losses" />
       <p>
         After a loss you have less money left to grow. So you need a bigger gain than the loss to
         get back to where you were, and the bigger the loss, the worse this gets.
       </p>
       <RecoveryFigure />
-      <Topic>Don&apos;t depend on one company</Topic>
+      <Topic id="spreading" />
       <p>
         Any company can run into trouble, however good it looks. Spreading your money over several,
         in different sectors, makes one bad surprise hurt less. This is called diversification. It
         doesn&apos;t help when the whole market falls.
       </p>
       <SpreadFigure />
-      <Topic>The past shows what happened, not what will</Topic>
+      <Topic id="past-results" />
       <Figures>
         <FuturesFigure />
         <div className="grid content-start gap-2 text-sm leading-relaxed">
@@ -41,7 +40,7 @@ export function Risk() {
           </p>
         </div>
       </Figures>
-      <Topic>Questions to ask yourself first</Topic>
+      <Topic id="questions" />
       <ul>
         <li>Can I do without this money for as long as I plan to invest it?</li>
         <li>What would I do if it lost half its value?</li>

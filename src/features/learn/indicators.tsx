@@ -14,7 +14,6 @@ export function Indicators() {
   return (
     <Lesson
       id="indicators"
-      title="4. What indicators can and can't tell you"
       remember="Indicators only rearrange past prices and volume. None of them knows the future, and two that agree are often saying the same thing."
     >
       <p>
@@ -23,7 +22,7 @@ export function Indicators() {
         wrong. The drawings use the same calculations as the charts in Tickwise.
       </p>
 
-      <Topic id="moving-averages">Moving averages: SMA and EMA</Topic>
+      <Topic id="moving-averages" />
       <Explained
         figure={<MovingAverages />}
         shows="The average closing price of the last candles. It smooths out the noise, so the direction is easier to see."
@@ -34,7 +33,7 @@ export function Indicators() {
         exponential moving average: recent candles count for more, so it turns sooner.
       </Explained>
 
-      <Topic id="bollinger">Bollinger Bands</Topic>
+      <Topic id="bollinger" />
       <Explained
         figure={<Bollinger />}
         shows="A moving average with a line above and below it. The lines move apart when the price swings more."
@@ -42,7 +41,7 @@ export function Indicators() {
         wrong="Touching a line isn't a reason to turn around. In a strong trend, the price can follow the upper or lower line for a long time."
       />
 
-      <Topic id="supertrend">Supertrend</Topic>
+      <Topic id="supertrend" />
       <Explained
         figure={<Supertrend />}
         shows="One line that trails the price: below it in an uptrend, above it in a downtrend."
@@ -50,7 +49,7 @@ export function Indicators() {
         wrong="It reacts after the turn, so part of the move is already over. In a sideways market it keeps changing sides."
       />
 
-      <Topic id="vwap">VWAP</Topic>
+      <Topic id="vwap" />
       <Explained
         figure={<Vwap />}
         shows="The volume-weighted average price: what the average share cost today. Bigger trades count for more."
@@ -58,7 +57,7 @@ export function Indicators() {
         wrong="It starts again every day, so it says nothing about longer periods. Late in the day it hardly moves."
       />
 
-      <Topic id="rsi">RSI</Topic>
+      <Topic id="rsi" />
       <Explained
         figure={<Rsi />}
         shows="The relative strength index compares recent rises with recent falls, from 0 to 100."
@@ -66,7 +65,7 @@ export function Indicators() {
         wrong="Overbought doesn't mean it has to fall. In a strong uptrend, RSI can stay above 70 while the price keeps rising."
       />
 
-      <Topic id="macd">MACD</Topic>
+      <Topic id="macd" />
       <Explained
         figure={<Macd />}
         shows="Moving average convergence divergence: the gap between a fast and a slow average, with an average of that gap, called the signal line."
@@ -74,7 +73,7 @@ export function Indicators() {
         wrong="It is made of averages, so it is late. Small crossings happen often and mean little."
       />
 
-      <Topic id="atr">ATR</Topic>
+      <Topic id="atr" />
       <Explained
         figure={<Atr />}
         shows="The average true range: how far the price usually moves in one candle."

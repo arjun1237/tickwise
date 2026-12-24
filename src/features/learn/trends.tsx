@@ -8,10 +8,9 @@ export function Trends() {
   return (
     <Lesson
       id="trends"
-      title="3. Trends, support and resistance"
       remember="Trends and levels are easy to see afterwards and hard to see while they form. All of them end at some point."
     >
-      <Topic>Which way it is going</Topic>
+      <Topic id="direction" />
       <p>
         Prices never move in a straight line. To find the trend, compare the peaks with each other
         and the dips with each other.
@@ -44,7 +43,7 @@ export function Trends() {
         If the peaks and dips stay at about the same height, the price is moving sideways. Many
         stocks do this much of the time, and it is where trend indicators fail most often.
       </p>
-      <Topic id="support">Support and resistance</Topic>
+      <Topic id="support" />
       <p>
         Sometimes a price turns around at about the same level again and again. Below the price,
         such a level is called support: buyers stepped in there before. Above it, it is called

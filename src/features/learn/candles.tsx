@@ -12,10 +12,9 @@ export function ReadingCandles() {
   return (
     <Lesson
       id="candles"
-      title="2. Reading a price chart"
       remember="A candle tells you what happened in one period. On its own, it doesn't tell you what comes next."
     >
-      <Topic>What a candle is made of</Topic>
+      <Topic id="candle-parts" />
       <p>
         Each candle sums up one period, such as a day, with four prices. The thick part is the body,
         and the thin lines are the wicks.
@@ -26,19 +25,19 @@ export function ReadingCandles() {
         but you can see months at a glance.
       </p>
       <OneDayFigure />
-      <Topic>What the shape tells you</Topic>
+      <Topic id="candle-shapes" />
       <ShapesFigure />
-      <Topic id="chart-types">Candles, line or Heikin-Ashi</Topic>
+      <Topic id="chart-types" />
       <p>These three charts show exactly the same prices.</p>
       <ChartTypes />
-      <Topic id="timeframes">Timeframes</Topic>
+      <Topic id="timeframes" />
       <p>
         The timeframe is how long one candle covers. A longer one hides the small moves, so the same
         stock can fall on a 5-minute chart and rise on a weekly one. Choose the timeframe that fits
         how long you plan to hold.
       </p>
       <TimeframeFigure />
-      <Topic id="volume">Volume</Topic>
+      <Topic id="volume" />
       <p>
         The bars below a chart show how many shares were traded. A big move with high volume had
         many people behind it. With low volume, a few orders may have caused it.

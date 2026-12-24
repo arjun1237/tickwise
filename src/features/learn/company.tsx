@@ -16,7 +16,6 @@ export function JudgingACompany() {
   return (
     <Lesson
       id="company"
-      title="5. Judging a company"
       remember="No single ratio decides. Compare a company with its own past and with others in its sector, and ask why it differs."
     >
       <p>
@@ -24,12 +23,12 @@ export function JudgingACompany() {
         lesson uses one made-up company with 100 shares, a price of 200 per share and these yearly
         accounts.
       </p>
-      <Topic id="profit">Does it make money?</Topic>
+      <Topic id="profit" />
       <Figures>
         <ProfitFigure />
         <BalanceFigure />
       </Figures>
-      <Topic id="ratios">The ratios, worked out</Topic>
+      <Topic id="ratios" />
       <p>Every ratio on a stock page comes from a few of these figures.</p>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
@@ -56,7 +55,7 @@ export function JudgingACompany() {
           </tbody>
         </table>
       </div>
-      <Topic id="pe">Is it expensive?</Topic>
+      <Topic id="pe" />
       <p>
         The P/E compares the price with the profit. At a P/E of 20, it takes 20 years of
         today&apos;s profit to add up to the price. That sounds long, but profits can grow.
@@ -74,14 +73,14 @@ export function JudgingACompany() {
           <strong>No P/E</strong> means that the company made a loss.
         </li>
       </ul>
-      <Topic id="debt">Is the debt a problem?</Topic>
+      <Topic id="debt" />
       <p>
         Debt helps a company grow, but the interest has to be paid in bad years too. Debt / Equity
         compares what it borrowed with the shareholders&apos; own money. What is normal depends on
         the sector: a power company usually has far more debt than a software company. For banks the
         ratio says little, because borrowing is their business.
       </p>
-      <Topic id="dividend-yield">A dividend yield can mislead</Topic>
+      <Topic id="dividend-yield" />
       <p>
         The yield is the dividend divided by the price. So it rises when the company pays more, but
         also when the price falls.

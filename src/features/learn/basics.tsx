@@ -6,10 +6,9 @@ export function Basics() {
   return (
     <Lesson
       id="basics"
-      title="1. Shares, prices and markets"
       remember="The price of one share says nothing about how big or how cheap a company is."
     >
-      <Topic>What a share is</Topic>
+      <Topic id="share" />
       <p>
         A company is divided into equal parts called shares, or stock. If you own a share, you own
         that part of the company. You gain when others will pay more for it later, or when the
@@ -20,13 +19,13 @@ export function Basics() {
         <OwnershipFigure />
         <PriceFigure />
       </Figures>
-      <Topic id="company-size">How big a company is</Topic>
+      <Topic id="company-size" />
       <p>
         Multiply the price by the number of shares and you get the market cap: what the whole
         company is worth. A share that costs more doesn&apos;t belong to a bigger company.
       </p>
       <MarketCapFigure />
-      <Topic id="indices">Indices and sectors</Topic>
+      <Topic id="indices" />
       <p>
         An index, such as the NIFTY 50 or the S&amp;P 500, follows many stocks at once. It answers
         &ldquo;how is the market doing?&rdquo; with one figure. A sector is a group of companies in

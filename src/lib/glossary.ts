@@ -3,13 +3,17 @@ export const termGroups = ['market', 'company', 'chart', 'indicator'] as const
 /** Places on the Learn page that can be linked to. */
 export type LessonAnchor =
   | 'basics'
+  | 'share'
   | 'company-size'
   | 'indices'
   | 'candles'
+  | 'candle-parts'
+  | 'candle-shapes'
   | 'chart-types'
   | 'timeframes'
   | 'volume'
   | 'trends'
+  | 'direction'
   | 'support'
   | 'indicators'
   | 'moving-averages'
@@ -26,6 +30,10 @@ export type LessonAnchor =
   | 'debt'
   | 'dividend-yield'
   | 'risk'
+  | 'losses'
+  | 'spreading'
+  | 'past-results'
+  | 'questions'
 
 export interface Term {
   /** Also the anchor on the glossary page */
@@ -44,7 +52,7 @@ const definitions = {
   share: {
     name: 'Share',
     group: 'market',
-    lesson: 'basics',
+    lesson: 'share',
     meaning:
       'A small part of a company. Whoever owns it owns that part of the business. Also called a stock.',
   },
@@ -267,7 +275,7 @@ const definitions = {
   candle: {
     name: 'Candles',
     group: 'chart',
-    lesson: 'candles',
+    lesson: 'candle-parts',
     meaning:
       'Each candle shows the price over one period. The thick part runs from the first to the last price, and the thin lines, called wicks, reach the highest and lowest. Green closed higher than it opened, red lower.',
   },
@@ -289,7 +297,7 @@ const definitions = {
   ohlc: {
     name: 'Open, high, low, close',
     group: 'chart',
-    lesson: 'candles',
+    lesson: 'candle-parts',
     meaning: 'The first, highest, lowest and last price of a period. Often shortened to OHLC.',
   },
   volume: {
@@ -302,7 +310,7 @@ const definitions = {
   trend: {
     name: 'Trend',
     group: 'chart',
-    lesson: 'trends',
+    lesson: 'direction',
     meaning: 'The general direction of the price, up or down, behind the small moves.',
   },
   support: {
