@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9), 2 (live chart, PR #10) and 3 (quote header, PR #11) are merged. Step 4 (fundamentals) is built on `feat/fundamentals` and waits for review. Next: Phase 2, step 5 (Horizon Lens).**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9), 2 (live chart, PR #10), 3 (quote header, PR #11) and 4 (fundamentals, PR #12) are merged. Next: Phase 2, step 5 (footer), on branch `feat/footer`, which so far only has this progress update.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -121,7 +121,11 @@
 - Table only, without charts, as in the mockup.
 
 ## Next steps
-1. **Phase 2, step 5: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
+1. **Phase 2, step 5: footer** in `src/app/app-shell.tsx`, on every page. The user noticed it was missing and put it before Horizon Lens (2026-12-24).
+   - Tickwise name, links to the main pages, the disclaimer ("Signals are historical statistics, not investment advice") and the simulated data note. The mockup only has the disclaimer line.
+   - No links to pages that don't exist. Legal and company links come at launch (see "Later" in `ROADMAP.md`).
+   - The disclaimer has to be there before Phase 3 adds signals.
+2. **Phase 2, step 6: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
