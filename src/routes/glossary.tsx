@@ -31,6 +31,7 @@ function Glossary() {
     <InfoPage
       title="Glossary"
       intro="The terms and abbreviations you meet in Tickwise, in plain words."
+      wide
     >
       <p>
         New to stocks? Start with <Link to="/learn">Learn the basics</Link>, which explains the most
@@ -38,7 +39,7 @@ function Glossary() {
       </p>
       {termGroups.map((group) => (
         <InfoSection key={group} title={groupTitles[group]}>
-          <Definitions items={allTerms.filter((term) => term.group === group)} />
+          <Definitions twoColumns items={allTerms.filter((term) => term.group === group)} />
           {group === 'indicator' && (
             <p>
               <Link to="/data-and-methods">Data and methods</Link> has the exact settings.
@@ -47,11 +48,11 @@ function Glossary() {
         </InfoSection>
       ))}
       <InfoSection title="Abbreviations in Tickwise">
-        <Definitions items={abbreviationItems(abbreviations)} />
+        <Definitions twoColumns items={abbreviationItems(abbreviations)} />
       </InfoSection>
       <InfoSection title="Other common abbreviations">
         <p>Tickwise doesn&apos;t use these, but you will meet them in news and other apps.</p>
-        <Definitions items={abbreviationItems(otherAbbreviations)} />
+        <Definitions twoColumns items={abbreviationItems(otherAbbreviations)} />
       </InfoSection>
     </InfoPage>
   )

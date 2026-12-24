@@ -50,24 +50,39 @@ interface Definition {
 }
 
 /** Names with an explanation each. */
-export function Definitions({ items }: { items: Definition[] }) {
+export function Definitions({
+  items,
+  twoColumns = false,
+}: {
+  items: Definition[]
+  /** On wide screens. Needs a `wide` page. */
+  twoColumns?: boolean
+}) {
   return (
-    <dl className="divide-y rounded-xl border bg-card">
-      {items.map(({ id, name, full, meaning }) => (
-        <div
-          key={name}
-          id={id}
-          className="grid scroll-mt-12 gap-x-6 gap-y-1 px-4 py-3 target:bg-accent sm:grid-cols-[11rem_1fr]"
-        >
-          <dt className="font-semibold text-foreground">
-            {name}
-            {full && (
-              <span className="block text-xs font-normal text-muted-foreground">{full}</span>
-            )}
-          </dt>
-          <dd>{meaning}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="overflow-clip rounded-xl border bg-card">
+      {/* Every entry has a line below it. The last one falls outside the box. */}
+      <dl
+        className={cn(
+          '-mb-px',
+          twoColumns && 'xl:columns-2 xl:gap-0 xl:[column-rule:1px_solid_var(--border)]',
+        )}
+      >
+        {items.map(({ id, name, full, meaning }) => (
+          <div
+            key={name}
+            id={id}
+            className="grid scroll-mt-12 break-inside-avoid gap-x-6 gap-y-1 border-b px-4 py-3 target:bg-accent sm:grid-cols-[11rem_1fr]"
+          >
+            <dt className="font-semibold text-foreground">
+              {name}
+              {full && (
+                <span className="block text-xs font-normal text-muted-foreground">{full}</span>
+              )}
+            </dt>
+            <dd>{meaning}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   )
 }
