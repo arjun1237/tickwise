@@ -105,6 +105,10 @@ function HowItWorks() {
             worst fall on the way.
           </li>
           <li>
+            <strong>Battle</strong>: two of them in six rounds, such as value, growth and low debt,
+            with a radar that shows where each one is strong.
+          </li>
+          <li>
             <strong>Side by side</strong>: size, ratios and profit growth, with the strongest figure
             marked.
           </li>
