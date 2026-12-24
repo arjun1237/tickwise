@@ -15,3 +15,19 @@ test('shows each market and switches between them', async ({ page }) => {
   await page.reload()
   await expect(page.getByRole('heading', { name: 'S&P 500' })).toBeVisible()
 })
+
+test('plays the story of the day', async ({ page }) => {
+  await page.goto('/')
+  const story = page.getByRole('region', { name: 'Day Story' })
+  await expect(story.getByRole('link')).toHaveCount(30)
+  const time = story.getByRole('slider', { name: 'Time of day' })
+  const latest = await time.inputValue()
+
+  await story.getByRole('button', { name: 'Play the day' }).click()
+  await expect(time).not.toHaveValue(latest)
+  await expect(time).not.toHaveValue('0')
+  await story.getByRole('button', { name: 'Pause' }).click()
+
+  await story.getByRole('button', { name: 'Back to latest' }).click()
+  await expect(time).toHaveValue(latest)
+})
