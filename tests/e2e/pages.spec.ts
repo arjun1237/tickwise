@@ -17,11 +17,22 @@ test('every page linked from the navigation and the footer opens', async ({ page
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 800 } })
 
-  for (const path of ['/', '/stocks/NSE:RELIANCE', '/learn']) {
+  for (const path of [
+    '/',
+    '/stocks/NSE:RELIANCE',
+    '/compare?stocks=NSE:TCS,NYSE:ACN,NSE:M%26M',
+    '/learn',
+  ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       if (path.startsWith('/stocks')) await expectChart(page, '1D')
+      if (path.startsWith('/compare')) {
+        await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
+        await expect(page.getByRole('region', { name: 'Side by side', exact: true })).toContainText(
+          'P/E ratio',
+        )
+      }
       const extra = await page
         .locator('html')
         .evaluate((html) => html.scrollWidth - html.clientWidth)

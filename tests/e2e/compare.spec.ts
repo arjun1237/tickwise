@@ -1,0 +1,36 @@
+import { expect, test } from './app.ts'
+
+test('compares stocks of both markets and can be shared as a link', async ({ page, context }) => {
+  await page.goto('/stocks/NSE:TCS')
+  await page.getByRole('link', { name: 'Compare', exact: true }).and(page.locator('main a')).click()
+  await expect(page).toHaveURL(/\/compare\?stocks=NSE:TCS$/)
+
+  // One from the suggestions and one from the search box
+  await page.getByRole('button', { name: 'Add Infosys' }).click()
+  const add = page.getByRole('combobox', { name: 'Add a stock' })
+  await add.fill('accenture')
+  await expect(page.getByRole('option', { name: /Accenture/ })).toBeVisible()
+  await add.press('Enter')
+  await expect(page).toHaveURL(/stocks=NSE:TCS,NSE:INFY,NYSE:ACN$/)
+
+  const performance = page.getByRole('region', { name: 'Performance' })
+  await performance.getByRole('radio', { name: '5Y' }).click()
+  await expect(performance.locator('canvas').first()).toBeVisible()
+  await expect(performance.getByRole('row', { name: /^ACN [+−][\d.]+% \$/ })).toBeVisible()
+  await expect(performance).toContainText('Each stock is measured in its own currency')
+
+  // The same comparison for someone else who opens the link
+  const other = await context.newPage()
+  await other.goto(page.url())
+  await expect(other.getByRole('radio', { name: '5Y' })).toBeChecked()
+  const figures = other.getByRole('region', { name: 'Side by side', exact: true })
+  await expect(figures.getByRole('columnheader')).toHaveCount(4)
+  await expect(figures.getByRole('row', { name: /P\/E ratio/ })).toContainText('Strongest')
+  await expect(other.getByRole('region', { name: 'Price against the sector' })).toContainText(
+    /Costs (\d+% (more|less) than|about the same as) its sector/,
+  )
+
+  await page.getByRole('button', { name: /^Remove Tata/ }).click()
+  await expect(page).toHaveURL(/stocks=NSE:INFY,NYSE:ACN&range=5Y$/)
+  await expect(performance.getByRole('rowheader')).toHaveCount(2)
+})
