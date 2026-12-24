@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Next: Phase 4 (Compare), step 1, on branch `feat/compare`, which has no feature code yet.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is built on branch `feat/compare`. Next: step 2, battle mode.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -212,8 +212,20 @@
 - New endpoint `/api/day` with a market's session in five-minute steps, so that it takes one request instead of 30.
 - The heatmap now reaches its strongest colour at 2% instead of 3%, as most moves are below 1%.
 
+## Phase 4, step 1: stock comparison (2026-12-25)
+- `features/compare` on `/compare`: performance, figures side by side, and the P/E against the sector, for up to 5 stocks of both markets.
+- The address holds everything: `/compare?stocks=NSE:TCS,NYSE:ACN&range=5Y`. Nothing is stored. `router.tsx` keeps `:` and `,` readable in all addresses.
+- `lib/market/performance.ts` starts all stocks on the same day and fills days when only one market trades. Returns are in each stock's own currency, and the page says so. Currency-adjusted returns belong to step 3.
+- Beyond the usual line chart: the worst fall on the way, what 10,000 became, and whether a higher or lower price goes with higher or lower ROE.
+- `findStrongest()` in `lib/valuation/peers.ts` marks the best figure with the same rules as similar companies. Market cap and dividends are never marked.
+- Five new tokens `--series-1` to `--series-5`. Every pair was checked for colour blindness in both themes, so don't change one alone. A stock keeps its colour while others come and go, but a reload can assign them anew.
+- `TimeChart` has `fitWithSpace`: all data at once, without zooming. `StockSearch` takes a label and symbols to leave out, and only the top bar has the `/` shortcut.
+- Links to it: the stock page's Compare button, similar companies, and the footer.
+- Give a sideways-scrolling table `relative`. Otherwise its hidden screen reader text widens the page on phones.
+
 ## Next steps
-1. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
+1. **Phase 4, step 2:** battle mode, a head-to-head scorecard and factor radar. Build it on `features/compare`.
+2. Confirm the Cross-Border Twin pairs with the user before step 3.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
@@ -231,7 +243,7 @@
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
 - Decide hosting: Vercel or Netlify.
-- Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
+- Confirm the Cross-Border Twin pairs before Phase 4, step 3. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
 - The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 

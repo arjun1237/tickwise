@@ -42,7 +42,7 @@ Rules and reasons are in `SIGNALS.md`.
 Done when: for all three horizons, every stock shows a buy zone or says why there is none, with a receipt or the reason why there are too few trades.
 
 ## Phase 4: Compare
-1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector.
+1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector. ✅
 2. Battle mode: head-to-head scorecard and factor radar.
 3. **Cross-Border Twins:** IN ⇄ US pairs, currency-adjusted returns, valuation gaps.
 
