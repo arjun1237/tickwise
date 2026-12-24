@@ -1,6 +1,6 @@
 import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
 
-import { latestSession, marketDate } from './sessions'
+import { latestSession, marketDate, nextSession } from './sessions'
 
 /** Length of the candles that are shorter than a session. */
 export const minutesPerCandle = { '1m': 1, '5m': 5, '15m': 15, '1h': 60 } as const
@@ -79,6 +79,30 @@ export function withQuote(
     volume,
   }
   return [...finished, updated]
+}
+
+/** The candles without the last one if it can still change. */
+export function finishedCandles(
+  candles: Candle[],
+  timeframe: Timeframe,
+  market: Market,
+  now: number,
+): Candle[] {
+  const last = candles.at(-1)
+  if (!last) return candles
+  let isFinished: boolean
+  if (isIntraday(timeframe)) {
+    const end = last.time + minutesPerCandle[timeframe] * 60_000
+    // The last candle of a session can be cut short by the close
+    isFinished = now >= Math.min(end, latestSession(last.time, market).close)
+  } else {
+    const period = periodOf(marketDate(last.time, market), timeframe)
+    const session = latestSession(now, market)
+    // Until the close, the session in progress can still change its candle
+    const next = now < session.close ? session : nextSession(now, market)
+    isFinished = periodOf(next.date, timeframe) !== period
+  }
+  return isFinished ? candles : candles.slice(0, -1)
 }
 
 /** Averaged candles that make a trend easier to see. Their prices were never traded. */
