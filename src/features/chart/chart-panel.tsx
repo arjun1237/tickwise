@@ -3,7 +3,7 @@ import { lazy, useDeferredValue } from 'react'
 import { explain } from '@/lib/glossary'
 import type { ChartSetup, ChartType } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
-import { useChartSetup } from '@/stores/chart'
+import { currentSetup, useChartStore } from '@/stores/chart'
 import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
@@ -36,14 +36,15 @@ const chartTypes: { value: ChartType; label: string }[] = [
 
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
 export function ChartPanel({ symbol }: { symbol: string }) {
-  const setup = useChartSetup((state) => state.setup)
-  const changeSetup = useChartSetup((state) => state.changeSetup)
+  const setup = useChartStore(currentSetup)
+  const changeSetup = useChartStore((state) => state.changeSetup)
   const level = usePreferences((state) => state.level)
 
-  // Deferred, so the old chart stays visible until the new candles have loaded
+  // Deferred, so the old chart stays visible until the new candles have loaded. The whole setup,
+  // so the indicators of one horizon never appear on the candles of another.
   const shownSymbol = useDeferredValue(symbol)
-  const shownTimeframe = useDeferredValue(setup.timeframe)
-  const isChanging = shownSymbol !== symbol || shownTimeframe !== setup.timeframe
+  const shownSetup = useDeferredValue(setup)
+  const isChanging = shownSymbol !== symbol || shownSetup.timeframe !== setup.timeframe
 
   return (
     <Panel title="Price chart">
@@ -81,14 +82,14 @@ export function ChartPanel({ symbol }: { symbol: string }) {
         </div>
         <SectionBoundary
           errorTitle="Couldn't load the chart"
-          skeleton={<ChartSkeleton setup={setup} />}
-          resetKey={`${shownSymbol} ${shownTimeframe}`}
+          skeleton={<ChartSkeleton setup={shownSetup} />}
+          resetKey={`${shownSymbol} ${shownSetup.timeframe}`}
         >
           <div
             aria-busy={isChanging}
             className={cn('grid grid-cols-1 gap-2 transition-opacity', isChanging && 'opacity-50')}
           >
-            <PriceChart symbol={shownSymbol} timeframe={shownTimeframe} setup={setup} />
+            <PriceChart symbol={shownSymbol} timeframe={shownSetup.timeframe} setup={shownSetup} />
           </div>
         </SectionBoundary>
         {level === 'beginner' && <ReadingHelp setup={setup} />}

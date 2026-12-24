@@ -38,12 +38,17 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has three parts:
+          the search box. Its page has four parts:
         </p>
         <ul>
           <li>
             <strong>The price</strong>, today&apos;s change, and where the price stands between its
             lowest and highest of the day and of the last 52 weeks.
+          </li>
+          <li>
+            <strong>Horizon Lens</strong>. Choose Day, Month or Year for how long you plan to hold
+            the stock, and the page shows what suits it. Day hides the fundamentals. Each choice
+            remembers the changes you make to its chart.
           </li>
           <li>
             <strong>The chart</strong>, from one minute to one month per candle. Add indicators to

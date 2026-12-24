@@ -1,29 +1,52 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-import { chartSetupSchema, type ChartSetup } from '@/lib/schemas/chart'
+import {
+  chartSetupSchema,
+  defaultSetups,
+  parseHorizons,
+  type ChartSetup,
+  type Horizon,
+  type Horizons,
+} from '@/lib/schemas/chart'
 
-interface ChartStore {
-  setup: ChartSetup
+interface ChartStore extends Horizons {
+  setHorizon: (horizon: Horizon) => void
+  /** Changes the chart of the current horizon only. */
   changeSetup: (change: Partial<ChartSetup>) => void
+  /** Puts the chart of the current horizon back to its defaults. */
+  resetSetup: () => void
 }
 
-/** What price charts show. The same for every stock, and kept for the next visit. */
-export const useChartSetup = create<ChartStore>()(
+/**
+ * The chosen horizon and what price charts show for each one. The same for every stock, and
+ * kept for the next visit.
+ */
+export const useChartStore = create<ChartStore>()(
   persist(
     (set) => ({
-      setup: chartSetupSchema.parse(undefined),
+      ...parseHorizons(undefined),
+      setHorizon: (horizon) => set({ horizon }),
       // Parsed, so indicators keep their order
       changeSetup: (change) =>
-        set(({ setup }) => ({ setup: chartSetupSchema.parse({ ...setup, ...change }) })),
+        set(({ horizon, setups }) => ({
+          setups: {
+            ...setups,
+            [horizon]: chartSetupSchema.parse({ ...setups[horizon], ...change }),
+          },
+        })),
+      resetSetup: () =>
+        set(({ horizon, setups }) => ({
+          setups: { ...setups, [horizon]: defaultSetups[horizon] },
+        })),
     }),
     {
       name: 'tickwise-chart',
-      partialize: ({ setup }) => ({ setup }),
-      merge: (saved, current) => ({
-        ...current,
-        setup: chartSetupSchema.parse((saved as Partial<ChartStore> | undefined)?.setup),
-      }),
+      partialize: ({ horizon, setups }) => ({ horizon, setups }),
+      merge: (saved, current) => ({ ...current, ...parseHorizons(saved) }),
     },
   ),
 )
+
+/** What the chart shows for the current horizon. */
+export const currentSetup = ({ horizon, setups }: Horizons) => setups[horizon]

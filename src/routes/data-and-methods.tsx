@@ -8,7 +8,8 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview, lib/valuation/ratios and lib/indicators: keep them in step
+// Describes lib/market/overview, lib/valuation/ratios, lib/indicators and the default
+// setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
     <InfoPage
@@ -87,6 +88,19 @@ function DataAndMethods() {
               meaning:
                 'The median of the companies in that sector and market that Tickwise covers, including the company itself. Needs at least three.',
             },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Horizon Lens">
+        <p>
+          Each horizon starts with a chart that is common for that way of trading. It doesn&apos;t
+          change how anything is calculated, and you can change every setting.
+        </p>
+        <Definitions
+          items={[
+            { name: 'Day', meaning: '5-minute candles with EMA 20, VWAP and RSI.' },
+            { name: 'Month', meaning: 'Daily candles with EMA 20, EMA 50 and RSI.' },
+            { name: 'Year', meaning: 'Weekly candles with EMA 50, SMA 200 and RSI.' },
           ]}
         />
       </InfoSection>

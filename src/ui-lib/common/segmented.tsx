@@ -4,7 +4,8 @@ import { ToggleGroup } from 'radix-ui'
 interface SegmentedProps<T extends string> {
   /** Read out by screen readers */
   label: string
-  options: readonly { value: T; label: string }[]
+  /** The description goes in small text under the label. */
+  options: readonly { value: T; label: string; description?: string }[]
   value: T
   onChange: (value: T) => void
   /** `neutral` is quieter, for a choice that shouldn't stand out. */
@@ -42,9 +43,15 @@ export function Segmented<T extends string>({
             tone === 'accent'
               ? 'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
               : 'data-[state=on]:bg-input data-[state=on]:text-foreground',
+            option.description && 'py-1.5 text-left text-sm sm:px-4',
           )}
         >
           {option.label}
+          {option.description && (
+            <span className="block text-xs font-normal whitespace-normal">
+              {option.description}
+            </span>
+          )}
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>
