@@ -91,12 +91,12 @@ export function Treemap({
             padding: 2,
             formatter: ({ data }: { data: { name: string; detail?: string } }) =>
               data.detail ? `{name|${data.name}}\n${data.detail}` : data.name,
-            rich: { name: { fontWeight: 600, fontSize: 11, lineHeight: 15 } },
+            rich: { name: { fontWeight: 600, fontSize: 12, lineHeight: 16 } },
           },
           levels: [
             { itemStyle: { gapWidth: 4, borderWidth: 0, borderColor: colors.background } },
             {
-              itemStyle: { gapWidth: 1, borderWidth: 0, color: colors.background },
+              itemStyle: { gapWidth: 3, borderWidth: 0, color: colors.background },
               upperLabel: { show: true, height: 22, color: colors.text, fontSize: 11 },
               emphasis: { upperLabel: { show: true, color: colors.strongText } },
             },
@@ -113,7 +113,7 @@ export function Treemap({
               detail,
               tooltip,
               value: size,
-              itemStyle: { color: colour },
+              itemStyle: { color: colour, borderRadius: 4 },
             })),
           })),
         },

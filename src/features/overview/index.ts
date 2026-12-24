@@ -1,3 +1,4 @@
+export { DayStory } from './day-story'
 export { MarketIndices } from './market-indices'
 export { MarketMood } from './market-mood'
 export { SectorHeatmap } from './sector-heatmap'
