@@ -3,7 +3,7 @@ import { ema, sma } from '@/lib/indicators/trend'
 import { atr } from '@/lib/indicators/volatility'
 import { vwap } from '@/lib/indicators/volume'
 import { minutesPerCandle } from '@/lib/market/candles'
-import { latestSession } from '@/lib/market/sessions'
+import { latestSession, type Session } from '@/lib/market/sessions'
 import type { Horizon } from '@/lib/schemas/chart'
 import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
 
@@ -57,31 +57,65 @@ const MINUTE = 60_000
 const AFTER_OPEN = 15 * MINUTE
 const BEFORE_CLOSE = 30 * MINUTE
 
-/** The average that the zone hangs from, and whether the price is rising at each candle. */
-function trendOf(candles: Candle[], market: Market, horizon: Horizon) {
-  if (horizon === 'day') {
-    const average = vwap(candles, market)
-    return { average, isRising: candles.map(({ close }, i) => above(close, average[i])) }
+/** Lines that the rules compare: the closing price and averages of it. */
+export type TrendLine = 'close' | 'vwap' | 'ema20' | 'ema50' | 'sma200'
+
+/**
+ * What has to be in order for the price to count as rising: each line above the next one. The
+ * zone hangs from the second.
+ */
+function trendLines(
+  candles: Candle[],
+  market: Market,
+  horizon: Horizon,
+): { id: TrendLine; values: Series }[] {
+  const close = { id: 'close' as const, values: candles.map((candle) => candle.close) }
+  if (horizon === 'day') return [close, { id: 'vwap', values: vwap(candles, market) }]
+  if (horizon === 'month') {
+    return [
+      close,
+      { id: 'ema20', values: ema(candles, 20) },
+      { id: 'ema50', values: ema(candles, 50) },
+    ]
   }
-  const [average, slower]: [Series, Series] =
-    horizon === 'month'
-      ? [ema(candles, 20), ema(candles, 50)]
-      : [ema(candles, 50), sma(candles, 200)]
-  return {
-    average: average.map((value, i) => (slower[i] === null ? null : value)),
-    isRising: candles.map(
-      ({ close }, i) => above(close, average[i]) && above(average[i], slower[i]),
-    ),
-  }
+  return [
+    close,
+    { id: 'ema50', values: ema(candles, 50) },
+    { id: 'sma200', values: sma(candles, 200) },
+  ]
 }
 
-const above = (a: number | null | undefined, b: number | null | undefined) =>
-  a != null && b != null && a > b
+/** One line that has to be above another. */
+export interface Condition {
+  line: TrendLine
+  above: TrendLine
+  value: number
+  /** What the value has to be above */
+  level: number
+  isMet: boolean
+}
+
+/** Every condition at one candle, or none while an average still needs more history. */
+function conditionsAt(lines: ReturnType<typeof trendLines>, index: number): Condition[] {
+  const values = lines.map((line) => line.values[index] ?? null)
+  if (values.includes(null)) return []
+  return lines.slice(1).map(({ id }, i) => {
+    const value = values[i]!
+    const level = values[i + 1]!
+    return { line: lines[i]!.id, above: id, value, level, isMet: value > level }
+  })
+}
 
 interface Limits extends Pick<TradeRules, 'canBuy' | 'mustSell'> {
   /** Whether a trade may start in the candle after this one, which may not exist yet. */
   canBuyNext: (index: number) => boolean
 }
+
+/** The first and last moment of a session at which a day trade may start. */
+export const buyingHours = ({ open, close }: Pick<Session, 'open' | 'close'>) => ({
+  from: open + AFTER_OPEN,
+  until: close - BEFORE_CLOSE,
+})
 
 /** When a day trade may start and has to end. Other horizons can trade in any candle. */
 function dayLimits(candles: Candle[], market: Market): Limits {
@@ -92,8 +126,10 @@ function dayLimits(candles: Candle[], market: Market): Limits {
     if (time >= session.close) session = latestSession(time, market)
     return session
   })
-  const isInHours = (time: number, { open, close }: typeof session) =>
-    time >= open + AFTER_OPEN && time + length <= close - BEFORE_CLOSE
+  const isInHours = (time: number, day: typeof session) => {
+    const { from, until } = buyingHours(day)
+    return time >= from && time + length <= until
+  }
   return {
     // The zone comes from the candle before, which has to be from the same day
     canBuy: (i) => sessions[i - 1] === sessions[i] && isInHours(candles[i]!.time, sessions[i]!),
@@ -108,16 +144,27 @@ function dayLimits(candles: Candle[], market: Market): Limits {
 
 const noLimits: Limits = { canBuy: () => true, canBuyNext: () => true, mustSell: () => false }
 
-/** The zone after each candle, how to trade it, and where to sell when buying at any time. */
+/**
+ * The zone after each candle and the conditions behind it, how to trade it, and where to sell
+ * when buying at any time.
+ */
 export function applyRule(candles: Candle[], market: Market, horizon: Horizon) {
   const { depth, stop, target, maxCandles, cost } = signalRules[horizon]
-  const { average, isRising } = trendOf(candles, market, horizon)
+  const lines = trendLines(candles, market, horizon)
+  const conditions = candles.map((_, i) => conditionsAt(lines, i))
+  const average = conditions.map((all) => all[0]?.level ?? null)
   const ranges = atr(candles)
   const { canBuy, canBuyNext, mustSell } = horizon === 'day' ? dayLimits(candles, market) : noLimits
 
   const zones = average.map((top, i): Zone | null => {
     const range = ranges[i] ?? null
-    if (top === null || range === null || !isRising[i] || !canBuyNext(i)) return null
+    if (
+      top === null ||
+      range === null ||
+      !conditions[i]!.every(({ isMet }) => isMet) ||
+      !canBuyNext(i)
+    )
+      return null
     return {
       top,
       bottom: top - depth * range,
@@ -131,5 +178,5 @@ export function applyRule(candles: Candle[], market: Market, horizon: Horizon) {
     return value === null || range === null ? null : { below: stop * range, above: target * range }
   })
   const rules: TradeRules = { maxCandles, cost: cost[market], canBuy, mustSell }
-  return { zones, exits, rules }
+  return { zones, exits, rules, conditions, canBuyNext }
 }
