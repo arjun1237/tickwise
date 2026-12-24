@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import { InfoPage, InfoSection } from '@/app/info-page'
+import { InfoPage, InfoSection } from '@/ui-lib/common/info-page'
 import { pageTitle } from '@/app/page-title'
 
 export const Route = createFileRoute('/how-it-works')({
