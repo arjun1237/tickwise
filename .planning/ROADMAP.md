@@ -17,7 +17,7 @@ Stack, competitor research, feature list, folder structure, dark + light stock-p
 
 Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 
-## Phase 2: Stock page 🔨 In progress
+## Phase 2: Stock page ✅ Done
 1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend). ✅
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts. ✅
 3. Quote header: price, change, day and 52-week ranges, actions. ✅
@@ -25,7 +25,7 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 5. Footer on every page, with six information pages: How it works, Glossary, Data and methods, About, Disclaimer, Privacy. ✅
 6. Explanations: a "?" beside terms, a glossary with abbreviations, and a Learn page with drawings. ✅
 7. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals). ✅
-8. Add Playwright smoke tests for the main journeys.
+8. Add Playwright smoke tests for the main journeys. ✅
 
 Done when: stock page matches the approved mockup with a working chart.
 

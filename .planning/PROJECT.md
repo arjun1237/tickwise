@@ -34,7 +34,7 @@ A market analysis web app for India and US stocks that combines technical and fu
 | Tables | TanStack Table + TanStack Virtual |
 | Heavy compute | Web Workers + Comlink |
 | Lint / format | ESLint (with `eslint-plugin-boundaries`) + Prettier |
-| Tests | Vitest; Playwright added after Phase 2 |
+| Tests | Vitest for logic; Playwright smoke tests for the main journeys |
 | Hosting | Vercel or Netlify (static) |
 
 **Not used (decided):** Next.js, Material UI, Testing Library, Storybook, the Motion library, Nx/Turborepo.
@@ -85,5 +85,6 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Skeleton per data section, `loading` prop only for buttons, tables and stat tiles | With Suspense, components only render once their data exists, so they need no empty-data handling |
 | Real company names with simulated prices | Realistic search and India ⇄ US twins; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
 | Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
+| Playwright in the installed Chrome only | No browser to download here or on CI. Other browsers can be added if a bug calls for it |
 | Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |
