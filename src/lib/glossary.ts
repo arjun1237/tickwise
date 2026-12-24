@@ -160,6 +160,13 @@ const definitions = {
     meaning:
       "What all of a company's shares are worth together: the price times the number of shares. It shows a company's size, which the price of one share doesn't.",
   },
+  similarCompany: {
+    name: 'Similar companies',
+    group: 'company',
+    lesson: 'ratios',
+    meaning:
+      'Companies in the same market that are in the same sector, or at most twice as big or half as big. One is listed as stronger if it is better on at least two more of four ratios than it is worse on: P/E, ROE, debt and profit growth. The price over a year and the years when profit rose are there to put that in context.',
+  },
   revenue: {
     name: 'Revenue',
     group: 'company',

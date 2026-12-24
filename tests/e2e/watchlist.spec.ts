@@ -2,8 +2,11 @@ import { expect, test } from './app.ts'
 
 test('keeps a stock on the watchlist after a reload, until it is removed', async ({ page }) => {
   await page.goto('/stocks/NSE:TCS')
-  await page.getByRole('button', { name: 'Add to watchlist' }).click()
-  await expect(page.getByRole('button', { name: 'Remove from watchlist' })).toBeVisible()
+  // Exact, as similar companies on the page have a star too
+  await page.getByRole('button', { name: 'Add to watchlist', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: 'Remove from watchlist', exact: true }),
+  ).toBeVisible()
 
   await page
     .getByRole('navigation', { name: 'Main' })

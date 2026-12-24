@@ -29,6 +29,16 @@ export const keyRatiosSchema = z.object({
   dividendYield: z.number().nullable(),
 })
 
+/** The key figures of one company, as sent for a whole market. */
+export const companyRatiosSchema = z.object({
+  symbol: symbolSchema,
+  ratios: keyRatiosSchema,
+  /** Of the price since the close a year ago. Nothing for a stock with a shorter history. */
+  yearChange: z.number().nullable(),
+  /** In how many of the last years, ten at most, the net profit was higher than the year before. */
+  profitRises: z.object({ risen: z.number().int(), years: z.number().int() }),
+})
+
 /** India reports promoters and two kinds of institutions, the US insiders and institutions. */
 export const holderSchema = z.enum([
   'promoters',
@@ -58,6 +68,7 @@ export const fundamentalsSchema = z.object({
 
 export type FinancialYear = z.infer<typeof financialYearSchema>
 export type KeyRatios = z.infer<typeof keyRatiosSchema>
+export type CompanyRatios = z.infer<typeof companyRatiosSchema>
 export type Holder = z.infer<typeof holderSchema>
 export type Shareholding = z.infer<typeof shareholdingSchema>
 export type Fundamentals = z.infer<typeof fundamentalsSchema>

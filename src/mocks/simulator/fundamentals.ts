@@ -1,7 +1,13 @@
-import { marketDate } from '@/lib/market/sessions'
-import type { FinancialYear, Fundamentals, Holder, Shareholding } from '@/lib/schemas/fundamentals'
-import type { Sector } from '@/lib/schemas/market-data'
-import { keyRatios, sectorMedians } from '@/lib/valuation/ratios'
+import { latestSession, marketDate } from '@/lib/market/sessions'
+import type {
+  CompanyRatios,
+  FinancialYear,
+  Fundamentals,
+  Holder,
+  Shareholding,
+} from '@/lib/schemas/fundamentals'
+import type { Market, Sector } from '@/lib/schemas/market-data'
+import { keyRatios, profitRises, sectorMedians } from '@/lib/valuation/ratios'
 
 import { stocks } from '../fixtures'
 import { closeOn, quoteAt } from './prices'
@@ -126,6 +132,31 @@ function shareholding(stock: Company, today: string): Shareholding[] {
   return quarters
 }
 
+const ratiosOf = (stock: Company, now: number) =>
+  keyRatios(quoteAt(stock, now).price, financialYears(stock, marketDate(now, stock.market)))
+
+const YEAR = 365 * 86_400_000
+
+/** The key figures of every company in a market. */
+export function ratiosAt(market: Market, now: number): CompanyRatios[] {
+  const today = marketDate(now, market)
+  // Counted from the last trading day, like the 52-week range
+  const lastDay = latestSession(now, market).date
+  const yearAgo = new Date(Date.parse(lastDay) - YEAR).toISOString().slice(0, 10)
+  return stocks
+    .filter((stock) => stock.market === market)
+    .map((stock) => {
+      const years = financialYears(stock, today)
+      const { price } = quoteAt(stock, now)
+      return {
+        symbol: stock.symbol,
+        ratios: keyRatios(price, years),
+        yearChange: price / closeOn(stock, yearAgo) - 1,
+        profitRises: profitRises(years),
+      }
+    })
+}
+
 export function fundamentalsAt(symbol: string, now: number): Fundamentals | undefined {
   const stock = stocks.find((item) => item.symbol === symbol)
   if (!stock) return undefined
@@ -136,9 +167,7 @@ export function fundamentalsAt(symbol: string, now: number): Fundamentals | unde
   return {
     symbol,
     years: financialYears(stock, today),
-    sector: sectorMedians(
-      peers.map((peer) => keyRatios(quoteAt(peer, now).price, financialYears(peer, today))),
-    ),
+    sector: sectorMedians(peers.map((peer) => ratiosOf(peer, now))),
     shareholding: shareholding(stock, today),
   }
 }

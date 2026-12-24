@@ -6,6 +6,7 @@ import { stocksQuery } from '@/data/queries/stocks'
 import { ChartPanel, ReadingsPanel } from '@/features/chart'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
+import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
@@ -25,6 +26,7 @@ export const Route = createFileRoute('/stocks/$symbol')({
 })
 
 const watchButton = (stock: Stock) => <WatchButton stock={stock} showText />
+const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function StockPage() {
   const { symbol } = Route.useParams()
@@ -44,11 +46,13 @@ function StockIntro({ symbol }: { symbol: string }) {
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader stock={stock} action={watchButton} />
       <HorizonLens />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <ChartPanel symbol={symbol} />
         {/* Beside both the chart and the readings, or between them on narrower screens */}
-        <div className="xl:row-span-2">
+        <div className="grid grid-cols-1 gap-4 xl:row-span-2">
           <BuyZonePanel symbol={symbol} />
+          {/* About fundamentals, which Day leaves out */}
+          {horizon !== 'day' && <StrongerCompanies stock={stock} action={smallWatchButton} />}
         </div>
         <ReadingsPanel symbol={symbol} />
       </div>

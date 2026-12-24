@@ -5,7 +5,7 @@ import type { FinancialYear, KeyRatios } from '@/lib/schemas/fundamentals'
 
 const GROWTH_YEARS = 3
 /** With fewer companies than this, a sector median says little. */
-const FEWEST_PEERS = 3
+export const FEWEST_PEERS = 3
 /** Differences up to this share of the usual value count as no difference. */
 const SIMILAR = 0.03
 
@@ -95,6 +95,13 @@ export function streak(values: (number | null)[]): { way: 'rising' | 'falling'; 
   let years = 1
   while (wayAt(last - years) === way) years++
   return { way, years }
+}
+
+/** In how many of the last 10 years the net profit was higher than the year before. */
+export function profitRises(years: FinancialYear[]) {
+  const recent = years.slice(-11)
+  const risen = recent.filter(({ netProfit }, i) => i > 0 && netProfit > recent[i - 1]!.netProfit)
+  return { risen: risen.length, years: Math.max(0, recent.length - 1) }
 }
 
 /** How many years in a row a dividend was paid, up to the last one. */

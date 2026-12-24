@@ -24,13 +24,20 @@ test('finds a stock by keyboard and shows its live price, chart and fundamentals
 test('Horizon Lens changes the page and remembers each chart', async ({ page }) => {
   await page.goto('/stocks/NASDAQ:AAPL')
   const horizon = page.getByRole('region', { name: 'Horizon Lens' })
-  const ratios = page.getByText('P/E ratio', { exact: true })
+  const ratios = page
+    .getByRole('region', { name: 'Fundamentals' })
+    .getByText('P/E ratio', { exact: true })
   await expectChart(page, '1D')
   await expect(ratios).toBeVisible()
+
+  const stronger = page.getByRole('region', { name: 'Stronger similar companies' })
+  await expect(stronger).toContainText(/better on \d of \d|None of the \d+ similar companies/)
+  await expect(stronger).toContainText(/ROE\s*\d(st|nd|rd|th) of \d/)
 
   await horizon.getByRole('radio', { name: 'Day' }).click()
   await expectChart(page, '5m')
   await expect(ratios).toHaveCount(0)
+  await expect(stronger).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Buy zone · Day' })).toContainText('Not advice')
   await chart(page).getByRole('radio', { name: '15m' }).click()
   await expectChart(page, '15m')

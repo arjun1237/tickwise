@@ -10,6 +10,7 @@ import {
   fiveYearAverage,
   growth,
   keyRatios,
+  profitRises,
   sectorMedians,
   streak,
 } from './ratios'
@@ -121,4 +122,13 @@ it('counts the years with a dividend', () => {
   expect(dividendYears(paying(1, 0, 2, 3))).toBe(2)
   expect(dividendYears(paying(1, 2))).toBe(2)
   expect(dividendYears(paying(1, 0))).toBe(0)
+})
+
+it('counts the years in which the profit rose, ten at most', () => {
+  const profits = (...amounts: number[]) => amounts.map((netProfit) => year({ netProfit }))
+  expect(profitRises(profits(100, 120, 110, 110, 130))).toEqual({ risen: 2, years: 4 })
+  expect(profitRises(profits(-50, -20))).toEqual({ risen: 1, years: 1 })
+  expect(profitRises(profits(100))).toEqual({ risen: 0, years: 0 })
+  const growing = Array.from({ length: 15 }, (_, i) => i + 1)
+  expect(profitRises(profits(...growing))).toEqual({ risen: 10, years: 10 })
 })
