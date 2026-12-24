@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 to 5 are merged (PRs #17 to #21). Step 6 (stronger similar companies) is PR #22, waiting for the user to merge it. After them: Phase 4 (Compare), step 1.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22). Next: Phase 4 (Compare), step 1, on branch `feat/compare`, which so far only has this progress update.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -203,8 +203,7 @@
 - The list has no fixed height, as it holds none, one or two companies. Its skeleton has room for two.
 
 ## Next steps
-1. Merge step 6 when the user says so.
-2. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
+1. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
