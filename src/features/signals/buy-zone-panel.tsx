@@ -1,10 +1,10 @@
 import { CheckIcon, XIcon } from 'lucide-react'
-import { useDeferredValue, type ReactNode } from 'react'
+import { useDeferredValue } from 'react'
 
 import { useOutlook } from '@/data/queries/outlook'
 import { formatPercent, formatPrice } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
-import { explain, type TermId } from '@/lib/glossary'
+import { explain } from '@/lib/glossary'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Horizon } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
@@ -19,14 +19,9 @@ import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
 import { BuyZoneSkeleton } from './buy-zone-skeleton'
-import { panelHeight, tileRow, tileSize } from './layout'
-
-/** In step with `signalRules` in `lib/signals/rules.ts`. */
-const wording: Record<Horizon, { label: string; candle: string; hold: string; terms: TermId[] }> = {
-  day: { label: 'Day', candle: '5-minute candle', hold: 'Same day', terms: ['vwap'] },
-  month: { label: 'Month', candle: 'day', hold: '15 days', terms: ['ema'] },
-  year: { label: 'Year', candle: 'week', hold: '52 weeks', terms: ['ema', 'sma'] },
-}
+import { panelHeight, tileRow } from './layout'
+import { Tile } from './tile'
+import { wording } from './wording'
 
 const lineNames: Record<TrendLine, string> = {
   close: 'Close',
@@ -168,32 +163,6 @@ function ZoneDetails({
         <Tile label="Holding" term="longestHold" value={wording[horizon].hold} note="at most" />
       </dl>
     </>
-  )
-}
-
-function Tile({
-  label,
-  term,
-  value,
-  note,
-  className,
-}: {
-  label: string
-  term: TermId
-  value: string
-  note?: ReactNode
-  /** Colour of the value */
-  className?: string
-}) {
-  return (
-    <div className={cn('grid content-start gap-1 rounded-lg border bg-inset p-2.5', tileSize)}>
-      <dt className="flex items-center gap-1 text-2xs text-muted-foreground">
-        {label}
-        <HelpTip terms={explain(term)} />
-      </dt>
-      <dd className={cn('font-mono text-xs font-semibold', className)}>{value}</dd>
-      {note && <dd className="font-mono text-2xs text-muted-foreground">{note}</dd>}
-    </div>
   )
 }
 
