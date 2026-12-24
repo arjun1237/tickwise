@@ -15,14 +15,18 @@ const session = sessionOn('2026-12-23', 'IN')
 const next = sessionOn('2026-12-24', 'IN')
 const noon = session.open + 160 * MINUTE
 
-const load = (symbol: string, horizon: Horizon, now: number, limit = 1000) =>
+// Enough for the longest average, SMA 200. Simulating more history is slow.
+const load = (symbol: string, horizon: Horizon, now: number, limit = 260) =>
   candlesUntil(findInstrument(symbol)!, signalRules[horizon].timeframe, limit, now)
 const outlookAt = (symbol: string, horizon: Horizon, now: number, limit?: number) =>
   findOutlook(load(symbol, horizon, now, limit), 'IN', horizon, now)
 
 describe.each(horizonSchema.options)('%s', (horizon) => {
   const symbols = stocks.filter(({ market }) => market === 'IN').map(({ symbol }) => symbol)
-  const outlooks = symbols.map((symbol) => ({ symbol, outlook: outlookAt(symbol, horizon, noon) }))
+  const outlooks = symbols.map((symbol) => {
+    const candles = load(symbol, horizon, noon)
+    return { candles, outlook: findOutlook(candles, 'IN', horizon, noon) }
+  })
 
   it('has stocks with a zone and stocks without one', () => {
     const statuses = new Set(outlooks.map(({ outlook }) => outlook.status))
@@ -38,8 +42,8 @@ describe.each(horizonSchema.options)('%s', (horizon) => {
 
   it('agrees with the backtest', () => {
     const { timeframe } = signalRules[horizon]
-    for (const { symbol, outlook } of outlooks) {
-      const finished = finishedCandles(load(symbol, horizon, noon), timeframe, 'IN', noon)
+    for (const { candles, outlook } of outlooks) {
+      const finished = finishedCandles(candles, timeframe, 'IN', noon)
       const { zone } = findSignal(finished, 'IN', horizon)
       expect(outlook.status === 'zone' ? outlook.zone : null).toEqual(zone)
     }
