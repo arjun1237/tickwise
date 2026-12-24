@@ -209,6 +209,7 @@
 - `lib/market/day-story.ts` finds the turning points and who moved the market. It says who, never why, as there is no news in the data. A turn is 20% of the day's range: on ten weeks of simulated days, 30% left more days with a single chapter.
 - The line is the average of our 30 stocks by value, not the index, so the two can differ. The label says "All 30 stocks together".
 - `lib/bubbles.ts` packs the bubbles. The horizontal position is exact, the height only makes room. Narrow screens show the 15 most valuable companies.
+- At the user's request, the top gainers and losers are beside it from 1280 px, and the heatmap has the full width below. On narrower screens they are under it, as the story would lose its names.
 - New endpoint `/api/day` with a market's session in five-minute steps, so that it takes one request instead of 30.
 - The heatmap now reaches its strongest colour at 2% instead of 3%, as most moves are below 1%.
 

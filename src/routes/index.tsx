@@ -25,14 +25,15 @@ function MarketsPage() {
         <MarketIndices market={market} />
         <MarketMood market={market} />
       </div>
-      <DayStory market={market} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <SectorHeatmap market={market} className="lg:col-span-2" />
-        <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <DayStory market={market} />
+        {/* Beside the story and as tall as it, where the story keeps enough room */}
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 xl:grid-rows-2">
           <TopMovers market={market} list="gainers" action={watchButton} />
           <TopMovers market={market} list="losers" action={watchButton} />
         </div>
       </div>
+      <SectorHeatmap market={market} />
     </div>
   )
 }
