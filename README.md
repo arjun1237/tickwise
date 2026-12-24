@@ -8,7 +8,6 @@ A market analysis web app for **Indian (NSE/BSE) and US stocks**: live charts, t
 
 - **Horizon Lens:** one Day / Month / Year toggle reshapes the whole stock page for how long you plan to hold.
 - **Buy Zones + Signal Receipts:** buy ranges instead of single prices, each with its backtested track record on that stock.
-- **Cross-Border Twins:** compare matched Indian and US companies, with currency-adjusted returns.
 - **Time Machine:** practise calls on historical charts with the future hidden.
 - **Thesis Tracker:** write why you bought, and get alerted when that reason breaks.
 

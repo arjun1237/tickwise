@@ -1,6 +1,6 @@
 import { Link, linkOptions } from '@tanstack/react-router'
 
-// Only pages that work: add Screener, Twins and the rest here as each one is built
+// Only pages that work: add Screener, Time Machine and the rest here as each one is built
 const groups = [
   {
     title: 'Product',

@@ -1,9 +1,10 @@
-import { Link, linkOptions, useNavigate, useParams } from '@tanstack/react-router'
+import { Link, linkOptions, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { MarketClock, MarketSwitch } from '@/features/market'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { StockSearch } from '@/features/search'
+import { parseSelection } from '@/lib/market/comparison'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
@@ -15,7 +16,6 @@ const pages = linkOptions([
   { to: '/watchlist', label: 'Watchlist' },
   { to: '/screener', label: 'Screener' },
   { to: '/compare', label: 'Compare' },
-  { to: '/twins', label: 'Twins' },
   { to: '/time-machine', label: 'Time Machine' },
   { to: '/theses', label: 'Theses' },
 ])
@@ -60,14 +60,16 @@ function TopBar() {
   const savedMarket = usePreferences((state) => state.market)
   const setMarket = usePreferences((state) => state.setMarket)
 
-  // A stock page belongs to its stock's market, whichever one was chosen before
+  // A stock page or a comparison belongs to its market, whichever one was chosen before
   const symbol = useParams({ strict: false, select: (params) => params.symbol })
-  const pageMarket = symbol && symbolPattern.test(symbol) ? parseSymbol(symbol).market : undefined
+  const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
+  const pageSymbol = symbol && symbolPattern.test(symbol) ? symbol : compared
+  const pageMarket = pageSymbol ? parseSymbol(pageSymbol).market : undefined
   const market = pageMarket ?? savedMarket
 
   const changeMarket = (next: Market) => {
     setMarket(next)
-    if (pageMarket) void navigate({ to: '/' })
+    if (pageMarket) void navigate({ to: compared ? '/compare' : '/' })
   }
 
   return (

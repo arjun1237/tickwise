@@ -21,7 +21,6 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
-import { Route as TwinsRouteImport } from './routes/twins'
 import { Route as WatchlistRouteImport } from './routes/watchlist'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
 
@@ -85,11 +84,6 @@ const TimeMachineRoute = TimeMachineRouteImport.update({
   path: '/time-machine',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TwinsRoute = TwinsRouteImport.update({
-  id: '/twins',
-  path: '/twins',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const WatchlistRoute = WatchlistRouteImport.update({
   id: '/watchlist',
   path: '/watchlist',
@@ -114,7 +108,6 @@ export interface FileRoutesByFullPath {
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
-  '/twins': typeof TwinsRoute
   '/watchlist': typeof WatchlistRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -131,7 +124,6 @@ export interface FileRoutesByTo {
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
-  '/twins': typeof TwinsRoute
   '/watchlist': typeof WatchlistRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -149,7 +141,6 @@ export interface FileRoutesById {
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
-  '/twins': typeof TwinsRoute
   '/watchlist': typeof WatchlistRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -168,7 +159,6 @@ export interface FileRouteTypes {
     | '/screener'
     | '/theses'
     | '/time-machine'
-    | '/twins'
     | '/watchlist'
     | '/stocks/$symbol'
   fileRoutesByTo: FileRoutesByTo
@@ -185,7 +175,6 @@ export interface FileRouteTypes {
     | '/screener'
     | '/theses'
     | '/time-machine'
-    | '/twins'
     | '/watchlist'
     | '/stocks/$symbol'
   id:
@@ -202,7 +191,6 @@ export interface FileRouteTypes {
     | '/screener'
     | '/theses'
     | '/time-machine'
-    | '/twins'
     | '/watchlist'
     | '/stocks/$symbol'
   fileRoutesById: FileRoutesById
@@ -220,7 +208,6 @@ export interface RootRouteChildren {
   ScreenerRoute: typeof ScreenerRoute
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
-  TwinsRoute: typeof TwinsRoute
   WatchlistRoute: typeof WatchlistRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
 }
@@ -311,13 +298,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimeMachineRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/twins': {
-      id: '/twins'
-      path: '/twins'
-      fullPath: '/twins'
-      preLoaderRoute: typeof TwinsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/watchlist': {
       id: '/watchlist'
       path: '/watchlist'
@@ -348,7 +328,6 @@ const rootRouteChildren: RootRouteChildren = {
   ScreenerRoute: ScreenerRoute,
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,
-  TwinsRoute: TwinsRoute,
   WatchlistRoute: WatchlistRoute,
   StocksSymbolRoute: StocksSymbolRoute,
 }
