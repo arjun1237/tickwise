@@ -43,6 +43,11 @@ function DataAndMethods() {
               meaning: 'The latest price compared with the previous close.',
             },
             {
+              name: 'Day and 52-week range',
+              meaning:
+                'The change beside the day range is measured from the opening price, and the one beside the 52-week range from the close a year ago.',
+            },
+            {
               name: 'Market mood',
               meaning:
                 'The average of three equal parts: the share of stocks that are up, the average move (from −2% for the weakest to +2% for the strongest), and how close prices are to their high of the day.',

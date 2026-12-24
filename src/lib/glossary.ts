@@ -125,13 +125,13 @@ const definitions = {
     name: 'Day range',
     group: 'market',
     meaning:
-      'The lowest and highest price of the trading day so far. The mark shows where the price is now.',
+      'The lowest and highest price of the trading day so far. The mark shows where the price is now, and the percentage how far it has moved since the market opened. The change beside the price also counts the jump from the previous close.',
   },
   yearRange: {
     name: '52-week range',
     group: 'market',
     meaning:
-      'The lowest and highest price of the last year. A price near the top has had a strong year, but that says nothing about the next one.',
+      'The lowest and highest price of the last year, and how much the price changed in that year. A price near the top has had a strong year, but that says nothing about the next one.',
   },
   mood: {
     name: 'Market mood',

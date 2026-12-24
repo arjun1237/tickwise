@@ -1,3 +1,6 @@
+export const colour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
+export const arrow = { up: '▲ ', down: '▼ ', flat: '' }
+
 /**
  * Where the parts of the header go, shared with its skeleton. On wide screens the name and price
  * are on the left, the ranges and actions on the right. On narrow ones they follow each other.

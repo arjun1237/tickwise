@@ -31,11 +31,21 @@ describe('yearRange', () => {
       candle('2026-06-01', 95, 130),
       candle('2026-12-24', 100, 105),
     ]
-    expect(yearRange(candles)).toEqual({ low: 80, high: 130, price: 105 })
+    expect(yearRange(candles)).toEqual({
+      low: 80,
+      high: 130,
+      price: 105,
+      change: expect.closeTo(105 / 500 - 1) as number,
+    })
   })
 
   it('uses what there is for a stock with a short history', () => {
-    expect(yearRange([candle('2026-12-24', 100, 105)])).toEqual({ low: 100, high: 105, price: 105 })
+    expect(yearRange([candle('2026-12-24', 100, 105)])).toEqual({
+      low: 100,
+      high: 105,
+      price: 105,
+      change: null,
+    })
     expect(yearRange([])).toBeUndefined()
   })
 })
