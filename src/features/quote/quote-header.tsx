@@ -10,7 +10,7 @@ import type { Stock } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
-import { layout } from './layout'
+import { arrow, colour, layout } from './layout'
 import { QuoteSkeleton } from './quote-header-skeleton'
 import { RangeBar, RangeBarSkeleton } from './range-bar'
 
@@ -52,12 +52,9 @@ export function QuoteHeader({ stock, action }: QuoteHeaderProps) {
   )
 }
 
-const colour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
-const arrow = { up: '▲ ', down: '▼ ', flat: '' }
-
 function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
   const quote = useLiveQuotes([symbol])[0]!
-  const { price, previousClose, low, high, time } = quote
+  const { price, previousClose, open, low, high, time } = quote
   const change = dayChange(quote)
   const way = direction(change)
   return (
@@ -76,6 +73,8 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
         <RangeBar
           label="Day range"
           term="dayRange"
+          change={price / open - 1}
+          since="since open"
           price={price}
           low={low}
           high={high}
@@ -97,5 +96,15 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
 function YearRange({ symbol, market }: Pick<Stock, 'symbol' | 'market'>) {
   // The same candles as the daily chart, so the two share one request
   const range = yearRange(useLiveCandles(symbol, '1D'))
-  return range && <RangeBar label="52-week range" term="yearRange" {...range} market={market} />
+  return (
+    range && (
+      <RangeBar
+        label="52-week range"
+        term="yearRange"
+        since="in a year"
+        {...range}
+        market={market}
+      />
+    )
+  )
 }
