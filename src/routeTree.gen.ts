@@ -16,6 +16,7 @@ import { Route as DataAndMethodsRouteImport } from './routes/data-and-methods'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as GlossaryRouteImport } from './routes/glossary'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
@@ -57,6 +58,11 @@ const GlossaryRoute = GlossaryRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/disclaimer': typeof DisclaimerRoute
   '/glossary': typeof GlossaryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByTo {
   '/disclaimer': typeof DisclaimerRoute
   '/glossary': typeof GlossaryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
@@ -136,6 +144,7 @@ export interface FileRoutesById {
   '/disclaimer': typeof DisclaimerRoute
   '/glossary': typeof GlossaryRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
@@ -154,6 +163,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/glossary'
     | '/how-it-works'
+    | '/learn'
     | '/privacy'
     | '/screener'
     | '/theses'
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/glossary'
     | '/how-it-works'
+    | '/learn'
     | '/privacy'
     | '/screener'
     | '/theses'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/disclaimer'
     | '/glossary'
     | '/how-it-works'
+    | '/learn'
     | '/privacy'
     | '/screener'
     | '/theses'
@@ -203,6 +215,7 @@ export interface RootRouteChildren {
   DisclaimerRoute: typeof DisclaimerRoute
   GlossaryRoute: typeof GlossaryRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  LearnRoute: typeof LearnRoute
   PrivacyRoute: typeof PrivacyRoute
   ScreenerRoute: typeof ScreenerRoute
   ThesesRoute: typeof ThesesRoute
@@ -261,6 +274,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -323,6 +343,7 @@ const rootRouteChildren: RootRouteChildren = {
   DisclaimerRoute: DisclaimerRoute,
   GlossaryRoute: GlossaryRoute,
   HowItWorksRoute: HowItWorksRoute,
+  LearnRoute: LearnRoute,
   PrivacyRoute: PrivacyRoute,
   ScreenerRoute: ScreenerRoute,
   ThesesRoute: ThesesRoute,
