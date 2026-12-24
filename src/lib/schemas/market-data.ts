@@ -71,6 +71,24 @@ export const marketDaySchema = z.object({
   ),
 })
 
+/** The year before the latest session, for every stock of a market. */
+export const marketYearSchema = z.object({
+  /** When the latest session opened. It isn't part of the closes. */
+  today: z.number(),
+  /** When each earlier session opened, oldest first. Goes back a little over a year. */
+  times: z.array(z.number()),
+  stocks: z.array(
+    z.object({
+      symbol: symbolSchema,
+      /** One for each of `times`. */
+      closes: z.array(z.number().positive()),
+      /** The lowest and highest price in the 365 days before the latest session. */
+      low: z.number().positive(),
+      high: z.number().positive(),
+    }),
+  ),
+})
+
 /** Sent by the browser over the live stream. */
 export const streamRequestSchema = z.object({
   type: z.enum(['subscribe', 'unsubscribe']),
@@ -90,5 +108,6 @@ export type Quote = z.infer<typeof quoteSchema>
 export type Timeframe = z.infer<typeof timeframeSchema>
 export type Candle = z.infer<typeof candleSchema>
 export type MarketDay = z.infer<typeof marketDaySchema>
+export type MarketYear = z.infer<typeof marketYearSchema>
 export type StreamRequest = z.infer<typeof streamRequestSchema>
 export type StreamMessage = z.infer<typeof streamMessageSchema>

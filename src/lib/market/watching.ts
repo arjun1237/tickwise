@@ -40,7 +40,7 @@ export function addVisit(visits: Visits | null, visit: Visit): Visits {
 /** Trading days that a usual move is taken from. */
 const USUAL_DAYS = 60
 /** A move has to be this many times the usual one to be worth a mention. */
-const UNUSUAL = 2
+export const UNUSUAL = 2
 
 /** How far the closing price usually moves in a day (one standard deviation), as a ratio. */
 export function usualMove(closes: number[]): number | null {
