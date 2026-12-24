@@ -1,9 +1,11 @@
 import { lazy, useDeferredValue } from 'react'
 
+import { explain } from '@/lib/glossary'
 import type { ChartSetup, ChartType } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { useChartSetup } from '@/stores/chart'
 import { usePreferences } from '@/stores/preferences'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Segmented } from '@/ui-lib/common/segmented'
@@ -47,21 +49,28 @@ export function ChartPanel({ symbol }: { symbol: string }) {
     <Panel title="Price chart">
       <div className="grid grid-cols-1 gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Segmented
-            label="Timeframe"
-            tone="neutral"
-            options={timeframes}
-            value={setup.timeframe}
-            onChange={(timeframe) => changeSetup({ timeframe })}
-          />
-          <Segmented
-            label="Chart type"
-            tone="neutral"
-            options={chartTypes}
-            value={setup.type}
-            onChange={(type) => changeSetup({ type })}
-          />
-          <div className="flex gap-2 sm:ml-auto">
+          <div className="flex items-center gap-1.5">
+            <Segmented
+              label="Timeframe"
+              tone="neutral"
+              options={timeframes}
+              value={setup.timeframe}
+              onChange={(timeframe) => changeSetup({ timeframe })}
+            />
+            <HelpTip terms={explain('timeframe')} />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Segmented
+              label="Chart type"
+              tone="neutral"
+              options={chartTypes}
+              value={setup.type}
+              onChange={(type) => changeSetup({ type })}
+            />
+            <HelpTip terms={explain('candle', 'line', 'heikinAshi')} />
+          </div>
+          <div className="flex items-center gap-2 sm:ml-auto">
+            <HelpTip terms={explain('indicator')} />
             <IndicatorMenu
               chosen={setup.indicators}
               timeframe={setup.timeframe}

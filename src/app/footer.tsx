@@ -12,6 +12,7 @@ const groups = [
   {
     title: 'Learn',
     links: linkOptions([
+      { to: '/learn', label: 'Learn the basics' },
       { to: '/how-it-works', label: 'How it works' },
       { to: '/glossary', label: 'Glossary' },
       { to: '/data-and-methods', label: 'Data and methods' },

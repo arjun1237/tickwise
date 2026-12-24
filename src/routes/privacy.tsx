@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { Definitions, InfoPage, InfoSection } from '@/app/info-page'
+import { Definitions, InfoPage, InfoSection } from '@/ui-lib/common/info-page'
 import { pageTitle } from '@/app/page-title'
 
 export const Route = createFileRoute('/privacy')({
@@ -18,17 +18,19 @@ function Privacy() {
       <InfoSection title="What is saved in your browser">
         <Definitions
           items={[
-            ['Preferences', 'Your theme, market, and Beginner or Pro.'],
-            ['Watchlist', 'The stocks you starred, and when you added them.'],
-            [
-              'Chart',
-              'The timeframe, chart type and indicators you used last, and the layouts you saved.',
-            ],
-            ['Simulator', 'Technical data that the simulated prices need to run.'],
-            [
-              'Scroll position',
-              'Where you were on a page, for when you go back. Cleared when you close the tab.',
-            ],
+            { name: 'Preferences', meaning: 'Your theme, market, and Beginner or Pro.' },
+            { name: 'Watchlist', meaning: 'The stocks you starred, and when you added them.' },
+            {
+              name: 'Chart',
+              meaning:
+                'The timeframe, chart type and indicators you used last, and the layouts you saved.',
+            },
+            { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
+            {
+              name: 'Scroll position',
+              meaning:
+                'Where you were on a page, for when you go back. Cleared when you close the tab.',
+            },
           ]}
         />
         <p>Tickwise doesn&apos;t send any of this anywhere, and it doesn&apos;t use cookies.</p>

@@ -1,7 +1,9 @@
 import { useMarketQuotes } from '@/data/queries/market-quotes'
 import { formatPercent } from '@/lib/format/numbers'
+import { explain } from '@/lib/glossary'
 import { marketMood } from '@/lib/market/overview'
 import type { Market } from '@/lib/schemas/market-data'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
@@ -24,11 +26,11 @@ function MoodMeter({ market }: { market: Market }) {
   const quotes = useMarketQuotes(market).map(({ quote }) => quote)
   const { score, label, rising, total, averageChange } = marketMood(quotes)
   return (
-    <div
-      className="grid h-full content-between gap-2 rounded-xl border bg-card p-4"
-      title="Combines how many stocks are up, how far they moved, and how close they are to their high of the day. It describes today and doesn't predict what comes next."
-    >
-      <h2 className="text-sm text-muted-foreground">Market mood today</h2>
+    <div className="grid h-full content-between gap-2 rounded-xl border bg-card p-4">
+      <div className="flex items-center gap-1.5">
+        <h2 className="text-sm text-muted-foreground">Market mood today</h2>
+        <HelpTip terms={explain('mood')} />
+      </div>
       <p className="flex items-baseline justify-between text-xl font-semibold lg:text-2xl">
         {label}
         <span className="text-sm font-normal text-muted-foreground">{score} / 100</span>

@@ -5,12 +5,15 @@ import { useId, type ReactNode } from 'react'
 export function Panel({
   title,
   note,
+  help,
   className,
   children,
 }: {
   title: string
   /** Short explanation beside the title */
   note?: string
+  /** A help button for the title */
+  help?: ReactNode
   className?: string
   children: ReactNode
 }) {
@@ -21,9 +24,12 @@ export function Panel({
       className={cn('flex flex-col rounded-xl border bg-card', className)}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 border-b px-4 py-2.5">
-        <h2 id={id} className="font-semibold">
-          {title}
-        </h2>
+        <div className="flex items-center gap-1.5">
+          <h2 id={id} className="font-semibold">
+            {title}
+          </h2>
+          {help}
+        </div>
         {note && <p className="text-xs text-muted-foreground">{note}</p>}
       </header>
       {children}

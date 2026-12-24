@@ -1,6 +1,7 @@
 import { ChevronDownIcon } from 'lucide-react'
 import { useId } from 'react'
 
+import { explain } from '@/lib/glossary'
 import { indicatorSchema, type IndicatorId } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
@@ -35,6 +36,8 @@ export function IndicatorMenu({
       >
         {indicatorSchema.options.map((item) => {
           const isUsable = isAvailable(item, timeframe)
+          const { name, about, term } = indicators[item]
+          const { full } = explain(term)[0]!
           return (
             <label
               key={item}
@@ -53,9 +56,10 @@ export function IndicatorMenu({
                 }
               />
               <span className="grid">
-                {indicators[item].name}
+                {name}
+                {full && <span className="text-xs text-secondary-foreground">{full}</span>}
                 <span id={`${id}-${item}`} className="text-xs text-muted-foreground">
-                  {indicators[item].about}
+                  {about}
                 </span>
               </span>
             </label>

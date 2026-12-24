@@ -1,7 +1,9 @@
 import { lazy } from 'react'
 
 import { HEAT_LIMIT } from '@/lib/color'
+import { explain } from '@/lib/glossary'
 import type { Market } from '@/lib/schemas/market-data'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -15,6 +17,7 @@ export function SectorHeatmap({ market, className }: { market: Market; className
     <Panel
       title="Sector heatmap"
       note={`Size: company value. Colour: today's move, strongest at ±${HEAT_LIMIT * 100}%.`}
+      help={<HelpTip terms={explain('heatmap', 'sector')} />}
       className={className}
     >
       <div className="relative m-2 min-h-112 flex-1">

@@ -9,9 +9,11 @@ import {
   formatShare,
 } from '@/lib/format/numbers'
 import { formatFinancialYear, formatMonth } from '@/lib/format/times'
+import { explain } from '@/lib/glossary'
 import type { FinancialYear } from '@/lib/schemas/fundamentals'
 import type { Market } from '@/lib/schemas/market-data'
 import { debtToEquity, growth, netMargin, returnOnEquity } from '@/lib/valuation/ratios'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
 import { cn } from '@/ui-lib/utils'
 
@@ -48,12 +50,26 @@ export function TrackRecord({ years, market }: { years: FinancialYear[]; market:
   return (
     <section aria-label="Track record" className="grid grid-cols-1 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold text-secondary-foreground">
-          Track record{' '}
-          <span className="text-xs font-normal text-muted-foreground">
-            Latest year ended {endMonth}
-          </span>
-        </h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="font-semibold text-secondary-foreground">
+            Track record{' '}
+            <span className="text-xs font-normal text-muted-foreground">
+              Latest year ended {endMonth}
+            </span>
+          </h3>
+          <HelpTip
+            terms={explain(
+              'financialYear',
+              'revenue',
+              'netProfit',
+              'netMargin',
+              'roe',
+              'eps',
+              'debtToEquity',
+              ...(market === 'IN' ? (['crore'] as const) : []),
+            )}
+          />
+        </div>
         <Segmented
           label="Years shown"
           tone="neutral"

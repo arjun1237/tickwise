@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useLiveCandles } from '@/data/queries/candles'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
+import { explain } from '@/lib/glossary'
 import { heikinAshi } from '@/lib/market/candles'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { ChartSetup } from '@/lib/schemas/chart'
@@ -10,6 +11,7 @@ import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 
 import { indicators, isAvailable, paneHeights, chartHeight } from './indicators'
 import { plot, type Plot } from './plots'
@@ -152,6 +154,7 @@ function Legend({
             <dd className="font-mono">{value}</dd>
           </div>
         ))}
+        <HelpTip terms={explain('ohlc', 'volume')} />
         {previous && (
           <div>
             <dt className="sr-only">Change from the candle before</dt>
@@ -173,7 +176,10 @@ function Legend({
                 />
                 {indicators[id].name}
               </dt>
-              <dd className="font-mono">{describe(index)}</dd>
+              <dd className="flex items-center gap-1.5 font-mono">
+                {describe(index)}
+                <HelpTip terms={explain(indicators[id].term)} />
+              </dd>
             </div>
           ))}
         </dl>

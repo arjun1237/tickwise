@@ -1,0 +1,485 @@
+export const termGroups = ['market', 'company', 'chart', 'indicator'] as const
+
+/** Places on the Learn page that can be linked to. */
+export type LessonAnchor =
+  | 'basics'
+  | 'share'
+  | 'company-size'
+  | 'indices'
+  | 'candles'
+  | 'candle-parts'
+  | 'candle-shapes'
+  | 'chart-types'
+  | 'timeframes'
+  | 'volume'
+  | 'trends'
+  | 'direction'
+  | 'support'
+  | 'indicators'
+  | 'moving-averages'
+  | 'bollinger'
+  | 'supertrend'
+  | 'vwap'
+  | 'rsi'
+  | 'macd'
+  | 'atr'
+  | 'company'
+  | 'profit'
+  | 'ratios'
+  | 'pe'
+  | 'debt'
+  | 'dividend-yield'
+  | 'risk'
+  | 'losses'
+  | 'spreading'
+  | 'past-results'
+  | 'questions'
+
+export interface Term {
+  /** Also the anchor on the glossary page */
+  id: string
+  name: string
+  /** What an abbreviation stands for */
+  full?: string
+  group: (typeof termGroups)[number]
+  meaning: string
+  /** Where the Learn page explains it with drawings */
+  lesson?: LessonAnchor
+}
+
+/** Every explained term. The glossary page and the "?" buttons both read from here. */
+const definitions = {
+  share: {
+    name: 'Share',
+    group: 'market',
+    lesson: 'share',
+    meaning:
+      'A small part of a company. Whoever owns it owns that part of the business. Also called a stock.',
+  },
+  index: {
+    name: 'Index',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'A figure that follows a group of stocks together. It shows how a market is doing without looking at each stock.',
+  },
+  nifty: {
+    name: 'NIFTY 50',
+    group: 'market',
+    lesson: 'indices',
+    meaning: 'An index of 50 of the largest companies on the National Stock Exchange of India.',
+  },
+  sensex: {
+    name: 'SENSEX',
+    full: 'Sensitive index',
+    group: 'market',
+    lesson: 'indices',
+    meaning: 'An index of 30 large companies on the Bombay Stock Exchange.',
+  },
+  bankNifty: {
+    name: 'NIFTY Bank',
+    group: 'market',
+    lesson: 'indices',
+    meaning: 'An index of the largest banks on the National Stock Exchange of India.',
+  },
+  sp500: {
+    name: 'S&P 500',
+    full: 'Standard & Poor’s 500',
+    group: 'market',
+    lesson: 'indices',
+    meaning: 'An index of about 500 of the largest US companies. Bigger companies count for more.',
+  },
+  nasdaqComposite: {
+    name: 'Nasdaq Composite',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'An index of nearly all stocks on the Nasdaq exchange, many of them technology companies.',
+  },
+  dowJones: {
+    name: 'Dow Jones',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'An index of 30 large US companies. Stocks with a higher price count for more, whatever the size of the company.',
+  },
+  sector: {
+    name: 'Sector',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'Companies in the same line of business, such as Technology or Energy. Compare a company with its own sector first.',
+  },
+  previousClose: {
+    name: 'Previous close',
+    group: 'market',
+    meaning: "The last price of the trading day before. Today's change is measured from it.",
+  },
+  dayRange: {
+    name: 'Day range',
+    group: 'market',
+    meaning:
+      'The lowest and highest price of the trading day so far. The mark shows where the price is now.',
+  },
+  yearRange: {
+    name: '52-week range',
+    group: 'market',
+    meaning:
+      'The lowest and highest price of the last year. A price near the top has had a strong year, but that says nothing about the next one.',
+  },
+  mood: {
+    name: 'Market mood',
+    group: 'market',
+    meaning:
+      "Tickwise's own score from 0 to 100. It combines how many stocks are up, how far they moved, and how close they are to their high of the day. It describes today and doesn't predict tomorrow.",
+  },
+  heatmap: {
+    name: 'Heatmap',
+    group: 'market',
+    meaning:
+      'A map with a box for every stock. Bigger boxes are more valuable companies, and the colour and percentage show how far the price moved.',
+  },
+  bull: {
+    name: 'Bull and bear market',
+    group: 'market',
+    meaning:
+      'A bull market is a long period of rising prices, and a bear market one of falling prices.',
+  },
+
+  marketCap: {
+    name: 'Market cap',
+    full: 'Market capitalisation',
+    group: 'company',
+    lesson: 'company-size',
+    meaning:
+      "What all of a company's shares are worth together: the price times the number of shares. It shows a company's size, which the price of one share doesn't.",
+  },
+  revenue: {
+    name: 'Revenue',
+    group: 'company',
+    lesson: 'profit',
+    meaning: 'Everything a company earned from its sales in a year, before any costs.',
+  },
+  netProfit: {
+    name: 'Net profit',
+    group: 'company',
+    lesson: 'profit',
+    meaning: 'What is left of the revenue after all costs, interest and tax.',
+  },
+  netMargin: {
+    name: 'Net margin',
+    group: 'company',
+    lesson: 'profit',
+    meaning:
+      'The share of its sales that a company keeps as profit. At 10%, it keeps 10 of every 100 it sells for.',
+  },
+  equity: {
+    name: 'Equity',
+    group: 'company',
+    lesson: 'profit',
+    meaning: "The shareholders' money in a company: what it owns minus what it owes.",
+  },
+  eps: {
+    name: 'EPS',
+    full: 'Earnings per share',
+    group: 'company',
+    lesson: 'ratios',
+    meaning: "The company's yearly profit divided by its number of shares.",
+  },
+  epsGrowth: {
+    name: 'EPS growth',
+    full: 'Growth of earnings per share',
+    group: 'company',
+    meaning:
+      'How fast the profit per share grew. "3-yr" is the average growth per year over the last three years.',
+  },
+  pe: {
+    name: 'P/E ratio',
+    full: 'Price-to-earnings ratio',
+    group: 'company',
+    lesson: 'pe',
+    meaning:
+      'The price divided by the earnings per share. At a P/E of 20, you pay 20 for every 1 of yearly profit. A high P/E often means investors expect growth, and a low one that they expect problems.',
+  },
+  roe: {
+    name: 'ROE',
+    full: 'Return on equity',
+    group: 'company',
+    lesson: 'ratios',
+    meaning:
+      "Yearly profit as a share of the shareholders' money in the company. A lot of debt can push it up.",
+  },
+  debtToEquity: {
+    name: 'Debt / Equity',
+    full: 'Debt-to-equity ratio',
+    group: 'company',
+    lesson: 'debt',
+    meaning:
+      "What the company has borrowed compared with the shareholders' money in it. Below 1, it has borrowed less than that. Normal levels differ a lot between sectors.",
+  },
+  dividendYield: {
+    name: 'Dividend yield',
+    group: 'company',
+    lesson: 'dividend-yield',
+    meaning:
+      'Cash paid to shareholders in a year, as a share of the price. It also rises when the price falls, so a high yield can be a warning.',
+  },
+  median: {
+    name: 'Median',
+    group: 'company',
+    meaning:
+      "The middle value of a group. One extreme company can't distort it, unlike an average.",
+  },
+  financialYear: {
+    name: 'FY',
+    full: 'Financial year',
+    group: 'company',
+    meaning:
+      'The 12 months a company reports on. FY26 is the one that ends in 2026. In India it usually ends in March.',
+  },
+  promoters: {
+    name: 'Promoters',
+    group: 'company',
+    meaning: 'In India, the founders or the group that controls a company.',
+  },
+  institutions: {
+    name: 'Institutions',
+    group: 'company',
+    meaning:
+      'Professional investors such as mutual funds, pension funds and insurers. In India, foreign and domestic ones are listed separately.',
+  },
+  insiders: {
+    name: 'Insiders',
+    group: 'company',
+    meaning: "In the US, a company's directors and top managers.",
+  },
+  publicHolders: {
+    name: 'Public',
+    group: 'company',
+    meaning: 'Everyone who is not in one of the other groups, such as private investors.',
+  },
+  crore: {
+    name: 'Crore and lakh',
+    group: 'company',
+    meaning:
+      'Indian units, shortened to Cr and L. A lakh is 100,000 and a crore is 10 million, or 100 lakh.',
+  },
+
+  timeframe: {
+    name: 'Timeframe',
+    group: 'chart',
+    lesson: 'timeframes',
+    meaning:
+      'How long each candle covers: 1m, 5m and 15m are minutes, 1H is an hour, 1D a day, 1W a week and 1M a month. Mind the capital: 1m is a minute, 1M a month.',
+  },
+  candle: {
+    name: 'Candles',
+    group: 'chart',
+    lesson: 'candle-parts',
+    meaning:
+      'Each candle shows the price over one period. The thick part runs from the first to the last price, and the thin lines, called wicks, reach the highest and lowest. Green closed higher than it opened, red lower.',
+  },
+  line: {
+    name: 'Line',
+    group: 'chart',
+    lesson: 'chart-types',
+    meaning:
+      'Joins the last price of each period. Easy to read, but it hides how far the price moved in between.',
+  },
+  heikinAshi: {
+    name: 'Heikin-Ashi',
+    full: 'Japanese for "average bar"',
+    group: 'chart',
+    lesson: 'chart-types',
+    meaning:
+      'Candles that are averaged with the one before, which makes trends easier to see. Their prices were never traded.',
+  },
+  ohlc: {
+    name: 'Open, high, low, close',
+    group: 'chart',
+    lesson: 'candle-parts',
+    meaning: 'The first, highest, lowest and last price of a period. Often shortened to OHLC.',
+  },
+  volume: {
+    name: 'Volume',
+    group: 'chart',
+    lesson: 'volume',
+    meaning:
+      'How many shares were traded in a period. A price move with high volume had many people behind it. The bars have the colour of their candle.',
+  },
+  trend: {
+    name: 'Trend',
+    group: 'chart',
+    lesson: 'direction',
+    meaning: 'The general direction of the price, up or down, behind the small moves.',
+  },
+  support: {
+    name: 'Support and resistance',
+    group: 'chart',
+    lesson: 'support',
+    meaning:
+      'Price levels where a fall (support) or a rise (resistance) stopped several times before. They can break at any time.',
+  },
+  momentum: {
+    name: 'Momentum',
+    group: 'chart',
+    meaning: 'How fast the price is moving in one direction.',
+  },
+  volatility: {
+    name: 'Volatility',
+    group: 'chart',
+    meaning: 'How much a price swings, up and down. More volatility means more risk.',
+  },
+
+  indicator: {
+    name: 'Indicators',
+    group: 'indicator',
+    lesson: 'indicators',
+    meaning:
+      'Lines and figures worked out from past prices and volume. They can make a chart easier to read, but they often give false signals.',
+  },
+  sma: {
+    name: 'SMA',
+    full: 'Simple moving average',
+    group: 'indicator',
+    lesson: 'moving-averages',
+    meaning:
+      'The average closing price of the last candles, drawn as a line. SMA 200 covers 200 candles. Every candle counts equally.',
+  },
+  ema: {
+    name: 'EMA',
+    full: 'Exponential moving average',
+    group: 'indicator',
+    lesson: 'moving-averages',
+    meaning:
+      'A moving average in which recent candles count for more, so it reacts faster than a simple one. The number, as in EMA 20, is how many candles it covers.',
+  },
+  bollinger: {
+    name: 'Bollinger Bands',
+    group: 'indicator',
+    lesson: 'bollinger',
+    meaning:
+      'Lines above and below a moving average. They move apart when the price swings more and closer together when it is calm.',
+  },
+  vwap: {
+    name: 'VWAP',
+    full: 'Volume-weighted average price',
+    group: 'indicator',
+    lesson: 'vwap',
+    meaning:
+      "The average price of the day's trades so far, in which bigger trades count for more. Starts again every trading day.",
+  },
+  supertrend: {
+    name: 'Supertrend',
+    group: 'indicator',
+    lesson: 'supertrend',
+    meaning:
+      'A line that stays below the price in an uptrend and above it in a downtrend. It changes sides when a candle closes beyond it.',
+  },
+  rsi: {
+    name: 'RSI',
+    full: 'Relative strength index',
+    group: 'indicator',
+    lesson: 'rsi',
+    meaning:
+      'From 0 to 100. Above 70 the price has risen fast, often called overbought, and below 30 it has fallen fast, or oversold. It can stay there for a long time in a strong trend.',
+  },
+  macd: {
+    name: 'MACD',
+    full: 'Moving average convergence divergence',
+    group: 'indicator',
+    lesson: 'macd',
+    meaning:
+      'The gap between a fast and a slow moving average, with an average of that gap (the signal line) beside it. The bars show the distance between the two lines.',
+  },
+  atr: {
+    name: 'ATR',
+    full: 'Average true range',
+    group: 'indicator',
+    lesson: 'atr',
+    meaning:
+      'How far the price usually moves in one candle, in either direction. It says nothing about which way.',
+  },
+} satisfies Record<string, Omit<Term, 'id'>>
+
+export type TermId = keyof typeof definitions
+
+export const allTerms: Term[] = Object.entries(definitions).map(([id, term]) => ({ id, ...term }))
+
+/** The explanations of one or more terms, in the order asked for. */
+export const explain = (...ids: TermId[]): Term[] => ids.map((id) => ({ id, ...definitions[id] }))
+
+export interface Abbreviation {
+  short: string
+  full: string
+  note?: string
+}
+
+/** Abbreviations in Tickwise that have no entry of their own above. */
+const usedInTickwise: Abbreviation[] = [
+  { short: '1m, 5m, 15m', full: '1, 5 and 15 minutes', note: 'Length of a candle.' },
+  { short: '1H, 1D, 1W, 1M', full: '1 hour, day, week and month', note: 'Length of a candle.' },
+  { short: '5-yr avg', full: 'Five-year average' },
+  { short: '/yr', full: 'Per year' },
+  { short: 'pts', full: 'Percentage points', note: 'From 10% to 12% is up 2 points.' },
+  { short: 'Prev. close', full: 'Previous close' },
+  { short: 'L', full: 'Lakh', note: '100,000.' },
+  { short: 'Cr', full: 'Crore', note: '10 million, or 100 lakh.' },
+  { short: 'K', full: 'Thousand' },
+  { short: 'M', full: 'Million' },
+  { short: 'B', full: 'Billion', note: '1,000 million.' },
+  { short: 'T', full: 'Trillion', note: '1,000 billion.' },
+  { short: 'NSE', full: 'National Stock Exchange of India', note: "India's largest exchange." },
+  { short: 'BSE', full: 'Bombay Stock Exchange', note: "Asia's oldest exchange." },
+  { short: 'NYSE', full: 'New York Stock Exchange' },
+  {
+    short: 'NASDAQ',
+    full: 'National Association of Securities Dealers Automated Quotations',
+    note: 'A US exchange.',
+  },
+  { short: 'IST', full: 'India Standard Time' },
+  { short: 'ET', full: 'Eastern Time', note: 'The time in New York.' },
+  {
+    short: 'SEBI',
+    full: 'Securities and Exchange Board of India',
+    note: "Regulates India's markets.",
+  },
+  { short: 'SEC', full: 'Securities and Exchange Commission', note: 'Regulates US markets.' },
+]
+
+/** Common ones that Tickwise doesn't use, but that people meet elsewhere. */
+export const otherAbbreviations: Abbreviation[] = [
+  { short: 'ATH', full: 'All-time high', note: 'The highest price ever.' },
+  { short: 'CAGR', full: 'Compound annual growth rate', note: 'Average growth per year.' },
+  { short: 'CMP', full: 'Current market price' },
+  { short: 'DII', full: 'Domestic institutional investor', note: 'An Indian fund or insurer.' },
+  { short: 'EBITDA', full: 'Earnings before interest, taxes, depreciation and amortisation' },
+  { short: 'ETF', full: 'Exchange-traded fund', note: 'A fund you can buy like a share.' },
+  { short: 'F&O', full: 'Futures and options', note: 'Contracts on a later price. High risk.' },
+  { short: 'FII, FPI', full: 'Foreign institutional or portfolio investor' },
+  {
+    short: 'IPO',
+    full: 'Initial public offering',
+    note: "A company's first sale of shares to the public.",
+  },
+  { short: 'LTP', full: 'Last traded price' },
+  { short: 'NAV', full: 'Net asset value', note: 'The price of one unit of a fund.' },
+  { short: 'P/B', full: 'Price-to-book ratio', note: 'Price compared with equity per share.' },
+  { short: 'PAT', full: 'Profit after tax', note: 'The same as net profit.' },
+  { short: 'QoQ', full: 'Quarter on quarter', note: 'Compared with the quarter before.' },
+  { short: 'ROCE', full: 'Return on capital employed', note: 'Like ROE, but counts debt too.' },
+  { short: 'SIP', full: 'Systematic investment plan', note: 'Investing a fixed amount regularly.' },
+  { short: 'SL', full: 'Stop-loss', note: 'An order to sell if the price falls to a set level.' },
+  { short: 'TTM', full: 'Trailing twelve months', note: 'The last four quarters together.' },
+  { short: 'YoY', full: 'Year on year', note: 'Compared with a year before.' },
+  { short: 'YTD', full: 'Year to date', note: 'Since the start of the year.' },
+]
+
+const isShort = (name: string) => /^[A-Z/]{2,}\b/.test(name)
+
+/** Every abbreviation that Tickwise shows, from A to Z. */
+export const abbreviations: Abbreviation[] = [
+  ...allTerms.flatMap(({ name, full }) => (full && isShort(name) ? [{ short: name, full }] : [])),
+  { short: 'OHLC', full: 'Open, high, low, close' },
+  ...usedInTickwise,
+].sort((a, b) => a.short.localeCompare(b.short, 'en', { numeric: true }))

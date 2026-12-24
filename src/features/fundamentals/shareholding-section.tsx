@@ -1,7 +1,9 @@
 import { formatPoints, formatShare } from '@/lib/format/numbers'
 import { formatMonth } from '@/lib/format/times'
+import { explain, type TermId } from '@/lib/glossary'
 import type { Holder, Shareholding } from '@/lib/schemas/fundamentals'
 import { usePreferences } from '@/stores/preferences'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 
 import { holderGrid } from './holder-layout'
 
@@ -14,21 +16,35 @@ const holderInfo: Record<Holder, { name: string; help: string }> = {
   public: { name: 'Public', help: 'Everyone else, such as private investors' },
 }
 
+const holderTerms: Record<Holder, TermId> = {
+  promoters: 'promoters',
+  foreignInstitutions: 'institutions',
+  domesticInstitutions: 'institutions',
+  insiders: 'insiders',
+  institutions: 'institutions',
+  public: 'publicHolders',
+}
+
 /** Who owns the company, and how that changed in a year. */
 export function ShareholdingSection({ quarters }: { quarters: Shareholding[] }) {
   const level = usePreferences((state) => state.level)
   const latest = quarters.at(-1)!
   const before = quarters.length > 4 ? quarters.at(-5) : undefined
+  // Foreign and domestic institutions share an explanation
+  const terms = new Set(latest.holdings.map(({ holder }) => holderTerms[holder]))
 
   return (
     <section aria-label="Shareholding" className="grid grid-cols-1 gap-3">
-      <h3 className="font-semibold text-secondary-foreground">
-        Who owns it{' '}
-        <span className="text-xs font-normal text-muted-foreground">
-          {formatMonth(latest.endDate)}
-          {before && `, change since ${formatMonth(before.endDate)}`}
-        </span>
-      </h3>
+      <div className="flex items-center gap-1.5">
+        <h3 className="font-semibold text-secondary-foreground">
+          Who owns it{' '}
+          <span className="text-xs font-normal text-muted-foreground">
+            {formatMonth(latest.endDate)}
+            {before && `, change since ${formatMonth(before.endDate)}`}
+          </span>
+        </h3>
+        <HelpTip terms={explain(...terms)} />
+      </div>
       <ul className={holderGrid}>
         {latest.holdings.map(({ holder, share }) => {
           const old = before?.holdings.find((item) => item.holder === holder)?.share

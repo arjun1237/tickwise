@@ -10,6 +10,7 @@ import {
   formatShare,
 } from '@/lib/format/numbers'
 import { formatFinancialYear } from '@/lib/format/times'
+import { explain, type TermId } from '@/lib/glossary'
 import { markets } from '@/lib/market/markets'
 import type { Fundamentals } from '@/lib/schemas/fundamentals'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -25,6 +26,7 @@ import {
   streak,
 } from '@/lib/valuation/ratios'
 import { usePreferences } from '@/stores/preferences'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { cn } from '@/ui-lib/utils'
 
 import { sectorNote, tileGrid, tileHeight } from './tile-layout'
@@ -85,6 +87,7 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
       <ul className={tileGrid}>
         <Tile
           label="P/E ratio"
+          term="pe"
           value={ratios.priceToEarnings === null ? null : formatRatio(ratios.priceToEarnings)}
           notes={[
             againstHistory(
@@ -105,12 +108,14 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
         />
         <Tile
           label="Market cap"
+          term="marketCap"
           value={formatAmount(sharesOutstanding * price, market)}
           notes={[neutral(`${formatCount(sharesOutstanding, market)} shares`)]}
           help="What all of the company's shares are worth together."
         />
         <Tile
           label="ROE"
+          term="roe"
           value={ratios.returnOnEquity === null ? null : formatShare(ratios.returnOnEquity)}
           notes={[
             againstHistory(
@@ -125,6 +130,7 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
         />
         <Tile
           label="Debt / Equity"
+          term="debtToEquity"
           value={ratios.debtToEquity === null ? null : formatDebt(ratios.debtToEquity)}
           notes={
             latest.debt === null
@@ -147,6 +153,7 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
         />
         <Tile
           label="EPS growth (3-yr)"
+          term="epsGrowth"
           value={ratios.earningsGrowth === null ? null : formatYearly(ratios.earningsGrowth)}
           notes={[
             lastGrowth === null
@@ -163,6 +170,7 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
         />
         <Tile
           label="Dividend yield"
+          term="dividendYield"
           value={ratios.dividendYield === null ? null : formatShare(ratios.dividendYield)}
           notes={[
             neutral(
@@ -178,9 +186,14 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
         />
       </ul>
       <p className={sectorNote}>
-        {sector
-          ? `Sector figures are the median of the ${sectorName} companies that Tickwise covers in ${place}.`
-          : `Tickwise covers too few ${sectorName} companies in ${place} to compare with the sector.`}
+        {sector ? (
+          <>
+            Sector figures are the median of the {sectorName} companies that Tickwise covers in{' '}
+            {place}. <HelpTip terms={explain('median', 'sector')} className="align-text-bottom" />
+          </>
+        ) : (
+          `Tickwise covers too few ${sectorName} companies in ${place} to compare with the sector.`
+        )}
       </p>
     </div>
   )
@@ -188,11 +201,14 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
 
 function Tile({
   label,
+  term,
   value,
   notes,
   help,
 }: {
   label: string
+  /** Its entry in the glossary */
+  term: TermId
   /** Nothing if the ratio can't be worked out for this company */
   value: string | null
   notes: Note[]
@@ -207,7 +223,10 @@ function Tile({
         tileHeight[level],
       )}
     >
-      <h3 className="text-muted-foreground">{label}</h3>
+      <div className="flex items-center gap-1">
+        <h3 className="text-muted-foreground">{label}</h3>
+        <HelpTip terms={explain(term)} />
+      </div>
       <p className="font-mono text-xl font-semibold">
         {value ?? (
           <>

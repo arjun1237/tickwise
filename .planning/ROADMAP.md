@@ -23,8 +23,9 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 3. Quote header: price, change, day and 52-week ranges, actions. ✅
 4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding. ✅
 5. Footer on every page, with six information pages: How it works, Glossary, Data and methods, About, Disclaimer, Privacy. ✅
-6. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
-7. Add Playwright smoke tests for the main journeys.
+6. Explanations: a "?" beside terms, a glossary with abbreviations, and a Learn page with drawings. ✅
+7. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
+8. Add Playwright smoke tests for the main journeys.
 
 Done when: stock page matches the approved mockup with a working chart.
 
