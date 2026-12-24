@@ -31,11 +31,15 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
   await horizon.getByRole('radio', { name: 'Day' }).click()
   await expectChart(page, '5m')
   await expect(ratios).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Buy zone · Day' })).toContainText('Not advice')
   await chart(page).getByRole('radio', { name: '15m' }).click()
   await expectChart(page, '15m')
 
   await horizon.getByRole('radio', { name: 'Year' }).click()
   await expectChart(page, '1W')
+  await expect(page.getByRole('region', { name: 'Buy zone · Year' })).toContainText(
+    /Close is(n't)? above EMA 50/,
+  )
   await expect(ratios).toBeVisible()
 
   await horizon.getByRole('radio', { name: 'Day' }).click()
