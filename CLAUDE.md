@@ -55,5 +55,6 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 
 ## Product rules
 - Signals are historical statistics with a disclaimer, never advice.
+- Explain finance terms and abbreviations with a `HelpTip` beside them. The text goes in `src/lib/glossary.ts`, which also fills the glossary page.
 - Use real company names with simulated numbers, and always show the "Simulated data" label with them.
 - `VITE_` variables ship to the browser. Never put secrets in them.

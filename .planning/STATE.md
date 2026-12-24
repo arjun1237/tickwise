@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9), 2 (live chart, PR #10), 3 (quote header, PR #11) and 4 (fundamentals, PR #12) are merged. Step 5 (footer) is done on branch `feat/footer`, with its PR waiting to be merged. Next: Phase 2, step 6 (Horizon Lens).**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 5 are merged (PRs #9 to #13). Step 6 (explanations and Learn page) is done on branch `feat/learn`, with its PR waiting to be merged. Next: Phase 2, step 7 (Horizon Lens).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -128,8 +128,16 @@
 - Checked for Privacy: the app sets no cookies and sends no requests to other servers.
 - The disclaimer says Tickwise isn't registered with SEBI or the SEC. Change it if that changes.
 
+## Phase 2, step 6: explanations and Learn page (2026-12-24)
+- The user asked for this before Horizon Lens: explain terms where they appear, plus an educational page with detailed drawings and all abbreviations.
+- `src/lib/glossary.ts` holds every term, what it stands for and its lesson. The "?" (`HelpTip` in `ui-lib/common`) and the glossary page both read it. It opens on a click, because hovering doesn't work on phones, and shows in Beginner and Pro.
+- `features/learn` has six lessons. The drawings are SVG in theme colours, 340 units wide so that text stays readable on a phone. The indicator drawings use `lib/indicators`, so they match the real chart.
+- `LessonAnchor` lists the places on the Learn page that a term can link to. Each needs a `Lesson` or `Topic` with that id.
+- `info-page.tsx` moved to `ui-lib/common`.
+- Add explanations for new terms with each new feature, such as buy zones and win rate in Phase 3.
+
 ## Next steps
-1. **Phase 2, step 6: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
+1. **Phase 2, step 7: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
