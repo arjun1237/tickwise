@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), step 1 is merged (PR #17) and step 2 (buy zone panel) is finished on `feat/buy-zones`. Next: step 3 (signal receipts). Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17) and 2 (buy zone panel, PR #18) are merged. Next: step 3 (signal receipts), on branch `feat/signal-receipts`, which so far only has this progress update. Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
