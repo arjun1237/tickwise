@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
 import { ChartPanel } from '@/features/chart'
+import { FundamentalsPanel } from '@/features/fundamentals'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -38,6 +39,7 @@ function StockIntro({ symbol }: { symbol: string }) {
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader stock={stock} action={watchButton} />
       <ChartPanel symbol={symbol} />
+      <FundamentalsPanel stock={stock} />
     </div>
   )
 }

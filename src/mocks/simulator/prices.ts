@@ -192,6 +192,13 @@ function dayCandle(stock: Instrument, session: Session, path: Path, now: number)
   return sessionCandles(stock, session, path, path.prices.length, now)[0]
 }
 
+/** The closing price on a date, or on the last trading day before it. */
+export function closeOn(stock: Instrument, date: string) {
+  const day = datesUntil(date, stock.market).at(-1)
+  if (!day) throw new Error(`No simulated prices before ${date}`)
+  return dayOf(stock, sessionOn(day, stock.market)).close
+}
+
 export function quoteAt(stock: Instrument, now: number): Quote {
   const session = latestSession(now, stock.market)
   const day = dayOf(stock, session)

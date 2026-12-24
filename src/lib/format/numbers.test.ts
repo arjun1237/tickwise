@@ -4,10 +4,14 @@ import {
   direction,
   formatAmount,
   formatCount,
+  formatGrowth,
   formatLevel,
   formatPercent,
+  formatPoints,
   formatPrice,
   formatPriceMove,
+  formatRatio,
+  formatShare,
 } from './numbers'
 
 it('formats prices and index levels the way each market writes them', () => {
@@ -25,6 +29,7 @@ it('always signs a move in money, unless it rounds to zero', () => {
 
 it.each([
   [18943210000000, 'IN', '₹18,94,321 Cr'],
+  [19344517500000, 'IN', '₹19,34,452 Cr'],
   [12500000, 'IN', '₹1.25 Cr'],
   [250000, 'IN', '₹2.5 L'],
   [9999990, 'IN', '₹1 Cr'],
@@ -37,6 +42,16 @@ it.each([
   [0, 'US', '$0'],
 ] as const)('shortens %d for %s to %s', (amount, market, text) => {
   expect(formatAmount(amount, market)).toBe(text)
+})
+
+it('formats figures from company accounts', () => {
+  expect(formatGrowth(0.1124)).toBe('+11.2%')
+  expect(formatGrowth(-0.0341)).toBe('−3.4%')
+  expect(formatGrowth(-0.0001)).toBe('0.0%')
+  expect(formatShare(0.168)).toBe('16.8%')
+  expect(formatPoints(-0.008)).toBe('−0.8 pts')
+  expect(formatRatio(24.58)).toBe('24.6')
+  expect(formatRatio(0.42, 2)).toBe('0.42')
 })
 
 it('shortens counts without a currency', () => {

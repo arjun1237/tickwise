@@ -24,12 +24,17 @@ const levels = perMarket(
       maximumFractionDigits: 2,
     }),
 )
-const percents = new Intl.NumberFormat('en', {
-  style: 'percent',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-  signDisplay: 'exceptZero',
-})
+const decimals = (digits: number, extra: Intl.NumberFormatOptions = {}) =>
+  new Intl.NumberFormat('en', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    ...extra,
+  })
+const percents = decimals(2, { style: 'percent', signDisplay: 'exceptZero' })
+const growths = decimals(1, { style: 'percent', signDisplay: 'exceptZero' })
+const shares = decimals(1, { style: 'percent' })
+const points = decimals(1, { signDisplay: 'exceptZero' })
+const ratios = { 1: decimals(1), 2: decimals(2) }
 
 /** `₹1,23,456.70` or `$123,456.70`. */
 export const formatPrice = (price: number, market: Market) =>
@@ -45,6 +50,20 @@ export const formatLevel = (level: number, market: Market) =>
 
 /** `+1.24%` from 0.0124. Always has a sign, unless it rounds to zero. */
 export const formatPercent = (ratio: number) => withMinus(percents.format(ratio))
+
+/** A change over months or years, where hundredths don't matter: `+11.2%` from 0.1124. */
+export const formatGrowth = (ratio: number) => withMinus(growths.format(ratio))
+
+/** A part of a whole, without a plus sign: `16.8%` from 0.168. */
+export const formatShare = (ratio: number) => withMinus(shares.format(ratio))
+
+/** The difference between two shares: `+0.8 pts` from 0.008. */
+export const formatPoints = (difference: number) =>
+  `${withMinus(points.format(difference * 100))} pts`
+
+/** A plain ratio, such as `24.6` for a P/E. */
+export const formatRatio = (ratio: number, digits: 1 | 2 = 1) =>
+  withMinus(ratios[digits].format(ratio))
 
 /** Which way a ratio moved, once rounded the way `formatPercent` shows it. */
 export function direction(ratio: number): 'up' | 'down' | 'flat' {
@@ -69,7 +88,11 @@ const units = {
 const shorten = (value: number, market: Market, format: Record<Market, Intl.NumberFormat>) => {
   // Compare the rounded number, so 99.999 lakh becomes 1 crore and not 100 lakh
   const unit = units[market].find(({ size }) => Math.round((Math.abs(value) / size) * 100) >= 100)
-  const shown = format[market].format(unit ? value / unit.size : value)
+  const scaled = unit ? value / unit.size : value
+  // Fractions of a large number of units are noise: 19,34,452 Cr, not 19,34,451.75 Cr
+  const shown = format[market].format(
+    unit && Math.abs(scaled) >= 1000 ? Math.round(scaled) : scaled,
+  )
   return withMinus(shown + (unit?.suffix ?? ''))
 }
 

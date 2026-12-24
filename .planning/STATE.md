@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9) and 2 (live chart, PR #10) are merged. Step 3 (quote header) is built on `feat/quote-header` and waits for review. Next: Phase 2, step 4 (fundamentals).**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9), 2 (live chart, PR #10) and 3 (quote header, PR #11) are merged. Step 4 (fundamentals) is built on `feat/fundamentals` and waits for review. Next: Phase 2, step 5 (Horizon Lens).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -111,11 +111,20 @@
 - The only action is Watchlist. Add Compare (Phase 4), Set alert and Start a thesis (Phase 5) with their features, through the `action` prop. There are no buttons that do nothing.
 - The mockup's "Large cap" label is left out: it needs a definition per market, and the share counts are rough.
 
+## Phase 2, step 4: fundamentals (2026-12-24)
+- `features/fundamentals`: six ratio tiles, a 5 or 10-year table and shareholding. One request, `/api/fundamentals`, with its contract in `lib/schemas/fundamentals.ts`.
+- The ratios are in `lib/valuation/ratios.ts`. They are null where they would mislead: P/E for a loss, debt for financial companies. The tiles follow the live price and have their own error state, so the table works without a price.
+- Sector figures are medians that the API sends, worked out from the stocks Tickwise covers in that market. With fewer than three companies there is no comparison, as for Energy in India. More stocks would fix that.
+- `src/mocks/simulator/fundamentals.ts` invents the accounts. Profit follows the simulated price with a delay, so P/E stays between about 8 and 65. Shareholdings are random: HDFC Bank has promoters here, for example. All US companies end their year in December.
+- The banner now says "Only the company names are real", as more than the prices is invented.
+- `formatAmount` drops decimals from 1,000 units up: ₹19,34,452 Cr.
+- Table only, without charts, as in the mockup.
+
 ## Next steps
-1. **Phase 2, step 4: fundamentals** (see `ROADMAP.md` and the approved mockup): ratio tiles against the stock's own history and sector, 10-year financials, shareholding. There is no fundamentals data yet, so it starts with the contract and simulated figures.
+1. **Phase 2, step 5: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Decide how it works with the timeframe and saved layouts that the user picks in the chart.
 
 ## Where data lives
-- **React Query, in memory:** stocks, quotes and candles (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
+- **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
 - **Zustand (localStorage):** `tickwise-preferences` and `tickwise-chart`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.

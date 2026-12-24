@@ -29,14 +29,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      {/* The companies are real, so say on every page that the prices are not */}
+      {/* The companies are real, so say on every page that the numbers are not */}
       {import.meta.env.VITE_DATA_SOURCE === 'simulated' && (
         <p
           role="note"
           className="sticky top-0 z-40 border-b bg-header px-4 py-1.5 text-center text-xs text-warning"
         >
-          <strong className="font-semibold">Simulated data.</strong> Company names are real, prices
-          are not.
+          <strong className="font-semibold">Simulated data.</strong> Only the company names are
+          real.
         </p>
       )}
       <TopBar />

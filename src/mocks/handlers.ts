@@ -14,6 +14,7 @@ import {
 import { simulatedNow } from './clock'
 import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
+import { fundamentalsAt } from './simulator/fundamentals'
 import { candlesUntil, quoteAt } from './simulator/prices'
 
 const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
@@ -78,6 +79,16 @@ export const handlers = [
     if (!params.success) return problem(400, 'Unknown timeframe or limit')
     const { timeframe, limit } = params.data
     return HttpResponse.json(candlesUntil(stock, timeframe, limit, simulatedNow(stock.market)))
+  }),
+
+  http.get(endpoints.fundamentals, async ({ request }) => {
+    const failure = await simulateNetwork('fundamentals')
+    if (failure) return failure
+    const symbol = new URL(request.url).searchParams.get('symbol') ?? ''
+    const stock = findInstrument(symbol)
+    const fundamentals = stock && fundamentalsAt(symbol, simulatedNow(stock.market))
+    if (!fundamentals) return problem(404, 'No fundamentals for this symbol')
+    return HttpResponse.json(fundamentals)
   }),
 
   stream.addEventListener('connection', ({ client }) => {

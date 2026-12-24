@@ -21,7 +21,7 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend). ✅
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts. ✅
 3. Quote header: price, change, day and 52-week ranges, actions. ✅
-4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding.
+4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding. ✅
 5. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
 6. Add Playwright smoke tests for the main journeys.
 
