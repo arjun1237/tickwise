@@ -22,7 +22,7 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts. ✅
 3. Quote header: price, change, day and 52-week ranges, actions. ✅
 4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding. ✅
-5. Footer on every page: Tickwise name, links to the main pages, disclaimer, simulated data note.
+5. Footer on every page: Tickwise name, links to the main pages, disclaimer, simulated data note. ✅
 6. **Horizon Lens:** Day / Month / Year reshapes chart, indicators and sections (Day hides fundamentals).
 7. Add Playwright smoke tests for the main journeys.
 

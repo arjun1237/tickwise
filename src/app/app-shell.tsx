@@ -18,11 +18,13 @@ const pages = linkOptions([
   { to: '/theses', label: 'Theses' },
 ])
 
+const isSimulated = import.meta.env.VITE_DATA_SOURCE === 'simulated'
+
 /** The frame around every page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#content"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -30,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {/* The companies are real, so say on every page that the numbers are not */}
-      {import.meta.env.VITE_DATA_SOURCE === 'simulated' && (
+      {isSimulated && (
         <p
           role="note"
           className="sticky top-0 z-40 border-b bg-header px-4 py-1.5 text-center text-xs text-warning"
@@ -44,11 +46,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="content"
         tabIndex={-1}
         data-level={level}
-        className="mx-auto max-w-[1360px] px-4 py-6 outline-none md:px-6"
+        className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 outline-none md:px-6"
       >
         {children}
       </main>
-    </>
+      <Footer />
+    </div>
   )
 }
 
@@ -112,6 +115,38 @@ function TopBar() {
         </nav>
       </div>
     </header>
+  )
+}
+
+function Footer() {
+  return (
+    <footer className="border-t bg-header">
+      <div className="mx-auto grid max-w-[1360px] gap-4 px-4 py-6 text-sm text-muted-foreground md:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="font-semibold text-foreground">Tickwise</p>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {pages.map(({ label, ...page }) => (
+                <li key={page.to}>
+                  <Link
+                    {...page}
+                    className="block rounded-sm py-1 outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+        <div className="grid gap-1 text-xs">
+          <p>Signals are historical statistics, not investment advice.</p>
+          {isSimulated && (
+            <p>Prices, company accounts and all other figures are simulated, not market data.</p>
+          )}
+        </div>
+      </div>
+    </footer>
   )
 }
 
