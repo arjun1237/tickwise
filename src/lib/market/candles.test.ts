@@ -4,7 +4,7 @@ import { findInstrument } from '@/mocks/fixtures'
 import { candlesUntil, quoteAt } from '@/mocks/simulator/prices'
 import { timeframeSchema, type Candle } from '@/lib/schemas/market-data'
 
-import { heikinAshi, isIntraday, withQuote } from './candles'
+import { finishedCandles, heikinAshi, isIntraday, withQuote } from './candles'
 import { sessionOn } from './sessions'
 
 const stock = findInstrument('NSE:RELIANCE')!
@@ -60,4 +60,35 @@ it('heikinAshi averages each candle with the one before', () => {
     { time: 1, open: 11, high: 14, low: 8, close: 11, volume: 5 },
     { time: 2, open: 11, high: 20, low: 11, close: 16, volume: 6 },
   ])
+})
+
+describe('finishedCandles', () => {
+  const MINUTE = 60_000
+  // Christmas is a holiday, so Thursday is the last session of its week
+  const thursday = sessionOn('2026-12-24', 'IN')
+  const newYearsEve = sessionOn('2026-12-31', 'IN')
+
+  it.each([
+    ['5m', 'inside a candle', friday.open + 7 * MINUTE, false],
+    ['5m', 'as a candle ends', friday.open + 10 * MINUTE - 1, false],
+    ['1h', 'after a last candle that the close cut short', friday.close, true],
+    ['1D', 'during a session', friday.close - MINUTE, false],
+    ['1D', 'at the close', friday.close, true],
+    ['1D', 'before the next open', monday.open - MINUTE, true],
+    ['1W', 'in the middle of a week', monday.close, false],
+    ['1W', 'during the last session of a week', friday.close - MINUTE, false],
+    ['1W', 'after the last session of a week', friday.close, true],
+    ['1W', 'after the last session before a holiday', thursday.close, true],
+    ['1M', 'before the month is over', thursday.close, false],
+    ['1M', 'after the last session of a month', newYearsEve.close, true],
+  ] as const)('%s %s', (timeframe, _, now, isFinished) => {
+    const candles = candlesUntil(stock, timeframe, 5, now)
+    expect(finishedCandles(candles, timeframe, 'IN', now)).toEqual(
+      isFinished ? candles : candles.slice(0, -1),
+    )
+  })
+
+  it('accepts an empty list', () => {
+    expect(finishedCandles([], '1D', 'IN', friday.close)).toEqual([])
+  })
 })

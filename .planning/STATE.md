@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done: steps 1 to 7 of Phase 2 are merged (PRs #9 to #15), and step 8 (smoke tests) is in review on branch `feat/smoke-tests`. Next: Phase 3 (Signals), step 1.**
+**Phases 1 and 2 are done and merged (PRs #9 to #16). Phase 3 (Signals), step 1 (backtest engine) is built on branch `feat/backtest-engine` and in review. Next: step 2 (buy zone panel). Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -154,9 +154,17 @@
 - No retries, on purpose. Three repeats of every test passed. If one becomes unreliable, find out why.
 - Breaking the saved horizons, the retry button and a footer link on purpose each failed the right test.
 
+## Phase 3, step 1: backtest engine (2026-12-25)
+- The user left the details of the signals to Claude, with one request: don't only copy others, make each feature user friendly and the best in the market.
+- `src/lib/signals`: `rules.ts` has the settings for each horizon, `trades.ts` simulates the trades, `receipt.ts` sums them up, and `findSignal()` in `backtest.ts` combines them. Nothing shows it in the app yet.
+- Pass only finished candles: `finishedCandles()` in `lib/market/candles.ts` drops the one still forming.
+- `rules.ts` fixes the timeframe. The signal belongs to the horizon, also when the user changes the chart's timeframe.
+- The verdict treats trades of one stock as independent. Trades of many stocks move together, so don't reuse it unchanged for the combined receipt in step 3.
+- Five mistakes made on purpose, two of them looking ahead, each failed a test.
+
 ## Next steps
-1. **Merge the smoke tests PR** when the user says so.
-2. **Phase 3, step 1: backtest engine** in a Web Worker (see `ROADMAP.md`). Agree on the setups to test and the rules for entry, exit and costs with the user first. Comlink is planned, but check that it is needed.
+1. **Merge the backtest engine PR** when the user says so.
+2. **Phase 3, step 2: buy zone panel**, chart bands, stop-loss and target. Day needs 5,000 candles for its test, but the chart loads 1,000, so load them separately and check how long that takes. Update Data and methods, Glossary, How it works and About with it.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

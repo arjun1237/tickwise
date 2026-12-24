@@ -29,13 +29,14 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 
 Done when: stock page matches the approved mockup with a working chart.
 
-## Phase 3: Signals
-1. Backtest engine in a Web Worker (Comlink).
+## Phase 3: Signals 🔨 In progress
+Rules and reasons are in `SIGNALS.md`.
+1. Backtest engine in `src/lib/signals`. ✅
 2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target.
-3. **Signal receipts:** occurrences, win rate, average gain, worst loss, list of past trades.
+3. **Signal receipts:** occurrences, win rate with its likely range, average result, worst loss, a verdict against buying at any time, list of past trades.
 4. Plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check.
 
-Done when: every stock shows buy zones with backtested receipts for all three horizons.
+Done when: for all three horizons, every stock shows a buy zone or says why there is none, with a receipt or the reason why there are too few trades.
 
 ## Phase 4: Compare
 1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector.
