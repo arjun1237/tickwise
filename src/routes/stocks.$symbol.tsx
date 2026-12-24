@@ -45,7 +45,7 @@ function StockIntro({ symbol }: { symbol: string }) {
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader stock={stock} action={watchButton} />
       <HorizonLens />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <ChartPanel symbol={symbol} />
         {/* Beside both the chart and the readings, or between them on narrower screens */}
         <div className="grid grid-cols-1 gap-4 xl:row-span-2">
