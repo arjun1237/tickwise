@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done: steps 1 to 7 of Phase 2 are merged (PRs #9 to #15), and step 8 (smoke tests) is in review on branch `feat/smoke-tests`. Next: Phase 3 (Signals), step 1.**
+**Phases 1 and 2 are done and merged (PRs #9 to #16). Phase 3 (Signals) has a proposal in `SIGNALS.md`, which the user has not approved yet. Branch `feat/backtest-engine` holds only that proposal.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -155,8 +155,8 @@
 - Breaking the saved horizons, the retry button and a footer link on purpose each failed the right test.
 
 ## Next steps
-1. **Merge the smoke tests PR** when the user says so.
-2. **Phase 3, step 1: backtest engine** in a Web Worker (see `ROADMAP.md`). Agree on the setups to test and the rules for entry, exit and costs with the user first. Comlink is planned, but check that it is needed.
+1. **Get the user's decisions on `SIGNALS.md`**, then record them in `PROJECT.md` and `ROADMAP.md`.
+2. **Phase 3, step 1: backtest engine** in `src/lib/signals`.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
