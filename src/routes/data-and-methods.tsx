@@ -132,12 +132,12 @@ function DataAndMethods() {
             {
               name: 'Performance',
               meaning:
-                'The latest price compared with the last close on or before the first day of the range. YTD starts from the last close of the previous year. All stocks start on the same day: if one has a shorter history, all start later. On days when only one market trades, the others keep their last close.',
+                "The latest price compared with the last close on or before the first day of the range. YTD starts from the last close of the previous year. All stocks start on the same day: if one has a shorter history, all start later. On days when a stock didn't trade, it keeps its last close.",
             },
             {
-              name: 'Currencies and dividends',
+              name: 'Markets and dividends',
               meaning:
-                'Each stock is measured in its own currency, without changes in the exchange rate. Dividends are not included.',
+                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries. Dividends are not included.',
             },
             {
               name: 'Worst fall',

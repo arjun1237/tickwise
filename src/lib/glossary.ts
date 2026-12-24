@@ -167,7 +167,7 @@ const definitions = {
     name: 'Change since the same day',
     group: 'market',
     meaning:
-      'Every line starts at 0% on the same day, so a ₹300 stock and a $300 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends are left out, and so are changes in exchange rates.',
+      'Every line starts at 0% on the same day, so a ₹300 stock and a ₹3,000 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends are left out.',
   },
   worstFall: {
     name: 'Worst fall',

@@ -97,8 +97,7 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="5. Compare before you choose">
         <p>
-          <Link to="/compare">Compare</Link> puts up to five stocks side by side, from India, the US
-          or both:
+          <Link to="/compare">Compare</Link> puts up to five stocks of one market side by side:
         </p>
         <ul>
           <li>

@@ -44,9 +44,7 @@ function About() {
           companies, comparing up to five stocks, and watchlist work today. Still to come:
         </p>
         <ul>
-          <li>
-            Head-to-head scores for compared stocks, and pairs of similar Indian and US companies.
-          </li>
+          <li>Head-to-head scores for compared stocks.</li>
           <li>A stock screener.</li>
           <li>Time Machine, to practise on past charts.</li>
           <li>Thesis Tracker, to write down why you bought and see when that changes.</li>
