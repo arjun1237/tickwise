@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 6 are merged (PRs #9 to #14). Next: Phase 2, step 7 (Horizon Lens), on branch `feat/horizon-lens`, which so far only has this progress update.**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 6 are merged (PRs #9 to #14). Step 7 (Horizon Lens) is built on branch `feat/horizon-lens` and in review. Next: step 8 (Playwright smoke tests).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -136,8 +136,18 @@
 - `info-page.tsx` moved to `ui-lib/common`. Text pages are 768px wide so that lines stay readable. Learn and Glossary set `wide`: from 1280px up, Learn has its list in a column on the left that follows the reader, and Glossary has two columns.
 - Add explanations for new terms with each new feature, such as buy zones and win rate in Phase 3.
 
+## Phase 2, step 7: Horizon Lens (2026-12-24)
+- The user asked to follow common market practice, so: each horizon has standard defaults, remembers the user's changes, and a saved layout changes only the current horizon.
+- Defaults are in `defaultSetups` in `lib/schemas/chart.ts`: Day 5m with EMA 20, VWAP, RSI; Month 1D with EMA 20, EMA 50, RSI; Year 1W with EMA 50, SMA 200, RSI. Data and methods lists them too. The mockup's EMA 9, pivots, 40-week SMA and valuation band aren't built, so they are left out.
+- `features/horizon` has the lens and the note that replaces the fundamentals in Day. The stock route combines them. "Reset chart" shows when a horizon differs from its defaults.
+- `stores/chart.ts` holds the horizon and one setup for each. The single setup saved before moves to Month.
+- The texts in the lens describe the purpose, not the settings, as the user can change those.
+- `Segmented` options can have a `description`.
+- Phase 3: read the horizon from `useChartStore` for the buy zones.
+
 ## Next steps
-1. **Phase 2, step 7: Horizon Lens** (see `ROADMAP.md` and the approved mockup): Day, Month or Year sets the chart's timeframe and indicators, and Day hides the fundamentals. Proposed to the user: each horizon starts with its own defaults and remembers the user's changes, and loading a saved layout changes only the current horizon. They raised no objection but haven't confirmed it, so check before building.
+1. **Merge the Horizon Lens PR** when the user says so.
+2. **Phase 2, step 8: Playwright smoke tests** for the main journeys (see `ROADMAP.md`). It adds a dependency, so check the exact version against the advisories and ask the user before installing.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
