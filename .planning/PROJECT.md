@@ -26,7 +26,7 @@ A market analysis web app for India and US stocks that combines technical and fu
 | Build / framework | Vite + React + TypeScript, pnpm, single app (no monorepo) |
 | Routing | TanStack Router (file-based, `src/routes`) |
 | Styling | Tailwind CSS v4 + shadcn/ui (Radix) |
-| Charts | Lightweight Charts v5 (price), ECharts (heatmaps, radar, fundamentals) |
+| Charts | Lightweight Charts v5 (price), ECharts (heatmaps, fundamentals), plain SVG (factor radar) |
 | Data | TanStack Query, MSW (fake API), seeded price simulator, JSON fixtures |
 | Schemas | Zod (`lib/schemas`, doubles as the future API contract) |
 | State / storage | Zustand, Dexie (IndexedDB) |
