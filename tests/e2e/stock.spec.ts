@@ -70,6 +70,32 @@ test('the signal receipt judges the buy zones and lists every trade', async ({ p
   await expect(year).toContainText(/on \d+ of 30 stocks/, { timeout: 30_000 })
 })
 
+test('the risk check uses the amounts of the user and keeps them', async ({ page }) => {
+  await page.goto('/stocks/NSE:RELIANCE')
+  await expect(page.getByRole('region', { name: 'In plain words' })).toContainText(
+    /Price .* EMA 20/,
+  )
+  await expect(page.getByRole('region', { name: 'FOMO check · Month' })).toContainText(
+    /% of the time/,
+  )
+
+  const risk = page.getByRole('region', { name: 'Risk reality check · Month' })
+  const amount = risk.getByLabel('Amount to invest')
+  const limit = risk.getByLabel('Most I can accept to lose')
+  await amount.fill('200000')
+  await limit.fill('100')
+  await expect(risk).toContainText('would pass your limit')
+  await limit.fill('200000')
+  await expect(risk).toContainText('stays within your limit')
+  await limit.fill('lots')
+  await expect(risk).toContainText('Enter a number above 0')
+  await expect(risk).toContainText('Enter both amounts')
+
+  await page.reload()
+  await expect(amount).toHaveValue('2,00,000')
+  await expect(limit).toHaveValue('')
+})
+
 test('a failed section leaves the others alone and can be retried', async ({ page, errors }) => {
   await simulate(page, { failureRate: 1, only: 'fundamentals' })
   await page.goto('/stocks/NSE:RELIANCE')
