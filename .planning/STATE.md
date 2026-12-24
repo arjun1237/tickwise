@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17) and 2 (buy zone panel, PR #18) are merged, and step 3 (signal receipts) is finished on branch `feat/signal-receipts`. Next: step 4 (plain-language indicators, risk reality check, FOMO check). Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17), 2 (buy zone panel, PR #18) and 3 (signal receipts, PR #19) are merged. Next: step 4 (plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check), on branch `feat/plain-language`, which so far only has this progress update. Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
