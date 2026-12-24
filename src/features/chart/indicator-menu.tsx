@@ -1,0 +1,67 @@
+import { ChevronDownIcon } from 'lucide-react'
+import { useId } from 'react'
+
+import { indicatorSchema, type IndicatorId } from '@/lib/schemas/chart'
+import type { Timeframe } from '@/lib/schemas/market-data'
+import { Button } from '@/ui-lib/primitives/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
+
+import { indicators, isAvailable } from './indicators'
+
+/** Turns indicators on and off. */
+export function IndicatorMenu({
+  chosen,
+  timeframe,
+  onChange,
+}: {
+  chosen: IndicatorId[]
+  timeframe: Timeframe
+  onChange: (chosen: IndicatorId[]) => void
+}) {
+  const id = useId()
+  const shown = chosen.filter((item) => isAvailable(item, timeframe)).length
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="outline">
+          Indicators{shown > 0 && ` (${shown})`}
+          <ChevronDownIcon />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-label="Indicators"
+        className="max-h-(--radix-popover-content-available-height) w-80 gap-0 overflow-y-auto p-1"
+      >
+        {indicatorSchema.options.map((item) => {
+          const isUsable = isAvailable(item, timeframe)
+          return (
+            <label
+              key={item}
+              className="flex gap-2.5 rounded-md px-2 py-1.5 hover:bg-accent has-disabled:opacity-60"
+            >
+              <input
+                type="checkbox"
+                className="mt-0.5 size-4 shrink-0 accent-primary"
+                aria-describedby={`${id}-${item}`}
+                disabled={!isUsable}
+                checked={isUsable && chosen.includes(item)}
+                onChange={({ target }) =>
+                  onChange(
+                    target.checked ? [...chosen, item] : chosen.filter((other) => other !== item),
+                  )
+                }
+              />
+              <span className="grid">
+                {indicators[item].name}
+                <span id={`${id}-${item}`} className="text-xs text-muted-foreground">
+                  {indicators[item].about}
+                </span>
+              </span>
+            </label>
+          )
+        })}
+      </PopoverContent>
+    </Popover>
+  )
+}

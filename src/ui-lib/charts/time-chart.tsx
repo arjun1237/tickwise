@@ -1,0 +1,299 @@
+import {
+  CandlestickSeries,
+  createChart,
+  HistogramSeries,
+  LineSeries,
+  LineStyle,
+  TickMarkType,
+  type IChartApi,
+  type IPriceLine,
+  type ISeriesApi,
+  type LogicalRange,
+  type SeriesDataItemTypeMap,
+  type UTCTimestamp,
+} from 'lightweight-charts'
+import { useEffect, useRef } from 'react'
+
+import type { AxisUnit } from '@/lib/format/times'
+
+import { useChartColors } from './colors'
+
+export interface Bar {
+  time: number
+  open: number
+  high: number
+  low: number
+  close: number
+}
+
+export interface Point {
+  time: number
+  /** `null` leaves a gap */
+  value: number | null
+  /** Of the line from here to the next point, or of this bar */
+  colour?: string
+}
+
+interface SeriesBase {
+  id: string
+  /** Name on the price axis, for the main series of a pane */
+  title?: string
+  /** From the top, starting at 0 */
+  pane: number
+  format: (value: number) => string
+  /** Marks the latest value on the axis */
+  showLast?: boolean
+  /** Dashed horizontal lines */
+  levels?: { value: number; colour: string; showOnAxis?: boolean }[]
+}
+
+export type ChartSeries = SeriesBase &
+  (
+    | { kind: 'candles'; data: Bar[]; up: string; down: string }
+    | { kind: 'line'; data: Point[]; colour: string; width?: 1 | 2; dashed?: boolean }
+    | { kind: 'histogram'; data: Point[]; colour: string }
+  )
+
+interface Drawn {
+  api: ISeriesApi<'Candlestick' | 'Line' | 'Histogram'>
+  data: (Bar | Point)[]
+  levels: IPriceLine[]
+}
+
+/** In pixels per bar. Closer together on phones, so a useful stretch of time fits. */
+const barSpacing = (width: number) => (width < 500 ? 5 : 8)
+/** In bars. Leaves room for the names on the axis. */
+const RIGHT_OFFSET = 7
+
+const definitions = {
+  candles: CandlestickSeries,
+  line: LineSeries,
+  histogram: HistogramSeries,
+} as const
+
+const axisUnits: Record<TickMarkType, AxisUnit> = {
+  [TickMarkType.Year]: 'year',
+  [TickMarkType.Month]: 'month',
+  [TickMarkType.DayOfMonth]: 'day',
+  [TickMarkType.Time]: 'time',
+  [TickMarkType.TimeWithSeconds]: 'time',
+}
+
+const toSeconds = (time: number) => (time / 1000) as UTCTimestamp
+const toMilliseconds = (time: unknown) => (time as number) * 1000
+
+function toItem(item: Bar | Point): SeriesDataItemTypeMap['Candlestick' | 'Line'] {
+  const time = toSeconds(item.time)
+  if ('open' in item) {
+    const { open, high, low, close } = item
+    return { time, open, high, low, close }
+  }
+  if (item.value === null) return { time }
+  return item.colour ? { time, value: item.value, color: item.colour } : { time, value: item.value }
+}
+
+function isSame(a: Bar | Point | undefined, b: Bar | Point | undefined) {
+  if (a === b) return true
+  if (!a || !b || a.time !== b.time) return false
+  if ('open' in a && 'open' in b) {
+    return a.open === b.open && a.high === b.high && a.low === b.low && a.close === b.close
+  }
+  return 'value' in a && 'value' in b && a.value === b.value && a.colour === b.colour
+}
+
+/** Sends only the last item when nothing before it changed, as on a live update. */
+function setData(drawn: Drawn, next: (Bar | Point)[]) {
+  const { api, data: previous } = drawn
+  drawn.data = next
+  const added = next.length - previous.length
+  const isLive =
+    previous.length > 0 &&
+    (added === 0 || added === 1) &&
+    next.every((item, i) => i >= previous.length - 1 || isSame(item, previous[i]))
+  if (!isLive) {
+    api.setData(next.map(toItem))
+    return
+  }
+  next.slice(previous.length - 1).forEach((item, i) => {
+    if (!isSame(item, previous[previous.length - 1 + i])) api.update(toItem(item))
+  })
+}
+
+const seriesOptions = (series: ChartSeries) => {
+  const base = {
+    title: series.title ?? '',
+    lastValueVisible: series.showLast ?? false,
+    priceLineVisible: false,
+    priceFormat: { type: 'custom' as const, formatter: series.format, minMove: 0.01 },
+  }
+  if (series.kind === 'candles') {
+    const { up, down } = series
+    return {
+      ...base,
+      upColor: up,
+      downColor: down,
+      wickUpColor: up,
+      wickDownColor: down,
+      borderVisible: false,
+    }
+  }
+  if (series.kind === 'histogram') return { ...base, color: series.colour }
+  return {
+    ...base,
+    color: series.colour,
+    lineWidth: series.width ?? 2,
+    lineStyle: series.dashed ? LineStyle.Dashed : LineStyle.Solid,
+    crosshairMarkerVisible: false,
+  }
+}
+
+/**
+ * Series over time in panes that share one time axis. Heavy: load it lazily. The pointer
+ * zooms and scrolls it. Everything it draws needs to be available as text too.
+ */
+export function TimeChart({
+  label,
+  series,
+  height,
+  paneHeights,
+  viewKey,
+  formatAxisTime,
+  formatTime,
+  onHover,
+}: {
+  /** Says in words what the chart shows, for screen readers */
+  label: string
+  series: ChartSeries[]
+  /** In pixels, with the time axis */
+  height: number
+  /** Relative to each other, from the top */
+  paneHeights: number[]
+  /** What the chart is about. A new value scrolls it back to the latest data. */
+  viewKey: string
+  formatAxisTime: (time: number, unit: AxisUnit) => string
+  /** For the time under the pointer */
+  formatTime: (time: number) => string
+  /** Gets the time under the pointer, or null once it leaves */
+  onHover: (time: number | null) => void
+}) {
+  const container = useRef<HTMLDivElement>(null)
+  const chart = useRef<IChartApi>(undefined)
+  const drawn = useRef(new Map<string, Drawn>())
+  /** Which view is on screen, and where to scroll once new data is in */
+  const shownView = useRef<string>(undefined)
+  const nextRange = useRef<LogicalRange | 'latest'>(undefined)
+  const hover = useRef(onHover)
+  const colors = useChartColors()
+
+  useEffect(() => {
+    hover.current = onHover
+  }, [onHover])
+
+  useEffect(() => {
+    const all = drawn.current
+    const created = createChart(container.current!, {
+      autoSize: true,
+      layout: { panes: { enableResize: false } },
+      // Dragging up or down on a phone scrolls the page
+      handleScroll: { vertTouchDrag: false },
+      timeScale: { rightOffset: RIGHT_OFFSET },
+    })
+    chart.current = created
+    created.subscribeCrosshairMove(({ time }) => {
+      hover.current(time === undefined ? null : toMilliseconds(time))
+    })
+    return () => {
+      all.clear()
+      shownView.current = undefined
+      chart.current = undefined
+      created.remove()
+    }
+  }, [])
+
+  useEffect(() => {
+    chart.current?.applyOptions({
+      layout: {
+        background: { color: colors.background },
+        textColor: colors.text,
+        fontFamily: getComputedStyle(container.current!).fontFamily,
+        fontSize: 11,
+        panes: { separatorColor: colors.border },
+      },
+      grid: { vertLines: { visible: false }, horzLines: { color: colors.grid } },
+      crosshair: {
+        vertLine: { color: colors.text, labelBackgroundColor: colors.border },
+        horzLine: { color: colors.text, labelBackgroundColor: colors.border },
+      },
+      rightPriceScale: { borderVisible: false, entireTextOnly: true },
+      timeScale: { borderColor: colors.border },
+    })
+  }, [colors])
+
+  useEffect(() => {
+    chart.current?.applyOptions({
+      localization: { timeFormatter: (time: unknown) => formatTime(toMilliseconds(time)) },
+      timeScale: {
+        timeVisible: true,
+        tickMarkFormatter: (time: unknown, type: TickMarkType) =>
+          formatAxisTime(toMilliseconds(time), axisUnits[type]),
+      },
+    })
+  }, [formatAxisTime, formatTime])
+
+  // Panes disappear with their last series, so start over when the set of series changes
+  const structure = series.map(({ id, kind, pane }) => `${id} ${kind} ${pane}`).join()
+  const parts = useRef(series)
+  useEffect(() => {
+    parts.current = series
+  }, [series])
+
+  useEffect(() => {
+    const current = chart.current!
+    const all = drawn.current
+    nextRange.current =
+      shownView.current === viewKey
+        ? (current.timeScale().getVisibleLogicalRange() ?? 'latest')
+        : 'latest'
+    shownView.current = viewKey
+    all.forEach(({ api }) => current.removeSeries(api))
+    all.clear()
+    for (const { id, kind, pane } of parts.current) {
+      all.set(id, { api: current.addSeries(definitions[kind], {}, pane), data: [], levels: [] })
+    }
+  }, [structure, viewKey])
+
+  useEffect(() => {
+    const current = chart.current!
+    for (const item of series) {
+      const target = drawn.current.get(item.id)
+      if (!target) continue
+      target.api.applyOptions(seriesOptions(item))
+      setData(target, item.data)
+      target.levels.forEach((line) => target.api.removePriceLine(line))
+      target.levels = (item.levels ?? []).map(({ value, colour, showOnAxis = false }) =>
+        target.api.createPriceLine({
+          price: value,
+          color: colour,
+          lineWidth: 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: showOnAxis,
+        }),
+      )
+    }
+    if (nextRange.current === 'latest') {
+      current.timeScale().applyOptions({ barSpacing: barSpacing(container.current!.clientWidth) })
+      current.timeScale().scrollToPosition(RIGHT_OFFSET, false)
+    } else if (nextRange.current) {
+      current.timeScale().setVisibleLogicalRange(nextRange.current)
+    }
+    nextRange.current = undefined
+  }, [series, structure, viewKey])
+
+  const heights = paneHeights.join()
+  useEffect(() => {
+    const wanted = heights.split(',').map(Number)
+    chart.current?.panes().forEach((pane, i) => pane.setStretchFactor(wanted[i] ?? 1))
+  }, [heights, structure, viewKey])
+
+  return <div ref={container} role="img" aria-label={label} style={{ height }} />
+}

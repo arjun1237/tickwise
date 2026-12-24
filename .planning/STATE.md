@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is built on `feat/indicators` and in review. Next: Phase 2, step 2 (live chart).**
+**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is merged (PR #9) and step 2 (live chart) is built and waiting for the user's review in PR #10 (`feat/live-chart`), with all checks passing. Next: merge it once the user says so, then Phase 2, step 3 (quote header) on a new branch from `main`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -94,8 +94,28 @@
 - RSI is 50 for a price that never moved. Some other tools show 0 or 100.
 - VWAP starts again each session, so offer it only on intraday timeframes. It has no value for indices, which have no volume.
 
+## Phase 2, step 2: live chart (2026-12-24)
+- `features/chart` is the price chart on the stock page. `ui-lib/charts/time-chart.tsx` wraps Lightweight Charts 5 and knows nothing about stocks. Both load lazily.
+- `indicators.ts` holds names and pane sizes and stays light; `plots.ts` calculates and draws. To add an indicator: its id in `lib/schemas/chart.ts`, then those two files.
+- `withQuote()` in `lib/market/candles.ts` adds live quotes to the loaded candles. They reload every minute (every 5 minutes from 1D up) to correct what the stream missed. Weekly and monthly volume only changes on a reload.
+- Timeframe, type and indicators are in `stores/chart.ts`, the same for every stock. Named layouts are in IndexedDB (`data/storage/layouts.ts`, table version 2).
+- Indicators always use the real candles, also with Heikin-Ashi, which marks the real price on the axis.
+- Indicator settings are fixed. No new colour tokens: a blue line was rejected because colour-blind users can't tell it from the purple one.
+- The TradingView logo on the chart meets the library's licence. Keep it, or link to tradingview.com elsewhere.
+- The keyboard can't reach the chart itself. The values of the latest candle are above it as text.
+- The page heading in `routes/stocks.$symbol.tsx` is a stand-in until step 3.
+
 ## Next steps
-1. **Phase 2, step 2: live chart** (see `ROADMAP.md`), which draws these indicators with Lightweight Charts v5, loaded lazily. Heikin-Ashi candles are part of this step.
+1. **PR #10 (live chart):** the user was asked to look at it in the browser and hasn't approved it yet. Ask before merging.
+2. **Phase 2, step 3: quote header** (see `ROADMAP.md` and the approved mockup): price, change, day and 52-week ranges, and actions. It replaces the stand-in heading in `routes/stocks.$symbol.tsx`.
+   - Price, change and day range are in `useLiveQuotes([symbol])`. Quotes have no 52-week range: work it out from daily candles or add it to the contract.
+   - The mockup's actions are Watchlist, Compare, Set alert and Start a thesis. Only Watchlist works so far; the others come in Phases 4 and 5.
+
+## Where data lives
+- **React Query, in memory:** stocks, quotes and candles (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
+- **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
+- **Zustand (localStorage):** `tickwise-preferences` and `tickwise-chart`.
+- Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
@@ -104,6 +124,7 @@
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
 - Loading about 11 years of daily candles for one stock took around 0.4 s, including the simulated delay. Measure again when the screener needs many stocks.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
+- Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
 - Decide hosting: Vercel or Netlify.
 - Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
 - The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
@@ -111,6 +132,7 @@
 
 ## Working in this environment
 - For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
+- The Playwright browser window is visible, so the user may move or click in it during a check. If something changes by itself, log input events before looking for a bug.
 - To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
 - nvm's firewall blocks some packages by bare name. Check the exact version against the OSV advisory database, then ask the user before installing it. `nvm firewall allow` doesn't work in this build of nvm.
 - Windows Smart App Control blocks unsigned binaries. Prefer tools written in plain JavaScript.
