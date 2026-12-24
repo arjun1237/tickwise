@@ -8,6 +8,8 @@ import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 
+import { Footer } from './footer'
+
 const pages = linkOptions([
   { to: '/', label: 'Markets' },
   { to: '/watchlist', label: 'Watchlist' },
@@ -17,8 +19,6 @@ const pages = linkOptions([
   { to: '/time-machine', label: 'Time Machine' },
   { to: '/theses', label: 'Theses' },
 ])
-
-const isSimulated = import.meta.env.VITE_DATA_SOURCE === 'simulated'
 
 /** The frame around every page. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       {/* The companies are real, so say on every page that the numbers are not */}
-      {isSimulated && (
+      {import.meta.env.VITE_DATA_SOURCE === 'simulated' && (
         <p
           role="note"
           className="sticky top-0 z-40 border-b bg-header px-4 py-1.5 text-center text-xs text-warning"
@@ -115,38 +115,6 @@ function TopBar() {
         </nav>
       </div>
     </header>
-  )
-}
-
-function Footer() {
-  return (
-    <footer className="border-t bg-header">
-      <div className="mx-auto grid max-w-[1360px] gap-4 px-4 py-6 text-sm text-muted-foreground md:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-          <p className="font-semibold text-foreground">Tickwise</p>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-5 gap-y-1">
-              {pages.map(({ label, ...page }) => (
-                <li key={page.to}>
-                  <Link
-                    {...page}
-                    className="block rounded-sm py-1 outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-        <div className="grid gap-1 text-xs">
-          <p>Signals are historical statistics, not investment advice.</p>
-          {isSimulated && (
-            <p>Prices, company accounts and all other figures are simulated, not market data.</p>
-          )}
-        </div>
-      </div>
-    </footer>
   )
 }
 
