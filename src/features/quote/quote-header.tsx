@@ -102,6 +102,7 @@ function YearRange({ symbol, market }: Pick<Stock, 'symbol' | 'market'>) {
         label="52-week range"
         term="yearRange"
         since="in a year"
+        hideSince
         {...range}
         market={market}
       />

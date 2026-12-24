@@ -20,16 +20,28 @@ interface RangeBarProps {
   change: number | null
   /** What the change is measured over, such as "since open" */
   since: string
+  /** Only reads `since` out, for when the label says it already */
+  hideSince?: boolean
 }
 
 /** A low and a high, with a mark where the price is between them. */
-export function RangeBar({ label, term, price, low, high, market, change, since }: RangeBarProps) {
+export function RangeBar({
+  label,
+  term,
+  price,
+  low,
+  high,
+  market,
+  change,
+  since,
+  hideSince,
+}: RangeBarProps) {
   // As coarse as the number shown, so that 0.0% has no arrow
   const way = change === null ? 'flat' : direction(Math.round(change * 1000) / 1000)
   return (
     <div className="grid h-14 content-between text-xs text-muted-foreground">
       <div className="flex items-center gap-1">
-        <p>{label}</p>
+        <p className="whitespace-nowrap">{label}</p>
         <HelpTip terms={explain(term)} />
         {change !== null && (
           <p className="ml-auto whitespace-nowrap">
@@ -37,7 +49,7 @@ export function RangeBar({ label, term, price, low, high, market, change, since 
               <span aria-hidden>{arrow[way]}</span>
               {formatGrowth(change)}
             </span>{' '}
-            <span className="text-2xs">{since}</span>
+            <span className={hideSince ? 'sr-only' : 'text-2xs'}>{since}</span>
           </p>
         )}
       </div>
