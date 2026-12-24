@@ -44,9 +44,10 @@ Done when: for all three horizons, every stock shows a buy zone or says why ther
 ## Phase 4: Compare
 1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector. ✅
 2. Battle mode: head-to-head scorecard and factor radar.
-3. **Cross-Border Twins:** IN ⇄ US pairs, currency-adjusted returns, valuation gaps.
 
-Done when: any mix of IN and US stocks can be compared and shared as a link.
+Cross-Border Twins was step 3. The user dropped it on 2026-12-25, along with comparing Indian with US stocks.
+
+Done when: up to 5 stocks of one market can be compared and shared as a link.
 
 ## Phase 5: Differentiators
 1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time.

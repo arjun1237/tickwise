@@ -15,9 +15,8 @@ A market analysis web app for India and US stocks that combines technical and fu
 **Signature:**
 1. Horizon Lens (Day / Month / Year)
 2. Buy Zones + Signal Receipts
-3. Cross-Border Twins (India ⇄ US, currency-adjusted)
-4. Time Machine (practice mode)
-5. Thesis Tracker
+3. Time Machine (practice mode)
+4. Thesis Tracker
 
 **Supporting:** plain-language indicators, Beginner ⇄ Pro toggle, market mood meter, comparison battle mode, "why is it moving" chart markers, what-if valuation, risk reality check, FOMO check, dual market clock.
 
@@ -83,7 +82,7 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Checks at commit, push and PR | Commit stays fast (staged files only); typecheck needs the whole project, so it runs at push; CI catches skipped hooks |
 | husky + lint-staged over lefthook | Plain JavaScript; Windows Smart App Control blocks lefthook's unsigned binary |
 | Skeleton per data section, `loading` prop only for buttons, tables and stat tiles | With Suspense, components only render once their data exists, so they need no empty-data handling |
-| Real company names with simulated prices | Realistic search and India ⇄ US twins; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
+| Real company names with simulated prices | Realistic search; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
 | Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
 | Playwright in the installed Chrome only | No browser to download here or on CI. Other browsers can be added if a bug calls for it |
 | No Web Worker for backtests | Testing one stock takes about 9 ms at most |
@@ -91,3 +90,4 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Signals are compared with buying at any time | A win rate alone can hide that a signal adds nothing |
 | Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |
+| Comparisons stay within one market, and no Cross-Border Twins | The user doesn't want Indian stocks compared with US ones. Currencies, usual ratios and interest rates differ, so it isn't a fair comparison |
