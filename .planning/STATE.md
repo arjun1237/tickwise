@@ -194,6 +194,12 @@
 - The day range shows the change since the open, as the change since the previous close is already beside the price. The two can point in different ways after a jump at the open.
 - The 52-week range shows the change from the close a year ago, and nothing for a stock with a shorter history.
 
+## Phase 3, step 6: stronger similar companies (2026-12-25)
+- `features/peers`, below the buy zone: up to two companies with clearly stronger ratios, and where they are weaker. It names nothing if none is clearly stronger. It is a comparison and not a suggestion to buy, because of the rule on advice. Hidden in Day, like the fundamentals.
+- The rules are in `lib/valuation/peers.ts`: same sector first, then half to twice the market cap. Ratios across sectors compare badly, so size only fills up what the sector leaves empty.
+- New endpoint `/api/ratios` with the ratios of a whole market in one request. The Phase 5 screener can use it too.
+- The list has no fixed height, as it holds none, one or two companies. Its skeleton has room for two.
+
 ## Next steps
 1. Merge steps 5 and 6 when the user says so.
 2. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.

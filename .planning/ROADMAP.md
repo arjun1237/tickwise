@@ -29,14 +29,14 @@ Done when: switch markets, search, see ticking prices on the overview, watchlist
 
 Done when: stock page matches the approved mockup with a working chart.
 
-## Phase 3: Signals 🔨 In progress
+## Phase 3: Signals ✅ Done
 Rules and reasons are in `SIGNALS.md`.
 1. Backtest engine in `src/lib/signals`. ✅
 2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target. ✅
 3. **Signal receipts:** occurrences, win rate with its likely range, average result, worst loss, a verdict against buying at any time, list of past trades. ✅
 4. Plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check. ✅
 5. Change since the open and over a year beside the day and 52-week ranges (asked for by the user). ✅
-6. Similar companies with stronger fundamentals, below the buy zone (asked for by the user).
+6. Similar companies with stronger fundamentals, below the buy zone (asked for by the user). ✅
 
 Done when: for all three horizons, every stock shows a buy zone or says why there is none, with a receipt or the reason why there are too few trades.
 
