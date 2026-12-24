@@ -37,6 +37,7 @@ const chartTypes: { value: ChartType; label: string }[] = [
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
 export function ChartPanel({ symbol }: { symbol: string }) {
   const setup = useChartStore(currentSetup)
+  const horizon = useChartStore((state) => state.horizon)
   const changeSetup = useChartStore((state) => state.changeSetup)
   const level = usePreferences((state) => state.level)
 
@@ -44,6 +45,7 @@ export function ChartPanel({ symbol }: { symbol: string }) {
   // so the indicators of one horizon never appear on the candles of another.
   const shownSymbol = useDeferredValue(symbol)
   const shownSetup = useDeferredValue(setup)
+  const shownHorizon = useDeferredValue(horizon)
   const isChanging = shownSymbol !== symbol || shownSetup.timeframe !== setup.timeframe
 
   return (
@@ -89,7 +91,12 @@ export function ChartPanel({ symbol }: { symbol: string }) {
             aria-busy={isChanging}
             className={cn('grid grid-cols-1 gap-2 transition-opacity', isChanging && 'opacity-50')}
           >
-            <PriceChart symbol={shownSymbol} timeframe={shownSetup.timeframe} setup={shownSetup} />
+            <PriceChart
+              symbol={shownSymbol}
+              timeframe={shownSetup.timeframe}
+              setup={shownSetup}
+              horizon={shownHorizon}
+            />
           </div>
         </SectionBoundary>
         {level === 'beginner' && <ReadingHelp setup={setup} />}
@@ -117,7 +124,8 @@ function ReadingHelp({ setup: { type, timeframe } }: { setup: ChartSetup }) {
   }
   return (
     <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]}
+      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]} When
+      there is a buy zone, it is the shaded band.
     </p>
   )
 }

@@ -1,4 +1,4 @@
-export const termGroups = ['market', 'company', 'chart', 'indicator'] as const
+export const termGroups = ['market', 'company', 'chart', 'indicator', 'signal'] as const
 
 /** Places on the Learn page that can be linked to. */
 export type LessonAnchor =
@@ -29,6 +29,9 @@ export type LessonAnchor =
   | 'pe'
   | 'debt'
   | 'dividend-yield'
+  | 'signals'
+  | 'buy-zone'
+  | 'stop-and-target'
   | 'risk'
   | 'losses'
   | 'spreading'
@@ -406,6 +409,42 @@ const definitions = {
     lesson: 'atr',
     meaning:
       'How far the price usually moves in one candle, in either direction. It says nothing about which way.',
+  },
+
+  buyZone: {
+    name: 'Buy zone',
+    group: 'signal',
+    lesson: 'buy-zone',
+    meaning:
+      'A narrow range of prices where a fixed rule would buy, instead of one exact price. It only appears while the price is rising, and moves with every finished candle.',
+  },
+  pullback: {
+    name: 'Pullback',
+    group: 'signal',
+    lesson: 'buy-zone',
+    meaning:
+      'A small, short fall while the price is rising. Nobody can tell at the time whether it is a pause or the end of the rise.',
+  },
+  stopLoss: {
+    name: 'Stop-loss',
+    group: 'signal',
+    lesson: 'stop-and-target',
+    meaning:
+      'The price at which to sell to keep a loss small. The percentage is measured from the top of the buy zone. If the price jumps past it, for example overnight, the loss is bigger.',
+  },
+  target: {
+    name: 'Target',
+    group: 'signal',
+    lesson: 'stop-and-target',
+    meaning:
+      'The price at which to sell with a gain. Here it is always twice as far away as the stop-loss. It is part of the rule, not a prediction.',
+  },
+  longestHold: {
+    name: 'Longest hold',
+    group: 'signal',
+    lesson: 'stop-and-target',
+    meaning:
+      'When to sell if the price has reached neither the stop-loss nor the target. Day sells at the close of the same day, Month after 15 trading days and Year after 52 weeks.',
   },
 } satisfies Record<string, Omit<Term, 'id'>>
 

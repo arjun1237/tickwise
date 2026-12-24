@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview, lib/valuation/ratios, lib/indicators and the default
+// Describes lib/market/overview, lib/valuation/ratios, lib/indicators, lib/signals/rules and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -136,10 +136,36 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
-      <InfoSection title="Signals">
+      <InfoSection title="Buy zones">
         <p>
-          Tickwise doesn&apos;t show buy signals yet. When it does, this page will explain how they
-          are tested on past prices. See also the <Link to="/disclaimer">disclaimer</Link>.
+          All horizons use the same idea: a small dip while the price is rising. The zone runs from
+          an average down to half an ATR below it. The settings are the same for every stock and
+          only finished candles count, so a zone can&apos;t change until the next candle is
+          finished. The timeframe of your chart makes no difference.
+        </p>
+        <Definitions
+          items={[
+            {
+              name: 'Day',
+              meaning:
+                '5-minute candles. Needs a close above VWAP, where the zone starts. Stop-loss 2 ATR below VWAP, target 4 ATR above it. Sells at the close of the day. No buying in the first 15 or last 30 minutes.',
+            },
+            {
+              name: 'Month',
+              meaning:
+                'Daily candles. Needs a close above EMA 20, where the zone starts, and EMA 20 above EMA 50. Stop-loss 2 ATR below EMA 20, target 4 ATR above it. Sells after 15 trading days at the latest.',
+            },
+            {
+              name: 'Year',
+              meaning:
+                'Weekly candles. Needs a close above EMA 50, where the zone starts, and EMA 50 above SMA 200. Stop-loss 3 ATR below EMA 50, target 6 ATR above it. Sells after 52 weeks at the latest.',
+            },
+          ]}
+        />
+        <p>
+          The stock page doesn&apos;t show yet how often these rules worked on past prices. The
+          prices are simulated and move at random, so expect no real advantage from them. See also
+          the <Link to="/disclaimer">disclaimer</Link>.
         </p>
       </InfoSection>
     </InfoPage>

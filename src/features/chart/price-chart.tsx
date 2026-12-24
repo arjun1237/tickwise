@@ -1,13 +1,16 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
+import { useBuyZone } from '@/data/queries/outlook'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { heikinAshi } from '@/lib/market/candles'
 import { parseSymbol } from '@/lib/market/symbols'
-import type { ChartSetup } from '@/lib/schemas/chart'
+import type { ChartSetup, Horizon } from '@/lib/schemas/chart'
 import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
+import { signalRules } from '@/lib/signals/rules'
+import type { Zone } from '@/lib/signals/trades'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
@@ -38,15 +41,39 @@ function priceSeries(
   }
 }
 
+/** The buy zone as a band, with lines for its stop-loss and target. */
+function withZone(price: ChartSeries, zone: Zone, colors: ChartColors, fit: boolean): ChartSeries {
+  const { top, bottom, stop, target } = zone
+  return {
+    ...price,
+    band: {
+      from: bottom,
+      to: top,
+      colour: colors.accent,
+      label: 'Buy zone',
+      ...(fit && { fit: { low: stop, high: target } }),
+    },
+    levels: [
+      ...(price.levels ?? []),
+      { value: target, colour: colors.up, title: 'Target', showOnAxis: true },
+      { value: stop, colour: colors.down, title: 'Stop-loss', showOnAxis: true },
+    ],
+  }
+}
+
 export default function PriceChart({
   symbol,
   timeframe,
   setup,
+  horizon,
 }: {
   symbol: string
   timeframe: Timeframe
   setup: ChartSetup
+  /** Whose buy zone to show */
+  horizon: Horizon
 }) {
+  const zone = useBuyZone(symbol, horizon)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
   const [hovered, setHovered] = useState<number | null>(null)
@@ -82,8 +109,10 @@ export default function PriceChart({
       return lines.map((line): ChartSeries => ({ ...line, pane: target }))
     })
     const price = priceSeries(candles, type, colors, (value) => formatPrice(value, market))
-    return [price, volume, ...drawn]
-  }, [candles, colors, market, plots, type])
+    // On other timeframes the levels can be so far apart that the candles would look flat
+    const fit = timeframe === signalRules[horizon].timeframe
+    return [zone ? withZone(price, zone, colors, fit) : price, volume, ...drawn]
+  }, [candles, colors, horizon, market, plots, timeframe, type, zone])
 
   const axisTime = useCallback(
     (time: number, unit: AxisUnit) => formatAxisTime(time, unit, market),
@@ -103,7 +132,7 @@ export default function PriceChart({
     <>
       <Legend candles={candles} index={index} market={market} timeframe={timeframe} plots={plots} />
       <TimeChart
-        label={`Price chart of ${ticker}, ${candles.length} candles up to ${candleTime(candles[last]!.time)}. The latest values are listed above it.`}
+        label={`Price chart of ${ticker}, ${candles.length} candles up to ${candleTime(candles[last]!.time)}. The latest values are listed above it.${zone ? ` It marks the buy zone from ${formatPrice(zone.bottom, market)} to ${formatPrice(zone.top, market)}.` : ''}`}
         series={series}
         height={chartHeight(setup)}
         paneHeights={paneHeights(setup)}

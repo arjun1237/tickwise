@@ -29,15 +29,9 @@ export const candlesQuery = (symbol: string, timeframe: Timeframe, limit = CANDL
       ),
   })
 
-/** Candles, oldest first, kept up to date by the live stream. */
-export function useLiveCandles(symbol: string, timeframe: Timeframe) {
+/** Adds live quotes to candles that are already loaded. */
+export function useCandleUpdates(symbol: string, timeframe: Timeframe) {
   const queryClient = useQueryClient()
-  const { data } = useSuspenseQuery({
-    ...candlesQuery(symbol, timeframe),
-    // Corrects what the stream missed, such as moves between two quotes
-    refetchInterval: isIntraday(timeframe) ? MINUTE : 5 * MINUTE,
-  })
-
   useEffect(() => {
     const { queryKey } = candlesQuery(symbol, timeframe)
     const { market } = parseSymbol(symbol)
@@ -51,6 +45,15 @@ export function useLiveCandles(symbol: string, timeframe: Timeframe) {
       )
     })
   }, [symbol, timeframe, queryClient])
+}
 
+/** Candles, oldest first, kept up to date by the live stream. */
+export function useLiveCandles(symbol: string, timeframe: Timeframe) {
+  const { data } = useSuspenseQuery({
+    ...candlesQuery(symbol, timeframe),
+    // Corrects what the stream missed, such as moves between two quotes
+    refetchInterval: isIntraday(timeframe) ? MINUTE : 5 * MINUTE,
+  })
+  useCandleUpdates(symbol, timeframe)
   return data
 }

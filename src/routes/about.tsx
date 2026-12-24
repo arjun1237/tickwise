@@ -40,10 +40,10 @@ function About() {
       <InfoSection title="Where it stands">
         <p>
           Tickwise is an early version that runs on <strong>simulated data</strong>. The market
-          overview, stock pages and watchlist work today. Still to come:
+          overview, stock pages with buy zones, and watchlist work today. Still to come:
         </p>
         <ul>
-          <li>Buy zones, with their record on past prices.</li>
+          <li>The record of our buy zones on past prices.</li>
           <li>Comparing stocks, also between India and the US.</li>
           <li>A stock screener.</li>
           <li>Time Machine, to practise on past charts.</li>

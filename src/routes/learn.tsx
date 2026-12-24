@@ -8,6 +8,7 @@ import {
   Trends,
   Indicators,
   JudgingACompany,
+  Signals,
   Risk,
 } from '@/features/learn'
 import { InfoPage } from '@/ui-lib/common/info-page'
@@ -33,6 +34,7 @@ function Learn() {
           <Trends />
           <Indicators />
           <JudgingACompany />
+          <Signals />
           <Risk />
           <p className="text-sm text-muted-foreground">
             These lessons explain how things work. They aren&apos;t investment advice: see the{' '}

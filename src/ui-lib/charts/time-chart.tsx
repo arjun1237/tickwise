@@ -16,6 +16,7 @@ import { useEffect, useRef } from 'react'
 
 import type { AxisUnit } from '@/lib/format/times'
 
+import { BandDrawing, type Band } from './band'
 import { useChartColors } from './colors'
 
 export interface Bar {
@@ -43,8 +44,10 @@ interface SeriesBase {
   format: (value: number) => string
   /** Marks the latest value on the axis */
   showLast?: boolean
-  /** Dashed horizontal lines */
-  levels?: { value: number; colour: string; showOnAxis?: boolean }[]
+  /** Dashed horizontal lines. A title needs `showOnAxis`. */
+  levels?: { value: number; colour: string; title?: string; showOnAxis?: boolean }[]
+  /** A shaded range of values across the whole width */
+  band?: Band
 }
 
 export type ChartSeries = SeriesBase &
@@ -58,6 +61,7 @@ interface Drawn {
   api: ISeriesApi<'Candlestick' | 'Line' | 'Histogram'>
   data: (Bar | Point)[]
   levels: IPriceLine[]
+  band: BandDrawing
 }
 
 /** In pixels per bar. Closer together on phones, so a useful stretch of time fits. */
@@ -258,7 +262,10 @@ export function TimeChart({
     all.forEach(({ api }) => current.removeSeries(api))
     all.clear()
     for (const { id, kind, pane } of parts.current) {
-      all.set(id, { api: current.addSeries(definitions[kind], {}, pane), data: [], levels: [] })
+      const api = current.addSeries(definitions[kind], {}, pane)
+      const band = new BandDrawing()
+      api.attachPrimitive(band)
+      all.set(id, { api, data: [], levels: [], band })
     }
   }, [structure, viewKey])
 
@@ -269,11 +276,13 @@ export function TimeChart({
       if (!target) continue
       target.api.applyOptions(seriesOptions(item))
       setData(target, item.data)
+      target.band.show(item.band, item.data.length - 1)
       target.levels.forEach((line) => target.api.removePriceLine(line))
-      target.levels = (item.levels ?? []).map(({ value, colour, showOnAxis = false }) =>
+      target.levels = (item.levels ?? []).map(({ value, colour, title = '', showOnAxis = false }) =>
         target.api.createPriceLine({
           price: value,
           color: colour,
+          title,
           lineWidth: 1,
           lineStyle: LineStyle.Dashed,
           axisLabelVisible: showOnAxis,
