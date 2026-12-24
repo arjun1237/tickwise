@@ -49,7 +49,9 @@ it('knows that a loss needs a bigger gain', () => {
 })
 
 it('finds the amount that keeps a fall within the limit', () => {
-  expect(largestAmount(2500, -0.1)).toBeCloseTo(25_000)
+  expect(largestAmount(2500, -0.1)).toBe(25_000)
+  expect(largestAmount(2500, -0.08486)).toBe(29_000)
+  expect(largestAmount(50, -0.0998)).toBe(500)
   expect(largestAmount(2500, 0)).toBe(Infinity)
 })
 
