@@ -99,7 +99,7 @@ function Explained({
   children?: ReactNode
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid items-start gap-4 md:grid-cols-2">
       {figure}
       <div className="grid content-start gap-2 text-sm leading-relaxed">
         <p>
@@ -226,8 +226,14 @@ function PriceAbove() {
 const priceKey = { colour: 'bg-primary', name: 'Price' }
 
 function Rsi() {
-  const values = recent(rsi(history))
-  const scale = scaleTo(SHOWN, [10, 90], { right: 306, top: 104, bottom: 190 })
+  // Bigger swings than the usual example, so that RSI passes both levels
+  const swings = history.map((candle, i) => ({
+    ...candle,
+    close: 100 + 30 * Math.sin(i / 9) + 1.5 * Math.sin(i * 1.9),
+  }))
+  const closes = recent(swings.map(({ close }) => close))
+  const values = recent(rsi(swings))
+  const scale = scaleTo(SHOWN, [0, 100], { right: 306, top: 104, bottom: 190 })
   return (
     <Figure
       label="The price above and RSI below it. RSI goes over 70 after a fast rise and under 30 after a fast fall."
@@ -235,8 +241,8 @@ function Rsi() {
       legend={[priceKey, { colour: 'bg-warning', name: 'RSI 14' }]}
     >
       <Line
-        values={CLOSES}
-        scale={scaleTo(SHOWN, CLOSES, { right: 306, bottom: 80 })}
+        values={closes}
+        scale={scaleTo(SHOWN, closes, { right: 306, bottom: 80 })}
         className="stroke-primary"
       />
       <Rule from={[0, 92]} to={[WIDTH, 92]} className="stroke-border" />
