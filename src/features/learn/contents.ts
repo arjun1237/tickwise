@@ -73,6 +73,8 @@ export const lessons: (Heading & { topics: Heading[] })[] = [
     title: "Risk, and why the past doesn't repeat",
     topics: [
       { id: 'losses', title: 'Why do losses weigh more than gains?' },
+      { id: 'bad-stretch', title: 'How far can it fall while I own it?' },
+      { id: 'fomo', title: 'Why do people buy after a jump?' },
       { id: 'spreading', title: 'Why not depend on one company?' },
       { id: 'past-results', title: 'What does the past tell you?' },
       { id: 'questions', title: 'What should you ask yourself first?' },
