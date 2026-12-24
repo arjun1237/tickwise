@@ -1,7 +1,7 @@
 import type { CompanyRatios, KeyRatios } from '@/lib/schemas/fundamentals'
 import type { Stock } from '@/lib/schemas/market-data'
 
-import { FEWEST_PEERS } from './ratios'
+import { compare, FEWEST_PEERS, sectorMedians } from './ratios'
 
 interface Rule {
   better: 'above' | 'below'
@@ -33,21 +33,41 @@ export interface Comparison {
   result: 'better' | 'similar' | 'worse'
 }
 
+/** Whether a value of a ratio is better than another one, or too close to call. */
+function judge(ratio: ComparedRatio, value: number, other: number): Comparison['result'] {
+  const { better, step } = rules[ratio]
+  const difference = better === 'above' ? value - other : other - value
+  if (Math.abs(difference) <= Math.max(step, Math.abs(other) * SIMILAR)) return 'similar'
+  return difference > 0 ? 'better' : 'worse'
+}
+
 /** Compares two companies on each ratio that both have. */
 export function compareRatios(mine: KeyRatios, theirs: KeyRatios): Comparison[] {
   return (Object.keys(rules) as ComparedRatio[]).flatMap((ratio) => {
     const [value, other] = [mine[ratio], theirs[ratio]]
     if (value === null || other === null) return []
-    const { better, step } = rules[ratio]
-    const difference = better === 'above' ? value - other : other - value
-    const isSimilar = Math.abs(difference) <= Math.max(step, Math.abs(other) * SIMILAR)
-    const result = isSimilar ? 'similar' : difference > 0 ? 'better' : 'worse'
-    return [{ ratio, value, other, result }]
+    return [{ ratio, value, other, result: judge(ratio, value, other) }]
   })
 }
 
 export const countBetter = (comparisons: Comparison[]) =>
   comparisons.filter(({ result }) => result === 'better').length
+
+export const isCompared = (ratio: keyof KeyRatios): ratio is ComparedRatio => ratio in rules
+
+/**
+ * Which of several companies are strongest on a ratio: the best one, and any too close to it to
+ * call. None if that is all of them, as then the ratio doesn't separate them.
+ */
+export function findStrongest(ratio: ComparedRatio, values: (number | null)[]): boolean[] {
+  const known = values.filter((value) => value !== null)
+  const best = rules[ratio].better === 'above' ? Math.max(...known) : Math.min(...known)
+  const isStrongest = values.map(
+    (value) => value !== null && (value === best || judge(ratio, value, best) === 'similar'),
+  )
+  const count = isStrongest.filter(Boolean).length
+  return count === known.length ? values.map(() => false) : isStrongest
+}
 
 /** Better on at least this many more ratios than it is worse on. */
 const CLEAR_LEAD = 2
@@ -131,4 +151,42 @@ export function rankInSector(company: Company, market: Company[]): SectorRank[] 
     const ahead = known.filter((other) => (isAbove ? other > value : other < value)).length
     return [{ ratio, rank: ahead + 1, of: known.length }]
   })
+}
+
+export interface SectorValuation {
+  priceToEarnings: number
+  /** The middle P/E of its sector in the same market */
+  sectorPriceToEarnings: number
+  /** How much more its profit costs than usual in the sector: 0.2 for 20% more */
+  premium: number
+  /** `near` when the difference is too small to matter */
+  price: 'above' | 'below' | 'near'
+  /** Its return on equity beside the middle one of the sector. Nothing if either is unknown. */
+  returns: 'above' | 'below' | 'near' | null
+}
+
+/** Whether a company costs more than its sector. Says why there is no answer if there is none. */
+export function valueAgainstSector(
+  { stock, ratios }: Company,
+  market: Company[],
+): SectorValuation | 'loss' | 'few-peers' {
+  if (ratios.priceToEarnings === null) return 'loss'
+  const medians = sectorMedians(
+    market
+      .filter((other) => other.stock.market === stock.market && other.stock.sector === stock.sector)
+      .map((other) => other.ratios),
+  )
+  const usual = medians?.priceToEarnings
+  if (usual == null) return 'few-peers'
+  const usualReturn = medians?.returnOnEquity
+  return {
+    priceToEarnings: ratios.priceToEarnings,
+    sectorPriceToEarnings: usual,
+    premium: ratios.priceToEarnings / usual - 1,
+    price: compare(ratios.priceToEarnings, usual),
+    returns:
+      ratios.returnOnEquity === null || usualReturn == null
+        ? null
+        : compare(ratios.returnOnEquity, usualReturn),
+  }
 }

@@ -1,5 +1,11 @@
-import { queryOptions, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import {
+  queryOptions,
+  useQueryClient,
+  useSuspenseQueries,
+  useSuspenseQuery,
+  type UseSuspenseQueryResult,
+} from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
 import { z } from 'zod'
 
 import { get } from '@/data/api/client'
@@ -7,7 +13,9 @@ import { endpoints } from '@/data/api/endpoints'
 import { subscribeToQuotes } from '@/data/realtime/quote-stream'
 import { isIntraday, withQuote } from '@/lib/market/candles'
 import { parseSymbol } from '@/lib/market/symbols'
-import { candleSchema, type Timeframe } from '@/lib/schemas/market-data'
+import { candleSchema, type Candle, type Timeframe } from '@/lib/schemas/market-data'
+
+import { useLiveQuotes } from './quotes'
 
 /** Far more than a chart shows at first, as long averages need history from before that. */
 const CANDLES = 1000
@@ -63,4 +71,26 @@ export function useLiveCandles(symbol: string, timeframe: Timeframe) {
   })
   useCandleUpdates(symbol, timeframe)
   return data
+}
+
+const dataOf = (results: UseSuspenseQueryResult<Candle[]>[]) => results.map(({ data }) => data)
+
+/** Daily candles of several stocks, each oldest first and up to its live price. */
+export function useDailyHistories(symbols: string[], limit = CANDLES) {
+  const histories = useSuspenseQueries({
+    queries: symbols.map((symbol) => ({
+      ...candlesQuery(symbol, '1D', limit),
+      refetchInterval: 5 * MINUTE,
+    })),
+    combine: dataOf,
+  })
+  const quotes = useLiveQuotes(symbols)
+  return useMemo(
+    () =>
+      histories.map((candles, i) => {
+        const quote = quotes[i]!
+        return withQuote(candles, quote, '1D', parseSymbol(quote.symbol).market)
+      }),
+    [histories, quotes],
+  )
 }

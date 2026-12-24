@@ -48,6 +48,13 @@
   --chart-grid: #eef1f5;
   --chart-ma: #7c3aed;
 
+  /* Lines of compared stocks. Any two can be told apart by colour-blind users too. */
+  --series-1: #1ba588;
+  --series-2: #e47211;
+  --series-3: #5544ae;
+  --series-4: #786706;
+  --series-5: #c41872;
+
   --radius: 0.625rem;
 }
 
@@ -82,6 +89,12 @@
   --down: #ff6b6b;
   --chart-grid: #1c2433;
   --chart-ma: #a78bfa;
+
+  --series-1: #008976;
+  --series-2: #ab4327;
+  --series-3: #7b7df4;
+  --series-4: #ab9026;
+  --series-5: #eb50b4;
 }
 
 @theme inline {

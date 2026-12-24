@@ -9,19 +9,31 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
+const examples: Record<Market, string> = { IN: 'TCS', US: 'AAPL' }
+
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
-/** Finds stocks from both markets. Press "/" anywhere to jump to it. */
+/** Finds stocks from both markets, or from one with `onlyMarket`. */
 export function StockSearch({
   market,
   onSelect,
+  label = 'Search stocks',
+  exclude,
+  onlyMarket,
+  hasShortcut = false,
   className,
 }: {
   /** Listed first when two stocks match equally well */
   market: Market
   onSelect: (symbol: string) => void
+  label?: string
+  /** Symbols to leave out, such as those already chosen */
+  exclude?: string[]
+  onlyMarket?: Market
+  /** Pressing "/" anywhere jumps to it. For one search box on the page only. */
+  hasShortcut?: boolean
   className?: string
 }) {
   const id = useId()
@@ -32,16 +44,21 @@ export function StockSearch({
 
   // Not a suspense query: the input has to stay usable while the list loads
   const queries = useQueries({
-    queries: marketSchema.options.map((option) => ({ ...stocksQuery(option), enabled: isOpen })),
+    queries: (onlyMarket ? [onlyMarket] : marketSchema.options).map((option) => ({
+      ...stocksQuery(option),
+      enabled: isOpen,
+    })),
   })
   const stocks = queries.flatMap(({ data }) => data ?? [])
+  const offered = exclude ? stocks.filter(({ symbol }) => !exclude.includes(symbol)) : stocks
   const hasFailed = queries.some(({ isError }) => isError)
   const isLoading = queries.some(({ isPending }) => isPending) && !hasFailed
 
   const isShown = isOpen && text.trim() !== ''
-  const results = isShown && !isLoading ? searchStocks(stocks, text, market) : []
+  const results = isShown && !isLoading ? searchStocks(offered, text, market) : []
 
   useEffect(() => {
+    if (!hasShortcut) return
     const focusOnSlash = (event: globalThis.KeyboardEvent) => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
       if (isTyping(event.target)) return
@@ -50,7 +67,7 @@ export function StockSearch({
     }
     window.addEventListener('keydown', focusOnSlash)
     return () => window.removeEventListener('keydown', focusOnSlash)
-  }, [])
+  }, [hasShortcut])
 
   const select = (symbol: string) => {
     setText('')
@@ -91,14 +108,14 @@ export function StockSearch({
           ref={input}
           type="text"
           role="combobox"
-          aria-label="Search stocks"
+          aria-label={label}
           aria-autocomplete="list"
           aria-expanded={isShown}
           aria-controls={`${id}-list`}
           aria-activedescendant={results[active] && `${id}-${active}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search stocks, e.g. TCS or AAPL"
+          placeholder={`${label}, e.g. ${onlyMarket ? examples[onlyMarket] : 'TCS or AAPL'}`}
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
           value={text}
           onFocus={() => setOpen(true)}
@@ -109,12 +126,14 @@ export function StockSearch({
             setOpen(true)
           }}
         />
-        <kbd
-          aria-hidden
-          className="hidden rounded border border-input px-1.5 font-mono text-2xs text-muted-foreground md:block"
-        >
-          /
-        </kbd>
+        {hasShortcut && (
+          <kbd
+            aria-hidden
+            className="hidden rounded border border-input px-1.5 font-mono text-2xs text-muted-foreground md:block"
+          >
+            /
+          </kbd>
+        )}
       </div>
 
       <div

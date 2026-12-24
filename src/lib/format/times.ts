@@ -16,7 +16,12 @@ const formats = (timeZone: string) => {
     monthOfYear: format({ month: 'short', year: 'numeric' }),
   }
 }
-const formatters = { IN: formats(markets.IN.timeZone), US: formats(markets.US.timeZone) }
+const formatters = {
+  IN: formats(markets.IN.timeZone),
+  US: formats(markets.US.timeZone),
+  // For dates without a time
+  UTC: formats('UTC'),
+}
 
 // Dates without a time are the same everywhere
 const months = new Intl.DateTimeFormat('en-GB', {
@@ -29,8 +34,11 @@ const months = new Intl.DateTimeFormat('en-GB', {
 export type AxisUnit = 'year' | 'month' | 'day' | 'time'
 
 /** A short label for a time axis: `2026`, `Dec`, `23` or `09:15`. */
-export const formatAxisTime = (time: number, unit: AxisUnit, market: Market) =>
-  formatters[market][unit].format(time)
+export const formatAxisTime = (time: number, unit: AxisUnit, zone: Market | 'UTC') =>
+  formatters[zone][unit].format(time)
+
+/** A date given as midnight UTC: `23 Dec 2026`. */
+export const formatDate = (date: number) => formatters.UTC.date.format(date)
 
 /** The financial year that ends on a `YYYY-MM-DD` date: `FY26`. */
 export const formatFinancialYear = (endDate: string) => `FY${endDate.slice(2, 4)}`

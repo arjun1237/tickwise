@@ -11,6 +11,7 @@ import {
   formatShare,
 } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
+import { formatSelection } from '@/lib/market/comparison'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import {
@@ -108,6 +109,19 @@ function Result({ stock, action }: { stock: Stock; action?: (stock: Stock) => Re
           action={action?.(found.company.stock)}
         />
       ))}
+      {stronger.length > 0 && (
+        <Link
+          to="/compare"
+          search={{
+            stocks: formatSelection(
+              [own, ...stronger.map(({ company }) => company)].map(({ symbol }) => symbol),
+            ),
+          }}
+          className="justify-self-start rounded-sm text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Compare these side by side
+        </Link>
+      )}
       <Ranks ranks={ranks} stock={stock} />
       <p className="text-xs text-muted-foreground">
         Compares yearly accounts and prices only. Stronger figures don&apos;t mean the price will

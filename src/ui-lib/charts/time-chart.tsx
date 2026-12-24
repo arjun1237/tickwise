@@ -153,7 +153,7 @@ const seriesOptions = (series: ChartSeries) => {
 
 /**
  * Series over time in panes that share one time axis. Heavy: load it lazily. The pointer
- * zooms and scrolls it. Everything it draws needs to be available as text too.
+ * zooms and scrolls it, unless `fitWithSpace` is set. Everything it draws needs to be available as text too.
  */
 export function TimeChart({
   label,
@@ -161,6 +161,7 @@ export function TimeChart({
   height,
   paneHeights,
   viewKey,
+  fitWithSpace,
   formatAxisTime,
   formatTime,
   onHover,
@@ -174,6 +175,11 @@ export function TimeChart({
   paneHeights: number[]
   /** What the chart is about. A new value scrolls it back to the latest data. */
   viewKey: string
+  /**
+   * Always shows all data, without zooming or scrolling. Leaves this many pixels free on the
+   * right, for the names of the series.
+   */
+  fitWithSpace?: number
   formatAxisTime: (time: number, unit: AxisUnit) => string
   /** For the time under the pointer */
   formatTime: (time: number) => string
@@ -244,6 +250,21 @@ export function TimeChart({
     })
   }, [formatAxisTime, formatTime])
 
+  const isFitted = fitWithSpace !== undefined
+  useEffect(() => {
+    if (!isFitted) return
+    const current = chart.current!
+    current.applyOptions({
+      handleScroll: false,
+      handleScale: false,
+      // Lets thousands of points fit on a phone
+      timeScale: { minBarSpacing: 0.01, rightOffsetPixels: fitWithSpace },
+    })
+    const observer = new ResizeObserver(() => current.timeScale().fitContent())
+    observer.observe(container.current!)
+    return () => observer.disconnect()
+  }, [isFitted, fitWithSpace])
+
   // Panes disappear with their last series, so start over when the set of series changes
   const structure = series.map(({ id, kind, pane }) => `${id} ${kind} ${pane}`).join()
   const parts = useRef(series)
@@ -289,14 +310,16 @@ export function TimeChart({
         }),
       )
     }
-    if (nextRange.current === 'latest') {
+    if (isFitted) {
+      current.timeScale().fitContent()
+    } else if (nextRange.current === 'latest') {
       current.timeScale().applyOptions({ barSpacing: barSpacing(container.current!.clientWidth) })
       current.timeScale().scrollToPosition(RIGHT_OFFSET, false)
     } else if (nextRange.current) {
       current.timeScale().setVisibleLogicalRange(nextRange.current)
     }
     nextRange.current = undefined
-  }, [series, structure, viewKey])
+  }, [series, structure, viewKey, isFitted])
 
   const heights = paneHeights.join()
   useEffect(() => {
