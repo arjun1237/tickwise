@@ -265,6 +265,13 @@ const definitions = {
       'Indian units, shortened to Cr and L. A lakh is 100,000 and a crore is 10 million, or 100 lakh.',
   },
 
+  horizon: {
+    name: 'Horizon',
+    group: 'chart',
+    lesson: 'timeframes',
+    meaning:
+      'How long you plan to keep a stock. Day is for intraday trades, bought and sold on the same day. Month is for swing trades, which last days to weeks. Year is for investing over a year or more.',
+  },
   timeframe: {
     name: 'Timeframe',
     group: 'chart',
