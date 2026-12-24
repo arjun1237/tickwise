@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
 import { ChartPanel, ReadingsPanel } from '@/features/chart'
+import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
 import { StrongerCompanies } from '@/features/peers'
@@ -25,7 +26,12 @@ export const Route = createFileRoute('/stocks/$symbol')({
   component: StockPage,
 })
 
-const watchButton = (stock: Stock) => <WatchButton stock={stock} showText />
+const actions = (stock: Stock) => (
+  <>
+    <WatchButton stock={stock} showText />
+    <CompareButton stock={stock} />
+  </>
+)
 const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function StockPage() {
@@ -44,7 +50,7 @@ function StockIntro({ symbol }: { symbol: string }) {
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader stock={stock} action={watchButton} />
+      <QuoteHeader stock={stock} action={actions} />
       <HorizonLens />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <ChartPanel symbol={symbol} />
