@@ -42,6 +42,8 @@ export default defineConfig([
     'public/mockServiceWorker.js',
     '.playwright-mcp',
     '.tanstack',
+    'playwright-report',
+    'test-results',
   ]),
   js.configs.recommended,
   {
