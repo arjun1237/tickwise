@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { useLinkProps } from '@tanstack/react-router'
 import { useEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/ui-lib/utils'
@@ -23,25 +23,28 @@ function JumpLink({
   children: ReactNode
 }) {
   const scroll: ScrollIntoViewOptions = { behavior: prefersStill() ? 'instant' : 'smooth' }
+  const props = useLinkProps({
+    to: '/learn',
+    hash: to,
+    hashScrollIntoView: scroll,
+    className,
+    onClick: (event) => {
+      // The router doesn't scroll if the address already ends in this anchor
+      const isPlainClick = !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+      if (!isPlainClick || window.location.hash !== `#${to}`) return
+      event.preventDefault()
+      document.getElementById(to)?.scrollIntoView(scroll)
+    },
+  })
   return (
-    <Link
-      to="/learn"
-      hash={to}
-      hashScrollIntoView={scroll}
-      onClick={(event) => {
-        // The router doesn't scroll if the address already ends in this anchor
-        const isPlainClick = !(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-        if (!isPlainClick || window.location.hash !== `#${to}`) return
-        event.preventDefault()
-        document.getElementById(to)?.scrollIntoView(scroll)
-      }}
-      // By default every link to this page would count as the current one
-      activeProps={{ 'aria-current': isCurrent ? 'location' : false }}
+    // The router marks every link to this page as the current one, so this comes after its props
+    <a
+      {...props}
+      aria-current={isCurrent ? 'location' : undefined}
       data-current={isCurrent || undefined}
-      className={className}
     >
       {children}
-    </Link>
+    </a>
   )
 }
 
