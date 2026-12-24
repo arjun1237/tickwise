@@ -30,13 +30,31 @@ export function InfoSection({ title, children }: { title: string; children: Reac
   )
 }
 
+interface Definition {
+  /** Makes it possible to link to this entry */
+  id?: string
+  name: string
+  /** What an abbreviation stands for */
+  full?: string
+  meaning: string
+}
+
 /** Names with an explanation each. */
-export function Definitions({ items }: { items: [name: string, meaning: string][] }) {
+export function Definitions({ items }: { items: Definition[] }) {
   return (
     <dl className="divide-y rounded-xl border bg-card">
-      {items.map(([name, meaning]) => (
-        <div key={name} className="grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-[11rem_1fr]">
-          <dt className="font-semibold text-foreground">{name}</dt>
+      {items.map(({ id, name, full, meaning }) => (
+        <div
+          key={name}
+          id={id}
+          className="grid scroll-mt-12 gap-x-6 gap-y-1 px-4 py-3 target:bg-accent sm:grid-cols-[11rem_1fr]"
+        >
+          <dt className="font-semibold text-foreground">
+            {name}
+            {full && (
+              <span className="block text-xs font-normal text-muted-foreground">{full}</span>
+            )}
+          </dt>
           <dd>{meaning}</dd>
         </div>
       ))}

@@ -37,15 +37,19 @@ function DataAndMethods() {
       <InfoSection title="Market overview">
         <Definitions
           items={[
-            ["Today's change", 'The latest price compared with the previous close.'],
-            [
-              'Market mood',
-              'The average of three equal parts: the share of stocks that are up, the average move (from −2% for the weakest to +2% for the strongest), and how close prices are to their high of the day.',
-            ],
-            [
-              'Sector change',
-              'The average move of its stocks, in which bigger companies count for more.',
-            ],
+            {
+              name: "Today's change",
+              meaning: 'The latest price compared with the previous close.',
+            },
+            {
+              name: 'Market mood',
+              meaning:
+                'The average of three equal parts: the share of stocks that are up, the average move (from −2% for the weakest to +2% for the strongest), and how close prices are to their high of the day.',
+            },
+            {
+              name: 'Sector change',
+              meaning: 'The average move of its stocks, in which bigger companies count for more.',
+            },
           ]}
         />
       </InfoSection>
@@ -56,26 +60,33 @@ function DataAndMethods() {
         </p>
         <Definitions
           items={[
-            ['P/E ratio', 'Price ÷ earnings per share. Left out when the company made a loss.'],
-            ['Market cap', 'Price × number of shares.'],
-            ['ROE', "Net profit ÷ shareholders' equity at the end of the year."],
-            [
-              'Debt / Equity',
-              "Total debt ÷ shareholders' equity. Left out for financial companies, which borrow as part of their business.",
-            ],
-            [
-              'EPS growth',
-              'Average yearly growth over the last three years. Left out if either end was a loss.',
-            ],
-            ['Dividend yield', "The year's dividend per share ÷ price."],
-            [
-              '5-year average',
-              "The average of the last five financial years. For P/E, it uses each year's closing price. Within 3% of it counts as near.",
-            ],
-            [
-              'Sector figure',
-              'The median of the companies in that sector and market that Tickwise covers, including the company itself. Needs at least three.',
-            ],
+            {
+              name: 'P/E ratio',
+              meaning: 'Price ÷ earnings per share. Left out when the company made a loss.',
+            },
+            { name: 'Market cap', meaning: 'Price × number of shares.' },
+            { name: 'ROE', meaning: "Net profit ÷ shareholders' equity at the end of the year." },
+            {
+              name: 'Debt / Equity',
+              meaning:
+                "Total debt ÷ shareholders' equity. Left out for financial companies, which borrow as part of their business.",
+            },
+            {
+              name: 'EPS growth',
+              meaning:
+                'Average yearly growth over the last three years. Left out if either end was a loss.',
+            },
+            { name: 'Dividend yield', meaning: "The year's dividend per share ÷ price." },
+            {
+              name: '5-year average',
+              meaning:
+                "The average of the last five financial years. For P/E, it uses each year's closing price. Within 3% of it counts as near.",
+            },
+            {
+              name: 'Sector figure',
+              meaning:
+                'The median of the companies in that sector and market that Tickwise covers, including the company itself. Needs at least three.',
+            },
           ]}
         />
       </InfoSection>
@@ -86,20 +97,28 @@ function DataAndMethods() {
         </p>
         <Definitions
           items={[
-            ['EMA 20 and 50', 'Exponential averages of the closing price over 20 and 50 candles.'],
-            ['SMA 200', 'Simple average of the closing price over 200 candles.'],
-            [
-              'Bollinger Bands',
-              '20-candle simple average, with lines 2 standard deviations above and below.',
-            ],
-            [
-              'VWAP',
-              'Average of high, low and close, weighted by volume. Starts again each trading day, and is only available up to 1H.',
-            ],
-            ['Supertrend', '10-candle ATR with a multiplier of 3.'],
-            ['RSI', "14 candles, with Wilder's smoothing."],
-            ['MACD', '12 and 26-candle exponential averages, with a 9-candle signal line.'],
-            ['ATR', "14 candles, with Wilder's smoothing."],
+            {
+              name: 'EMA 20 and 50',
+              meaning: 'Exponential averages of the closing price over 20 and 50 candles.',
+            },
+            { name: 'SMA 200', meaning: 'Simple average of the closing price over 200 candles.' },
+            {
+              name: 'Bollinger Bands',
+              meaning:
+                '20-candle simple average, with lines 2 standard deviations above and below.',
+            },
+            {
+              name: 'VWAP',
+              meaning:
+                'Average of high, low and close, weighted by volume. Starts again each trading day, and is only available up to 1H.',
+            },
+            { name: 'Supertrend', meaning: '10-candle ATR with a multiplier of 3.' },
+            { name: 'RSI', meaning: "14 candles, with Wilder's smoothing." },
+            {
+              name: 'MACD',
+              meaning: '12 and 26-candle exponential averages, with a 9-candle signal line.',
+            },
+            { name: 'ATR', meaning: "14 candles, with Wilder's smoothing." },
           ]}
         />
       </InfoSection>
