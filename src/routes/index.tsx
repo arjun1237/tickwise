@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue } from 'react'
 
 import { pageTitle } from '@/app/page-title'
-import { MarketIndices, MarketMood, SectorHeatmap, TopMovers } from '@/features/overview'
+import { DayStory, MarketIndices, MarketMood, SectorHeatmap, TopMovers } from '@/features/overview'
 import { WatchButton } from '@/features/watchlist'
 import { markets } from '@/lib/market/markets'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -25,6 +25,7 @@ function MarketsPage() {
         <MarketIndices market={market} />
         <MarketMood market={market} />
       </div>
+      <DayStory market={market} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <SectorHeatmap market={market} className="lg:col-span-2" />
         <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">

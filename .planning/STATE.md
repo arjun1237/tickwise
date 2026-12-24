@@ -202,6 +202,16 @@
 - The full table with columns to choose belongs in Phase 4. Add a "Compare these" link here then.
 - The list has no fixed height, as it holds none, one or two companies. Its skeleton has room for two.
 
+## Day Story on the overview (2026-12-25)
+- The user found the overview dull and asked for a unique feature above the heatmap, which stays.
+- `DayStory` in `features/overview` plays the latest session in about 25 seconds, with bubbles, a timeline to drag and chapters that say who moved the market. It never starts by itself.
+- Researched first: ChartRow animates bubbles over months, Trade Ideas replays a day as a race, and StockMojo lists who moved the index. None of the pages checked splits a day into chapters and explains them.
+- `lib/market/day-story.ts` finds the turning points and who moved the market. It says who, never why, as there is no news in the data. A turn is 20% of the day's range: on ten weeks of simulated days, 30% left more days with a single chapter.
+- The line is the average of our 30 stocks by value, not the index, so the two can differ. The label says "All 30 stocks together".
+- `lib/bubbles.ts` packs the bubbles. The horizontal position is exact, the height only makes room. Narrow screens show the 15 most valuable companies.
+- New endpoint `/api/day` with a market's session in five-minute steps, so that it takes one request instead of 30.
+- The heatmap now reaches its strongest colour at 2% instead of 3%, as most moves are below 1%.
+
 ## Next steps
 1. **Phase 4, step 1:** compare up to 5 stocks. Confirm the Cross-Border Twin pairs with the user before step 3.
 

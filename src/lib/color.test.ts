@@ -11,8 +11,8 @@ it('mixes two colours', () => {
 it('colours moves by direction and size', () => {
   const colours = { up: '#00ff00', down: '#ff0000', flat: '#000000' }
   expect(heatColour(0, colours)).toBe('#000000')
-  expect(heatColour(0.015, colours)).toBe('#003300')
-  expect(heatColour(-0.03, colours)).toBe('#660000')
+  expect(heatColour(0.01, colours)).toBe('#003300')
+  expect(heatColour(-0.02, colours)).toBe('#660000')
   // No stronger past the limit
-  expect(heatColour(0.2, colours)).toBe(heatColour(0.03, colours))
+  expect(heatColour(0.2, colours)).toBe(heatColour(0.02, colours))
 })

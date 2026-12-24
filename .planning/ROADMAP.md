@@ -14,6 +14,7 @@ Stack, competitor research, feature list, folder structure, dark + light stock-p
 5. **Market layer:** IN/US config (currency, lakh/crore vs M/B, trading hours, holidays, indices); symbols with exchange prefix (`NSE:RELIANCE`, `NASDAQ:AAPL`).
 6. **App shell:** top bar (logo, market switch, search, nav, market clock, Beginner ⇄ Pro), layout, empty route pages.
 7. **First screens:** market overview (indices, gainers/losers, sector heatmap, market mood) and watchlist (Dexie). Each section with its own skeleton and an error state with retry; heatmap lazy-loaded.
+8. **Day Story** on the overview: the day played back, with its turning points and who moved the market (asked for by the user after Phase 3). ✅
 
 Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 

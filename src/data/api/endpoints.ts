@@ -5,6 +5,7 @@ export const endpoints = {
   candles: '/api/candles',
   fundamentals: '/api/fundamentals',
   ratios: '/api/ratios',
+  day: '/api/day',
 } as const
 
 export function streamUrl() {

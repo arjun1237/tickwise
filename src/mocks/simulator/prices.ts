@@ -6,7 +6,7 @@ import {
   tradingDaysBetween,
   type Session,
 } from '@/lib/market/sessions'
-import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
+import type { Candle, Market, MarketDay, Quote, Timeframe } from '@/lib/schemas/market-data'
 
 import type { Instrument } from '../fixtures'
 import { seededRandom } from './random'
@@ -213,6 +213,28 @@ export function quoteAt(stock: Instrument, now: number): Quote {
     low: candle.low,
     volume: candle.volume,
     time: session.open + Math.floor(elapsed / STEP) * STEP,
+  }
+}
+
+const DAY_STEP = 5
+
+/** The latest session of all stocks of a market, every five minutes up to `now`. */
+export function marketDayAt(stocks: Instrument[], market: Market, now: number): MarketDay {
+  const session = latestSession(now, market)
+  const end = Math.min(now, session.close)
+  const times: number[] = []
+  for (let time = session.open; time < end; time += DAY_STEP * MINUTE) times.push(time)
+  times.push(end)
+  return {
+    times,
+    stocks: stocks.map((stock) => {
+      const day = dayOf(stock, session)
+      const path = livePath(stock, session, day)
+      const candles = sessionCandles(stock, session, path, DAY_STEP, now)
+      // Each candle closes where the next one starts
+      const prices = [day.open, ...candles.map(({ close }) => close)].slice(0, times.length)
+      return { symbol: stock.symbol, previousClose: day.previousClose, prices }
+    }),
   }
 }
 
