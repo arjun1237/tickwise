@@ -1,5 +1,32 @@
 export const termGroups = ['market', 'company', 'chart', 'indicator'] as const
 
+/** Places on the Learn page that can be linked to. */
+export type LessonAnchor =
+  | 'basics'
+  | 'company-size'
+  | 'indices'
+  | 'candles'
+  | 'chart-types'
+  | 'timeframes'
+  | 'volume'
+  | 'trends'
+  | 'support'
+  | 'indicators'
+  | 'moving-averages'
+  | 'bollinger'
+  | 'supertrend'
+  | 'vwap'
+  | 'rsi'
+  | 'macd'
+  | 'atr'
+  | 'company'
+  | 'profit'
+  | 'ratios'
+  | 'pe'
+  | 'debt'
+  | 'dividend-yield'
+  | 'risk'
+
 export interface Term {
   /** Also the anchor on the glossary page */
   id: string
@@ -8,6 +35,8 @@ export interface Term {
   full?: string
   group: (typeof termGroups)[number]
   meaning: string
+  /** Where the Learn page explains it with drawings */
+  lesson?: LessonAnchor
 }
 
 /** Every explained term. The glossary page and the "?" buttons both read from here. */
@@ -15,52 +44,61 @@ const definitions = {
   share: {
     name: 'Share',
     group: 'market',
+    lesson: 'basics',
     meaning:
       'A small part of a company. Whoever owns it owns that part of the business. Also called a stock.',
   },
   index: {
     name: 'Index',
     group: 'market',
+    lesson: 'indices',
     meaning:
       'A figure that follows a group of stocks together. It shows how a market is doing without looking at each stock.',
   },
   nifty: {
     name: 'NIFTY 50',
     group: 'market',
+    lesson: 'indices',
     meaning: 'An index of 50 of the largest companies on the National Stock Exchange of India.',
   },
   sensex: {
     name: 'SENSEX',
     full: 'Sensitive index',
     group: 'market',
+    lesson: 'indices',
     meaning: 'An index of 30 large companies on the Bombay Stock Exchange.',
   },
   bankNifty: {
     name: 'NIFTY Bank',
     group: 'market',
+    lesson: 'indices',
     meaning: 'An index of the largest banks on the National Stock Exchange of India.',
   },
   sp500: {
     name: 'S&P 500',
     full: 'Standard & Poor’s 500',
     group: 'market',
+    lesson: 'indices',
     meaning: 'An index of about 500 of the largest US companies. Bigger companies count for more.',
   },
   nasdaqComposite: {
     name: 'Nasdaq Composite',
     group: 'market',
+    lesson: 'indices',
     meaning:
       'An index of nearly all stocks on the Nasdaq exchange, many of them technology companies.',
   },
   dowJones: {
     name: 'Dow Jones',
     group: 'market',
+    lesson: 'indices',
     meaning:
       'An index of 30 large US companies. Stocks with a higher price count for more, whatever the size of the company.',
   },
   sector: {
     name: 'Sector',
     group: 'market',
+    lesson: 'indices',
     meaning:
       'Companies in the same line of business, such as Technology or Energy. Compare a company with its own sector first.',
   },
@@ -104,34 +142,40 @@ const definitions = {
     name: 'Market cap',
     full: 'Market capitalisation',
     group: 'company',
+    lesson: 'company-size',
     meaning:
       "What all of a company's shares are worth together: the price times the number of shares. It shows a company's size, which the price of one share doesn't.",
   },
   revenue: {
     name: 'Revenue',
     group: 'company',
+    lesson: 'profit',
     meaning: 'Everything a company earned from its sales in a year, before any costs.',
   },
   netProfit: {
     name: 'Net profit',
     group: 'company',
+    lesson: 'profit',
     meaning: 'What is left of the revenue after all costs, interest and tax.',
   },
   netMargin: {
     name: 'Net margin',
     group: 'company',
+    lesson: 'profit',
     meaning:
       'The share of its sales that a company keeps as profit. At 10%, it keeps 10 of every 100 it sells for.',
   },
   equity: {
     name: 'Equity',
     group: 'company',
+    lesson: 'profit',
     meaning: "The shareholders' money in a company: what it owns minus what it owes.",
   },
   eps: {
     name: 'EPS',
     full: 'Earnings per share',
     group: 'company',
+    lesson: 'ratios',
     meaning: "The company's yearly profit divided by its number of shares.",
   },
   epsGrowth: {
@@ -145,6 +189,7 @@ const definitions = {
     name: 'P/E ratio',
     full: 'Price-to-earnings ratio',
     group: 'company',
+    lesson: 'pe',
     meaning:
       'The price divided by the earnings per share. At a P/E of 20, you pay 20 for every 1 of yearly profit. A high P/E often means investors expect growth, and a low one that they expect problems.',
   },
@@ -152,6 +197,7 @@ const definitions = {
     name: 'ROE',
     full: 'Return on equity',
     group: 'company',
+    lesson: 'ratios',
     meaning:
       "Yearly profit as a share of the shareholders' money in the company. A lot of debt can push it up.",
   },
@@ -159,12 +205,14 @@ const definitions = {
     name: 'Debt / Equity',
     full: 'Debt-to-equity ratio',
     group: 'company',
+    lesson: 'debt',
     meaning:
       "What the company has borrowed compared with the shareholders' money in it. Below 1, it has borrowed less than that. Normal levels differ a lot between sectors.",
   },
   dividendYield: {
     name: 'Dividend yield',
     group: 'company',
+    lesson: 'dividend-yield',
     meaning:
       'Cash paid to shareholders in a year, as a share of the price. It also rises when the price falls, so a high yield can be a warning.',
   },
@@ -212,18 +260,21 @@ const definitions = {
   timeframe: {
     name: 'Timeframe',
     group: 'chart',
+    lesson: 'timeframes',
     meaning:
       'How long each candle covers: 1m, 5m and 15m are minutes, 1H is an hour, 1D a day, 1W a week and 1M a month. Mind the capital: 1m is a minute, 1M a month.',
   },
   candle: {
     name: 'Candles',
     group: 'chart',
+    lesson: 'candles',
     meaning:
       'Each candle shows the price over one period. The thick part runs from the first to the last price, and the thin lines, called wicks, reach the highest and lowest. Green closed higher than it opened, red lower.',
   },
   line: {
     name: 'Line',
     group: 'chart',
+    lesson: 'chart-types',
     meaning:
       'Joins the last price of each period. Easy to read, but it hides how far the price moved in between.',
   },
@@ -231,28 +282,33 @@ const definitions = {
     name: 'Heikin-Ashi',
     full: 'Japanese for "average bar"',
     group: 'chart',
+    lesson: 'chart-types',
     meaning:
       'Candles that are averaged with the one before, which makes trends easier to see. Their prices were never traded.',
   },
   ohlc: {
     name: 'Open, high, low, close',
     group: 'chart',
+    lesson: 'candles',
     meaning: 'The first, highest, lowest and last price of a period. Often shortened to OHLC.',
   },
   volume: {
     name: 'Volume',
     group: 'chart',
+    lesson: 'volume',
     meaning:
       'How many shares were traded in a period. A price move with high volume had many people behind it. The bars have the colour of their candle.',
   },
   trend: {
     name: 'Trend',
     group: 'chart',
+    lesson: 'trends',
     meaning: 'The general direction of the price, up or down, behind the small moves.',
   },
   support: {
     name: 'Support and resistance',
     group: 'chart',
+    lesson: 'support',
     meaning:
       'Price levels where a fall (support) or a rise (resistance) stopped several times before. They can break at any time.',
   },
@@ -270,6 +326,7 @@ const definitions = {
   indicator: {
     name: 'Indicators',
     group: 'indicator',
+    lesson: 'indicators',
     meaning:
       'Lines and figures worked out from past prices and volume. They can make a chart easier to read, but they often give false signals.',
   },
@@ -277,6 +334,7 @@ const definitions = {
     name: 'SMA',
     full: 'Simple moving average',
     group: 'indicator',
+    lesson: 'moving-averages',
     meaning:
       'The average closing price of the last candles, drawn as a line. SMA 200 covers 200 candles. Every candle counts equally.',
   },
@@ -284,12 +342,14 @@ const definitions = {
     name: 'EMA',
     full: 'Exponential moving average',
     group: 'indicator',
+    lesson: 'moving-averages',
     meaning:
       'A moving average in which recent candles count for more, so it reacts faster than a simple one. The number, as in EMA 20, is how many candles it covers.',
   },
   bollinger: {
     name: 'Bollinger Bands',
     group: 'indicator',
+    lesson: 'bollinger',
     meaning:
       'Lines above and below a moving average. They move apart when the price swings more and closer together when it is calm.',
   },
@@ -297,12 +357,14 @@ const definitions = {
     name: 'VWAP',
     full: 'Volume-weighted average price',
     group: 'indicator',
+    lesson: 'vwap',
     meaning:
       "The average price of the day's trades so far, in which bigger trades count for more. Starts again every trading day.",
   },
   supertrend: {
     name: 'Supertrend',
     group: 'indicator',
+    lesson: 'supertrend',
     meaning:
       'A line that stays below the price in an uptrend and above it in a downtrend. It changes sides when a candle closes beyond it.',
   },
@@ -310,6 +372,7 @@ const definitions = {
     name: 'RSI',
     full: 'Relative strength index',
     group: 'indicator',
+    lesson: 'rsi',
     meaning:
       'From 0 to 100. Above 70 the price has risen fast, often called overbought, and below 30 it has fallen fast, or oversold. It can stay there for a long time in a strong trend.',
   },
@@ -317,6 +380,7 @@ const definitions = {
     name: 'MACD',
     full: 'Moving average convergence divergence',
     group: 'indicator',
+    lesson: 'macd',
     meaning:
       'The gap between a fast and a slow moving average, with an average of that gap (the signal line) beside it. The bars show the distance between the two lines.',
   },
@@ -324,6 +388,7 @@ const definitions = {
     name: 'ATR',
     full: 'Average true range',
     group: 'indicator',
+    lesson: 'atr',
     meaning:
       'How far the price usually moves in one candle, in either direction. It says nothing about which way.',
   },

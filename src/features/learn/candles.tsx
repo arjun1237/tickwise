@@ -28,17 +28,17 @@ export function ReadingCandles() {
       <OneDayFigure />
       <Topic>What the shape tells you</Topic>
       <ShapesFigure />
-      <Topic>Candles, line or Heikin-Ashi</Topic>
+      <Topic id="chart-types">Candles, line or Heikin-Ashi</Topic>
       <p>These three charts show exactly the same prices.</p>
       <ChartTypes />
-      <Topic>Timeframes</Topic>
+      <Topic id="timeframes">Timeframes</Topic>
       <p>
         The timeframe is how long one candle covers. A longer one hides the small moves, so the same
         stock can fall on a 5-minute chart and rise on a weekly one. Choose the timeframe that fits
         how long you plan to hold.
       </p>
       <TimeframeFigure />
-      <Topic>Volume</Topic>
+      <Topic id="volume">Volume</Topic>
       <p>
         The bars below a chart show how many shares were traded. A big move with high volume had
         many people behind it. With low volume, a few orders may have caused it.

@@ -44,7 +44,7 @@ export function Trends() {
         If the peaks and dips stay at about the same height, the price is moving sideways. Many
         stocks do this much of the time, and it is where trend indicators fail most often.
       </p>
-      <Topic>Support and resistance</Topic>
+      <Topic id="support">Support and resistance</Topic>
       <p>
         Sometimes a price turns around at about the same level again and again. Below the price,
         such a level is called support: buyers stepped in there before. Above it, it is called

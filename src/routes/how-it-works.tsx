@@ -69,7 +69,9 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="Go further">
         <p>
-          The <Link to="/glossary">glossary</Link> explains the terms, and{' '}
+          Select a question mark to see what the term beside it means.{' '}
+          <Link to="/learn">Learn the basics</Link> explains stocks and charts with drawings, the{' '}
+          <Link to="/glossary">glossary</Link> lists all terms and abbreviations, and{' '}
           <Link to="/data-and-methods">data and methods</Link> shows how each figure is worked out.
         </p>
       </InfoSection>

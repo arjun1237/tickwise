@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { LessonAnchor } from '@/lib/glossary'
+
 /** One lesson of the Learn page. */
 export function Lesson({
   id,
@@ -7,7 +9,7 @@ export function Lesson({
   remember,
   children,
 }: {
-  id: string
+  id: LessonAnchor
   title: string
   /** The one thing to take away */
   remember: string
@@ -30,6 +32,8 @@ export function Lesson({
   )
 }
 
-export const Topic = ({ children }: { children: string }) => (
-  <h3 className="mt-2 font-semibold text-foreground">{children}</h3>
+export const Topic = ({ id, children }: { id?: LessonAnchor; children: string }) => (
+  <h3 id={id} className="mt-2 scroll-mt-12 font-semibold text-foreground">
+    {children}
+  </h3>
 )

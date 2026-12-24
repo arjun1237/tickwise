@@ -20,13 +20,13 @@ export function Basics() {
         <OwnershipFigure />
         <PriceFigure />
       </Figures>
-      <Topic>How big a company is</Topic>
+      <Topic id="company-size">How big a company is</Topic>
       <p>
         Multiply the price by the number of shares and you get the market cap: what the whole
         company is worth. A share that costs more doesn&apos;t belong to a bigger company.
       </p>
       <MarketCapFigure />
-      <Topic>Indices and sectors</Topic>
+      <Topic id="indices">Indices and sectors</Topic>
       <p>
         An index, such as the NIFTY 50 or the S&amp;P 500, follows many stocks at once. It answers
         &ldquo;how is the market doing?&rdquo; with one figure. A sector is a group of companies in

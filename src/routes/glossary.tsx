@@ -32,6 +32,10 @@ function Glossary() {
       title="Glossary"
       intro="The terms and abbreviations you meet in Tickwise, in plain words."
     >
+      <p>
+        New to stocks? Start with <Link to="/learn">Learn the basics</Link>, which explains the most
+        important ones with drawings.
+      </p>
       {termGroups.map((group) => (
         <InfoSection key={group} title={groupTitles[group]}>
           <Definitions items={allTerms.filter((term) => term.group === group)} />

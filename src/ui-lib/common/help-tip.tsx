@@ -28,7 +28,7 @@ export function HelpTip({ terms, className }: { terms: Term[]; className?: strin
         collisionPadding={8}
         className="max-h-(--radix-popover-content-available-height) max-w-[calc(100vw-1rem)] gap-3 overflow-y-auto p-3.5"
       >
-        {terms.map(({ id, name, full, meaning }) => (
+        {terms.map(({ id, name, full, meaning, lesson }) => (
           <div key={id} className="grid gap-1">
             <p className="font-semibold">
               {name}
@@ -38,11 +38,11 @@ export function HelpTip({ terms, className }: { terms: Term[]; className?: strin
             </p>
             <p className="text-secondary-foreground">{meaning}</p>
             <Link
-              to="/glossary"
-              hash={id}
+              to={lesson ? '/learn' : '/glossary'}
+              hash={lesson ?? id}
               className="justify-self-start rounded-sm text-xs text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              See it in the glossary
+              {lesson ? 'Learn more, with pictures' : 'See it in the glossary'}
             </Link>
           </div>
         ))}
