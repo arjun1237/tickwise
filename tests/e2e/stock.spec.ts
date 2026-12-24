@@ -1,0 +1,62 @@
+import { chart, expect, expectChart, price, simulate, test } from './app.ts'
+
+test('finds a stock by keyboard and shows its live price, chart and fundamentals', async ({
+  page,
+}) => {
+  // Prices move even while the market is closed
+  await simulate(page, { clock: 'replay' })
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'NIFTY 50' })).toBeVisible()
+  await page.keyboard.press('/')
+  await page.keyboard.type('infosys')
+  await expect(page.getByRole('option', { name: /Infosys/ })).toBeVisible()
+  await page.keyboard.press('Enter')
+
+  await expect(page).toHaveURL(/\/stocks\/NSE:INFY$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Infosys' })).toBeVisible()
+  await expectChart(page, '1D')
+  await expect(page.getByRole('region', { name: 'Fundamentals' })).toContainText('P/E ratio')
+
+  const before = await price(page).innerText()
+  await expect(price(page)).not.toHaveText(before, { timeout: 15_000 })
+})
+
+test('Horizon Lens changes the page and remembers each chart', async ({ page }) => {
+  await page.goto('/stocks/NASDAQ:AAPL')
+  const horizon = page.getByRole('region', { name: 'Horizon Lens' })
+  const ratios = page.getByText('P/E ratio', { exact: true })
+  await expectChart(page, '1D')
+  await expect(ratios).toBeVisible()
+
+  await horizon.getByRole('radio', { name: 'Day' }).click()
+  await expectChart(page, '5m')
+  await expect(ratios).toHaveCount(0)
+  await chart(page).getByRole('radio', { name: '15m' }).click()
+  await expectChart(page, '15m')
+
+  await horizon.getByRole('radio', { name: 'Year' }).click()
+  await expectChart(page, '1W')
+  await expect(ratios).toBeVisible()
+
+  await horizon.getByRole('radio', { name: 'Day' }).click()
+  await expectChart(page, '15m')
+  await page.reload()
+  await expectChart(page, '15m')
+
+  await horizon.getByRole('button', { name: 'Reset chart' }).click()
+  await expectChart(page, '5m')
+})
+
+test('a failed section leaves the others alone and can be retried', async ({ page, errors }) => {
+  await simulate(page, { failureRate: 1, only: 'fundamentals' })
+  await page.goto('/stocks/NSE:RELIANCE')
+  const fundamentals = page.getByRole('region', { name: 'Fundamentals' })
+  await expect(fundamentals.getByRole('alert')).toBeVisible({ timeout: 15_000 })
+  await expect(price(page)).toBeVisible()
+  await expectChart(page, '1D')
+
+  await page.evaluate('simulation.reset()')
+  await fundamentals.getByRole('button', { name: 'Try again' }).click()
+  await expect(fundamentals).toContainText('P/E ratio')
+  errors.length = 0 // The failure was on purpose
+})
