@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is merged (PR #9) and step 2 (live chart) is built and waiting for the user's review in PR #10 (`feat/live-chart`), with all checks passing. Next: merge it once the user says so, then Phase 2, step 3 (quote header) on a new branch from `main`.**
+**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library, PR #9) and step 2 (live chart, PR #10) are merged. Next: Phase 2, step 3 (quote header), on branch `feat/quote-header`, which so far only has this progress update.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -106,8 +106,7 @@
 - The page heading in `routes/stocks.$symbol.tsx` is a stand-in until step 3.
 
 ## Next steps
-1. **PR #10 (live chart):** the user was asked to look at it in the browser and hasn't approved it yet. Ask before merging.
-2. **Phase 2, step 3: quote header** (see `ROADMAP.md` and the approved mockup): price, change, day and 52-week ranges, and actions. It replaces the stand-in heading in `routes/stocks.$symbol.tsx`.
+1. **Phase 2, step 3: quote header** (see `ROADMAP.md` and the approved mockup): price, change, day and 52-week ranges, and actions. It replaces the stand-in heading in `routes/stocks.$symbol.tsx`.
    - Price, change and day range are in `useLiveQuotes([symbol])`. Quotes have no 52-week range: work it out from daily candles or add it to the contract.
    - The mockup's actions are Watchlist, Compare, Set alert and Start a thesis. Only Watchlist works so far; the others come in Phases 4 and 5.
 
