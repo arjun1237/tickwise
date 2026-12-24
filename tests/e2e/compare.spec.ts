@@ -34,7 +34,8 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   // The battle starts with the first two, and the address keeps another choice
   const battle = page.getByRole('region', { name: 'Battle', exact: true })
   await expect(battle.getByRole('rowheader')).toHaveCount(6)
-  await battle.getByRole('combobox', { name: /^Second/ }).selectOption('NSE:WIPRO')
+  await battle.getByRole('combobox', { name: /^Second/ }).click()
+  await page.getByRole('option', { name: /^WIPRO/ }).click()
   await expect(page).toHaveURL(/battle=NSE:TCS,NSE:WIPRO$/)
   await expect(battle.getByRole('img', { name: /TCS \d+%, WIPRO \d+%/ })).toBeVisible()
 

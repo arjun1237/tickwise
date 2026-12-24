@@ -1,4 +1,4 @@
-import { CheckIcon } from 'lucide-react'
+import { ArrowLeftRightIcon, CheckIcon } from 'lucide-react'
 
 import { useCompanies } from '@/data/queries/ratios'
 import { formatRoughShare } from '@/lib/format/numbers'
@@ -11,16 +11,25 @@ import { Radar } from '@/ui-lib/charts/radar'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+} from '@/ui-lib/primitives/select'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { factorTexts } from './battle-factors'
 import { slotColour, type ComparedStock } from './compared'
-import { StockLink } from './compared-stock'
+import { LineKey, StockLink } from './compared-stock'
 
 // Shared with the skeleton, so both take up the same space
 const layout = 'grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_24rem]'
-const scoreHeight = 'min-h-[5.5rem]'
+/** On phones, the two dropdowns are above the score. */
+const scoreHeight = (canChoose: boolean) =>
+  canChoose ? 'min-h-[8.5rem] sm:min-h-[6.5rem]' : 'min-h-[5.5rem]'
 const rowHeight: Record<Level, string> = {
   beginner: 'h-[7.5rem] sm:h-[4.25rem]',
   pro: 'h-[3.5rem]',
@@ -54,63 +63,23 @@ export function BattlePanel({ compared, wanted, onPairChange }: BattlePanelProps
       note="Two stocks, six rounds"
       help={<HelpTip terms={explain('battle', 'factorRadar')} />}
     >
-      {compared.length > 2 && (
-        <PairPicker compared={compared} pair={chosen} onChange={onPairChange} />
-      )}
       <SectionBoundary
         errorTitle="Couldn't load the battle"
-        skeleton={<BattleSkeleton />}
+        skeleton={<BattleSkeleton canChoose={compared.length > 2} />}
         resetKey={first.stock.market}
       >
-        <BattleContent pair={[first, second]} />
+        <BattleContent pair={[first, second]} compared={compared} onPairChange={onPairChange} />
       </SectionBoundary>
     </Panel>
   )
 }
 
-function PairPicker({
-  compared,
-  pair,
-  onChange,
-}: {
-  compared: ComparedStock[]
-  pair: Pair<string>
-  onChange: (pair: string[]) => void
-}) {
-  /** Choosing the stock on the other side swaps the two. */
-  const choose = (side: 0 | 1, symbol: string) => {
-    const other = pair[1 - side] === symbol ? pair[side] : pair[1 - side]!
-    onChange(side === 0 ? [symbol, other] : [other, symbol])
-  }
-  return (
-    <div className="flex flex-wrap items-center gap-2 px-4 pt-4 text-sm">
-      {([0, 1] as const).map((side) => (
-        <span key={side} className="contents">
-          {side === 1 && <span className="text-muted-foreground">against</span>}
-          <select
-            aria-label={side === 0 ? 'First stock of the battle' : 'Second stock of the battle'}
-            value={pair[side]}
-            onChange={({ target }) => choose(side, target.value)}
-            className="min-h-9 rounded-md border bg-card px-2 font-semibold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {compared.map((item) => (
-              <option key={item.stock.symbol} value={item.stock.symbol}>
-                {tickerOf(item)}
-              </option>
-            ))}
-          </select>
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function BattleSkeleton() {
+function BattleSkeleton({ canChoose }: { canChoose: boolean }) {
   const level = usePreferences((state) => state.level)
   return (
     <div className={layout}>
       <div className="grid content-start gap-3">
-        <Skeleton className={scoreHeight} />
+        <Skeleton className={scoreHeight(canChoose)} />
         <div className="grid overflow-hidden rounded-xl border">
           {factors.map((factor) => (
             <div key={factor} className={cn('grid p-2', rowHeight[level])}>
@@ -125,7 +94,14 @@ function BattleSkeleton() {
   )
 }
 
-function BattleContent({ pair }: { pair: Pair<ComparedStock> }) {
+interface PairProps {
+  pair: Pair<ComparedStock>
+  /** All stocks that can be chosen */
+  compared: ComparedStock[]
+  onPairChange: (pair: string[]) => void
+}
+
+function BattleContent({ pair, ...choice }: PairProps) {
   const market = useCompanies(pair[0].stock.market)
   const [first, second] = pair.map(({ stock }) =>
     market.find(({ symbol }) => symbol === stock.symbol),
@@ -136,7 +112,7 @@ function BattleContent({ pair }: { pair: Pair<ComparedStock> }) {
   return (
     <div className={layout}>
       <div className="grid grid-cols-1 content-start gap-3">
-        <Score pair={pair} battle={battle} />
+        <Score pair={pair} battle={battle} {...choice} />
         <table className="w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-xl border text-sm">
           <caption className="sr-only">The rounds of the battle</caption>
           <colgroup>
@@ -173,12 +149,12 @@ function BattleContent({ pair }: { pair: Pair<ComparedStock> }) {
 }
 
 function Score({
-  pair,
   battle: { wins, close, rounds },
-}: {
-  pair: Pair<ComparedStock>
+  ...choice
+}: PairProps & {
   battle: Battle
 }) {
+  const canChoose = choice.compared.length > 2
   const unknown = rounds.filter(({ result }) => result === 'unknown').length
   const others = [
     close > 0 && `${close} too close to call`,
@@ -187,28 +163,101 @@ function Score({
   return (
     <div
       className={cn(
-        'grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] content-center items-center gap-x-2 rounded-xl bg-inset px-2 py-2 text-xs sm:gap-x-4 sm:text-sm',
-        scoreHeight,
+        'grid content-center items-center gap-x-2 rounded-xl bg-inset p-2 text-xs sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-x-4 sm:text-sm',
+        canChoose ? 'grid-cols-2 gap-y-1.5' : 'grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]',
+        scoreHeight(canChoose),
       )}
     >
-      <div className="min-w-0 text-right">
-        <StockLink compared={pair[0]} />
-        <span className="block truncate text-xs text-muted-foreground">{pair[0].stock.name}</span>
-      </div>
-      <p className="text-center font-mono text-2xl font-bold sm:text-3xl">
+      <Fighter side={0} {...choice} />
+      <p
+        className={cn(
+          'text-center font-mono text-2xl font-bold sm:text-3xl',
+          canChoose && 'max-sm:order-1 max-sm:col-span-2',
+        )}
+      >
         <span className="sr-only">Rounds won: </span>
         {wins[0]}
         <span className="mx-1 text-muted-foreground sm:mx-1.5">:</span>
         {wins[1]}
       </p>
-      <div className="min-w-0">
-        <StockLink compared={pair[1]} />
-        <span className="block truncate text-xs text-muted-foreground">{pair[1].stock.name}</span>
-      </div>
-      <p className="col-span-3 text-center text-xs text-muted-foreground">
+      <Fighter side={1} {...choice} />
+      <p
+        className={cn(
+          'text-center text-xs text-muted-foreground',
+          canChoose ? 'order-2 col-span-2 sm:col-span-3' : 'col-span-3',
+        )}
+      >
         {['Rounds won', ...others.filter(Boolean)].join(' · ')}
       </p>
     </div>
+  )
+}
+
+/** One side of the battle. It is a dropdown when there are more stocks to choose from. */
+function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 | 1 }) {
+  const [mine, other] = [pair[side], pair[side === 0 ? 1 : 0]]
+  const name = (
+    <span className="block truncate text-xs text-muted-foreground">{mine.stock.name}</span>
+  )
+  if (compared.length <= 2) {
+    return (
+      <div className={cn('min-w-0', side === 0 && 'text-right')}>
+        <StockLink compared={mine} />
+        {name}
+      </div>
+    )
+  }
+
+  /** Choosing the stock on the other side swaps the two. */
+  const choose = (symbol: string) => {
+    const opponent = symbol === other.stock.symbol ? mine.stock.symbol : other.stock.symbol
+    onPairChange(side === 0 ? [symbol, opponent] : [opponent, symbol])
+  }
+  return (
+    <Select value={mine.stock.symbol} onValueChange={choose}>
+      <SelectTrigger
+        aria-label={`${side === 0 ? 'First' : 'Second'} stock of the battle: ${tickerOf(mine)}`}
+        className={cn(
+          'w-full min-w-0 cursor-pointer rounded-xl border-border bg-card text-left text-xs hover:border-muted-foreground/60 data-[size=default]:h-12 data-[state=open]:border-primary max-sm:gap-1 max-sm:pr-1 max-sm:pl-1.5 sm:max-w-64 sm:pr-3 sm:pl-3.5 sm:text-base sm:data-[size=default]:h-14 dark:bg-card dark:hover:bg-card [&>svg]:transition-transform data-[state=open]:[&>svg]:rotate-180',
+          side === 0 && 'justify-self-end',
+        )}
+      >
+        <span className="min-w-0">
+          <span className="flex items-center gap-1 font-semibold tracking-tight sm:gap-2">
+            <LineKey slot={mine.slot} />
+            {tickerOf(mine)}
+          </span>
+          {name}
+        </span>
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        align={side === 0 ? 'end' : 'start'}
+        sideOffset={4}
+        collisionPadding={8}
+        className="min-w-64 rounded-xl shadow-lg"
+      >
+        <SelectGroup>
+          {compared.map((item) => (
+            <SelectItem key={item.stock.symbol} value={item.stock.symbol}>
+              <span className="flex w-full items-center gap-3">
+                <LineKey slot={item.slot} />
+                <span>
+                  <span className="block font-semibold tracking-tight">{tickerOf(item)}</span>
+                  <span className="block text-xs text-muted-foreground">{item.stock.name}</span>
+                </span>
+                {item === other && (
+                  <span className="absolute right-2.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs text-muted-foreground">
+                    <ArrowLeftRightIcon aria-hidden className="size-3" />
+                    Swap
+                  </span>
+                )}
+              </span>
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   )
 }
 
