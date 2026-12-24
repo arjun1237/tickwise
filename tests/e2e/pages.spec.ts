@@ -20,7 +20,7 @@ test.describe('on a phone', () => {
   for (const path of [
     '/',
     '/stocks/NSE:RELIANCE',
-    '/compare?stocks=NSE:TCS,NYSE:ACN,NSE:M%26M',
+    '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/learn',
   ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {
