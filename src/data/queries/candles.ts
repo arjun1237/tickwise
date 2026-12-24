@@ -13,20 +13,27 @@ import { candleSchema, type Timeframe } from '@/lib/schemas/market-data'
 const CANDLES = 1000
 const MINUTE = 60_000
 
+export const fetchCandles = (
+  symbol: string,
+  timeframe: Timeframe,
+  limit: number,
+  signal?: AbortSignal,
+) =>
+  get(
+    endpoints.candles,
+    [
+      ['symbol', symbol],
+      ['timeframe', timeframe],
+      ['limit', String(limit)],
+    ],
+    z.array(candleSchema),
+    signal,
+  )
+
 export const candlesQuery = (symbol: string, timeframe: Timeframe, limit = CANDLES) =>
   queryOptions({
     queryKey: ['candles', symbol, timeframe, limit],
-    queryFn: ({ signal }) =>
-      get(
-        endpoints.candles,
-        [
-          ['symbol', symbol],
-          ['timeframe', timeframe],
-          ['limit', String(limit)],
-        ],
-        z.array(candleSchema),
-        signal,
-      ),
+    queryFn: ({ signal }) => fetchCandles(symbol, timeframe, limit, signal),
   })
 
 /** Adds live quotes to candles that are already loaded. */
