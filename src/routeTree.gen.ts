@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as DataAndMethodsRouteImport } from './routes/data-and-methods'
+import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
@@ -26,6 +28,16 @@ const IndexRoute = IndexRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataAndMethodsRoute = DataAndMethodsRouteImport.update({
+  id: '/data-and-methods',
+  path: '/data-and-methods',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisclaimerRoute = DisclaimerRouteImport.update({
+  id: '/disclaimer',
+  path: '/disclaimer',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreenerRoute = ScreenerRouteImport.update({
@@ -62,6 +74,8 @@ const StocksSymbolRoute = StocksSymbolRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -72,6 +86,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -83,6 +99,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -95,6 +113,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -105,6 +125,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -115,6 +137,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -126,6 +150,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompareRoute: typeof CompareRoute
+  DataAndMethodsRoute: typeof DataAndMethodsRoute
+  DisclaimerRoute: typeof DisclaimerRoute
   ScreenerRoute: typeof ScreenerRoute
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
@@ -148,6 +174,20 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-and-methods': {
+      id: '/data-and-methods'
+      path: '/data-and-methods'
+      fullPath: '/data-and-methods'
+      preLoaderRoute: typeof DataAndMethodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disclaimer': {
+      id: '/disclaimer'
+      path: '/disclaimer'
+      fullPath: '/disclaimer'
+      preLoaderRoute: typeof DisclaimerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screener': {
@@ -198,6 +238,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompareRoute: CompareRoute,
+  DataAndMethodsRoute: DataAndMethodsRoute,
+  DisclaimerRoute: DisclaimerRoute,
   ScreenerRoute: ScreenerRoute,
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,
