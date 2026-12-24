@@ -60,6 +60,14 @@ export const lessons: (Heading & { topics: Heading[] })[] = [
     ],
   },
   {
+    id: 'signals',
+    title: 'Buy zones, and when to sell again',
+    topics: [
+      { id: 'buy-zone', title: 'What is a buy zone?' },
+      { id: 'stop-and-target', title: 'What are a stop-loss and a target?' },
+    ],
+  },
+  {
     id: 'risk',
     title: "Risk, and why the past doesn't repeat",
     topics: [

@@ -21,6 +21,7 @@ const groupTitles: Record<Term['group'], string> = {
   company: 'Company',
   chart: 'Chart',
   indicator: 'Indicators',
+  signal: 'Signals',
 }
 
 const abbreviationItems = (list: Abbreviation[]) =>
