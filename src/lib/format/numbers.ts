@@ -33,6 +33,7 @@ const decimals = (digits: number, extra: Intl.NumberFormatOptions = {}) =>
 const percents = decimals(2, { style: 'percent', signDisplay: 'exceptZero' })
 const growths = decimals(1, { style: 'percent', signDisplay: 'exceptZero' })
 const shares = decimals(1, { style: 'percent' })
+const roughShares = decimals(0, { style: 'percent' })
 const points = decimals(1, { signDisplay: 'exceptZero' })
 const ratios = { 1: decimals(1), 2: decimals(2) }
 
@@ -56,6 +57,9 @@ export const formatGrowth = (ratio: number) => withMinus(growths.format(ratio))
 
 /** A part of a whole, without a plus sign: `16.8%` from 0.168. */
 export const formatShare = (ratio: number) => withMinus(shares.format(ratio))
+
+/** A share that is only known roughly, such as a win rate: `46%` from 0.4562. */
+export const formatRoughShare = (ratio: number) => withMinus(roughShares.format(ratio))
 
 /** The difference between two shares: `+0.8 pts` from 0.008. */
 export const formatPoints = (difference: number) =>
