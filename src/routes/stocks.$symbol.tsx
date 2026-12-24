@@ -5,10 +5,12 @@ import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
 import { ChartPanel } from '@/features/chart'
 import { FundamentalsPanel } from '@/features/fundamentals'
+import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
+import { useChartStore } from '@/stores/chart'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 
 export const Route = createFileRoute('/stocks/$symbol')({
@@ -33,13 +35,15 @@ function StockPage() {
 
 function StockIntro({ symbol }: { symbol: string }) {
   const { data: stocks } = useSuspenseQuery(stocksQuery(parseSymbol(symbol).market))
+  const horizon = useChartStore((state) => state.horizon)
   const stock = stocks.find((item) => item.symbol === symbol)
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader stock={stock} action={watchButton} />
+      <HorizonLens />
       <ChartPanel symbol={symbol} />
-      <FundamentalsPanel stock={stock} />
+      {horizon === 'day' ? <HiddenFundamentals /> : <FundamentalsPanel stock={stock} />}
     </div>
   )
 }
