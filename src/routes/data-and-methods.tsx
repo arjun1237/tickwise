@@ -53,6 +53,16 @@ function DataAndMethods() {
                 'The average of three equal parts: the share of stocks that are up, the average move (from −2% for the weakest to +2% for the strongest), and how close prices are to their high of the day.',
             },
             {
+              name: 'Day Story',
+              meaning:
+                'The line is the average move of all stocks shown, in which bigger companies count for more, so it differs a little from the index. A new chapter starts when the line turns by at least 20% of its range that day, and by 0.1 percentage points or more. A day has at most five chapters after the opening. A company counts by its move in that chapter times its share of the total value.',
+            },
+            {
+              name: 'Market bubbles',
+              meaning:
+                "The area follows the company's value at the previous close, except that the smallest bubbles are drawn larger so that they can be tapped. All of them shrink together when it gets crowded. The scale fits the biggest move of the day, up to 5%. Stocks that moved more are at the edge. Narrow screens show the 15 most valuable companies only.",
+            },
+            {
               name: 'Sector change',
               meaning: 'The average move of its stocks, in which bigger companies count for more.',
             },

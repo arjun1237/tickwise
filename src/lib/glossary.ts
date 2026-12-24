@@ -139,6 +139,18 @@ const definitions = {
     meaning:
       "Tickwise's own score from 0 to 100. It combines how many stocks are up, how far they moved, and how close they are to their high of the day. It describes today and doesn't predict tomorrow.",
   },
+  dayStory: {
+    name: 'Day Story',
+    group: 'market',
+    meaning:
+      'The trading day played back in under half a minute. Tickwise finds the moments when the market turned and names the companies that moved it most in between. It shows who moved the market, not why: the reason can be news, or nothing in particular.',
+  },
+  bubbles: {
+    name: 'Market bubbles',
+    group: 'market',
+    meaning:
+      'A picture of the market with a bubble for every stock. Bubbles further right have risen more today, and those further left have fallen more. Bigger bubbles are more valuable companies. The height has no meaning: bubbles only move up or down to make room.',
+  },
   heatmap: {
     name: 'Heatmap',
     group: 'market',
