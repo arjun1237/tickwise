@@ -1,6 +1,12 @@
 import { marketDate } from '@/lib/market/sessions'
-import type { FinancialYear, Fundamentals, Holder, Shareholding } from '@/lib/schemas/fundamentals'
-import type { Sector } from '@/lib/schemas/market-data'
+import type {
+  CompanyRatios,
+  FinancialYear,
+  Fundamentals,
+  Holder,
+  Shareholding,
+} from '@/lib/schemas/fundamentals'
+import type { Market, Sector } from '@/lib/schemas/market-data'
 import { keyRatios, sectorMedians } from '@/lib/valuation/ratios'
 
 import { stocks } from '../fixtures'
@@ -126,6 +132,15 @@ function shareholding(stock: Company, today: string): Shareholding[] {
   return quarters
 }
 
+const ratiosOf = (stock: Company, now: number) =>
+  keyRatios(quoteAt(stock, now).price, financialYears(stock, marketDate(now, stock.market)))
+
+/** The ratios of every company in a market. */
+export const ratiosAt = (market: Market, now: number): CompanyRatios[] =>
+  stocks
+    .filter((stock) => stock.market === market)
+    .map((stock) => ({ symbol: stock.symbol, ratios: ratiosOf(stock, now) }))
+
 export function fundamentalsAt(symbol: string, now: number): Fundamentals | undefined {
   const stock = stocks.find((item) => item.symbol === symbol)
   if (!stock) return undefined
@@ -136,9 +151,7 @@ export function fundamentalsAt(symbol: string, now: number): Fundamentals | unde
   return {
     symbol,
     years: financialYears(stock, today),
-    sector: sectorMedians(
-      peers.map((peer) => keyRatios(quoteAt(peer, now).price, financialYears(peer, today))),
-    ),
+    sector: sectorMedians(peers.map((peer) => ratiosOf(peer, now))),
     shareholding: shareholding(stock, today),
   }
 }

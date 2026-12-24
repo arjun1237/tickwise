@@ -29,6 +29,9 @@ export const keyRatiosSchema = z.object({
   dividendYield: z.number().nullable(),
 })
 
+/** The ratios of one company, as sent for a whole market. */
+export const companyRatiosSchema = z.object({ symbol: symbolSchema, ratios: keyRatiosSchema })
+
 /** India reports promoters and two kinds of institutions, the US insiders and institutions. */
 export const holderSchema = z.enum([
   'promoters',
@@ -58,6 +61,7 @@ export const fundamentalsSchema = z.object({
 
 export type FinancialYear = z.infer<typeof financialYearSchema>
 export type KeyRatios = z.infer<typeof keyRatiosSchema>
+export type CompanyRatios = z.infer<typeof companyRatiosSchema>
 export type Holder = z.infer<typeof holderSchema>
 export type Shareholding = z.infer<typeof shareholdingSchema>
 export type Fundamentals = z.infer<typeof fundamentalsSchema>

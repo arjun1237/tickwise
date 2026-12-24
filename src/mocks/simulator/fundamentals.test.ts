@@ -4,7 +4,7 @@ import { fundamentalsSchema } from '@/lib/schemas/fundamentals'
 import { keyRatios } from '@/lib/valuation/ratios'
 
 import { findInstrument, stocks } from '../fixtures'
-import { fundamentalsAt } from './fundamentals'
+import { fundamentalsAt, ratiosAt } from './fundamentals'
 import { quoteAt } from './prices'
 
 const now = Date.parse('2026-12-24T06:00:00Z')
@@ -45,4 +45,12 @@ it('has no debt for financial companies and no sector for a lone company', () =>
   expect(fundamentalsAt('NSE:BHARTIARTL', now)!.sector).toBeNull()
   expect(fundamentalsAt('NSE:TCS', now)!.sector).not.toBeNull()
   expect(fundamentalsAt('NSE:NIFTY', now)).toBeUndefined()
+})
+
+it('gives the same ratios for a whole market as for one company', () => {
+  const ratios = ratiosAt('IN', now)
+  expect(ratios).toHaveLength(stocks.filter(({ market }) => market === 'IN').length)
+  const { symbol, ratios: first } = ratios[0]!
+  const { price } = quoteAt(findInstrument(symbol)!, now)
+  expect(first).toEqual(keyRatios(price, fundamentalsAt(symbol, now)!.years))
 })

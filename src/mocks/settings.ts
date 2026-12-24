@@ -8,7 +8,7 @@ const settingsSchema = z.object({
   /** Share of requests that fail, from 0 to 1. */
   failureRate: z.number().min(0).max(1).catch(0),
   /** Limit the delay and failures to one endpoint, to test a single section. */
-  only: z.enum(['stocks', 'quotes', 'candles', 'fundamentals']).nullable().catch(null),
+  only: z.enum(['stocks', 'quotes', 'candles', 'fundamentals', 'ratios']).nullable().catch(null),
   /**
    * `market` moves prices only during real trading hours. `replay` repeats the last session
    * while a market is closed, so there is always something moving.
