@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Next: step 2, battle mode, on branch `feat/battle-mode`, which has no feature code yet.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is built on branch `feat/battle-mode`. Next: step 3, dividends.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -224,10 +224,16 @@
 - Links to it: the stock page's Compare button, similar companies, and the footer.
 - Give a sideways-scrolling table `relative`. Otherwise its hidden screen reader text widens the page on phones.
 
+## Phase 4, step 2: battle mode (2026-12-25)
+- `BattlePanel` in `features/compare`: two of the compared stocks in six rounds (P/E, ROE, debt, EPS growth, years profit rose, price over a year), with a score and a radar. With three stocks or more, the user picks the two, and the address keeps them as `battle=`.
+- The rules are in `lib/valuation/battle.ts`. The first four rounds use the same rules as `findStrongest()`, so they never contradict the marks in the table below. Swapping the stocks never changes who wins.
+- It names what each stock is ahead on, and never an overall winner, because of the rule on advice. A round without a figure for both isn't counted.
+- The radar shows the share of the market's other stocks that each one beats, as raw ratios have no common scale. A missing factor loses its axis instead of looking like the worst.
+- The radar is plain SVG (`ui-lib/charts/radar.tsx`) and not ECharts as first planned: one shape isn't worth loading a chart library on this page.
+
 ## Next steps
-1. **Phase 4, step 2:** battle mode, a head-to-head scorecard and factor radar. Build it on `features/compare`.
-2. **Phase 4, step 3:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
-3. After it, Phase 5. Cross-Border Twins was dropped.
+1. **Phase 4, step 3:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+2. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

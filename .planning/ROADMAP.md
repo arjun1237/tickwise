@@ -43,7 +43,7 @@ Done when: for all three horizons, every stock shows a buy zone or says why ther
 
 ## Phase 4: Compare
 1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector. ✅
-2. Battle mode: head-to-head scorecard and factor radar.
+2. Battle mode: head-to-head scorecard and factor radar. ✅
 3. Dividends (asked for by the user on 2026-12-25): an "Include dividends" switch on the Compare chart, which needs simulated ex-dividend dates, and a chart of the dividend per share by year on the stock page.
 
 Cross-Border Twins was once step 3. The user dropped it on 2026-12-25, along with comparing Indian with US stocks.
