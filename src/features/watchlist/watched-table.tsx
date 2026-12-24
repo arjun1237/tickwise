@@ -180,7 +180,7 @@ function Row({
   const { text, className } = zones[zone]
   return (
     // On phones the reason has a line of its own, across the row
-    <tr className={cn('relative hover:bg-accent max-sm:[&>*]:pb-7', rowHeight)}>
+    <tr className={cn('group relative hover:bg-accent max-sm:[&>*]:pb-7', rowHeight)}>
       <th scope="row" className="w-full max-w-0 pr-2 pl-4 text-left font-medium">
         <div className="grid grid-cols-1 gap-0.5">
           <Link

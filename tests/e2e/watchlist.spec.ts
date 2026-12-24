@@ -18,7 +18,7 @@ test('keeps a stock on the watchlist after a reload, until it is removed', async
   await expect(row).toContainText('₹')
 
   // A reason stays, also when the stock is removed by mistake
-  await row.getByRole('button', { name: /^Add a reason/ }).click()
+  await row.getByRole('button', { name: /^Why are you watching/ }).click()
   await page.getByRole('textbox', { name: /^Why you watch/ }).fill('Steady profits')
   await page.keyboard.press('Enter')
   await expect(row).toContainText('Steady profits')

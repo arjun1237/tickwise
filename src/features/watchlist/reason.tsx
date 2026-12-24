@@ -2,9 +2,11 @@ import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { updateWatched } from '@/data/storage/watchlist'
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Market, Stock } from '@/lib/schemas/market-data'
+import { cn } from '@/ui-lib/utils'
 
 const LONGEST = 120
+const examplePrice: Record<Market, string> = { IN: '₹1,400', US: '$150' }
 
 /** Why the user watches a stock, in their own words. Click it to change it. */
 export function Reason({ stock, note }: { stock: Stock; note: string | undefined }) {
@@ -28,7 +30,7 @@ export function Reason({ stock, note }: { stock: Stock; note: string | undefined
         aria-label={`Why you watch ${stock.name}`}
         defaultValue={note}
         maxLength={LONGEST}
-        placeholder="Why are you watching it?"
+        placeholder={`Waiting for a price below ${examplePrice[stock.market]}`}
         onBlur={({ target }) => void save(target.value)}
         onKeyDown={({ key, currentTarget }) => {
           if (key === 'Enter') currentTarget.blur()
@@ -43,19 +45,26 @@ export function Reason({ stock, note }: { stock: Stock; note: string | undefined
       type="button"
       onClick={() => setEditing(true)}
       aria-label={
-        note ? `Change your reason for ${stock.name}: ${note}` : `Add a reason for ${stock.name}`
+        note ? `Change your note on ${stock.name}: ${note}` : `Why are you watching ${stock.name}?`
       }
       title={note}
-      className="flex h-6 max-w-full items-center gap-1 justify-self-start rounded text-xs font-normal text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        'flex h-6 max-w-full items-center gap-1 justify-self-start rounded text-xs font-normal text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+        // Only on the row in use, as the same question on every row is clutter. Always there on
+        // touch screens, which can't point at a row.
+        !note &&
+          !hasFailed &&
+          'group-hover:opacity-100 focus-visible:opacity-100 sm:[@media(hover:hover)]:opacity-0',
+      )}
     >
       <PencilIcon aria-hidden className="size-3 shrink-0" />
-      <span
-        className={
-          hasFailed ? 'text-destructive' : note ? 'truncate text-secondary-foreground' : 'truncate'
-        }
-      >
-        {hasFailed ? "Couldn't save. Try again" : (note ?? 'Add a reason')}
-      </span>
+      {hasFailed ? (
+        <span className="text-destructive">Couldn't save. Try again</span>
+      ) : note ? (
+        <span className="truncate text-secondary-foreground">{note}</span>
+      ) : (
+        <span className="truncate max-sm:hidden">Why are you watching?</span>
+      )}
     </button>
   )
 }
