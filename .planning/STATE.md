@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done and merged (PRs #9 to #16). Phase 3 (Signals), step 1 (backtest engine) is built on branch `feat/backtest-engine` and in review. Next: step 2 (buy zone panel). Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. Phase 3 (Signals), step 1 (backtest engine) is merged (PR #17). Next: step 2 (buy zone panel), on branch `feat/buy-zones`, which so far only has this progress update. The user has agreed to start it. Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -163,8 +163,7 @@
 - Five mistakes made on purpose, two of them looking ahead, each failed a test.
 
 ## Next steps
-1. **Merge the backtest engine PR** when the user says so.
-2. **Phase 3, step 2: buy zone panel**, chart bands, stop-loss and target. Day needs 5,000 candles for its test, but the chart loads 1,000, so load them separately and check how long that takes. Update Data and methods, Glossary, How it works and About with it.
+1. **Phase 3, step 2: buy zone panel**, chart bands, stop-loss and target. Day needs 5,000 candles for its test, but the chart loads 1,000, so load them separately and check how long that takes. Update Data and methods, Glossary, How it works and About with it.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
