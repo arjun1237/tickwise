@@ -241,7 +241,7 @@
 - The buy zone in the list is always the one for Month.
 
 ## Phase 4, step 4: more on the overview (2026-12-25)
-- **Unusual moves are inside the gainers and losers**, not in a section of their own as first planned. Over 250 simulated days, about 90% of the moves of twice the usual size were already among the six gainers and six losers. The rows say "Biggest rise in 4 months" instead of the symbol, and one line below them sums up the day and names the rest.
+- **Unusual moves are inside the gainers and losers**, not in a section of their own as first planned. Over 250 simulated days, about 90% of the moves of twice the usual size were already among the six gainers and six losers. The rows say "Biggest rise in 4 months" instead of the symbol, and one line below them sums up the day and names the rest. At the user's request, that line is only there when something is unusual, so it has no skeleton.
 - When 20% of the stocks have an unusual move, the line says that much of the market is moving. That was 7 to 12 days a year.
 - **"How sectors have done"** and not "Where the money moved": price changes don't show money flows. A sector with a single company names it. The row for all stocks stays on top to measure against.
 - **Near means 2%.** With 5%, a typical day lists 14 of the 30 Indian stocks. An empty list is common, mostly for lows.

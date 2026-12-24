@@ -18,7 +18,6 @@ test('shows each market and switches between them', async ({ page }) => {
 
 test('sums up the past year', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Unusual today' })).toContainText(/\d+ stocks/)
   await expect(page.getByRole('region', { name: 'Near the 52-week high' })).toBeVisible()
 
   const sectors = page.getByRole('region', { name: 'How sectors have done' })
