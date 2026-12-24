@@ -11,6 +11,7 @@ const formats = (timeZone: string) => {
     month: format({ month: 'short' }),
     day: format({ day: 'numeric' }),
     time: format({ hour: '2-digit', minute: '2-digit' }),
+    exactTime: format({ hour: '2-digit', minute: '2-digit', second: '2-digit' }),
     date: format({ day: 'numeric', month: 'short', year: 'numeric' }),
     monthOfYear: format({ month: 'short', year: 'numeric' }),
   }
@@ -23,6 +24,12 @@ export type AxisUnit = 'year' | 'month' | 'day' | 'time'
 /** A short label for a time axis: `2026`, `Dec`, `23` or `09:15`. */
 export const formatAxisTime = (time: number, unit: AxisUnit, market: Market) =>
   formatters[market][unit].format(time)
+
+/** When a price is from: `23 Dec 2026, 11:42:05 IST`. */
+export function formatQuoteTime(time: number, market: Market) {
+  const { date, exactTime } = formatters[market]
+  return `${date.format(time)}, ${exactTime.format(time)} ${markets[market].zoneLabel}`
+}
 
 /** When a candle is from: `23 Dec 2026, 09:15 IST`, `23 Dec 2026` or `Dec 2026`. */
 export function formatCandleTime(time: number, timeframe: Timeframe, market: Market) {

@@ -1,4 +1,5 @@
 import { direction } from '@/lib/format/numbers'
+import { rangePosition } from '@/lib/market/ranges'
 import type { Quote, Sector, Stock } from '@/lib/schemas/market-data'
 
 export interface QuotedStock {
@@ -69,9 +70,7 @@ export function marketMood(quotes: Quote[]) {
 
   const breadth = (rising + flat / 2) / quotes.length
   const strength = clamp(0.5 + averageChange / STRONG_MOVE / 2)
-  const position = average(
-    quotes.map(({ price, low, high }) => (high > low ? (price - low) / (high - low) : 0.5)),
-  )
+  const position = average(quotes.map(({ price, low, high }) => rangePosition(price, low, high)))
 
   const score = Math.round(average([breadth, strength, position]) * 100)
   const { label } = moods.find(({ below }) => score < below)!

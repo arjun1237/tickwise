@@ -7,6 +7,7 @@ import {
   formatLevel,
   formatPercent,
   formatPrice,
+  formatPriceMove,
 } from './numbers'
 
 it('formats prices and index levels the way each market writes them', () => {
@@ -14,6 +15,12 @@ it('formats prices and index levels the way each market writes them', () => {
   expect(formatPrice(123456.7, 'US')).toBe('$123,456.70')
   expect(formatPrice(-58.1, 'IN')).toBe('−₹58.10')
   expect(formatLevel(26000, 'IN')).toBe('26,000.00')
+})
+
+it('always signs a move in money, unless it rounds to zero', () => {
+  expect(formatPriceMove(36.2, 'IN')).toBe('+₹36.20')
+  expect(formatPriceMove(-1234.5, 'US')).toBe('−$1,234.50')
+  expect(formatPriceMove(-0.000001, 'IN')).toBe('₹0.00')
 })
 
 it.each([

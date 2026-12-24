@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is merged (PR #9) and step 2 (live chart) is built and waiting for the user's review in PR #10 (`feat/live-chart`), with all checks passing. Next: merge it once the user says so, then Phase 2, step 3 (quote header) on a new branch from `main`.**
+**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 (indicator library, PR #9) and 2 (live chart, PR #10) are merged. Step 3 (quote header) is built on `feat/quote-header` and waits for review. Next: Phase 2, step 4 (fundamentals).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -103,13 +103,16 @@
 - Indicator settings are fixed. No new colour tokens: a blue line was rejected because colour-blind users can't tell it from the purple one.
 - The TradingView logo on the chart meets the library's licence. Keep it, or link to tradingview.com elsewhere.
 - The keyboard can't reach the chart itself. The values of the latest candle are above it as text.
-- The page heading in `routes/stocks.$symbol.tsx` is a stand-in until step 3.
+
+## Phase 2, step 3: quote header (2026-12-24)
+- `features/quote`: name, live price, change, day and 52-week ranges. `layout.ts` holds the grid that the header and its skeleton share.
+- The 52-week range comes from the daily candles (`yearRange()` in `lib/market/ranges.ts`), so the contract didn't change. It shares its request with the daily chart; on other timeframes it loads those candles itself. It has its own skeleton and error state.
+- When the stock changes, the whole old header stays, dimmed, until the new price is there. A name never stands above another stock's price.
+- The only action is Watchlist. Add Compare (Phase 4), Set alert and Start a thesis (Phase 5) with their features, through the `action` prop. There are no buttons that do nothing.
+- The mockup's "Large cap" label is left out: it needs a definition per market, and the share counts are rough.
 
 ## Next steps
-1. **PR #10 (live chart):** the user was asked to look at it in the browser and hasn't approved it yet. Ask before merging.
-2. **Phase 2, step 3: quote header** (see `ROADMAP.md` and the approved mockup): price, change, day and 52-week ranges, and actions. It replaces the stand-in heading in `routes/stocks.$symbol.tsx`.
-   - Price, change and day range are in `useLiveQuotes([symbol])`. Quotes have no 52-week range: work it out from daily candles or add it to the contract.
-   - The mockup's actions are Watchlist, Compare, Set alert and Start a thesis. Only Watchlist works so far; the others come in Phases 4 and 5.
+1. **Phase 2, step 4: fundamentals** (see `ROADMAP.md` and the approved mockup): ratio tiles against the stock's own history and sector, 10-year financials, shareholding. There is no fundamentals data yet, so it starts with the contract and simulated figures.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes and candles (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

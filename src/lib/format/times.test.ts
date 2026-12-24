@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { sessionOn } from '@/lib/market/sessions'
 
-import { formatAxisTime, formatCandleTime } from './times'
+import { formatAxisTime, formatCandleTime, formatQuoteTime } from './times'
 
 const india = sessionOn('2026-12-23', 'IN').open
 const us = sessionOn('2026-07-01', 'US').open
@@ -20,4 +20,8 @@ it('keeps axis labels short', () => {
     formatAxisTime(us, unit, 'US'),
   )
   expect(labels).toEqual(['2026', 'Jul', '1', '09:30'])
+})
+
+it('dates a quote to the second', () => {
+  expect(formatQuoteTime(india + 65_000, 'IN')).toBe('23 Dec 2026, 09:16:05 IST')
 })

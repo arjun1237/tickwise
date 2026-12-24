@@ -16,6 +16,7 @@ const money = (extra: Intl.NumberFormatOptions) =>
   })
 
 const prices = money({})
+const priceMoves = money({ signDisplay: 'exceptZero' })
 const levels = perMarket(
   (market) =>
     new Intl.NumberFormat(markets[market].locale, {
@@ -33,6 +34,10 @@ const percents = new Intl.NumberFormat('en', {
 /** `₹1,23,456.70` or `$123,456.70`. */
 export const formatPrice = (price: number, market: Market) =>
   withMinus(prices[market].format(price))
+
+/** A move in money, with its sign: `+₹36.20`. */
+export const formatPriceMove = (move: number, market: Market) =>
+  withMinus(priceMoves[market].format(move))
 
 /** An index level: like a price, but without a currency. */
 export const formatLevel = (level: number, market: Market) =>

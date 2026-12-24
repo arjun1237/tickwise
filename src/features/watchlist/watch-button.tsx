@@ -24,7 +24,8 @@ export function WatchButton({ stock, showText = false }: { stock: Stock; showTex
   const text = hasFailed ? "Couldn't save. Try again" : action
   return (
     <Button
-      variant={showText ? 'outline' : 'ghost'}
+      // Stands out only while there is something to add
+      variant={!showText ? 'ghost' : isWatched || hasFailed ? 'outline' : 'default'}
       size={showText ? 'lg' : 'icon'}
       aria-label={showText ? undefined : `${text}: ${stock.name}`}
       title={text}
