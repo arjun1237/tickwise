@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. Phase 3 (Signals), step 1 (backtest engine) is merged (PR #17). Next: step 2 (buy zone panel), on branch `feat/buy-zones`, which so far only has this progress update. The user has agreed to start it. Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), step 1 is merged (PR #17) and step 2 (buy zone panel) is finished on `feat/buy-zones`. Next: step 3 (signal receipts). Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -162,8 +162,18 @@
 - The verdict treats trades of one stock as independent. Trades of many stocks move together, so don't reuse it unchanged for the combined receipt in step 3.
 - Five mistakes made on purpose, two of them looking ahead, each failed a test.
 
+## Phase 3, step 2: buy zone panel (2026-12-25)
+- `features/signals` is the panel beside the chart (below it on narrower screens), as in the mockup. It shows the zone, where the price stands, stop-loss, target and longest hold, or why there is no zone. In both cases a checklist shows which conditions are met.
+- `findOutlook()` in `lib/signals/outlook.ts` finds the zone or the reason. A test checks that it agrees with the backtest.
+- `data/queries/outlook.ts`: `useOutlook` for the panel, and `useBuyZone` for the chart, which never holds the chart up or breaks it.
+- The zone comes from the same 1,000 candles as the chart, so it needs no extra request at the default timeframe. Only the receipt needs the longer history.
+- `ui-lib/charts/band.ts` draws the shaded band. On the rule's own timeframe, the chart makes room for the stop-loss and target. On others it doesn't, as the candles could look flat.
+- "Now" is the time of the latest quote, not of the computer, so that it also works with the replay clock.
+- The mockup's confidence label and earnings note are left out: the first belongs to the receipt, and there are no earnings dates in the contract.
+- Learn has a lesson about buy zones, and the glossary a Signals group.
+
 ## Next steps
-1. **Phase 3, step 2: buy zone panel**, chart bands, stop-loss and target. Day needs 5,000 candles for its test, but the chart loads 1,000, so load them separately and check how long that takes. Update Data and methods, Glossary, How it works and About with it.
+1. **Phase 3, step 3: signal receipts** and the list of past trades. Load the long history separately from the chart (5,000 candles for Day) and check how long that takes. Also show a past trade that is still open (`openTrade`). Then update the last paragraph under "Buy zones" in Data and methods, and About.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
@@ -172,6 +182,7 @@
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
+- With real data, the last quote of a day can be from before the close. The day's candle would then only count as finished after the next quote. Let the backend send the time, or use the clock after the close.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
 - `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo. The user wants it updated at the end of the project, not now, so don't ask again before then.

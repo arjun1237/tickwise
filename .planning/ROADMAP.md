@@ -32,7 +32,7 @@ Done when: stock page matches the approved mockup with a working chart.
 ## Phase 3: Signals 🔨 In progress
 Rules and reasons are in `SIGNALS.md`.
 1. Backtest engine in `src/lib/signals`. ✅
-2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target.
+2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target. ✅
 3. **Signal receipts:** occurrences, win rate with its likely range, average result, worst loss, a verdict against buying at any time, list of past trades.
 4. Plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check.
 
