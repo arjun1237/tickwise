@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is built on branch `feat/watchlist`. Next: step 4, more on the overview.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Next: step 4, more on the overview, on branch `feat/overview-insights`, which has no feature code yet.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -241,7 +241,11 @@
 - The buy zone in the list is always the one for Month.
 
 ## Next steps
-1. **Phase 4, step 4:** more on the overview, below the heatmap. Research it further before building.
+1. **Phase 4, step 4:** more on the overview, below the heatmap. Research it further before building, as the user asked for extensive research. The plan they agreed to:
+   - **Unusual today** first: moves that are rare for that stock, such as "Biggest rise in 4 months". `usualMove()` in `lib/market/watching.ts` can be reused.
+   - **Where the money moved:** sectors over a day, week, month and year.
+   - **Near the edge:** stocks close to their 52-week high or low.
+   - Found so far: some scanners flag moves from 2 or 2.5 standard deviations. Relative rotation graphs show sectors well, but are hard for beginners, and the name RRG is a trademark. People buy what grabs their attention (Barber and Odean), so keep the wording calm.
 2. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
 3. After it, Phase 5. Cross-Border Twins was dropped.
 
