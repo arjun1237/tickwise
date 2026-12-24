@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1, steps 1 to 6 are merged. Step 7 (first screens) is in review on branch `feat/first-screens`. Once it is merged, Phase 1 is done. Next: Phase 2, step 1 (indicator library).**
+**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is built on `feat/indicators` and in review. Next: Phase 2, step 2 (live chart).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -86,20 +86,27 @@
 - The watchlist is in IndexedDB through Dexie (`src/data/storage`). New table layouts need a new version number there. It shows both markets, the selected one first.
 - `SectionBoundary` takes a `resetKey`, so an error for one market doesn't stay after switching to the other.
 
+## Phase 2, step 1: indicator library (2026-12-24)
+- `src/lib/indicators`: SMA, EMA and Supertrend in `trend.ts`, RSI and MACD in `momentum.ts`, ATR and Bollinger Bands in `volatility.ts`, VWAP in `volume.ts`. Written by hand, without a dependency.
+- Each takes `Candle[]`, oldest first, and returns one value per candle, `null` until there is enough history. Those with several lines return an object of such lists.
+- A test checks that no indicator looks ahead, which the Phase 3 backtests rely on. Include every new indicator in it.
+- EMA, RSI and ATR start from a plain average, so their first values depend on where the candles start. Load more candles than the chart shows.
+- RSI is 50 for a price that never moved. Some other tools show 0 or 100.
+- VWAP starts again each session, so offer it only on intraday timeframes. It has no value for indices, which have no volume.
+
 ## Next steps
-1. **Merge the step 7 PR** once the user says so.
-2. **Phase 2, step 1: indicator library** (see `ROADMAP.md`): pure TypeScript in `src/lib/indicators`, with tests.
+1. **Phase 2, step 2: live chart** (see `ROADMAP.md`), which draws these indicators with Lightweight Charts v5, loaded lazily. Heikin-Ashi candles are part of this step.
 
 ## Open items
-- **User to do:** revoke the fine-grained GitHub token that was pasted in chat (no longer used).
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
-- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo; the user was offered an update and has not answered.
+- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo. The user wants it updated at the end of the project, not now, so don't ask again before then.
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
 - Loading about 11 years of daily candles for one stock took around 0.4 s, including the simulated delay. Measure again when the screener needs many stocks.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Decide hosting: Vercel or Netlify.
 - Confirm the Cross-Border Twin pairs before Phase 4. The fixtures allow TCS/Accenture, HDFC Bank/JPMorgan, Reliance/Exxon Mobil, Hindustan Unilever/P&G, Eternal/DoorDash, Bharti Airtel/Verizon and L&T/Caterpillar.
+- The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
 ## Working in this environment
