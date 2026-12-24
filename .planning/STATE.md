@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17) and 2 (buy zone panel, PR #18) are merged. Next: step 3 (signal receipts), on branch `feat/signal-receipts`, which so far only has this progress update. Read `SIGNALS.md` first.**
+**Phases 1 and 2 are done. In Phase 3 (Signals), steps 1 (backtest engine, PR #17) and 2 (buy zone panel, PR #18) are merged, and step 3 (signal receipts) is finished on branch `feat/signal-receipts`. Next: step 4 (plain-language indicators, risk reality check, FOMO check). Read `SIGNALS.md` first.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -172,11 +172,20 @@
 - The mockup's confidence label and earnings note are left out: the first belongs to the receipt, and there are no earnings dates in the contract.
 - Learn has a lesson about buy zones, and the glossary a Signals group.
 
+## Phase 3, step 3: signal receipts (2026-12-25)
+- `ReceiptPanel` in `features/signals`, across the page below the chart: a verdict in words, the win rate with its likely range, four figures, and every past trade. A trade that is still open is shown apart and isn't counted.
+- `data/queries/record.ts`: `recordQuery` loads 5,000 candles, tests them and keeps only the result. It loads the quote before the candles and uses its time as "now". The other way round, a half-finished candle could count.
+- Below 30 trades there is no win rate, and `marketRecordQuery` tests all stocks of the market, three at a time. It has its own skeleton and error state. For Year this is always the case.
+- `combineReceipts()` weights buying at any time by each stock's trades, so both sides hold the same mix of stocks. It has no verdict or likely range on purpose, as stocks move together.
+- Measured in the browser: a receipt in 1 to 2 s, the whole market in about 3 s. Nearly all of it is the simulator making up prices, in blocks of about 0.12 s. With a real backend, let the server do the market test instead of sending 30 histories.
+- The verdict is per stock, so by luck a few stocks look better or worse. Reliance is "worse" in Month at the moment. The texts say so.
+- Learn has a topic on reading a receipt, and Data and methods the exact rules.
+
 ## Next steps
-1. **Phase 3, step 3: signal receipts** and the list of past trades. Load the long history separately from the chart (5,000 candles for Day) and check how long that takes. Also show a past trade that is still open (`openTrade`). Then update the last paragraph under "Buy zones" in Data and methods, and About.
+1. **Phase 3, step 4:** plain-language indicators, Beginner ⇄ Pro content, risk reality check and FOMO check.
 
 ## Where data lives
-- **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
+- **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
 - **Zustand (localStorage):** `tickwise-preferences` and `tickwise-chart`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
