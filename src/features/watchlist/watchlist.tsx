@@ -1,21 +1,27 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useDeferredValue } from 'react'
+import { useState } from 'react'
 
-import { useLiveQuotes } from '@/data/queries/quotes'
-import { stocksQuery } from '@/data/queries/stocks'
-import { useWatchlist } from '@/data/storage/watchlist'
-import { formatCount, formatPrice } from '@/lib/format/numbers'
+import { useWatchlist, watch, type WatchedStock } from '@/data/storage/watchlist'
+import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
 import { markets } from '@/lib/market/markets'
-import { dayChange } from '@/lib/market/overview'
 import { parseSymbol } from '@/lib/market/symbols'
 import { marketSchema, type Market } from '@/lib/schemas/market-data'
-import { Change } from '@/ui-lib/common/change'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { Button } from '@/ui-lib/primitives/button'
 
-import { WatchButton } from './watch-button'
+import { Digest } from './digest'
+import { FEWEST_FOR_VARIETY } from './layout'
+import { EmptyWatchlist } from './starters'
+import { useWatched } from './use-watched'
+import { Variety } from './variety'
+import { WatchedTable } from './watched-table'
 import { WatchlistSkeleton } from './watchlist-skeleton'
+
+interface Removed {
+  saved: WatchedStock
+  name: string
+}
 
 /** The watched stocks of both markets, with `market` first. */
 export function Watchlist({ market }: { market: Market }) {
@@ -28,37 +34,36 @@ export function Watchlist({ market }: { market: Market }) {
 
 function WatchedMarkets({ first }: { first: Market }) {
   // Not a suspense query: this one reads the browser's own storage
-  const symbols = useWatchlist()
-  if (!symbols) return <WatchlistSkeleton />
-  if (symbols.length === 0) {
-    return (
-      <div className="grid justify-items-center gap-2 rounded-xl border bg-card px-4 py-16 text-center">
-        <p className="font-semibold">You aren't watching any stocks yet</p>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          Search for a stock, open it and choose “Add to watchlist”, or press the star beside a
-          stock on the{' '}
-          <Link to="/" className="text-primary underline underline-offset-4">
-            Markets
-          </Link>{' '}
-          page.
-        </p>
-      </div>
-    )
-  }
+  const watched = useWatchlist()
+  const [removed, setRemoved] = useState<Removed | null>(null)
+  if (!watched) return <WatchlistSkeleton />
 
   const order = [first, ...marketSchema.options.filter((market) => market !== first)]
   return (
     <div className="grid grid-cols-1 gap-4">
+      {/* Gone once the stock is back, however it was added */}
+      {removed && !watched.some(({ symbol }) => symbol === removed.saved.symbol) && (
+        <Undo removed={removed} onClose={() => setRemoved(null)} />
+      )}
+      {watched.length === 0 && <EmptyWatchlist market={first} />}
       {order.map((market) => {
-        const watched = symbols.filter((symbol) => parseSymbol(symbol).market === market)
-        if (watched.length === 0) return null
+        const stocks = watched.filter(({ symbol }) => parseSymbol(symbol).market === market)
+        if (stocks.length === 0) return null
         return (
-          <Panel key={market} title={markets[market].name}>
+          <Panel
+            key={market}
+            title={markets[market].name}
+            help={stocks.length > 1 && <CompareLink stocks={stocks} />}
+          >
             <SectionBoundary
               errorTitle="Couldn't load the prices"
-              skeleton={<WatchlistSkeleton rows={watched.length} />}
+              skeleton={<WatchlistSkeleton rows={stocks.length} />}
             >
-              <WatchedStocks market={market} symbols={watched} />
+              <WatchedMarket
+                market={market}
+                watched={stocks}
+                onRemoved={(saved, name) => setRemoved({ saved, name })}
+              />
             </SectionBoundary>
           </Panel>
         )
@@ -67,66 +72,58 @@ function WatchedMarkets({ first }: { first: Market }) {
   )
 }
 
-const cell = 'px-4 py-2.5 text-right font-mono whitespace-nowrap'
-const heading = 'px-4 py-2 text-right font-medium'
-
-function WatchedStocks({ market, symbols }: { market: Market; symbols: string[] }) {
-  const { data: stocks } = useSuspenseQuery(stocksQuery(market))
-  // Deferred, so the rows stay visible while the prices of a new selection load
-  const loaded = useDeferredValue(symbols.join()).split(',')
-  // A stock that Tickwise no longer covers has no quotes to ask for
-  const covered = loaded.flatMap((symbol) => stocks.find((stock) => stock.symbol === symbol) ?? [])
-  const quotes = useLiveQuotes(covered.map(({ symbol }) => symbol))
-
+function WatchedMarket({
+  market,
+  watched,
+  onRemoved,
+}: {
+  market: Market
+  watched: WatchedStock[]
+  onRemoved: (saved: WatchedStock, name: string) => void
+}) {
+  const rows = useWatched(market, watched)
   return (
-    <table className="w-full text-sm">
-      <thead className="text-xs text-muted-foreground">
-        <tr className="border-b">
-          <th className="px-4 py-2 text-left font-medium">Stock</th>
-          <th className={heading}>Price</th>
-          <th className={heading}>Today</th>
-          <th className={`${heading} hidden md:table-cell`}>Low</th>
-          <th className={`${heading} hidden md:table-cell`}>High</th>
-          <th className={`${heading} hidden md:table-cell`}>Volume</th>
-          <th className="w-12">
-            <span className="sr-only">Remove</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody className="divide-y">
-        {covered.map((stock, i) => {
-          const quote = quotes[i]!
-          if (!symbols.includes(stock.symbol)) return null
-          return (
-            <tr key={stock.symbol} className="h-14 hover:bg-accent">
-              <th scope="row" className="w-full max-w-0 px-4 text-left font-medium">
-                <Link
-                  to="/stocks/$symbol"
-                  params={{ symbol: stock.symbol }}
-                  className="grid outline-none hover:underline focus-visible:underline"
-                >
-                  <span className="truncate">{stock.name}</span>
-                  <span className="truncate text-xs font-normal text-muted-foreground">
-                    {stock.symbol}
-                  </span>
-                </Link>
-              </th>
-              <td className={cell}>{formatPrice(quote.price, market)}</td>
-              <td className={cell}>
-                <Change ratio={dayChange(quote)} />
-              </td>
-              <td className={`${cell} hidden md:table-cell`}>{formatPrice(quote.low, market)}</td>
-              <td className={`${cell} hidden md:table-cell`}>{formatPrice(quote.high, market)}</td>
-              <td className={`${cell} hidden md:table-cell`}>
-                {formatCount(quote.volume, market)}
-              </td>
-              <td className="pr-2">
-                <WatchButton stock={stock} />
-              </td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+    <>
+      <Digest market={market} rows={rows} />
+      <WatchedTable market={market} rows={rows} onRemoved={onRemoved} />
+      {rows.length >= FEWEST_FOR_VARIETY && <Variety rows={rows} />}
+    </>
+  )
+}
+
+function CompareLink({ stocks }: { stocks: WatchedStock[] }) {
+  const symbols = stocks.slice(0, MOST_COMPARED).map(({ symbol }) => symbol)
+  return (
+    <Link
+      to="/compare"
+      search={{ stocks: formatSelection(symbols) }}
+      className="ml-2 rounded-sm text-xs text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {stocks.length > MOST_COMPARED ? `Compare the first ${MOST_COMPARED}` : 'Compare these'}
+    </Link>
+  )
+}
+
+/** Puts a stock back with its date, price and reason, which a new star would lose. */
+function Undo({ removed: { saved, name }, onClose }: { removed: Removed; onClose: () => void }) {
+  const [hasFailed, setFailed] = useState(false)
+  return (
+    <div
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-4 py-2 text-sm"
+    >
+      <p>{hasFailed ? "Couldn't put it back. Try again." : `${name} was removed.`}</p>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          onClick={() => void watch(saved).then(onClose, () => setFailed(true))}
+        >
+          Undo
+        </Button>
+        <Button variant="ghost" onClick={onClose}>
+          Close
+        </Button>
+      </div>
+    </div>
   )
 }

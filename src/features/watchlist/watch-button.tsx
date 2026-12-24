@@ -1,20 +1,34 @@
 import { StarIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { setWatched, useIsWatched } from '@/data/storage/watchlist'
+import { unwatch, useIsWatched, type WatchedStock } from '@/data/storage/watchlist'
 import type { Stock } from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
+import { useWatch } from './use-watch'
+
 /** Adds a stock to the watchlist or removes it. */
-export function WatchButton({ stock, showText = false }: { stock: Stock; showText?: boolean }) {
+export function WatchButton({
+  stock,
+  showText = false,
+  onRemoved,
+}: {
+  stock: Stock
+  showText?: boolean
+  /** Receives what was saved, to offer an undo */
+  onRemoved?: (saved: WatchedStock) => void
+}) {
   const isWatched = useIsWatched(stock.symbol)
+  const add = useWatch()
   const [hasFailed, setFailed] = useState(false)
 
   const toggle = async () => {
+    setFailed(false)
     try {
-      await setWatched(stock.symbol, !isWatched)
-      setFailed(false)
+      if (!isWatched) return await add(stock.symbol)
+      const saved = await unwatch(stock.symbol)
+      if (saved) onRemoved?.(saved)
     } catch {
       setFailed(true)
     }

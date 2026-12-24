@@ -177,6 +177,26 @@ const definitions = {
       'The deepest fall from an earlier high in the time shown, measured at closing prices. It shows what an owner had to sit through on the way, which the change at the end hides. Often called the maximum drawdown.',
   },
 
+  sinceAdded: {
+    name: 'Since you added it',
+    group: 'market',
+    meaning:
+      "How far the price moved since you put the stock on your watchlist. It shows how your idea is doing over time, which one day can't. Dividends are left out.",
+  },
+  sinceLastLook: {
+    name: 'Since you last looked',
+    group: 'market',
+    meaning:
+      'What changed since your last visit to the watchlist. A move is mentioned if it is at least twice what is usual for that stock in that time, so a calm day stays quiet. New 52-week highs and lows and buy zones that were reached are mentioned too.',
+  },
+  sameWay: {
+    name: 'Moving the same way',
+    group: 'market',
+    lesson: 'spreading',
+    meaning:
+      'On how many days of the last year two stocks both rose or both fell. Unrelated stocks do so on about half of all days. From 75%, they behave almost like one stock, so owning both spreads your risk less than it seems.',
+  },
+
   valuation: {
     name: 'Price against the sector',
     group: 'company',

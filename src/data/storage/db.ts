@@ -2,9 +2,13 @@ import { Dexie, type EntityTable } from 'dexie'
 
 import type { ChartSetup } from '@/lib/schemas/chart'
 
-interface WatchedStock {
+export interface WatchedStock {
   symbol: string
   addedAt: number
+  /** When it was added. Missing for stocks from before this was saved, or if it didn't load. */
+  price?: number
+  /** Why the user watches it */
+  note?: string
 }
 
 interface SavedLayout {

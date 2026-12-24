@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is built on branch `feat/battle-mode`. Next: step 3, dividends.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is built on branch `feat/watchlist`. Next: step 4, more on the overview.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -232,14 +232,23 @@
 - The radar shows the share of the market's other stocks that each one beats, as raw ratios have no common scale. A missing factor loses its axis instead of looking like the worst.
 - The radar is plain SVG (`ui-lib/charts/radar.tsx`) and not ECharts as first planned: one shape isn't worth loading a chart library on this page.
 
+## Phase 4, step 3: a watchlist that remembers (2026-12-25)
+- Research: Zerodha Kite has notes on a watchlist, but users complain that a note is lost when the stock is removed. "Since added" exists in small apps. "Since you last looked" was only found in small open-source projects, though not every big app could be checked. Studies link frequent checking to worse decisions about risk, and show that people buy what grabs their attention. So a calm day says so, and no change is presented as a reason to act.
+- The rules are in `lib/market/watching.ts`. A move is judged against what is usual for that stock and time.
+- `stores/visits.ts` remembers what the list looked like on the last visit, per market. Being away for four hours starts a new visit, so a reload keeps the same summary.
+- The price and the reason are saved with the stock in Dexie. Stocks from before that use the close of the day they were added.
+- "Moved the same way on 62% of days" stands for the correlation, as beginners can read it. Simulated stocks share only a market move, so the warning from 75% never shows with them.
+- The buy zone in the list is always the one for Month.
+
 ## Next steps
-1. **Phase 4, step 3:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
-2. After it, Phase 5. Cross-Border Twins was dropped.
+1. **Phase 4, step 4:** more on the overview, below the heatmap. Research it further before building.
+2. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+3. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
-- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart` and `tickwise-risk`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk` and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
