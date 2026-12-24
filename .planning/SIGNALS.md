@@ -67,6 +67,6 @@ If the conditions aren't met, there is no zone, and the page says so.
 1. Engine and rules in `src/lib/signals`, with tests, including one that no rule looks ahead. ✅
 2. Buy zone panel, chart bands, stop-loss and target. ✅
 3. Signal receipt and the list of past trades. ✅
-4. Plain-language indicators, risk reality check and FOMO check.
+4. Plain-language indicators, risk reality check and FOMO check. ✅
 
 Each is its own branch and PR. Glossary, Learn, and Data and methods are updated with each.

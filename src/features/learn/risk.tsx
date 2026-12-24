@@ -14,6 +14,30 @@ export function Risk() {
         get back to where you were, and the bigger the loss, the worse this gets.
       </p>
       <RecoveryFigure />
+      <Topic id="bad-stretch" />
+      <p>
+        A chart shows where the price ended up. An owner lives through everything in between. The
+        risk reality check on a stock page therefore looks for the lowest point after every past
+        purchase, and shows what it would have done to your own amount.
+      </p>
+      <BadStretchFigure />
+      <p>
+        First decide what you can accept to lose, then let that set the amount. If a bad stretch
+        costs 10%, someone who can lose 2,500 would invest about 25,000. Falls bigger than any so
+        far do happen.
+      </p>
+      <Topic id="fomo" />
+      <p>
+        FOMO is the fear of missing out. A price that has just jumped feels like a train that is
+        leaving, but the jump is behind you: a new buyer pays the price after it. A sudden drop
+        pulls in the same way, because it looks like a bargain that won&apos;t last.
+      </p>
+      <p>
+        The FOMO check compares the latest move with this stock&apos;s own past, so 3% can be a jump
+        for one stock and nothing for another. It also counts how often the price was higher some
+        time after such moves, beside how often it was higher anyway. If the two are close, the jump
+        told you nothing.
+      </p>
       <Topic id="spreading" />
       <p>
         Any company can run into trouble, however good it looks. Spreading your money over several,
@@ -94,6 +118,33 @@ function RecoveryFigure() {
           </g>
         )
       })}
+    </Figure>
+  )
+}
+
+function BadStretchFigure() {
+  const values = [100, 103, 98, 92, 87, 82, 86, 84, 91, 95, 99, 103]
+  const lowest = 5
+  const scale = scaleTo(values.length, [78, 106], { right: 226, top: 12, bottom: 130 })
+  const [bought, low] = [scale.y(100), scale.y(values[lowest]!)]
+  return (
+    <Figure
+      label="A price that starts at 100, falls to 82 and ends at 103. The lowest point is 18% below the purchase."
+      height={144}
+      caption="It ended with a gain of 3%, but on the way the owner was down by 18%."
+    >
+      <Rule from={[8, bought]} to={[226, bought]} dashed />
+      <Label x={232} y={bought + 14}>
+        Bought at 100
+      </Label>
+      <Rule from={[scale.x(lowest), bought]} to={[scale.x(lowest), low]} className="stroke-down" />
+      <Label x={scale.x(lowest) + 6} y={(bought + low) / 2} className="fill-down">
+        −18%
+      </Label>
+      <Line values={values} scale={scale} width={2.5} className="stroke-primary" />
+      <Label x={232} y={scale.y(103) - 2} className="fill-up">
+        +3%
+      </Label>
     </Figure>
   )
 }

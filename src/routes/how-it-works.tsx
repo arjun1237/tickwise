@@ -38,7 +38,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has six parts:
+          the search box. Its page has nine parts:
         </p>
         <ul>
           <li>
@@ -55,6 +55,11 @@ function HowItWorks() {
             it, and save a set you like as a layout to use on any stock.
           </li>
           <li>
+            <strong>In plain words</strong>: what each indicator on your chart says now, and whether
+            they agree.{' '}
+          </li>{' '}
+          <li>
+            {' '}
             <strong>The buy zone</strong>: a range of prices where a fixed rule for your horizon
             would buy, with a stop-loss and a target. If there is none, it says why. It isn&apos;t
             advice.
@@ -64,6 +69,16 @@ function HowItWorks() {
             trade, and whether that was better than buying at any time.
           </li>
           <li>
+            <strong>The risk reality check</strong>: enter an amount and what you can accept to
+            lose, and see what past falls of this stock would have done to it.{' '}
+          </li>{' '}
+          <li>
+            {' '}
+            <strong>The FOMO check</strong>: whether the price has just jumped or dropped unusually
+            fast, and what came after such moves before.{' '}
+          </li>{' '}
+          <li>
+            {' '}
             <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
             is, its yearly results, and who owns it.
           </li>
@@ -77,8 +92,8 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="Beginner or Pro">
         <p>
-          Beginner explains the chart and the figures as you go. Pro leaves the explanations out and
-          fits more on the screen. The figures are the same in both.
+          Beginner explains the chart and the figures as you go. Pro replaces the explanations with
+          a few more figures and fits more on the screen. Both use the same calculations.
         </p>
       </InfoSection>
       <InfoSection title="Go further">

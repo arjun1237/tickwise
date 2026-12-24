@@ -35,6 +35,8 @@ export type LessonAnchor =
   | 'receipt'
   | 'risk'
   | 'losses'
+  | 'bad-stretch'
+  | 'fomo'
   | 'spreading'
   | 'past-results'
   | 'questions'
@@ -481,6 +483,21 @@ const definitions = {
     lesson: 'receipt',
     meaning:
       'The gains and losses of all past trades added up and divided by their number. The costs of buying and selling are already taken off.',
+  },
+  badStretch: {
+    name: 'Bad stretch',
+    group: 'signal',
+    lesson: 'bad-stretch',
+    meaning:
+      'How far the price fell below the purchase in the worst 1 of 20 past periods. It uses the lowest point on the way, not the end, as that is what an owner has to sit through.',
+  },
+  fomo: {
+    name: 'FOMO',
+    full: 'Fear of missing out',
+    group: 'signal',
+    lesson: 'fomo',
+    meaning:
+      'The urge to buy quickly because the price is rising and others seem to profit. The check shows whether the latest move is unusual for this stock, and what came after such moves.',
   },
 } satisfies Record<string, Omit<Term, 'id'>>
 

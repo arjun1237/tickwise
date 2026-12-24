@@ -136,6 +136,32 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
+      <InfoSection title="In plain words">
+        <p>
+          The readings use the candles on your chart, including the one still forming, so they can
+          change until it is finished. We count which way they point but give no verdict.
+        </p>
+        <Definitions
+          items={[
+            {
+              name: 'Averages and VWAP',
+              meaning:
+                'Up if the price is above the line, down if below. No direction within a quarter of an ATR of it.',
+            },
+            { name: 'Supertrend', meaning: 'The way of its current trend.' },
+            { name: 'RSI', meaning: 'Up above 55, down below 45, no direction in between.' },
+            {
+              name: 'MACD',
+              meaning: 'Up if its line is above both zero and the signal line, down if below both.',
+            },
+            {
+              name: 'Bollinger Bands and ATR',
+              meaning:
+                'Never have a direction. Smaller or bigger than usual means over 25% away from the median of the last 100 candles.',
+            },
+          ]}
+        />
+      </InfoSection>
       <InfoSection title="Buy zones">
         <p>
           All horizons use the same idea: a small dip while the price is rising. The zone runs from
@@ -213,6 +239,37 @@ function DataAndMethods() {
           few stocks will look better or worse by luck. See also the{' '}
           <Link to="/disclaimer">disclaimer</Link>.
         </p>
+      </InfoSection>
+      <InfoSection title="Risk reality check and FOMO check">
+        <Definitions
+          items={[
+            {
+              name: 'Past falls',
+              meaning:
+                'Buys at the open of every past candle and takes the lowest price within the holding time: the same day for Day, 15 trading days for Month (both from about four years of daily candles), and 52 weeks for Year (weekly candles since 2016). Costs are not included.',
+            },
+            {
+              name: '1 time in 20',
+              meaning:
+                'Only 5% of those falls were bigger. The periods overlap, so one crash counts in many of them.',
+            },
+            {
+              name: 'Amount that fits',
+              meaning:
+                'Your limit ÷ the 1 in 20 fall, rounded down to two digits. It assumes you hold on without a stop-loss.',
+            },
+            {
+              name: 'Jump or drop',
+              meaning:
+                "A rise among the biggest 10% of this stock's moves, or a fall among the lowest 10%, over an hour of trading (Day), 5 trading days (Month) or 13 weeks (Year), in up to 1,000 candles.",
+            },
+            {
+              name: 'What came after',
+              meaning:
+                'Whether the close was higher an hour of trading, 15 trading days or 52 weeks later. Jumps closer together than that count once. Below 10 cases, no share is shown.',
+            },
+          ]}
+        />
       </InfoSection>
     </InfoPage>
   )
