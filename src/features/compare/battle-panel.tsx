@@ -235,19 +235,25 @@ function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 |
         align={side === 0 ? 'end' : 'start'}
         sideOffset={4}
         collisionPadding={8}
-        className="min-w-64 rounded-xl shadow-lg"
+        className="max-w-(--radix-select-content-available-width) min-w-64 rounded-xl shadow-lg"
       >
         <SelectGroup>
           {compared.map((item) => (
-            <SelectItem key={item.stock.symbol} value={item.stock.symbol}>
-              <span className="flex w-full items-center gap-3">
+            <SelectItem
+              key={item.stock.symbol}
+              value={item.stock.symbol}
+              className={cn(item === other && 'pr-2.5')}
+            >
+              <span className="flex w-full min-w-0 items-center gap-3">
                 <LineKey slot={item.slot} />
-                <span>
+                <span className="min-w-0 flex-1">
                   <span className="block font-semibold tracking-tight">{tickerOf(item)}</span>
-                  <span className="block text-xs text-muted-foreground">{item.stock.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {item.stock.name}
+                  </span>
                 </span>
                 {item === other && (
-                  <span className="absolute right-2.5 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs text-muted-foreground">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-2xs text-muted-foreground">
                     <ArrowLeftRightIcon aria-hidden className="size-3" />
                     Swap
                   </span>
