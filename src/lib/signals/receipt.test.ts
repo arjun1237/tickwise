@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { likelyRange, makeReceipt, MIN_TRADES } from './receipt'
+import { combineReceipts, likelyRange, makeReceipt, MIN_TRADES } from './receipt'
 import type { Trade } from './trades'
 
 const trades = (results: number[]) =>
@@ -55,5 +55,28 @@ describe('makeReceipt', () => {
     expect(makeReceipt(steady, [0.021])!.verdict).toBe('similar')
     const wild = mixed(100, 0.52, -0.48) // Also 2%, with a wide spread
     expect(makeReceipt(wild, [0])!.verdict).toBe('similar')
+  })
+})
+
+describe('combineReceipts', () => {
+  it('has nothing to say without trades', () => {
+    expect(combineReceipts([null, null])).toBeNull()
+  })
+
+  it('counts every trade once and leaves out stocks without trades', () => {
+    const one = makeReceipt(trades([0.1]), [0])
+    const three = makeReceipt(trades([-0.02, -0.02, -0.06]), [0])
+    const all = combineReceipts([one, null, three])!
+    expect(all).toMatchObject({ stocks: 2, count: 4, wins: 1, winRate: 0.25, worst: -0.06 })
+    expect(all.average).toBeCloseTo(0)
+  })
+
+  it('compares with any time in the same mix of stocks', () => {
+    // The second stock has many more candles, but the signal traded the first one more often
+    const rising = makeReceipt(trades([0.1, 0.1, 0.1]), [0.1])
+    const falling = makeReceipt(trades([-0.1]), Array<number>(50).fill(-0.1))
+    const { average, winRate, anyTime } = combineReceipts([rising, falling])!
+    expect(anyTime.average).toBeCloseTo(average)
+    expect(anyTime.winRate).toBeCloseTo(winRate)
   })
 })

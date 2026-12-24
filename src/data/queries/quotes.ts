@@ -7,16 +7,18 @@ import { endpoints } from '@/data/api/endpoints'
 import { subscribeToQuotes } from '@/data/realtime/quote-stream'
 import { quoteSchema } from '@/lib/schemas/market-data'
 
+export const fetchQuotes = (symbols: string[], signal?: AbortSignal) =>
+  get(
+    endpoints.quotes,
+    symbols.map((symbol) => ['symbol', symbol]),
+    z.array(quoteSchema),
+    signal,
+  )
+
 export const quotesQuery = (symbols: string[]) =>
   queryOptions({
     queryKey: ['quotes', symbols],
-    queryFn: ({ signal }) =>
-      get(
-        endpoints.quotes,
-        symbols.map((symbol) => ['symbol', symbol]),
-        z.array(quoteSchema),
-        signal,
-      ),
+    queryFn: ({ signal }) => fetchQuotes(symbols, signal),
   })
 
 /** Quotes in the same order as `symbols`, kept up to date by the live stream. */

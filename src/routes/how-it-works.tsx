@@ -38,7 +38,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has five parts:
+          the search box. Its page has six parts:
         </p>
         <ul>
           <li>
@@ -58,6 +58,10 @@ function HowItWorks() {
             <strong>The buy zone</strong>: a range of prices where a fixed rule for your horizon
             would buy, with a stop-loss and a target. If there is none, it says why. It isn&apos;t
             advice.
+          </li>
+          <li>
+            <strong>The signal receipt</strong>: what those buy zones did on past prices, with every
+            trade, and whether that was better than buying at any time.
           </li>
           <li>
             <strong>The fundamentals</strong>: how profitable, indebted and expensive the company

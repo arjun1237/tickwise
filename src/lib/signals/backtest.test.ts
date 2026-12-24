@@ -21,11 +21,12 @@ const cases = horizonSchema.options.flatMap((horizon) =>
 
 describe.each(cases)('$horizon signal for $symbol', ({ horizon, market, candles }) => {
   const { zones } = applyRule(candles, market, horizon)
-  const { trades, receipt } = findSignal(candles, market, horizon)
+  const { trades, receipt, testedFrom } = findSignal(candles, market, horizon)
 
   it('has trades to check', () => {
     expect(trades.length).toBeGreaterThan(0)
     expect(receipt!.count).toBe(trades.length)
+    expect(testedFrom).toBeLessThan(trades[0]!.boughtAt)
   })
 
   // A result that uses later prices would look good in the past and never work again
@@ -79,6 +80,10 @@ it('has no day zone once the session is over', () => {
 it.each(horizonSchema.options)('copes with few or no candles for %s', (horizon) => {
   const candles = candlesUntil(findInstrument('NSE:TCS')!, signalRules[horizon].timeframe, 5, now)
   for (const some of [[], candles]) {
-    expect(findSignal(some, 'IN', horizon)).toMatchObject({ zone: null, receipt: null })
+    expect(findSignal(some, 'IN', horizon)).toMatchObject({
+      zone: null,
+      receipt: null,
+      testedFrom: null,
+    })
   }
 })

@@ -51,6 +51,25 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
   await expectChart(page, '5m')
 })
 
+test('the signal receipt judges the buy zones and lists every trade', async ({ page }) => {
+  await page.goto('/stocks/NSE:RELIANCE')
+  const receipt = page.getByRole('region', { name: 'Signal receipt · Month' })
+  await expect(receipt).toContainText(/\d+ of \d+ won, so probably between/)
+  await expect(receipt).toContainText(/(than|as) buying at any time/)
+  const button = receipt.getByRole('button', { name: /^Show all \d+ trades$/ })
+  const count = Number((await button.innerText()).match(/\d+/)![0])
+  await button.click()
+  // One more for the heading
+  await expect(receipt.getByRole('row')).toHaveCount(count + 1)
+
+  // Too few trades for a win rate, so the whole market is tested
+  const horizon = page.getByRole('region', { name: 'Horizon Lens' })
+  await horizon.getByRole('radio', { name: 'Year' }).click()
+  const year = page.getByRole('region', { name: 'Signal receipt · Year' })
+  await expect(year).toContainText('Too few trades to judge')
+  await expect(year).toContainText(/on \d+ of 30 stocks/, { timeout: 30_000 })
+})
+
 test('a failed section leaves the others alone and can be retried', async ({ page, errors }) => {
   await simulate(page, { failureRate: 1, only: 'fundamentals' })
   await page.goto('/stocks/NSE:RELIANCE')

@@ -61,7 +61,8 @@ function findExit(
   return null
 }
 
-const resultOf = (buyPrice: number, sellPrice: number, cost: number) =>
+/** Gain or loss after costs, as a ratio. */
+export const resultOf = (buyPrice: number, sellPrice: number, cost: number) =>
   sellPrice / buyPrice - 1 - cost
 
 /**

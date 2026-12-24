@@ -74,3 +74,41 @@ export function makeReceipt(trades: Trade[], anyTimeResults: number[]): Receipt 
     verdict: isEnough ? judge(results, summary.average, anyTime.average) : 'too-few',
   }
 }
+
+export interface MarketReceipt extends Results {
+  /** Stocks with at least one finished trade. */
+  stocks: number
+  winRate: number
+  worst: number
+  /** What buying at any time would have done with the same mix of stocks. */
+  anyTime: { winRate: number; average: number }
+}
+
+/**
+ * The trades of many stocks together. Buying at any time counts for each stock as often as its
+ * signal traded, so that the two differ in timing and not in which stocks they hold.
+ *
+ * Has no verdict and no likely range: stocks rise and fall together, so these trades say less
+ * than the same number of independent ones.
+ */
+export function combineReceipts(receipts: (Receipt | null)[]): MarketReceipt | null {
+  const all = receipts.filter((receipt) => receipt !== null)
+  if (all.length === 0) return null
+  const count = sum(all.map((receipt) => receipt.count))
+  const wins = sum(all.map((receipt) => receipt.wins))
+  /** Average over the trades, from one value for each stock */
+  const perTrade = (valueOf: (receipt: Receipt) => number) =>
+    sum(all.map((receipt) => receipt.count * valueOf(receipt))) / count
+  return {
+    count,
+    wins,
+    average: perTrade(({ average }) => average),
+    stocks: all.length,
+    winRate: wins / count,
+    worst: Math.min(...all.map(({ worst }) => worst)),
+    anyTime: {
+      winRate: perTrade(({ anyTime }) => anyTime.wins / Math.max(1, anyTime.count)),
+      average: perTrade(({ anyTime }) => anyTime.average),
+    },
+  }
+}

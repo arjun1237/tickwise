@@ -33,7 +33,7 @@ Done when: stock page matches the approved mockup with a working chart.
 Rules and reasons are in `SIGNALS.md`.
 1. Backtest engine in `src/lib/signals`. ✅
 2. **Buy zones** per horizon, drawn as chart bands, with stop-loss and target. ✅
-3. **Signal receipts:** occurrences, win rate with its likely range, average result, worst loss, a verdict against buying at any time, list of past trades.
+3. **Signal receipts:** occurrences, win rate with its likely range, average result, worst loss, a verdict against buying at any time, list of past trades. ✅
 4. Plain-language indicators, Beginner ⇄ Pro content, risk reality check, FOMO check.
 
 Done when: for all three horizons, every stock shows a buy zone or says why there is none, with a receipt or the reason why there are too few trades.

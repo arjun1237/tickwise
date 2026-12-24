@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview, lib/valuation/ratios, lib/indicators, lib/signals/rules and the default
+// Describes lib/market/overview, lib/valuation/ratios, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -162,10 +162,56 @@ function DataAndMethods() {
             },
           ]}
         />
+      </InfoSection>
+      <InfoSection title="Signal receipts">
         <p>
-          The stock page doesn&apos;t show yet how often these rules worked on past prices. The
-          prices are simulated and move at random, so expect no real advantage from them. See also
-          the <Link to="/disclaimer">disclaimer</Link>.
+          A receipt tests the buy zones above on past prices: about three months for Day, and
+          everything there is since 2016 for Month and Year. When in doubt, it assumes the worse
+          outcome.
+        </p>
+        <Definitions
+          items={[
+            {
+              name: 'Buying',
+              meaning:
+                'At the top of the zone, or at the open if that is already inside it, in the candle after the zone was known. One trade at a time.',
+            },
+            {
+              name: 'Selling',
+              meaning:
+                'At the stop-loss, the target or the end of the longest hold. If a candle reached both levels, the stop-loss counts. If the price jumped past the stop-loss, the worse price counts.',
+            },
+            {
+              name: 'Costs',
+              meaning:
+                'Taken off every trade, for buying and selling together. India: 0.3%, or 0.15% within a day. US: 0.2%, or 0.1% within a day. These are estimates.',
+            },
+            {
+              name: 'Win rate',
+              meaning:
+                'Trades with a gain after costs. Shown from 30 trades, with its 95% range (Wilson).',
+            },
+            {
+              name: 'Any time',
+              meaning:
+                'Buying at the open of every candle where the rule allows buying, with the same stop-loss and target distances, longest hold and costs.',
+            },
+            {
+              name: 'Verdict',
+              meaning:
+                "Better or worse if the average result is further from buying at any time than its 95% margin. This treats a stock's trades as independent.",
+            },
+            {
+              name: 'All stocks',
+              meaning:
+                'Every trade in the market counts once. Buying at any time is weighted so that each stock counts as much as it does in the trades. There is no verdict, as stocks move together.',
+            },
+          ]}
+        />
+        <p>
+          The prices are simulated and move at random, so expect no real advantage from any setup. A
+          few stocks will look better or worse by luck. See also the{' '}
+          <Link to="/disclaimer">disclaimer</Link>.
         </p>
       </InfoSection>
     </InfoPage>

@@ -7,7 +7,7 @@ import { ChartPanel } from '@/features/chart'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
-import { BuyZonePanel } from '@/features/signals'
+import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -47,6 +47,7 @@ function StockIntro({ symbol }: { symbol: string }) {
         <ChartPanel symbol={symbol} />
         <BuyZonePanel symbol={symbol} />
       </div>
+      <ReceiptPanel symbol={symbol} />
       {horizon === 'day' ? <HiddenFundamentals /> : <FundamentalsPanel stock={stock} />}
     </div>
   )
