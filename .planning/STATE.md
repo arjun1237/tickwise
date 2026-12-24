@@ -1,10 +1,10 @@
 # Tickwise: Current state
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done. Phase 2 (stock page) is under way: steps 1 to 6 are merged (PRs #9 to #14). Step 7 (Horizon Lens) is built on branch `feat/horizon-lens` and in review. Next: step 8 (Playwright smoke tests).**
+**Phases 1 and 2 are done: steps 1 to 7 of Phase 2 are merged (PRs #9 to #15), and step 8 (smoke tests) is in review on branch `feat/smoke-tests`. Next: Phase 3 (Signals), step 1.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -145,9 +145,18 @@
 - `Segmented` options can have a `description`.
 - Phase 3: read the horizon from `useChartStore` for the buy zones.
 
+## Phase 2, step 8: smoke tests (2026-12-25)
+- `@playwright/test` 1.66.1, pinned to the exact version. The user approved it after a check against the OSV advisories. Repeat that check before upgrading.
+- `pnpm test:e2e` builds the app, serves it on port 4173 and runs `tests/e2e`. It takes about 20 seconds. It uses the installed Chrome, so there is no browser to download.
+- Covered: both markets, search to a live stock page, Horizon Lens, a failing section with retry, the watchlist, every navigation and footer link, and no sideways scrolling on a phone.
+- They run on each PR but not at push, to keep pushing fast. A failed run on GitHub keeps its report for 7 days.
+- `test` in `tests/e2e/app.ts` fails on any console error. A test that causes one on purpose empties `errors` at the end.
+- No retries, on purpose. Three repeats of every test passed. If one becomes unreliable, find out why.
+- Breaking the saved horizons, the retry button and a footer link on purpose each failed the right test.
+
 ## Next steps
-1. **Merge the Horizon Lens PR** when the user says so.
-2. **Phase 2, step 8: Playwright smoke tests** for the main journeys (see `ROADMAP.md`). It adds a dependency, so check the exact version against the advisories and ask the user before installing.
+1. **Merge the smoke tests PR** when the user says so.
+2. **Phase 3, step 1: backtest engine** in a Web Worker (see `ROADMAP.md`). Agree on the setups to test and the rules for entry, exit and costs with the user first. Comlink is planned, but check that it is needed.
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles and fundamentals (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

@@ -14,7 +14,7 @@ A market analysis web app for **Indian (NSE/BSE) and US stocks**: live charts, t
 
 ## Stack (Phase 1)
 
-Vite · React · TypeScript · TanStack Router / Query / Table · Tailwind CSS v4 · shadcn/ui · Lightweight Charts · ECharts · Zustand · Dexie · MSW · Zod · Vitest
+Vite · React · TypeScript · TanStack Router / Query / Table · Tailwind CSS v4 · shadcn/ui · Lightweight Charts · ECharts · Zustand · Dexie · MSW · Zod · Vitest · Playwright
 
 See [.planning/PROJECT.md](.planning/PROJECT.md) for the full plan and decisions.
 
@@ -27,7 +27,7 @@ pnpm install
 pnpm dev
 ```
 
-The app opens on http://localhost:3000, or the next free port if that one is taken. `pnpm typecheck` checks types and `pnpm build` makes a production build.
+The app opens on http://localhost:3000, or the next free port if that one is taken. `pnpm typecheck` checks types and `pnpm build` makes a production build. `pnpm test` runs the unit tests, and `pnpm test:e2e` the browser tests, which need Google Chrome.
 
 ## Simulated data
 

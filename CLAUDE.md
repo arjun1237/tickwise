@@ -10,10 +10,11 @@ India and US stock analysis web app. UI only for now, on simulated data. Start w
 | `pnpm lint` / `pnpm format` | ESLint / Prettier |
 | `pnpm typecheck` | TypeScript, whole project |
 | `pnpm test` | Vitest |
+| `pnpm test:e2e` | Browser smoke tests in the installed Chrome, on a fresh production build (port 4173) |
 | `pnpm build` | Typecheck and production build |
 | `pnpm exec shadcn add <name>` | Add a primitive (`npx shadcn` fails in this repo) |
 
-Checks run by themselves: Prettier and ESLint on staged files at commit, typecheck and tests at push, everything plus the build on each PR. Don't skip them with `--no-verify`.
+Checks run by themselves: Prettier and ESLint on staged files at commit, typecheck and tests at push, everything plus the build and the browser tests on each PR. Don't skip them with `--no-verify`.
 
 ## Workflow
 - One branch and PR per roadmap step. Never commit to `main`.
@@ -51,7 +52,8 @@ Checks run by themselves: Prettier and ESLint on staged files at commit, typeche
 
 ## Tests
 - Vitest covers pure logic in `src/lib` and the lint rules in `tests/`. Put tests beside the code as `*.test.ts`.
-- No component tests. Check UI in the running app.
+- Playwright covers the main journeys in `tests/e2e/*.spec.ts`. Import `test` from `./app.ts`, which also fails on console errors. Add one only for a new main journey, not for every component.
+- No component tests. Check other UI in the running app.
 
 ## Product rules
 - Signals are historical statistics with a disclaimer, never advice.
