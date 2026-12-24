@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { KeyRatios } from '@/lib/schemas/fundamentals'
 import type { Sector } from '@/lib/schemas/market-data'
 
-import { compareRatios, countBetter, findStronger, type Company } from './peers'
+import { compareRatios, countBetter, findStronger, rankInSector, type Company } from './peers'
 
 const usual: KeyRatios = {
   priceToEarnings: 20,
@@ -21,12 +21,14 @@ const company = (
   ratios: { ...usual, ...ratios },
   stock: { symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
   value,
+  yearChange: 0,
+  profitRises: { risen: 5, years: 10 },
 })
 /** Better on two ratios and equal on the others. */
 const strong: Partial<KeyRatios> = { priceToEarnings: 10, returnOnEquity: 0.3 }
 const mine = company('MINE')
 const names = (others: Company[], limit = 2) =>
-  findStronger(mine, [mine, ...others], limit).stronger.map(({ stock }) => stock.name)
+  findStronger(mine, [mine, ...others], limit).stronger.map(({ company: { stock } }) => stock.name)
 
 describe('compareRatios', () => {
   it('knows for each ratio whether higher or lower is better', () => {
@@ -89,5 +91,38 @@ describe('findStronger', () => {
     const others = [sized('HUGE', 201), sized('BIG', 200), sized('SMALL', 60), sized('TINY', 49)]
     expect(names(others)).toEqual(['SMALL', 'BIG'])
     expect(findStronger(mine, others, 2).checked).toBe(2)
+  })
+})
+
+describe('rankInSector', () => {
+  it('gives the best value the first place, and equal ones the same', () => {
+    const sector = [
+      mine,
+      company('SAME'),
+      company('BETTER', { ...strong, debtToEquity: 0.9 }),
+      company('OTHER', strong, { sector: 'Technology' }),
+    ]
+    expect(rankInSector(mine, sector)).toEqual([
+      { ratio: 'priceToEarnings', rank: 2, of: 3 },
+      { ratio: 'returnOnEquity', rank: 2, of: 3 },
+      { ratio: 'debtToEquity', rank: 1, of: 3 },
+      { ratio: 'earningsGrowth', rank: 1, of: 3 },
+    ])
+  })
+
+  it('leaves out what it lacks or too few others have', () => {
+    const loss = company('LOSS', { priceToEarnings: null })
+    expect(rankInSector(mine, [mine, loss])).toEqual([])
+    const ranks = rankInSector(loss, [
+      mine,
+      loss,
+      company('A'),
+      company('B', { debtToEquity: null }),
+    ])
+    expect(ranks.map(({ ratio, of }) => [ratio, of])).toEqual([
+      ['returnOnEquity', 4],
+      ['debtToEquity', 3],
+      ['earningsGrowth', 4],
+    ])
   })
 })

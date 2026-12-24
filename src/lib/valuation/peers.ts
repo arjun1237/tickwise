@@ -1,6 +1,8 @@
 import type { CompanyRatios, KeyRatios } from '@/lib/schemas/fundamentals'
 import type { Stock } from '@/lib/schemas/market-data'
 
+import { FEWEST_PEERS } from './ratios'
+
 interface Rule {
   better: 'above' | 'below'
   /** Smaller differences than this never count, as near zero any difference is a big share. */
@@ -59,7 +61,7 @@ export interface Company extends CompanyRatios {
 }
 
 export interface StrongerCompany {
-  stock: Stock
+  company: Company
   /** What makes it similar */
   link: 'sector' | 'size'
   comparisons: Comparison[]
@@ -86,7 +88,7 @@ export function findStronger(company: Company, market: Company[], limit: number)
       const comparisons = compareRatios(other.ratios, company.ratios)
       const worse = comparisons.filter(({ result }) => result === 'worse').length
       const lead = countBetter(comparisons) - worse
-      return { stock: other.stock, link, comparisons, lead, timesBigger }
+      return { company: other, link, comparisons, lead, timesBigger }
     })
     .filter(({ lead }) => lead >= CLEAR_LEAD)
     .sort(
@@ -100,6 +102,33 @@ export function findStronger(company: Company, market: Company[], limit: number)
     checked: similar.length,
     stronger: found
       .slice(0, limit)
-      .map(({ stock, link, comparisons }): StrongerCompany => ({ stock, link, comparisons })),
+      .map(({ company: other, link, comparisons }): StrongerCompany => ({
+        company: other,
+        link,
+        comparisons,
+      })),
   }
+}
+
+export interface SectorRank {
+  ratio: ComparedRatio
+  /** 1 is the best. Equal values share a place. */
+  rank: number
+  of: number
+}
+
+/**
+ * Where a company stands on each ratio among those of its sector in the same market. Leaves out
+ * a ratio that it lacks or that too few of them have.
+ */
+export function rankInSector(company: Company, market: Company[]): SectorRank[] {
+  const sector = market.filter(({ stock }) => stock.sector === company.stock.sector)
+  return (Object.keys(rules) as ComparedRatio[]).flatMap((ratio) => {
+    const value = company.ratios[ratio]
+    const known = sector.map(({ ratios }) => ratios[ratio]).filter((other) => other !== null)
+    if (value === null || known.length < FEWEST_PEERS) return []
+    const isAbove = rules[ratio].better === 'above'
+    const ahead = known.filter((other) => (isAbove ? other > value : other < value)).length
+    return [{ ratio, rank: ahead + 1, of: known.length }]
+  })
 }
