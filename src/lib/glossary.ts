@@ -32,6 +32,7 @@ export type LessonAnchor =
   | 'signals'
   | 'buy-zone'
   | 'stop-and-target'
+  | 'receipt'
   | 'risk'
   | 'losses'
   | 'spreading'
@@ -445,6 +446,41 @@ const definitions = {
     lesson: 'stop-and-target',
     meaning:
       'When to sell if the price has reached neither the stop-loss nor the target. Day sells at the close of the same day, Month after 15 trading days and Year after 52 weeks.',
+  },
+  signalReceipt: {
+    name: 'Signal receipt',
+    group: 'signal',
+    lesson: 'receipt',
+    meaning:
+      'What would have happened if you had followed the buy zones of a horizon in the past: every trade, the losses included. It describes the past and predicts nothing.',
+  },
+  winRate: {
+    name: 'Win rate',
+    group: 'signal',
+    lesson: 'receipt',
+    meaning:
+      'How many of 100 past trades ended with a gain after costs. A high win rate can still lose money if the losses are bigger than the gains.',
+  },
+  likelyRange: {
+    name: 'Likely range',
+    group: 'signal',
+    lesson: 'receipt',
+    meaning:
+      'Luck plays a part in every win rate. This range shows which win rates would fit the past trades too. The more trades there are, the narrower it gets. Also called a 95% confidence interval.',
+  },
+  anyTime: {
+    name: 'Buying at any time',
+    group: 'signal',
+    lesson: 'receipt',
+    meaning:
+      'The same stock, stop-loss, target, longest hold and costs, but bought at every possible moment instead of waiting for the zone. If a signal does no better than this, waiting for it added nothing.',
+  },
+  averageResult: {
+    name: 'Average result',
+    group: 'signal',
+    lesson: 'receipt',
+    meaning:
+      'The gains and losses of all past trades added up and divided by their number. The costs of buying and selling are already taken off.',
   },
 } satisfies Record<string, Omit<Term, 'id'>>
 

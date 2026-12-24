@@ -65,6 +65,7 @@ export const lessons: (Heading & { topics: Heading[] })[] = [
     topics: [
       { id: 'buy-zone', title: 'What is a buy zone?' },
       { id: 'stop-and-target', title: 'What are a stop-loss and a target?' },
+      { id: 'receipt', title: 'How do I read a signal receipt?' },
     ],
   },
   {
