@@ -1,4 +1,9 @@
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useSuspenseQueries,
+  useSuspenseQuery,
+  type UseSuspenseQueryResult,
+} from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { get } from '@/data/api/client'
@@ -32,3 +37,9 @@ const companiesQuery = (market: Market) =>
   })
 
 export const useCompanies = (market: Market) => useSuspenseQuery(companiesQuery(market)).data
+
+const allOf = (results: UseSuspenseQueryResult<Company[]>[]) => results.flatMap(({ data }) => data)
+
+/** The same for several markets together. */
+export const useCompaniesOf = (markets: Market[]) =>
+  useSuspenseQueries({ queries: markets.map(companiesQuery), combine: allOf })
