@@ -10,7 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as DataAndMethodsRouteImport } from './routes/data-and-methods'
+import { Route as DisclaimerRouteImport } from './routes/disclaimer'
+import { Route as GlossaryRouteImport } from './routes/glossary'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
@@ -23,9 +29,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DataAndMethodsRoute = DataAndMethodsRouteImport.update({
+  id: '/data-and-methods',
+  path: '/data-and-methods',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DisclaimerRoute = DisclaimerRouteImport.update({
+  id: '/disclaimer',
+  path: '/disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GlossaryRoute = GlossaryRouteImport.update({
+  id: '/glossary',
+  path: '/glossary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreenerRoute = ScreenerRouteImport.update({
@@ -61,7 +97,13 @@ const StocksSymbolRoute = StocksSymbolRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -71,7 +113,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -82,7 +130,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
   '/compare': typeof CompareRoute
+  '/data-and-methods': typeof DataAndMethodsRoute
+  '/disclaimer': typeof DisclaimerRoute
+  '/glossary': typeof GlossaryRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/privacy': typeof PrivacyRoute
   '/screener': typeof ScreenerRoute
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
@@ -94,7 +148,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
+    | '/glossary'
+    | '/how-it-works'
+    | '/privacy'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -104,7 +164,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
+    | '/glossary'
+    | '/how-it-works'
+    | '/privacy'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -114,7 +180,13 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about'
     | '/compare'
+    | '/data-and-methods'
+    | '/disclaimer'
+    | '/glossary'
+    | '/how-it-works'
+    | '/privacy'
     | '/screener'
     | '/theses'
     | '/time-machine'
@@ -125,7 +197,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
   CompareRoute: typeof CompareRoute
+  DataAndMethodsRoute: typeof DataAndMethodsRoute
+  DisclaimerRoute: typeof DisclaimerRoute
+  GlossaryRoute: typeof GlossaryRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  PrivacyRoute: typeof PrivacyRoute
   ScreenerRoute: typeof ScreenerRoute
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
@@ -143,11 +221,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare': {
       id: '/compare'
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/data-and-methods': {
+      id: '/data-and-methods'
+      path: '/data-and-methods'
+      fullPath: '/data-and-methods'
+      preLoaderRoute: typeof DataAndMethodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/disclaimer': {
+      id: '/disclaimer'
+      path: '/disclaimer'
+      fullPath: '/disclaimer'
+      preLoaderRoute: typeof DisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/glossary': {
+      id: '/glossary'
+      path: '/glossary'
+      fullPath: '/glossary'
+      preLoaderRoute: typeof GlossaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screener': {
@@ -197,7 +317,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
   CompareRoute: CompareRoute,
+  DataAndMethodsRoute: DataAndMethodsRoute,
+  DisclaimerRoute: DisclaimerRoute,
+  GlossaryRoute: GlossaryRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  PrivacyRoute: PrivacyRoute,
   ScreenerRoute: ScreenerRoute,
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,

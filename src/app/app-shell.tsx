@@ -8,6 +8,8 @@ import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 
+import { Footer } from './footer'
+
 const pages = linkOptions([
   { to: '/', label: 'Markets' },
   { to: '/watchlist', label: 'Watchlist' },
@@ -22,7 +24,7 @@ const pages = linkOptions([
 export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#content"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -44,11 +46,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="content"
         tabIndex={-1}
         data-level={level}
-        className="mx-auto max-w-[1360px] px-4 py-6 outline-none md:px-6"
+        className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 outline-none md:px-6"
       >
         {children}
       </main>
-    </>
+      <Footer />
+    </div>
   )
 }
 

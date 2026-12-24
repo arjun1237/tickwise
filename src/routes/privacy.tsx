@@ -1,0 +1,68 @@
+import { createFileRoute } from '@tanstack/react-router'
+
+import { Definitions, InfoPage, InfoSection } from '@/app/info-page'
+import { pageTitle } from '@/app/page-title'
+
+export const Route = createFileRoute('/privacy')({
+  head: pageTitle('Privacy'),
+  component: Privacy,
+})
+
+// Has to stay true: update it with anything new that is stored or sent
+function Privacy() {
+  return (
+    <InfoPage
+      title="Privacy"
+      intro="There are no accounts, ads or trackers. What you save stays in your browser."
+    >
+      <InfoSection title="What is saved in your browser">
+        <Definitions
+          items={[
+            ['Preferences', 'Your theme, market, and Beginner or Pro.'],
+            ['Watchlist', 'The stocks you starred, and when you added them.'],
+            [
+              'Chart',
+              'The timeframe, chart type and indicators you used last, and the layouts you saved.',
+            ],
+            ['Simulator', 'Technical data that the simulated prices need to run.'],
+            [
+              'Scroll position',
+              'Where you were on a page, for when you go back. Cleared when you close the tab.',
+            ],
+          ]}
+        />
+        <p>Tickwise doesn&apos;t send any of this anywhere, and it doesn&apos;t use cookies.</p>
+      </InfoSection>
+      <InfoSection title="How to delete it">
+        <p>
+          Clear the data for this site in your browser&apos;s settings. This also deletes your
+          watchlist and layouts, and there is no copy to restore them from.
+        </p>
+      </InfoSection>
+      <InfoSection title="What is sent">
+        <ul>
+          <li>
+            Opening Tickwise loads its files from the server that hosts it. As with any website,
+            that server receives technical details such as your IP address, browser and the address
+            of the page you opened.
+          </li>
+          <li>
+            Prices and company figures are made in your browser, so your searches and the stocks you
+            look at aren&apos;t sent to a data provider.
+          </li>
+          <li>
+            The logo on the price chart links to TradingView, which makes the chart software.
+            TradingView&apos;s own privacy policy applies if you follow it.
+          </li>
+        </ul>
+      </InfoSection>
+      <InfoSection title="If this changes">
+        <p>
+          Accounts or real market data would change what is stored and sent. We will update this
+          page before that happens.
+        </p>
+        <p className="text-sm text-muted-foreground">Last updated 24 December 2026</p>
+      </InfoSection>
+    </InfoPage>
+  )
+}
