@@ -32,6 +32,7 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
 
   const stronger = page.getByRole('region', { name: 'Stronger similar companies' })
   await expect(stronger).toContainText(/better on \d of \d|None of the \d+ similar companies/)
+  await expect(stronger).toContainText(/ROE\s*\d(st|nd|rd|th) of \d/)
 
   await horizon.getByRole('radio', { name: 'Day' }).click()
   await expectChart(page, '5m')
