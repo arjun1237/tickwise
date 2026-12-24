@@ -23,7 +23,7 @@ function Privacy() {
             {
               name: 'Chart',
               meaning:
-                'The timeframe, chart type and indicators you used last, and the layouts you saved.',
+                'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, and the layouts you saved.',
             },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {
