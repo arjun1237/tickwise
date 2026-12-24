@@ -14,6 +14,3 @@ export const tableHeight = (count: number) => `${HEADING + count * ROW}rem`
 
 /** Room for the longest text, which wraps on narrow screens */
 export const summaryHeight = 'min-h-[7.5rem] sm:min-h-[4rem]'
-
-/** The line about currencies, for stocks of both markets */
-export const currencyNote = 'min-h-[2rem] text-xs text-muted-foreground sm:min-h-[1rem]'

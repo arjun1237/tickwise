@@ -14,20 +14,13 @@ import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { useSize } from '@/ui-lib/common/use-size'
 
-import { marketsOf, type ComparedStock } from './compared'
+import type { ComparedStock } from './compared'
 import { Growth, StockLink } from './compared-stock'
-import {
-  CHART_HEIGHT,
-  currencyNote,
-  HEADING,
-  performanceLayout,
-  ROW,
-  summaryHeight,
-} from './performance-layout'
+import { CHART_HEIGHT, HEADING, performanceLayout, ROW, summaryHeight } from './performance-layout'
 
 /** Enough trading days for five years. Shorter ranges share their request with the stock page. */
 const FIVE_YEARS = 1300
-/** The example amount for beginners, in the currency of each stock */
+/** The example amount for beginners, in the currency of the market */
 const AMOUNT = 10_000
 /** In pixels. Below this width the names would cover the lines. */
 const ROOM_FOR_NAMES = 560
@@ -155,11 +148,9 @@ function PerformanceContent({
       {level === 'beginner' && compared.length > 1 && (
         <Summary compared={compared} performance={performance} start={start} />
       )}
-      {(marketsOf(compared).length > 1 || isShortened) && (
-        <p className={currencyNote}>
-          {marketsOf(compared).length > 1 &&
-            "Each stock is measured in its own currency. Changes in the exchange rate aren't included. "}
-          {isShortened && `Starts on ${start}, as not every stock has older prices.`}
+      {isShortened && (
+        <p className="text-xs text-muted-foreground">
+          Starts on {start}, as not every stock has older prices.
         </p>
       )}
     </div>

@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { Market, Sector, Stock } from '@/lib/schemas/market-data'
 
-import { assignSlots, formatSelection, parseSelection, suggestCompanies } from './comparison'
+import {
+  assignSlots,
+  formatSelection,
+  keepOneMarket,
+  parseSelection,
+  suggestCompanies,
+} from './comparison'
 
 describe('parseSelection', () => {
   it('reads the address it was shared as', () => {
@@ -15,6 +21,17 @@ describe('parseSelection', () => {
     expect(parseSelection('NYSE:A,NYSE:B,NYSE:C,NYSE:D,NYSE:E,NYSE:F')).toHaveLength(5)
     expect(parseSelection(undefined)).toEqual([])
     expect(parseSelection(5)).toEqual([])
+  })
+})
+
+describe('keepOneMarket', () => {
+  it('keeps the market of the first stock', () => {
+    expect(keepOneMarket(['NYSE:V', 'NSE:TCS', 'NASDAQ:AAPL'])).toEqual({
+      market: 'US',
+      kept: ['NYSE:V', 'NASDAQ:AAPL'],
+      others: ['NSE:TCS'],
+    })
+    expect(keepOneMarket([])).toEqual({ market: undefined, kept: [], others: [] })
   })
 })
 
@@ -52,12 +69,12 @@ describe('suggestCompanies', () => {
   const accenture = stock('NYSE:ACN', 'US', 'Technology')
   const all = [accenture, bank, infosys, tcs]
 
-  it('takes the sector of the first stock, its own market first', () => {
-    expect(suggestCompanies([tcs], all)).toEqual([infosys, accenture])
+  it('takes the sector and market of the first stock', () => {
+    expect(suggestCompanies([tcs], all)).toEqual([infosys])
   })
 
   it('leaves out stocks that are already compared', () => {
-    expect(suggestCompanies([tcs, infosys], all)).toEqual([accenture])
+    expect(suggestCompanies([tcs, infosys], all)).toEqual([])
     expect(suggestCompanies([], all)).toEqual([])
   })
 })

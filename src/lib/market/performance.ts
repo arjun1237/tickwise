@@ -40,8 +40,8 @@ export interface Performance {
 const dayOf = ({ time }: Candle) => Math.floor(time / DAY) * DAY
 
 /**
- * How stocks did since the same day, whatever their price or market. Expects daily candles,
- * oldest first. A stock keeps its last close on days when only another market traded. Nothing if
+ * How stocks did since the same day, whatever their price. Expects daily candles,
+ * oldest first. A stock keeps its last close on days when only others traded. Nothing if
  * a stock has no candles.
  */
 export function comparePerformance(

@@ -8,7 +8,7 @@ export const router = createRouter({
   scrollRestoration: true,
   // Keeps symbols readable in the address: /stocks/NSE:M&M
   pathParamsAllowedCharacters: [':', '&'],
-  // The same for shared links: /compare?stocks=NSE:TCS,NYSE:ACN
+  // The same for shared links: /compare?stocks=NSE:TCS,NSE:INFY
   stringifySearch: (search) =>
     defaultStringifySearch(search).replaceAll('%3A', ':').replaceAll('%2C', ','),
 })

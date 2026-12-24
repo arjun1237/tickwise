@@ -10,7 +10,7 @@ import { usePreferences } from '@/stores/preferences'
 const DEFAULT_RANGE: PerformanceRange = '1Y'
 
 interface CompareSearch {
-  /** Such as `NSE:TCS,NYSE:ACN` */
+  /** Such as `NSE:TCS,NSE:INFY` */
   stocks?: string
   /** Left out for the usual one */
   range?: PerformanceRange
@@ -43,6 +43,7 @@ function ComparePage() {
       <Comparison
         symbols={symbols}
         range={range}
+        market={market}
         onSymbolsChange={(next) =>
           void navigate({ search: compareSearch(next, range), resetScroll: false })
         }
@@ -53,12 +54,13 @@ function ComparePage() {
             replace: true,
           })
         }
-        search={(exclude, add) => (
+        search={(exclude, add, onlyMarket) => (
           <StockSearch
             label="Add a stock"
             className="w-full sm:w-80"
             market={market}
             exclude={exclude}
+            onlyMarket={onlyMarket}
             onSelect={add}
           />
         )}

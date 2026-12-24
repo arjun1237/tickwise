@@ -10,14 +10,8 @@ import { Segmented } from '@/ui-lib/common/segmented'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { marketsOf, type ComparedStock } from './compared'
-import {
-  CHART_HEIGHT,
-  currencyNote,
-  performanceLayout,
-  summaryHeight,
-  tableHeight,
-} from './performance-layout'
+import type { ComparedStock } from './compared'
+import { CHART_HEIGHT, performanceLayout, summaryHeight, tableHeight } from './performance-layout'
 
 // Brings in Lightweight Charts, so it loads after the page
 const PerformanceChart = lazy(() => import('./performance-chart'))
@@ -55,7 +49,7 @@ export function PerformancePanel({
         />
         <SectionBoundary
           errorTitle="Couldn't load the prices"
-          skeleton={<PerformanceSkeleton compared={compared} />}
+          skeleton={<PerformanceSkeleton count={compared.length} />}
           resetKey={`${compared.map(({ stock }) => stock.symbol).join()} ${shownRange}`}
         >
           <div
@@ -70,8 +64,7 @@ export function PerformancePanel({
   )
 }
 
-function PerformanceSkeleton({ compared }: { compared: ComparedStock[] }) {
-  const count = compared.length
+function PerformanceSkeleton({ count }: { count: number }) {
   const level = usePreferences((state) => state.level)
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -80,7 +73,6 @@ function PerformanceSkeleton({ compared }: { compared: ComparedStock[] }) {
         <Skeleton style={{ height: tableHeight(count) }} />
       </div>
       {level === 'beginner' && count > 1 && <Skeleton className={summaryHeight} />}
-      {marketsOf(compared).length > 1 && <Skeleton className={currencyNote} />}
     </div>
   )
 }

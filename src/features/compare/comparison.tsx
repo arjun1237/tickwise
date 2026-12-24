@@ -1,9 +1,15 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 
 import { useAllStocks } from '@/data/queries/stocks'
-import { assignSlots, formatSelection, parseSelection, type Slots } from '@/lib/market/comparison'
+import {
+  assignSlots,
+  formatSelection,
+  keepOneMarket,
+  parseSelection,
+  type Slots,
+} from '@/lib/market/comparison'
 import type { PerformanceRange } from '@/lib/market/performance'
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Market, Stock } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
@@ -19,11 +25,13 @@ interface ComparisonProps {
   range: PerformanceRange
   onSymbolsChange: (symbols: string[]) => void
   onRangeChange: (range: PerformanceRange) => void
-  /** The search box that adds a stock */
-  search: (exclude: string[], add: (symbol: string) => void) => ReactNode
+  /** For the examples, before there is a stock */
+  market: Market
+  /** The search box that adds a stock. Any market will do for the first one. */
+  search: (exclude: string[], add: (symbol: string) => void, onlyMarket?: Market) => ReactNode
 }
 
-/** Up to five stocks from both markets: how they did, their figures and what they cost. */
+/** Up to five stocks of one market: how they did, their figures and what they cost. */
 export function Comparison(props: ComparisonProps) {
   return (
     <SectionBoundary errorTitle="Couldn't load the stocks" skeleton={<PickerSkeleton />}>
@@ -34,7 +42,8 @@ export function Comparison(props: ComparisonProps) {
 
 function ComparisonContent({ symbols, ...props }: ComparisonProps) {
   const stocks = useAllStocks()
-  const covered = symbols.filter((symbol) => stocks.some((stock) => stock.symbol === symbol))
+  const isCovered = (symbol: string) => stocks.some((stock) => stock.symbol === symbol)
+  const { kept: covered, others } = keepOneMarket(symbols.filter(isCovered))
 
   // Kept outside the address, as they only have to last while stocks come and go
   const [savedSlots, setSlots] = useState<Slots>([])
@@ -45,7 +54,8 @@ function ComparisonContent({ symbols, ...props }: ComparisonProps) {
     <ComparisonSections
       {...props}
       selection={formatSelection(covered)}
-      unknown={symbols.filter((symbol) => !covered.includes(symbol))}
+      unknown={symbols.filter((symbol) => !isCovered(symbol))}
+      otherMarket={others}
       stocks={stocks}
       slots={slots}
     />
@@ -55,9 +65,11 @@ function ComparisonContent({ symbols, ...props }: ComparisonProps) {
 function ComparisonSections({
   selection,
   unknown,
+  otherMarket,
   stocks,
   slots,
   range,
+  market,
   onSymbolsChange,
   onRangeChange,
   search,
@@ -65,6 +77,7 @@ function ComparisonSections({
   /** Covered symbols as one text, which stays the same between renders */
   selection: string
   unknown: string[]
+  otherMarket: string[]
   stocks: Stock[]
   slots: Slots
 }) {
@@ -88,9 +101,15 @@ function ComparisonSections({
       <Picker
         compared={compared}
         unknown={unknown}
+        otherMarket={otherMarket}
+        market={market}
         stocks={stocks}
         onChange={onSymbolsChange}
-        search={search(chosen, (symbol) => onSymbolsChange([...chosen, symbol]))}
+        search={search(
+          chosen,
+          (symbol) => onSymbolsChange([...chosen, symbol]),
+          compared[0]?.stock.market,
+        )}
       />
       {compared.length > 0 && shown.length > 0 && (
         <div

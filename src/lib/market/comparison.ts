@@ -1,11 +1,11 @@
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Market, Stock } from '@/lib/schemas/market-data'
 
-import { symbolPattern } from './symbols'
+import { parseSymbol, symbolPattern } from './symbols'
 
 /** More lines than this are hard to tell apart. */
 export const MOST_COMPARED = 5
 
-/** The symbols in a shared address, such as `NSE:TCS,NYSE:ACN`, without any that can't be used. */
+/** The symbols in a shared address, such as `NSE:TCS,NSE:INFY`, without any that can't be used. */
 export function parseSelection(text: unknown): string[] {
   if (typeof text !== 'string') return []
   const symbols = text
@@ -16,6 +16,16 @@ export function parseSelection(text: unknown): string[] {
 }
 
 export const formatSelection = (symbols: string[]) => symbols.join(',')
+
+/**
+ * Only the symbols from the market of the first one. Prices in other currencies, and what is
+ * usual in another country, don't compare fairly.
+ */
+export function keepOneMarket(symbols: string[]) {
+  const market: Market | undefined = symbols[0] ? parseSymbol(symbols[0]).market : undefined
+  const isKept = (symbol: string) => parseSymbol(symbol).market === market
+  return { market, kept: symbols.filter(isKept), others: symbols.filter((s) => !isKept(s)) }
+}
 
 /** Which stock has which colour. `null` is a free one. */
 export type Slots = readonly (string | null)[]
@@ -35,19 +45,18 @@ export function assignSlots(slots: Slots, symbols: string[]): Slots {
   return next.every((symbol, i) => symbol === slots[i]) ? slots : next
 }
 
-/** From the market of the first stock, and from the other one */
-const SUGGESTED = { same: 3, other: 2 }
+const SUGGESTED = 4
 
-/** Companies in the same sector as the first stock, from its own market and the other one. */
+/** Companies in the same sector and market as the first stock. */
 export function suggestCompanies(selected: Stock[], stocks: Stock[]): Stock[] {
   const [first] = selected
   if (!first) return []
-  const similar = stocks.filter(
-    ({ symbol, sector }) =>
-      sector === first.sector && !selected.some((stock) => stock.symbol === symbol),
-  )
-  return [
-    ...similar.filter(({ market }) => market === first.market).slice(0, SUGGESTED.same),
-    ...similar.filter(({ market }) => market !== first.market).slice(0, SUGGESTED.other),
-  ]
+  return stocks
+    .filter(
+      ({ symbol, sector, market }) =>
+        sector === first.sector &&
+        market === first.market &&
+        !selected.some((stock) => stock.symbol === symbol),
+    )
+    .slice(0, SUGGESTED)
 }

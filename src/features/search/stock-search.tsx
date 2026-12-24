@@ -9,16 +9,19 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
+const examples: Record<Market, string> = { IN: 'TCS', US: 'AAPL' }
+
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
-/** Finds stocks from both markets. */
+/** Finds stocks from both markets, or from one with `onlyMarket`. */
 export function StockSearch({
   market,
   onSelect,
   label = 'Search stocks',
   exclude,
+  onlyMarket,
   hasShortcut = false,
   className,
 }: {
@@ -28,6 +31,7 @@ export function StockSearch({
   label?: string
   /** Symbols to leave out, such as those already chosen */
   exclude?: string[]
+  onlyMarket?: Market
   /** Pressing "/" anywhere jumps to it. For one search box on the page only. */
   hasShortcut?: boolean
   className?: string
@@ -40,7 +44,10 @@ export function StockSearch({
 
   // Not a suspense query: the input has to stay usable while the list loads
   const queries = useQueries({
-    queries: marketSchema.options.map((option) => ({ ...stocksQuery(option), enabled: isOpen })),
+    queries: (onlyMarket ? [onlyMarket] : marketSchema.options).map((option) => ({
+      ...stocksQuery(option),
+      enabled: isOpen,
+    })),
   })
   const stocks = queries.flatMap(({ data }) => data ?? [])
   const offered = exclude ? stocks.filter(({ symbol }) => !exclude.includes(symbol)) : stocks
@@ -108,7 +115,7 @@ export function StockSearch({
           aria-activedescendant={results[active] && `${id}-${active}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder={`${label}, e.g. TCS or AAPL`}
+          placeholder={`${label}, e.g. ${onlyMarket ? examples[onlyMarket] : 'TCS or AAPL'}`}
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
           value={text}
           onFocus={() => setOpen(true)}

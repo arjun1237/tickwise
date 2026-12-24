@@ -1,6 +1,6 @@
 import { CheckIcon } from 'lucide-react'
 
-import { useCompaniesOf } from '@/data/queries/ratios'
+import { useCompanies } from '@/data/queries/ratios'
 import { formatAmount, formatGrowth, formatRatio, formatShare } from '@/lib/format/numbers'
 import { explain, type TermId } from '@/lib/glossary'
 import type { KeyRatios } from '@/lib/schemas/fundamentals'
@@ -12,7 +12,7 @@ import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { marketsOf, type ComparedStock } from './compared'
+import type { ComparedStock } from './compared'
 import { StockLink } from './compared-stock'
 
 interface Row {
@@ -94,7 +94,7 @@ export function SideBySide({ compared }: { compared: ComparedStock[] }) {
       <SectionBoundary
         errorTitle="Couldn't load the figures"
         skeleton={<SideBySideSkeleton compared={compared} />}
-        resetKey={marketsOf(compared).join()}
+        resetKey={compared[0]?.stock.market}
       >
         <SideBySideTable compared={compared} />
       </SectionBoundary>
@@ -116,7 +116,7 @@ function SideBySideSkeleton({ compared }: { compared: ComparedStock[] }) {
 
 function SideBySideTable({ compared }: { compared: ComparedStock[] }) {
   const level = usePreferences((state) => state.level)
-  const companies = useCompaniesOf(marketsOf(compared))
+  const companies = useCompanies(compared[0]!.stock.market)
   const columns = compared.flatMap((item) => {
     const company = companies.find(({ symbol }) => symbol === item.stock.symbol)
     return company ? [{ item, company }] : []

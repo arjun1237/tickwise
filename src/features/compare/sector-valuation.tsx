@@ -1,4 +1,4 @@
-import { useCompaniesOf } from '@/data/queries/ratios'
+import { useCompanies } from '@/data/queries/ratios'
 import { formatRatio, formatRoughShare } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -9,7 +9,7 @@ import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
-import { marketsOf, slotColour, type ComparedStock } from './compared'
+import { slotColour, type ComparedStock } from './compared'
 import { StockLink } from './compared-stock'
 
 // In rem, because Pro mode shrinks spacing but not text
@@ -31,7 +31,7 @@ export function SectorValuationPanel({ compared }: { compared: ComparedStock[] }
       <SectionBoundary
         errorTitle="Couldn't load the sector figures"
         skeleton={<ValuationSkeleton count={compared.length} />}
-        resetKey={marketsOf(compared).join()}
+        resetKey={compared[0]?.stock.market}
       >
         <Valuations compared={compared} />
       </SectionBoundary>
@@ -57,7 +57,7 @@ const SMALLEST_SCALE = 0.25
 
 function Valuations({ compared }: { compared: ComparedStock[] }) {
   const level = usePreferences((state) => state.level)
-  const companies = useCompaniesOf(marketsOf(compared))
+  const companies = useCompanies(compared[0]!.stock.market)
   const results = compared.map((item) => {
     const company = companies.find(({ symbol }) => symbol === item.stock.symbol)
     return { item, result: company ? valueAgainstSector(company, companies) : 'few-peers' } as const

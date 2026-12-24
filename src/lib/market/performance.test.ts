@@ -6,18 +6,16 @@ import { comparePerformance, rangeStart } from './performance'
 
 const day = (date: string) => Date.parse(date)
 
-/** Daily candles that open at 09:15 in India or 09:30 in New York. */
-const history = (open: string, closes: Record<string, number>): Candle[] =>
+/** Daily candles that open at 09:15 in India. */
+const india = (closes: Record<string, number>): Candle[] =>
   Object.entries(closes).map(([date, close]) => ({
-    time: Date.parse(`${date}T${open}Z`),
+    time: Date.parse(`${date}T03:45Z`),
     open: close,
     high: close * 2,
     low: close / 2,
     close,
     volume: 0,
   }))
-const india = (closes: Record<string, number>) => history('03:45', closes)
-const us = (closes: Record<string, number>) => history('14:30', closes)
 
 describe('rangeStart', () => {
   it.each([
@@ -43,11 +41,11 @@ describe('comparePerformance', () => {
     expect(result?.isShortened).toBe(false)
   })
 
-  it('keeps the last close of a stock while only the other market trades', () => {
+  it('keeps the last close of a stock while only others trade', () => {
     const result = comparePerformance(
       [
         india({ '2026-11-25': 100, '2026-12-24': 110 }),
-        us({ '2026-11-25': 10, '2026-12-23': 9, '2026-12-25': 12 }),
+        india({ '2026-11-25': 10, '2026-12-23': 9, '2026-12-25': 12 }),
       ],
       '1M',
     )

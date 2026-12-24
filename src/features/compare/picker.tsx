@@ -3,18 +3,25 @@ import { useState, type ReactNode } from 'react'
 
 import { MOST_COMPARED, suggestCompanies } from '@/lib/market/comparison'
 import { parseSymbol } from '@/lib/market/symbols'
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Market, Stock } from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
 import type { ComparedStock } from './compared'
 import { LineKey } from './compared-stock'
 
-const examples = [
-  { title: 'IT services in India and the US', symbols: ['NSE:TCS', 'NSE:INFY', 'NYSE:ACN'] },
-  { title: 'Big banks', symbols: ['NSE:HDFCBANK', 'NSE:ICICIBANK', 'NYSE:JPM'] },
-  { title: 'US technology', symbols: ['NASDAQ:AAPL', 'NASDAQ:MSFT', 'NASDAQ:NVDA'] },
-]
+const examples: Record<Market, { title: string; symbols: string[] }[]> = {
+  IN: [
+    { title: 'IT services', symbols: ['NSE:TCS', 'NSE:INFY', 'NSE:WIPRO'] },
+    { title: 'Big banks', symbols: ['NSE:HDFCBANK', 'NSE:ICICIBANK', 'NSE:SBIN'] },
+    { title: 'Medicines', symbols: ['NSE:SUNPHARMA', 'NSE:DRREDDY', 'NSE:CIPLA'] },
+  ],
+  US: [
+    { title: 'Technology', symbols: ['NASDAQ:AAPL', 'NASDAQ:MSFT', 'NASDAQ:NVDA'] },
+    { title: 'Big banks', symbols: ['NYSE:JPM', 'NYSE:BAC', 'NYSE:AXP'] },
+    { title: 'Oil and gas', symbols: ['NYSE:XOM', 'NYSE:CVX'] },
+  ],
+}
 
 export function PickerSkeleton() {
   return <Skeleton className="h-32 rounded-xl" />
@@ -24,6 +31,8 @@ export function PickerSkeleton() {
 export function Picker({
   compared,
   unknown,
+  otherMarket,
+  market,
   stocks,
   onChange,
   search,
@@ -31,6 +40,10 @@ export function Picker({
   compared: ComparedStock[]
   /** Symbols from the address that Tickwise doesn't cover */
   unknown: string[]
+  /** Symbols from the address that aren't in the market of the first stock */
+  otherMarket: string[]
+  /** Whose examples to show */
+  market: Market
   stocks: Stock[]
   onChange: (symbols: string[]) => void
   search: ReactNode
@@ -87,6 +100,11 @@ export function Picker({
           Tickwise doesn&apos;t cover {unknown.join(', ')}, so it is left out.
         </p>
       )}
+      {otherMarket.length > 0 && (
+        <p role="status" className="text-warning">
+          Stocks are only compared within one market, so {otherMarket.join(', ')} is left out.
+        </p>
+      )}
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs text-muted-foreground">Also in {compared[0]!.stock.sector}:</p>
@@ -107,10 +125,10 @@ export function Picker({
       {compared.length === 0 && (
         <div className="grid gap-2">
           <p className="text-secondary-foreground">
-            Add 2 to {MOST_COMPARED} stocks from India, the US or both, or start with an example:
+            Add 2 to {MOST_COMPARED} stocks from the same market, or start with an example:
           </p>
           <div className="flex flex-wrap gap-2">
-            {examples.map((example) => (
+            {examples[market].map((example) => (
               <Button
                 key={example.title}
                 variant="outline"

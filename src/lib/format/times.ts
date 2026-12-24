@@ -19,7 +19,7 @@ const formats = (timeZone: string) => {
 const formatters = {
   IN: formats(markets.IN.timeZone),
   US: formats(markets.US.timeZone),
-  // For dates without a time, as when markets share a chart
+  // For dates without a time
   UTC: formats('UTC'),
 }
 
