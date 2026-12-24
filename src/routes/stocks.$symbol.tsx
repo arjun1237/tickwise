@@ -3,10 +3,11 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
-import { ChartPanel } from '@/features/chart'
+import { ChartPanel, ReadingsPanel } from '@/features/chart'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
+import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -45,9 +46,17 @@ function StockIntro({ symbol }: { symbol: string }) {
       <HorizonLens />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start">
         <ChartPanel symbol={symbol} />
-        <BuyZonePanel symbol={symbol} />
+        {/* Beside both the chart and the readings, or between them on narrower screens */}
+        <div className="xl:row-span-2">
+          <BuyZonePanel symbol={symbol} />
+        </div>
+        <ReadingsPanel symbol={symbol} />
       </div>
       <ReceiptPanel symbol={symbol} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <RiskCheck symbol={symbol} />
+        <FomoCheck symbol={symbol} />
+      </div>
       {horizon === 'day' ? <HiddenFundamentals /> : <FundamentalsPanel stock={stock} />}
     </div>
   )
