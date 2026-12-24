@@ -13,6 +13,7 @@ import type { Market, Stock } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
+import { BattlePanel } from './battle-panel'
 import type { ComparedStock } from './compared'
 import { PerformancePanel } from './performance-panel'
 import { Picker, PickerSkeleton } from './picker'
@@ -23,8 +24,11 @@ interface ComparisonProps {
   /** Symbols from the address. Some may not be covered. */
   symbols: string[]
   range: PerformanceRange
+  /** The two symbols of the battle. Empty for the first two stocks. */
+  battle: string[]
   onSymbolsChange: (symbols: string[]) => void
   onRangeChange: (range: PerformanceRange) => void
+  onBattleChange: (pair: string[]) => void
   /** For the examples, before there is a stock */
   market: Market
   /** The search box that adds a stock. Any market will do for the first one. */
@@ -69,9 +73,11 @@ function ComparisonSections({
   stocks,
   slots,
   range,
+  battle,
   market,
   onSymbolsChange,
   onRangeChange,
+  onBattleChange,
   search,
 }: Omit<ComparisonProps, 'symbols'> & {
   /** Covered symbols as one text, which stays the same between renders */
@@ -122,6 +128,7 @@ function ComparisonSections({
             shownRange={shownRange}
             onRangeChange={onRangeChange}
           />
+          <BattlePanel compared={shown} wanted={battle} onPairChange={onBattleChange} />
           <SideBySide compared={shown} />
           <SectorValuationPanel compared={shown} />
         </div>

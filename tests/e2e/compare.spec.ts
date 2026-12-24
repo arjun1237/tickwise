@@ -31,6 +31,15 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
     /Costs (\d+% (more|less) than|about the same as) its sector/,
   )
 
+  // The battle starts with the first two, and the address keeps another choice
+  const battle = page.getByRole('region', { name: 'Battle', exact: true })
+  await expect(battle.getByRole('rowheader')).toHaveCount(6)
+  await battle.getByRole('combobox', { name: /^Second/ }).click()
+  await page.getByRole('option', { name: /^WIPRO/ }).click()
+  await expect(page).toHaveURL(/battle=NSE:TCS,NSE:WIPRO$/)
+  await expect(battle.getByRole('img', { name: /TCS \d+%, WIPRO \d+%/ })).toBeVisible()
+
+  // A battle without one of its stocks goes back to the first two
   await page.getByRole('button', { name: /^Remove Tata/ }).click()
   await expect(page).toHaveURL(/stocks=NSE:INFY,NSE:WIPRO&range=5Y$/)
   await expect(performance.getByRole('rowheader')).toHaveCount(2)

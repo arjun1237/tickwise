@@ -150,6 +150,16 @@ function DataAndMethods() {
                 'Follows the same four ratios and the same limits for a small difference as similar companies. All that are too close to the best to call are marked, and none if that is every company.',
             },
             {
+              name: 'Battle',
+              meaning:
+                'Six rounds for two stocks. P/E, ROE, Debt / Equity and EPS growth follow the rules above. The other two are the share of years when profit rose, where the better one has to lead by more than 0.15, and the price over a year, where it has to lead by more than 5 points. Those two also need a lead of more than 10% of the better figure. A round without a figure for both is not counted, such as debt for a bank.',
+            },
+            {
+              name: 'Factor radar',
+              meaning:
+                'For each factor, the share of the other stocks in the same market on Tickwise that a stock beats, with half for equal ones. It is a rank, so two close figures can be apart on the radar. A factor that one of the two lacks is left out.',
+            },
+            {
               name: 'Price against the sector',
               meaning:
                 'P/E ÷ the sector figure. ROE is compared with its sector figure in the same way. Differences within 3% count as about the same.',

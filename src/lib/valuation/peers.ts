@@ -3,7 +3,8 @@ import type { Stock } from '@/lib/schemas/market-data'
 
 import { compare, FEWEST_PEERS, sectorMedians } from './ratios'
 
-interface Rule {
+/** How to tell which of two figures is better. */
+export interface Rule {
   better: 'above' | 'below'
   /** Smaller differences than this never count, as near zero any difference is a big share. */
   step: number
@@ -16,14 +17,14 @@ const SIMILAR = 0.1
  * What counts as stronger. The dividend yield is left out: a high one can also mean that the
  * price has collapsed, and a company that grows often pays none.
  */
-const rules = {
+export const ratioRules = {
   priceToEarnings: { better: 'below', step: 0 },
   returnOnEquity: { better: 'above', step: 0.01 },
   debtToEquity: { better: 'below', step: 0.05 },
   earningsGrowth: { better: 'above', step: 0.01 },
 } as const satisfies Partial<Record<keyof KeyRatios, Rule>>
 
-export type ComparedRatio = keyof typeof rules
+export type ComparedRatio = keyof typeof ratioRules
 
 export interface Comparison {
   ratio: ComparedRatio
@@ -34,8 +35,7 @@ export interface Comparison {
 }
 
 /** Whether a value of a ratio is better than another one, or too close to call. */
-function judge(ratio: ComparedRatio, value: number, other: number): Comparison['result'] {
-  const { better, step } = rules[ratio]
+function judge({ better, step }: Rule, value: number, other: number): Comparison['result'] {
   const difference = better === 'above' ? value - other : other - value
   if (Math.abs(difference) <= Math.max(step, Math.abs(other) * SIMILAR)) return 'similar'
   return difference > 0 ? 'better' : 'worse'
@@ -43,31 +43,35 @@ function judge(ratio: ComparedRatio, value: number, other: number): Comparison['
 
 /** Compares two companies on each ratio that both have. */
 export function compareRatios(mine: KeyRatios, theirs: KeyRatios): Comparison[] {
-  return (Object.keys(rules) as ComparedRatio[]).flatMap((ratio) => {
+  return (Object.keys(ratioRules) as ComparedRatio[]).flatMap((ratio) => {
     const [value, other] = [mine[ratio], theirs[ratio]]
     if (value === null || other === null) return []
-    return [{ ratio, value, other, result: judge(ratio, value, other) }]
+    return [{ ratio, value, other, result: judge(ratioRules[ratio], value, other) }]
   })
 }
 
 export const countBetter = (comparisons: Comparison[]) =>
   comparisons.filter(({ result }) => result === 'better').length
 
-export const isCompared = (ratio: keyof KeyRatios): ratio is ComparedRatio => ratio in rules
+export const isCompared = (ratio: keyof KeyRatios): ratio is ComparedRatio => ratio in ratioRules
 
 /**
- * Which of several companies are strongest on a ratio: the best one, and any too close to it to
- * call. None if that is all of them, as then the ratio doesn't separate them.
+ * Which of several figures are the best: the very best one, and any too close to it to call.
+ * None if that is all of them, as then the figure doesn't separate them.
  */
-export function findStrongest(ratio: ComparedRatio, values: (number | null)[]): boolean[] {
+export function findBest(rule: Rule, values: (number | null)[]): boolean[] {
   const known = values.filter((value) => value !== null)
-  const best = rules[ratio].better === 'above' ? Math.max(...known) : Math.min(...known)
+  const best = rule.better === 'above' ? Math.max(...known) : Math.min(...known)
   const isStrongest = values.map(
-    (value) => value !== null && (value === best || judge(ratio, value, best) === 'similar'),
+    (value) => value !== null && (value === best || judge(rule, value, best) === 'similar'),
   )
   const count = isStrongest.filter(Boolean).length
   return count === known.length ? values.map(() => false) : isStrongest
 }
+
+/** Which of several companies are strongest on a ratio. */
+export const findStrongest = (ratio: ComparedRatio, values: (number | null)[]) =>
+  findBest(ratioRules[ratio], values)
 
 /** Better on at least this many more ratios than it is worse on. */
 const CLEAR_LEAD = 2
@@ -143,11 +147,11 @@ export interface SectorRank {
  */
 export function rankInSector(company: Company, market: Company[]): SectorRank[] {
   const sector = market.filter(({ stock }) => stock.sector === company.stock.sector)
-  return (Object.keys(rules) as ComparedRatio[]).flatMap((ratio) => {
+  return (Object.keys(ratioRules) as ComparedRatio[]).flatMap((ratio) => {
     const value = company.ratios[ratio]
     const known = sector.map(({ ratios }) => ratios[ratio]).filter((other) => other !== null)
     if (value === null || known.length < FEWEST_PEERS) return []
-    const isAbove = rules[ratio].better === 'above'
+    const isAbove = ratioRules[ratio].better === 'above'
     const ahead = known.filter((other) => (isAbove ? other > value : other < value)).length
     return [{ ratio, rank: ahead + 1, of: known.length }]
   })

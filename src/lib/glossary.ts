@@ -199,6 +199,19 @@ const definitions = {
     meaning:
       'Companies in the same market that are in the same sector, or at most twice as big or half as big. One is listed as stronger if it is better on at least two more of four ratios than it is worse on: P/E, ROE, debt and profit growth. The price over a year and the years when profit rose are there to put that in context.',
   },
+  battle: {
+    name: 'Battle',
+    group: 'company',
+    lesson: 'ratios',
+    meaning:
+      'Two stocks of one market compared in six rounds: value (P/E), quality (ROE), low debt, growth, steadiness of profit and the price over a year. A round goes to the better figure, or to nobody if the two are close. The score counts every round the same, which may not suit you.',
+  },
+  factorRadar: {
+    name: 'Factor radar',
+    group: 'company',
+    meaning:
+      'A shape that shows where a stock is strong and weak. Each corner is one factor, and the further out the line reaches, the more of the other stocks in its market it beats. A lopsided shape means strong on some things and weak on others.',
+  },
   revenue: {
     name: 'Revenue',
     group: 'company',

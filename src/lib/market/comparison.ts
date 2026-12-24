@@ -27,6 +27,16 @@ export function keepOneMarket(symbols: string[]) {
   return { market, kept: symbols.filter(isKept), others: symbols.filter((s) => !isKept(s)) }
 }
 
+/**
+ * The two stocks of a battle: the wanted ones if both are compared, or else the first two.
+ * Nothing with fewer than two stocks.
+ */
+export function choosePair(wanted: string[], symbols: string[]): [string, string] | null {
+  const [first, second] =
+    wanted.length === 2 && wanted.every((s) => symbols.includes(s)) ? wanted : symbols
+  return first && second ? [first, second] : null
+}
+
 /** Which stock has which colour. `null` is a free one. */
 export type Slots = readonly (string | null)[]
 

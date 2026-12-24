@@ -4,6 +4,7 @@ import type { Market, Sector, Stock } from '@/lib/schemas/market-data'
 
 import {
   assignSlots,
+  choosePair,
   formatSelection,
   keepOneMarket,
   parseSelection,
@@ -32,6 +33,18 @@ describe('keepOneMarket', () => {
       others: ['NSE:TCS'],
     })
     expect(keepOneMarket([])).toEqual({ market: undefined, kept: [], others: [] })
+  })
+})
+
+describe('choosePair', () => {
+  it('takes the wanted stocks in their order, if both are compared', () => {
+    expect(choosePair(['C', 'A'], ['A', 'B', 'C'])).toEqual(['C', 'A'])
+    expect(choosePair(['C', 'D'], ['A', 'B', 'C'])).toEqual(['A', 'B'])
+    expect(choosePair(['C'], ['A', 'B', 'C'])).toEqual(['A', 'B'])
+  })
+
+  it('needs two stocks', () => {
+    expect(choosePair([], ['A'])).toBeNull()
   })
 })
 

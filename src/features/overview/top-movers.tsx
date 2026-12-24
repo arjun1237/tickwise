@@ -10,7 +10,9 @@ import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
-const ROWS = 5
+const ROWS = 6
+/** Six rows, or more height when a neighbour is taller. The rows then share it. */
+const listHeight = 'flex min-h-72 flex-1 flex-col'
 
 const lists = {
   gainers: { title: 'Top gainers', empty: 'No stock is up today.' },
@@ -43,17 +45,17 @@ function Movers({ market, list, action }: TopMoversProps) {
   const rows = topMovers(useMarketQuotes(market), ROWS)[list]
   if (rows.length === 0) {
     return (
-      <p className="grid h-60 place-content-center text-sm text-muted-foreground">
+      <p className="grid min-h-72 flex-1 place-content-center text-sm text-muted-foreground">
         {lists[list].empty}
       </p>
     )
   }
   return (
-    <ul className="h-60">
+    <ul className={listHeight}>
       {rows.map(({ stock, quote }) => (
         <li
           key={stock.symbol}
-          className="relative flex h-12 items-center gap-2 px-4 text-sm hover:bg-accent"
+          className="relative flex max-h-16 min-h-12 flex-1 items-center gap-2 px-4 text-sm hover:bg-accent"
         >
           <Link
             to="/stocks/$symbol"
@@ -77,9 +79,9 @@ function Movers({ market, list, action }: TopMoversProps) {
 
 function MoversSkeleton() {
   return (
-    <div className="h-60">
+    <div className={listHeight}>
       {Array.from({ length: ROWS }, (_, i) => (
-        <div key={i} className="flex h-12 items-center justify-between px-4">
+        <div key={i} className="flex max-h-16 min-h-12 flex-1 items-center justify-between px-4">
           <Skeleton className="h-8 w-36" />
           <Skeleton className="h-8 w-20" />
         </div>
