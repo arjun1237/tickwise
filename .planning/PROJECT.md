@@ -32,7 +32,7 @@ A market analysis web app for India and US stocks that combines technical and fu
 | Schemas | Zod (`lib/schemas`, doubles as the future API contract) |
 | State / storage | Zustand, Dexie (IndexedDB) |
 | Tables | TanStack Table + TanStack Virtual |
-| Heavy compute | Web Workers + Comlink |
+| Heavy compute | On the main thread for now; Web Workers when the screener needs them |
 | Lint / format | ESLint (with `eslint-plugin-boundaries`) + Prettier |
 | Tests | Vitest for logic; Playwright smoke tests for the main journeys |
 | Hosting | Vercel or Netlify (static) |
@@ -86,5 +86,8 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Real company names with simulated prices | Realistic search and India ⇄ US twins; a permanent "Simulated data" label stops prices being mistaken for real ones. Replaces the earlier fictional-companies rule |
 | Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
 | Playwright in the installed Chrome only | No browser to download here or on CI. Other browsers can be added if a bug calls for it |
+| No Web Worker for backtests | Testing one stock takes about 9 ms at most |
+| One buy setup for all horizons, same settings for every stock | Easier to learn, and settings fitted to one stock flatter its past |
+| Signals are compared with buying at any time | A win rate alone can hide that a signal adds nothing |
 | Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |
