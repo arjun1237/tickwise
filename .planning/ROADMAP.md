@@ -17,8 +17,8 @@ Stack, competitor research, feature list, folder structure, dark + light stock-p
 
 Done when: switch markets, search, see ticking prices on the overview, watchlist survives reload.
 
-## Phase 2: Stock page ⏭ Next
-1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend…).
+## Phase 2: Stock page 🔨 In progress
+1. Indicator library in pure TS with Vitest tests (SMA, EMA, RSI, MACD, BB, ATR, VWAP, Supertrend). ✅
 2. Live chart (Lightweight Charts v5): candles/line/Heikin-Ashi, timeframes 1m–1M, live ticks, indicator panes, saved layouts.
 3. Quote header: price, change, day and 52-week ranges, actions.
 4. Fundamentals: ratio tiles vs own history and sector, 10-year financials, shareholding.

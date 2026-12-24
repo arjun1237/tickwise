@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phase 1 is done: all seven steps are merged (last one PR #8, 2026-12-24). Phase 2 (stock page) hasn't started. Next: Phase 2, step 1 (indicator library), on branch `feat/indicators`, which so far only has this progress update.**
+**Phase 1 is done. Phase 2 (stock page) is under way: step 1 (indicator library) is built on `feat/indicators` and in review. Next: Phase 2, step 2 (live chart).**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -86,11 +86,16 @@
 - The watchlist is in IndexedDB through Dexie (`src/data/storage`). New table layouts need a new version number there. It shows both markets, the selected one first.
 - `SectionBoundary` takes a `resetKey`, so an error for one market doesn't stay after switching to the other.
 
+## Phase 2, step 1: indicator library (2026-12-24)
+- `src/lib/indicators`: SMA, EMA and Supertrend in `trend.ts`, RSI and MACD in `momentum.ts`, ATR and Bollinger Bands in `volatility.ts`, VWAP in `volume.ts`. Written by hand, without a dependency.
+- Each takes `Candle[]`, oldest first, and returns one value per candle, `null` until there is enough history. Those with several lines return an object of such lists.
+- A test checks that no indicator looks ahead, which the Phase 3 backtests rely on. Include every new indicator in it.
+- EMA, RSI and ATR start from a plain average, so their first values depend on where the candles start. Load more candles than the chart shows.
+- RSI is 50 for a price that never moved. Some other tools show 0 or 100.
+- VWAP starts again each session, so offer it only on intraday timeframes. It has no value for indices, which have no volume.
+
 ## Next steps
-1. **Phase 2, step 1: indicator library** (see `ROADMAP.md`). The user was asked whether to start and chose to continue in a new session.
-   - Pure TypeScript in `src/lib/indicators`, with tests beside the code: SMA, EMA, RSI, MACD, Bollinger Bands, ATR, VWAP, Supertrend.
-   - Input is `Candle[]` from `src/lib/schemas/market-data.ts`. Nothing changes on screen in this step.
-2. **Phase 2, step 2: live chart**, which draws these indicators.
+1. **Phase 2, step 2: live chart** (see `ROADMAP.md`), which draws these indicators with Lightweight Charts v5, loaded lazily. Heikin-Ashi candles are part of this step.
 
 ## Open items
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
