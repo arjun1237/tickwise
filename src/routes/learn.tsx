@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
-import { Basics, ReadingCandles, Trends } from '@/features/learn'
+import { Basics, ReadingCandles, Trends, Indicators } from '@/features/learn'
 import { InfoPage } from '@/ui-lib/common/info-page'
 
 export const Route = createFileRoute('/learn')({
@@ -13,6 +13,7 @@ const lessons = [
   { id: 'basics', title: 'Shares, prices and markets' },
   { id: 'candles', title: 'Reading a price chart' },
   { id: 'trends', title: 'Trends, support and resistance' },
+  { id: 'indicators', title: 'What indicators can and can’t tell you' },
 ]
 
 function Learn() {
@@ -35,6 +36,7 @@ function Learn() {
       <Basics />
       <ReadingCandles />
       <Trends />
+      <Indicators />
       <p className="text-sm text-muted-foreground">
         These lessons explain how things work. They aren&apos;t investment advice: see the{' '}
         <Link to="/disclaimer">disclaimer</Link>. For single words, use the{' '}
