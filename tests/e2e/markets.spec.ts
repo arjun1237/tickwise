@@ -35,10 +35,19 @@ test('lists sample news that opens a lesson', async ({ page, context }) => {
   await page.goto('/')
   const news = page.getByRole('region', { name: 'Market news' })
   await expect(news.getByRole('listitem')).toHaveCount(5)
-  await expect(news.getByText('Sample', { exact: true })).toHaveCount(5)
+  await expect(news.getByRole('listitem').filter({ hasText: 'Sample' })).toHaveCount(5)
+
+  // Moves until it is paused
+  const position = async () => (await news.getByRole('listitem').first().boundingBox())!.x
+  const start = await position()
+  await expect.poll(position).toBeLessThan(start - 10)
+  await news.getByRole('button', { name: 'Pause the news' }).click()
+  const paused = await position()
+  await page.waitForTimeout(300)
+  expect(await position()).toBe(paused)
 
   const opened = context.waitForEvent('page')
-  await news.getByRole('heading').getByRole('link').first().click()
+  await news.getByRole('listitem').first().getByRole('link').first().click()
   const lesson = await opened
   await expect(lesson).toHaveURL(/\/learn#[a-z-]+$/)
   await expect(lesson.locator(new URL(lesson.url()).hash)).toBeInViewport()
