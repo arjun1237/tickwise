@@ -52,6 +52,10 @@ export function formatQuoteTime(time: number, market: Market) {
   return `${date.format(time)}, ${exactTime.format(time)} ${markets[market].zoneLabel}`
 }
 
+/** When a story came out, to the minute: `23 Dec 2026, 11:42 IST`. */
+export const formatStoryTime = (time: number, market: Market) =>
+  `${formatters[market].date.format(time)}, ${formatters[market].time.format(time)} ${markets[market].zoneLabel}`
+
 /** When a candle is from: `23 Dec 2026, 09:15 IST`, `23 Dec 2026` or `Dec 2026`. */
 export function formatCandleTime(time: number, timeframe: Timeframe, market: Market) {
   const { date, time: clock, monthOfYear } = formatters[market]
