@@ -80,6 +80,46 @@ describe('comparePerformance', () => {
     expect(result?.stocks.map(({ worstFall }) => worstFall)).toEqual([-0.25, 0])
   })
 
+  describe('with dividends', () => {
+    const prices = [
+      india({ '2026-11-25': 100, '2026-12-01': 50, '2026-12-10': 80, '2026-12-25': 100 }),
+      india({ '2026-11-25': 100, '2026-12-25': 110 }),
+    ]
+
+    it('buys more shares with each payment at the close of its day', () => {
+      const result = comparePerformance(prices, '1M', [
+        [
+          { exDate: '2026-12-01', amount: 5 },
+          { exDate: '2026-12-25', amount: 10 },
+        ],
+        [],
+      ])
+      expect(result?.stocks[0]?.changes).toEqual(
+        [0, -0.45, -0.12, 0.21].map((change) => expect.closeTo(change) as number),
+      )
+      expect(result?.stocks[0]?.worstFall).toBeCloseTo(-0.45)
+      // The other stock is as without dividends
+      expect(result?.stocks[1]).toEqual(comparePerformance(prices, '1M')?.stocks[1])
+    })
+
+    it('leaves out payments from before the first close', () => {
+      const early = [
+        { exDate: '2026-06-01', amount: 5 },
+        { exDate: '2026-11-25', amount: 5 },
+      ]
+      expect(comparePerformance(prices, '1M', [early, early])).toEqual(
+        comparePerformance(prices, '1M'),
+      )
+    })
+
+    it('counts a payment on a day without trading at the next close', () => {
+      const result = comparePerformance(prices, '1M', [[{ exDate: '2026-12-05', amount: 8 }], []])
+      expect(result?.stocks[0]?.changes).toEqual(
+        [0, -0.5, -0.12, 0.1].map((change) => expect.closeTo(change) as number),
+      )
+    })
+  })
+
   it('has no answer without prices', () => {
     expect(comparePerformance([], '1Y')).toBeNull()
     expect(comparePerformance([[], india({ '2026-12-25': 1 })], '1Y')).toBeNull()

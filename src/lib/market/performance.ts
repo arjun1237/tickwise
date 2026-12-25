@@ -1,3 +1,4 @@
+import type { Dividend } from '@/lib/schemas/fundamentals'
 import type { Candle } from '@/lib/schemas/market-data'
 
 export const performanceRanges = ['1M', '6M', 'YTD', '1Y', '3Y', '5Y'] as const
@@ -43,10 +44,14 @@ const dayOf = ({ time }: Candle) => Math.floor(time / DAY) * DAY
  * How stocks did since the same day, whatever their price. Expects daily candles,
  * oldest first. A stock keeps its last close on days when only others traded. Nothing if
  * a stock has no candles.
+ *
+ * With `dividends`, in the order of the histories, each payment buys more of the same stock at
+ * the close of its ex-dividend date. That is the usual way to measure a total return.
  */
 export function comparePerformance(
   histories: Candle[][],
   range: PerformanceRange,
+  dividends?: Dividend[][],
 ): Performance | null {
   if (histories.length === 0 || histories.some((candles) => candles.length === 0)) return null
   const wanted = rangeStart(range, Math.max(...histories.map((candles) => dayOf(candles.at(-1)!))))
@@ -56,21 +61,31 @@ export function comparePerformance(
   const traded = new Set(histories.flatMap((candles) => candles.map(dayOf)))
   const dates = [start, ...[...traded].filter((date) => date > start).sort((a, b) => a - b)]
 
-  const stocks = histories.map((candles) => {
+  const stocks = histories.map((candles, i) => {
     let next = candles.findIndex((candle) => dayOf(candle) > start)
     if (next === -1) next = candles.length
     // There always is one: no history starts after `start`
-    const base = candles[next - 1]!.close
-    let [close, highest, worstFall] = [base, base, 0]
+    const first = candles[next - 1]!
+    const base = first.close
+    // Who holds the stock at the first close gets every payment with a later date
+    const payments = (dividends?.[i] ?? []).filter(
+      ({ exDate }) => Date.parse(exDate) > dayOf(first),
+    )
+    let paid = 0
+    let shares = 1
+    let [value, highest, worstFall] = [base, base, 0]
     const changes = dates.map((date) => {
       const candle = candles[next]
       if (candle && dayOf(candle) <= date) {
-        close = candle.close
+        for (; paid < payments.length && Date.parse(payments[paid]!.exDate) <= date; paid++) {
+          shares *= 1 + payments[paid]!.amount / candle.close
+        }
+        value = shares * candle.close
         next++
       }
-      highest = Math.max(highest, close)
-      worstFall = Math.min(worstFall, close / highest - 1)
-      return close / base - 1
+      highest = Math.max(highest, value)
+      worstFall = Math.min(worstFall, value / highest - 1)
+      return value / base - 1
     })
     return { changes, worstFall }
   })
