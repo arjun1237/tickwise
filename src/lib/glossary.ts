@@ -204,6 +204,12 @@ const definitions = {
       'The deepest fall from an earlier high in the time shown, measured at closing prices. It shows what an owner had to sit through on the way, which the change at the end hides. Often called the maximum drawdown.',
   },
 
+  sinceStory: {
+    name: 'Price since a story',
+    group: 'market',
+    meaning:
+      'How far the price moved from the last close before a story came out until now. It shows what happened after the story, not because of it. News is often in the price within minutes, so a move you read about has usually happened already.',
+  },
   sinceAdded: {
     name: 'Since you added it',
     group: 'market',
@@ -384,6 +390,12 @@ const definitions = {
     name: 'Public',
     group: 'company',
     meaning: 'Everyone who is not in one of the other groups, such as private investors.',
+  },
+  filing: {
+    name: 'Filing',
+    group: 'company',
+    meaning:
+      'An official document that a listed company has to publish, such as its results or important news. In the US it goes to the SEC, the market regulator, and in India to the stock exchanges, such as NSE. It is the original source, so use it to check a headline.',
   },
   crore: {
     name: 'Crore and lakh',

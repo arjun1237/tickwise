@@ -100,7 +100,7 @@ export function StoriesSkeleton({ hasAside = false }: { hasAside?: boolean }) {
         {Array.from({ length: STORIES }, (_, i) => (
           <div key={i} className={rowLayout}>
             {/* Headlines take two lines on phones */}
-            <Skeleton className="h-15 sm:h-9.5 sm:flex-1" />
+            <Skeleton className="h-15 sm:h-10 sm:flex-1" />
             {hasAside && <Skeleton className="h-4 sm:h-8 sm:w-48" />}
           </div>
         ))}
