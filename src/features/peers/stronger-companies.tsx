@@ -46,7 +46,7 @@ export function StrongerCompanies({
   const shown = useDeferredValue(stock)
   const isChanging = shown.symbol !== stock.symbol
   return (
-    <Panel title="Stronger similar companies" help={<HelpTip terms={explain('similarCompany')} />}>
+    <Panel title="Similar companies" help={<HelpTip terms={explain('similarCompany')} />}>
       <SectionBoundary
         errorTitle="Couldn't load similar companies"
         skeleton={<StrongerSkeleton />}
