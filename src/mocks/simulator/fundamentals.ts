@@ -1,6 +1,7 @@
-import { latestSession, marketDate } from '@/lib/market/sessions'
+import { latestSession, marketDate, tradingDaysBetween } from '@/lib/market/sessions'
 import type {
   CompanyRatios,
+  Dividend,
   FinancialYear,
   Fundamentals,
   Holder,
@@ -44,7 +45,60 @@ const HOLDINGS_DELAY = 30
 const isPublished = (endDate: string, delay: number, today: string) =>
   Date.parse(endDate) + delay * 86_400_000 <= Date.parse(today)
 
-function financialYears(stock: Company, today: string): FinancialYear[] {
+const PER_UNIT = 100
+const roundMoney = (amount: number) => Math.round(amount * PER_UNIT) / PER_UNIT
+
+/** The first trading day on or after a date. No market is closed for more than ten days. */
+function tradingDayFrom(date: string, market: Market) {
+  const end = new Date(Date.parse(date) + 10 * 86_400_000).toISOString().slice(0, 10)
+  return tradingDaysBetween(date, end, market)[0]!
+}
+
+/**
+ * When and how a company pays. Indian companies pay once the results of a year are out, and many
+ * pay a part before it ends. US companies pay the same amount every quarter.
+ */
+function dividendPolicy(stock: Company) {
+  const random = seededRandom(`${stock.symbol}|dividends`)
+  const day = 6 + Math.floor(random.uniform() * 18)
+  const paysEarly = random.uniform() < 0.6
+  const earlyMonth = random.uniform() < 0.5 ? 11 : 2
+  const finalMonth = random.uniform() < 0.5 ? 7 : 8
+
+  /**
+   * The payments for one financial year. Each only follows results that are out by then, so the
+   * final one is missing while `earnings` is unknown.
+   */
+  return (year: number, payout: number, previous: number, earnings?: number): Dividend[] => {
+    const pay = (inYear: number, month: number, perShare: number): Dividend => ({
+      exDate: tradingDayFrom(
+        `${inYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+        stock.market,
+      ),
+      amount: roundMoney(payout * perShare),
+    })
+    const payments =
+      stock.market === 'US'
+        ? [3, 6, 9, 12].map((month) => pay(year, month, previous / 4))
+        : [
+            ...(paysEarly
+              ? [pay(earlyMonth === 11 ? year - 1 : year, earlyMonth, previous * 0.35)]
+              : []),
+            ...(earnings === undefined
+              ? []
+              : [pay(year, finalMonth, earnings * (paysEarly ? 0.65 : 1))]),
+          ]
+    return payments.filter(({ amount }) => amount > 0)
+  }
+}
+
+/** Every published year, and every dividend up to today. */
+function accounts(
+  stock: Company,
+  today: string,
+): { years: FinancialYear[]; dividends: Dividend[] } {
+  const years: FinancialYear[] = []
+  const dividends: Dividend[] = []
   const random = seededRandom(`${stock.symbol}|company`)
   const vary = (value: number, spread: number) => value * Math.exp(random.normal() * spread)
   const base = typical[stock.sector]
@@ -54,9 +108,8 @@ function financialYears(stock: Company, today: string): FinancialYear[] {
   const debt = base.debt === null ? null : vary(base.debt, 0.5)
   const debtTrend = -0.04 + random.normal() * 0.06
   const payout = random.uniform() < 0.12 ? 0 : 0.15 + random.uniform() * 0.4
-  const perUnit = 100
+  const paymentsFor = dividendPolicy(stock)
 
-  const years: FinancialYear[] = []
   let earnings: number | undefined
   let sales: number | undefined
   for (let year = FIRST_YEAR; ; year++) {
@@ -70,11 +123,14 @@ function financialYears(stock: Company, today: string): FinancialYear[] {
     sales = sales === undefined ? earnings : sales + 0.5 * (earnings - sales)
 
     const wobble = noise.normal() * 0.05
-    const earningsPerShare = Math.round((Math.exp(earnings + wobble) / pe) * perUnit) / perUnit
+    const earningsPerShare = roundMoney(Math.exp(earnings + wobble) / pe)
     const netProfit = Math.round(earningsPerShare * stock.sharesOutstanding)
     // How much better than usual the year was for its sales
     const strength = Math.exp(earnings + wobble - sales)
     const equity = Math.round(netProfit / (roe * Math.sqrt(strength)))
+    const previous = years.at(-1)?.earningsPerShare ?? earningsPerShare
+    const payments = paymentsFor(year, payout, previous, earningsPerShare)
+    dividends.push(...payments)
     years.push({
       endDate,
       revenue: Math.round(netProfit / (margin * strength)),
@@ -85,12 +141,23 @@ function financialYears(stock: Company, today: string): FinancialYear[] {
           ? null
           : Math.round(equity * debt * Math.exp(debtTrend * (year - 2021) + noise.normal() * 0.05)),
       earningsPerShare,
-      dividendPerShare: Math.round(payout * earningsPerShare * perUnit) / perUnit,
+      dividendPerShare: roundMoney(payments.reduce((sum, { amount }) => sum + amount, 0)),
       closingPrice,
     })
   }
-  return years.slice(-YEARS)
+  // The year in progress has no results yet, but may have paid already
+  const latest = years.at(-1)!
+  const nextYear = Number(latest.endDate.slice(0, 4)) + 1
+  dividends.push(...paymentsFor(nextYear, payout, latest.earningsPerShare))
+  return {
+    years: years.slice(-YEARS),
+    dividends: dividends
+      .filter(({ exDate }) => exDate <= today)
+      .sort((a, b) => a.exDate.localeCompare(b.exDate)),
+  }
 }
+
+const financialYears = (stock: Company, today: string) => accounts(stock, today).years
 
 const holders = {
   IN: ['promoters', 'foreignInstitutions', 'domesticInstitutions', 'public'],
@@ -155,6 +222,12 @@ export function ratiosAt(market: Market, now: number): CompanyRatios[] {
         profitRises: profitRises(years),
       }
     })
+}
+
+/** Every dividend that no longer comes with the share, oldest first. */
+export function dividendsAt(symbol: string, now: number): Dividend[] | undefined {
+  const stock = stocks.find((item) => item.symbol === symbol)
+  return stock && accounts(stock, marketDate(now, stock.market)).dividends
 }
 
 export function fundamentalsAt(symbol: string, now: number): Fundamentals | undefined {

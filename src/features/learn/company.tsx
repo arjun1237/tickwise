@@ -80,6 +80,18 @@ export function JudgingACompany() {
         the sector: a power company usually has far more debt than a software company. For banks the
         ratio says little, because borrowing is their business.
       </p>
+      <Topic id="dividends" />
+      <p>
+        Many companies pay part of their profit to shareholders: often every quarter in the US, and
+        once or a few times a year in India. Who gets a payment depends on one day, the ex-dividend
+        date. You have to own the share before it.
+      </p>
+      <DividendFigure />
+      <p>
+        A dividend isn&apos;t free money. The cash leaves the company, so the price tends to fall by
+        about that amount on the ex-dividend date. What counts over the years is the price and the
+        dividends together, which is called the total return.
+      </p>
       <Topic id="dividend-yield" />
       <p>
         The yield is the dividend divided by the price. So it rises when the company pays more, but
@@ -195,6 +207,46 @@ function PeFigure() {
           ))}
         </g>
       ))}
+    </Figure>
+  )
+}
+
+function DividendFigure() {
+  // The price before and after the date, 4 apart like the dividend
+  const [before, after] = [70, 98]
+  return (
+    <Figure
+      label="A price of 200 that falls to 196 on the ex-dividend date. Whoever bought before that date gets the dividend of 4, and whoever buys on it or later doesn't."
+      height={176}
+      caption="With a dividend of 4, both are equally well off: one has a share worth 196 and 4 in cash, the other paid 4 less."
+    >
+      <Label x={89} y={20} anchor="middle" className="fill-foreground font-semibold">
+        Bought before
+      </Label>
+      <Label x={251} y={20} anchor="middle" className="fill-foreground font-semibold">
+        Bought on it or later
+      </Label>
+      <Label x={89} y={before - 10} anchor="middle">
+        Price 200
+      </Label>
+      <Label x={251} y={after - 10} anchor="middle">
+        Price 196
+      </Label>
+      <path
+        d={`M8 ${before}H170V${after}H332`}
+        strokeWidth="2.5"
+        className="fill-none stroke-primary"
+      />
+      <Rule from={[170, 30]} to={[170, 134]} dashed />
+      <Label x={89} y={126} anchor="middle" className="fill-foreground">
+        Gets 4 in cash
+      </Label>
+      <Label x={251} y={126} anchor="middle" className="fill-foreground">
+        Gets no dividend
+      </Label>
+      <Label x={170} y={158} anchor="middle" className="fill-primary font-semibold">
+        Ex-dividend date
+      </Label>
     </Figure>
   )
 }

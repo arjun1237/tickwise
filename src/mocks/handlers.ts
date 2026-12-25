@@ -14,7 +14,7 @@ import {
 import { simulatedNow } from './clock'
 import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
-import { fundamentalsAt, ratiosAt } from './simulator/fundamentals'
+import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
 import { candlesUntil, marketDayAt, marketYearAt, quoteAt } from './simulator/prices'
 
 const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
@@ -89,6 +89,16 @@ export const handlers = [
     const fundamentals = stock && fundamentalsAt(symbol, simulatedNow(stock.market))
     if (!fundamentals) return problem(404, 'No fundamentals for this symbol')
     return HttpResponse.json(fundamentals)
+  }),
+
+  http.get(endpoints.dividends, async ({ request }) => {
+    const failure = await simulateNetwork('dividends')
+    if (failure) return failure
+    const symbol = new URL(request.url).searchParams.get('symbol') ?? ''
+    const stock = findInstrument(symbol)
+    const dividends = stock && dividendsAt(symbol, simulatedNow(stock.market))
+    if (!dividends) return problem(404, 'No dividends for this symbol')
+    return HttpResponse.json(dividends)
   }),
 
   http.get(endpoints.ratios, async ({ request }) => {

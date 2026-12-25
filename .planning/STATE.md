@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is built on branch `feat/overview-insights` and not merged yet. Next: step 5, dividends, then step 6, news.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is built on branch `feat/dividends`. Next: step 6, news.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -217,7 +217,7 @@
 - `features/compare` on `/compare`: performance, figures side by side, and the P/E against the sector, for up to 5 stocks of one market.
 - **One market only**, at the user's request: they don't want Indian stocks compared with US ones. The first stock decides the market, and a link that mixes them says what it leaves out. The top bar follows the market of the comparison.
 - The address holds everything: `/compare?stocks=NSE:TCS,NSE:INFY&range=5Y`. Nothing is stored. `router.tsx` keeps `:` and `,` readable in all addresses.
-- `lib/market/performance.ts` starts all stocks on the same day. Dividends are left out.
+- `lib/market/performance.ts` starts all stocks on the same day. Dividends came with step 5.
 - Beyond the usual line chart: the worst fall on the way, what 10,000 became, and whether a higher or lower price goes with higher or lower ROE.
 - `findStrongest()` in `lib/valuation/peers.ts` marks the best figure with the same rules as similar companies. Market cap and dividends are never marked.
 - Five new tokens `--series-1` to `--series-5`. Every pair was checked for colour blindness in both themes, so don't change one alone. A stock keeps its colour while others come and go, but a reload can assign them anew.
@@ -251,13 +251,20 @@
 - The gainers and losers don't wait for the year. Without it they show the symbols as before.
 - Real prices have more extreme days than simulated ones. Check the limits again with real data.
 
+## Phase 4, step 5: dividends (2026-12-25)
+- New endpoint `/api/dividends`: every past payment of a stock with its ex-dividend date. Amounts must be adjusted for later splits, like the prices. `data/queries/dividends.ts` has the hook.
+- **Compare:** "Include dividends" puts each payment back into the same stock at the close of its ex-dividend date (total return). The address keeps it as `dividends=true`. It is off by default, as price charts elsewhere leave dividends out. The table shows what they added, and the summary says when another stock led by price alone. The battle and the price over a year stay without dividends.
+- **Stock page:** `DividendSection` in `features/fundamentals` has the dividend per share for ten years (five on phones), the share of the profit paid out, and the last four payments. The payments have their own error state. The bars are plain HTML, as one simple chart isn't worth loading a chart library.
+- **Simulator:** Indian companies pay after the year's results, and about 60% also pay a part before the year ends. US companies pay every quarter, from the profit of the year before. Payments never depend on later results, and those for a year add up to `dividendPerShare`. That changed the simulated yields a little.
+- Simulated prices don't drop on the ex-dividend date, as real ones tend to. Data and methods says so.
+- Upcoming dividends aren't shown, as the endpoint only has past ones.
+
 ## Next steps
-1. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
-2. **Phase 4, step 6:** news with links, on the overview and the stock page. The user approved labelled sample stories until there is a backend. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. When news is added, update the texts that say there is none (`dayStory` in the glossary).
-3. After it, Phase 5. Cross-Border Twins was dropped.
+1. **Phase 4, step 6:** news with links, on the overview and the stock page. The user approved labelled sample stories until there is a backend. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. When news is added, update the texts that say there is none (`dayStory` in the glossary).
+2. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives
-- **React Query, in memory:** stocks, quotes, candles, fundamentals and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
+- **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
 - **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk` and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.

@@ -20,10 +20,18 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   await expect(performance.locator('canvas').first()).toBeVisible()
   await expect(performance.getByRole('row', { name: /^WIPRO [+−][\d.]+% ₹/ })).toBeVisible()
 
+  // Dividends only ever add to the change in price
+  await performance.getByRole('checkbox', { name: 'Include dividends' }).check()
+  await expect(
+    performance.getByRole('row', { name: /^WIPRO .* of which dividends \+[\d.]+ pts/ }),
+  ).toBeVisible()
+  await expect(page).toHaveURL(/&range=5Y&dividends=true$/)
+
   // The same comparison for someone else who opens the link
   const other = await context.newPage()
   await other.goto(page.url())
   await expect(other.getByRole('radio', { name: '5Y' })).toBeChecked()
+  await expect(other.getByRole('checkbox', { name: 'Include dividends' })).toBeChecked()
   const figures = other.getByRole('region', { name: 'Side by side', exact: true })
   await expect(figures.getByRole('columnheader')).toHaveCount(4)
   await expect(figures.getByRole('row', { name: /P\/E ratio/ })).toContainText('Strongest')
@@ -36,12 +44,12 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   await expect(battle.getByRole('rowheader')).toHaveCount(6)
   await battle.getByRole('combobox', { name: /^Second/ }).click()
   await page.getByRole('option', { name: /^WIPRO/ }).click()
-  await expect(page).toHaveURL(/battle=NSE:TCS,NSE:WIPRO$/)
+  await expect(page).toHaveURL(/battle=NSE:TCS,NSE:WIPRO/)
   await expect(battle.getByRole('img', { name: /TCS \d+%, WIPRO \d+%/ })).toBeVisible()
 
   // A battle without one of its stocks goes back to the first two
   await page.getByRole('button', { name: /^Remove Tata/ }).click()
-  await expect(page).toHaveURL(/stocks=NSE:INFY,NSE:WIPRO&range=5Y$/)
+  await expect(page).toHaveURL(/stocks=NSE:INFY,NSE:WIPRO&range=5Y&dividends=true$/)
   await expect(performance.getByRole('rowheader')).toHaveCount(2)
 })
 

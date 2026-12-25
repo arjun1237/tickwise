@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 
 import { useDailyHistories } from '@/data/queries/candles'
-import { formatGrowth, formatRoundMoney } from '@/lib/format/numbers'
+import { useDividends } from '@/data/queries/dividends'
+import { formatGrowth, formatPoints, formatRoundMoney } from '@/lib/format/numbers'
 import { formatAxisTime, formatDate, type AxisUnit } from '@/lib/format/times'
 import {
   comparePerformance,
@@ -36,24 +37,41 @@ const colourOf = (slot: number, colors: ChartColors) =>
 export default function PerformanceChart({
   compared,
   range,
+  withDividends,
 }: {
   compared: ComparedStock[]
   range: PerformanceRange
+  withDividends: boolean
 }) {
   const symbols = compared.map(({ stock }) => stock.symbol)
   const histories = useDailyHistories(symbols, range === '5Y' ? FIVE_YEARS : undefined)
-  const performance = useMemo(() => comparePerformance(histories, range), [histories, range])
-  if (!performance) return <p className="text-sm">There are no prices to compare yet.</p>
-  return <PerformanceContent compared={compared} performance={performance} range={range} />
+  const dividends = useDividends(withDividends ? symbols : [])
+  const prices = useMemo(() => comparePerformance(histories, range), [histories, range])
+  const performance = useMemo(
+    () => (withDividends ? comparePerformance(histories, range, dividends) : prices),
+    [dividends, histories, prices, range, withDividends],
+  )
+  if (!performance || !prices) return <p className="text-sm">There are no prices to compare yet.</p>
+  return (
+    <PerformanceContent
+      compared={compared}
+      performance={performance}
+      prices={withDividends ? prices : null}
+      range={range}
+    />
+  )
 }
 
 function PerformanceContent({
   compared,
   performance,
+  prices,
   range,
 }: {
   compared: ComparedStock[]
   performance: Performance
+  /** The same without dividends, if they are included */
+  prices: Performance | null
   range: PerformanceRange
 }) {
   const level = usePreferences((state) => state.level)
@@ -112,7 +130,9 @@ function PerformanceContent({
                   {found === -1 ? `Since ${start}` : `Up to ${formatDate(dates[index]!)}`}
                 </span>
               </th>
-              <th className="pl-2 text-right font-medium">Change</th>
+              <th className="pl-2 text-right font-medium">
+                {prices ? 'With dividends' : 'Change'}
+              </th>
               {level === 'beginner' && (
                 <th className="pl-2 text-right font-medium">10,000 became</th>
               )}
@@ -130,6 +150,12 @@ function PerformanceContent({
                   </th>
                   <td className="pl-2 text-right font-semibold">
                     <Growth ratio={change} />
+                    {prices && (
+                      <span className="block font-mono text-xs font-normal whitespace-nowrap text-muted-foreground">
+                        <span className="sr-only">of which dividends </span>
+                        {formatPoints(change - prices.stocks[i]!.changes[index]!)}
+                      </span>
+                    )}
                   </td>
                   {level === 'beginner' && (
                     <td className="pl-2 text-right font-mono">
@@ -146,7 +172,13 @@ function PerformanceContent({
         </table>
       </div>
       {level === 'beginner' && compared.length > 1 && (
-        <Summary compared={compared} performance={performance} start={start} />
+        <Summary compared={compared} performance={performance} prices={prices} start={start} />
+      )}
+      {prices && (
+        <p className="text-xs text-muted-foreground">
+          The small figures are what dividends added. Each one is put back into the same stock.
+          Taxes are left out.
+        </p>
       )}
       {isShortened && (
         <p className="text-xs text-muted-foreground">
@@ -161,18 +193,22 @@ function PerformanceContent({
 function Summary({
   compared,
   performance: { stocks },
+  prices,
   start,
 }: {
   compared: ComparedStock[]
   performance: Performance
+  prices: Performance | null
   start: string
 }) {
   const rows = compared.map(({ stock }, i) => ({
     name: stock.name,
     change: stocks[i]!.changes.at(-1)!,
     worstFall: stocks[i]!.worstFall,
+    priceChange: (prices?.stocks ?? stocks)[i]!.changes.at(-1)!,
   }))
   const best = rows.reduce((a, b) => (b.change > a.change ? b : a))
+  const bestPrice = rows.reduce((a, b) => (b.priceChange > a.priceChange ? b : a))
   const calmest = rows.reduce((a, b) => (b.worstFall > a.worstFall ? b : a))
   return (
     <div
@@ -181,9 +217,12 @@ function Summary({
       <p>
         <strong className="font-semibold text-primary">In plain words:</strong> since {start},{' '}
         {best.name} {best.change >= 0 ? 'gained the most' : 'lost the least'} (
-        {formatGrowth(best.change)}). {calmest === best ? 'It also' : calmest.name} had the calmest
-        ride: at worst it was {formatGrowth(calmest.worstFall).replace('−', '')} below an earlier
-        high. A strong past doesn&apos;t mean a strong future.
+        {formatGrowth(best.change)}
+        {prices && ' with dividends'}).{' '}
+        {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
+        {calmest === best ? 'It also' : calmest.name} had the calmest ride: at worst it was{' '}
+        {formatGrowth(calmest.worstFall).replace('−', '')} below an earlier high. A strong past
+        doesn&apos;t mean a strong future.
       </p>
     </div>
   )

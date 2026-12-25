@@ -19,6 +19,14 @@ export const financialYearSchema = z.object({
   closingPrice: z.number().positive(),
 })
 
+/** One cash payment to shareholders, in the currency of the market. */
+export const dividendSchema = z.object({
+  /** Whoever buys on this day or later doesn't get the payment. */
+  exDate: z.iso.date(),
+  /** Per share, adjusted for later splits like the prices. */
+  amount: z.number().positive(),
+})
+
 /** Ratios that depend on the price or the accounts. Nothing where one can't be worked out. */
 export const keyRatiosSchema = z.object({
   priceToEarnings: z.number().nullable(),
@@ -67,6 +75,7 @@ export const fundamentalsSchema = z.object({
 })
 
 export type FinancialYear = z.infer<typeof financialYearSchema>
+export type Dividend = z.infer<typeof dividendSchema>
 export type KeyRatios = z.infer<typeof keyRatiosSchema>
 export type CompanyRatios = z.infer<typeof companyRatiosSchema>
 export type Holder = z.infer<typeof holderSchema>

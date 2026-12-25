@@ -4,6 +4,7 @@ export const endpoints = {
   quotes: '/api/quotes',
   candles: '/api/candles',
   fundamentals: '/api/fundamentals',
+  dividends: '/api/dividends',
   ratios: '/api/ratios',
   day: '/api/day',
   year: '/api/year',
