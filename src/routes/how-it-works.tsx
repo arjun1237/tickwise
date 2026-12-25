@@ -26,8 +26,8 @@ function HowItWorks() {
         </p>
         <ul>
           <li>
-            The latest stories, moving along the top, here and on stock pages. They stop while you
-            point at them, and you can pause them.
+            The latest stories, moving along the top. On a stock page, they are about that company.
+            They stop while you point at them, and you can pause them.
           </li>
           <li>The main indices and how far they have moved today.</li>
           <li>Market mood, a score from 0 to 100 for how strong the day is.</li>
@@ -92,7 +92,7 @@ function HowItWorks() {
             fast, and what came after such moves before.{' '}
           </li>{' '}
           <li>
-            <strong>The news</strong>: stories about the company, when each came out, and what the
+            <strong>Stock news</strong>: stories about the company, when each came out, and what the
             price did since. Links lead to real news and official filings.
           </li>
           <li>

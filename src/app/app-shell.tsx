@@ -9,7 +9,7 @@ import {
 import type { ReactNode } from 'react'
 
 import { MarketClock, MarketSwitch } from '@/features/market'
-import { MarketNews } from '@/features/news'
+import { NewsBanner } from '@/features/news'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { StockSearch } from '@/features/search'
 import { parseSelection } from '@/lib/market/comparison'
@@ -32,17 +32,18 @@ const pages = linkOptions([
 function useMarkets() {
   const saved = usePreferences((state) => state.market)
   // A stock page or a comparison belongs to its market, whichever one was chosen before
-  const symbol = useParams({ strict: false, select: (params) => params.symbol })
+  const param = useParams({ strict: false, select: (params) => params.symbol })
+  const symbol = param && symbolPattern.test(param) ? param : undefined
   const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
-  const pageSymbol = symbol && symbolPattern.test(symbol) ? symbol : compared
+  const pageSymbol = symbol ?? compared
   const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : undefined
-  return { market: ofPage ?? saved, ofPage, compared }
+  return { market: ofPage ?? saved, ofPage, symbol, compared }
 }
 
 /** The frame around every page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
-  const { market } = useMarkets()
+  const { market, symbol } = useMarkets()
   // Only where people look at prices, as moving text distracts from reading
   const hasNews = useLocation({
     select: ({ pathname }) => pathname === '/' || pathname.startsWith('/stocks/'),
@@ -65,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           real.
         </p>
       )}
-      {hasNews && <MarketNews market={market} />}
+      {hasNews && <NewsBanner market={market} symbol={symbol} />}
       <TopBar />
       <main
         id="content"

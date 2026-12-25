@@ -8,9 +8,9 @@ const SPEED = 45
 const TOUCH_REST = 3000
 
 /**
- * Moves a track that holds the same list several times, so that it never runs empty. It stands still under the mouse and while the
- * keyboard is in it. It then becomes a normal scrolling list at the same place, so any story can
- * be reached, and goes on from wherever it was left.
+ * Moves a track that holds the same list several times, so that it never runs empty. It stands
+ * still under the mouse and while the keyboard is in it. It then becomes a normal scrolling list
+ * at the same place, so any story can be reached, and goes on from wherever it was left.
  */
 export function useMarquee(isPaused: boolean) {
   const { ref: viewport, width: room } = useSize<HTMLDivElement>()
@@ -18,10 +18,20 @@ export function useMarquee(isPaused: boolean) {
   const track = useRef<HTMLDivElement>(null)
   const [isPointed, setIsPointed] = useState(false)
   const [isFocused, setIsFocused] = useState(false)
+  const [isVisible, setIsVisible] = useState(true)
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const isMoving = !isPaused && !isPointed && !isFocused && width > 0
+  const isMoving = !isPaused && !isPointed && !isFocused && isVisible && width > 0
 
   useEffect(() => () => clearTimeout(rest.current), [])
+
+  // Moving costs some work in every frame, which would be wasted once it is scrolled away
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) =>
+      setIsVisible(entries.at(-1)!.isIntersecting),
+    )
+    observer.observe(viewport.current!)
+    return () => observer.disconnect()
+  }, [viewport])
 
   useLayoutEffect(() => {
     const box = viewport.current

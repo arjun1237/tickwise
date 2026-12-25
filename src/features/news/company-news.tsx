@@ -10,6 +10,7 @@ import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
+import { NEWS_SECTION } from './layout'
 import { NewTabLink, StoriesSkeleton, StoryList, StoryRow } from './story'
 
 const timings: Record<NewsTiming, string> = {
@@ -25,26 +26,29 @@ export function CompanyNews({ stock }: { stock: Stock }) {
   const shown = useDeferredValue(stock)
   const isChanging = shown.symbol !== stock.symbol
   return (
-    <Panel
-      title="News"
-      note="With the price move since each story"
-      help={<HelpTip terms={explain('sinceStory', 'filing')} />}
-    >
-      <SectionBoundary
-        errorTitle="Couldn't load the news"
-        skeleton={<StoriesSkeleton />}
-        resetKey={shown.symbol}
+    // Leaves room for the note that stays at the top of the page
+    <div id={NEWS_SECTION} tabIndex={-1} className="grid scroll-mt-12 grid-cols-1 outline-none">
+      <Panel
+        title="Stock news"
+        note="With the price move since each story"
+        help={<HelpTip terms={explain('sinceStory', 'filing')} />}
       >
-        <div
-          aria-busy={isChanging}
-          className={cn('transition-opacity', isChanging && 'opacity-50')}
+        <SectionBoundary
+          errorTitle="Couldn't load the news"
+          skeleton={<StoriesSkeleton />}
+          resetKey={shown.symbol}
         >
-          <Stories stock={shown} />
-        </div>
-      </SectionBoundary>
-      {/* Outside the boundary, as they help most when the stories can't be loaded */}
-      <RealNews stock={stock} />
-    </Panel>
+          <div
+            aria-busy={isChanging}
+            className={cn('transition-opacity', isChanging && 'opacity-50')}
+          >
+            <Stories stock={shown} />
+          </div>
+        </SectionBoundary>
+        {/* Outside the boundary, as they help most when the stories can't be loaded */}
+        <RealNews stock={stock} />
+      </Panel>
+    </div>
   )
 }
 
