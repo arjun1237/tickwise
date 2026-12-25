@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is built on branch `feat/dividends`. Next: step 6, news.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is built on branch `feat/news` and waits for its PR to be merged. It is the last step of Phase 4.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -195,6 +195,7 @@
 - The 52-week range shows the change from the close a year ago, and nothing for a stock with a shorter history.
 
 ## Phase 3, step 6: stronger similar companies (2026-12-25)
+- The heading was "Stronger similar companies" until the user asked for another one. It is "Similar companies" now.
 - `features/peers`, below the buy zone: up to two companies with clearly stronger ratios, and where they are weaker. It names nothing if none is clearly stronger. It is a comparison and not a suggestion to buy, because of the rule on advice. Hidden in Day, like the fundamentals.
 - The rules are in `lib/valuation/peers.ts`: same sector first, then half to twice the market cap. Ratios across sectors compare badly, so size only fills up what the sector leaves empty.
 - New endpoint `/api/ratios` with the ratios of a whole market in one request. The Phase 5 screener can use it too.
@@ -259,9 +260,17 @@
 - Simulated prices don't drop on the ex-dividend date, as real ones tend to. Data and methods says so.
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
+## Phase 4, step 6: news (2026-12-25)
+- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on the overview, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
+- The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
+- **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
+- The links to Google News and NSE or SEC filings stay when the stories fail to load. All links open a new tab and send no referrer.
+
 ## Next steps
-1. **Phase 4, step 6:** news with links, on the overview and the stock page. The user approved labelled sample stories until there is a backend. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. When news is added, update the texts that say there is none (`dayStory` in the glossary).
-2. After it, Phase 5. Cross-Border Twins was dropped.
+1. Merge the PR of step 6 when the user says so. Then Phase 5. Cross-Border Twins was dropped.
+2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

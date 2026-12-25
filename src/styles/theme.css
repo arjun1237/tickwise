@@ -23,6 +23,11 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   --inset: #f3f5f8;
+  /* A band that should stand out from the cards */
+  --highlight: #eff4fc;
+  /* The label of news about one company, where news about the market has the primary colour */
+  --company: #4338ca;
+  --company-foreground: #ffffff;
 
   /* Text */
   --foreground: #0f172a;
@@ -68,6 +73,9 @@
   --popover: #121826;
   --popover-foreground: #e6eaf2;
   --inset: #0f1420;
+  --highlight: #1a2234;
+  --company: #a5b4fc;
+  --company-foreground: #1e1b4b;
 
   --foreground: #e6eaf2;
   --secondary-foreground: #c3cad6;
@@ -114,6 +122,9 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-inset: var(--inset);
+  --color-highlight: var(--highlight);
+  --color-company: var(--company);
+  --color-company-foreground: var(--company-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);

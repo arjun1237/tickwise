@@ -36,7 +36,7 @@ it('defines the same colours in both themes', () => {
 })
 
 describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
-  const surfaces = ['background', 'header', 'card', 'inset']
+  const surfaces = ['background', 'header', 'card', 'inset', 'highlight']
   const texts = ['foreground', 'secondary-foreground', 'muted-foreground', 'primary', 'warning']
   const pairs = [
     ...surfaces.flatMap((surface) =>
@@ -45,6 +45,7 @@ describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
     ['muted-foreground', 'muted'],
     ['secondary-foreground', 'secondary'],
     ['primary-foreground', 'primary'],
+    ['company-foreground', 'company'],
   ] as [string, string][]
 
   // 4.5:1 is the WCAG AA minimum for normal text

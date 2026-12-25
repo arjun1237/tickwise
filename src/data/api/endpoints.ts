@@ -6,6 +6,7 @@ export const endpoints = {
   fundamentals: '/api/fundamentals',
   dividends: '/api/dividends',
   ratios: '/api/ratios',
+  news: '/api/news',
   day: '/api/day',
   year: '/api/year',
 } as const

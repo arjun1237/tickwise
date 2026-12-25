@@ -7,6 +7,7 @@ import { ChartPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
+import { CompanyNews } from '@/features/news'
 import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
@@ -67,6 +68,7 @@ function StockIntro({ symbol }: { symbol: string }) {
         <RiskCheck symbol={symbol} />
         <FomoCheck symbol={symbol} />
       </div>
+      <CompanyNews stock={stock} />
       {horizon === 'day' ? <HiddenFundamentals /> : <FundamentalsPanel stock={stock} />}
     </div>
   )

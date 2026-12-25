@@ -25,6 +25,10 @@ function HowItWorks() {
           <Link to="/">Markets</Link> is the overview of one market:
         </p>
         <ul>
+          <li>
+            The latest stories, moving along the top. On a stock page, they are about that company.
+            They stop while you point at them, and you can pause them.
+          </li>
           <li>The main indices and how far they have moved today.</li>
           <li>Market mood, a score from 0 to 100 for how strong the day is.</li>
           <li>
@@ -43,7 +47,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has ten parts:
+          the search box. Its page has eleven parts:
         </p>
         <ul>
           <li>
@@ -88,7 +92,10 @@ function HowItWorks() {
             fast, and what came after such moves before.{' '}
           </li>{' '}
           <li>
-            {' '}
+            <strong>Stock news</strong>: stories about the company, when each came out, and what the
+            price did since. Links lead to real news and official filings.
+          </li>
+          <li>
             <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
             is, its yearly results and dividends, and who owns it.
           </li>

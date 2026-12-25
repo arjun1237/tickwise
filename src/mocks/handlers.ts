@@ -15,6 +15,7 @@ import { simulatedNow } from './clock'
 import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
 import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
+import { companyNewsAt, marketNewsAt } from './simulator/news'
 import { candlesUntil, marketDayAt, marketYearAt, quoteAt } from './simulator/prices'
 
 const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
@@ -107,6 +108,22 @@ export const handlers = [
     const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
     if (!market.success) return problem(400, 'Unknown market')
     return HttpResponse.json(ratiosAt(market.data, simulatedNow(market.data)))
+  }),
+
+  // For one company or for a whole market
+  http.get(endpoints.news, async ({ request }) => {
+    const failure = await simulateNetwork('news')
+    if (failure) return failure
+    const search = new URL(request.url).searchParams
+    const symbol = search.get('symbol')
+    if (symbol !== null) {
+      const stock = findInstrument(symbol)
+      const stories = stock && companyNewsAt(symbol, simulatedNow(stock.market))
+      return stories ? HttpResponse.json(stories) : problem(404, 'No news for this symbol')
+    }
+    const market = marketSchema.safeParse(search.get('market'))
+    if (!market.success) return problem(400, 'Unknown market')
+    return HttpResponse.json(marketNewsAt(market.data, simulatedNow(market.data)))
   }),
 
   http.get(endpoints.day, async ({ request }) => {

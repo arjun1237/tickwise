@@ -32,6 +32,10 @@ function DataAndMethods() {
             Accounts are made to fit the simulated price, so the ratios look believable but say
             nothing about the real company.
           </li>
+          <li>
+            News stories are samples. Their headlines are about things that our lessons explain, and
+            never claim that something happened at a company.
+          </li>
           <li>Share counts are rough figures, so market caps are too.</li>
         </ul>
       </InfoSection>
@@ -124,7 +128,7 @@ function DataAndMethods() {
                 'The median of the companies in that sector and market that Tickwise covers, including the company itself. Needs at least three.',
             },
             {
-              name: 'Stronger similar companies',
+              name: 'Similar companies',
               meaning:
                 'Compares P/E (lower is better), ROE (higher), Debt / Equity (lower) and EPS growth (higher). Differences within 10% count as equal, and so do those within 1 point of ROE or growth or 0.05 of debt. A company is listed if it is better on at least two more ratios than it is worse on, and made a profit. The same sector comes first, then companies in other sectors between half and twice the market cap. Dividend yield is left out, as a high one can come from a falling price.',
             },
@@ -142,6 +146,22 @@ function DataAndMethods() {
               name: 'Place in the sector',
               meaning:
                 'Among the companies in the same sector and market that Tickwise covers, for each of the four ratios. Equal values share a place. Needs at least three companies.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="News">
+        <Definitions
+          items={[
+            {
+              name: 'When a story came out',
+              meaning:
+                "Compared with the market's own trading hours on that day, including holidays and early closes.",
+            },
+            {
+              name: 'Price since',
+              meaning:
+                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out.',
             },
           ]}
         />
