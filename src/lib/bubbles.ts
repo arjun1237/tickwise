@@ -16,6 +16,9 @@ export interface Bubble {
 
 /** Wide enough to tap. */
 const SMALLEST = 12
+/** Wide enough for the first letters of a name. Only gets smaller when it is crowded. */
+const SMALL = 18
+const CROWDED_SHARE = 0.6
 const GAP = 2
 /** Bubbles shrink by this much at a time until all of them fit. */
 const SHRINK = 0.9
@@ -35,9 +38,10 @@ export function packBubbles(items: BubbleItem[], width: number, height: number, 
   const sorted = [...items].sort((a, b) => b.size - a.size)
 
   for (let scale = largestRadius(width, height); ; scale *= SHRINK) {
+    const small = Math.min(Math.max(scale * CROWDED_SHARE, SMALLEST), SMALL)
     const placed: Bubble[] = []
     sorted.forEach(({ id, size, value }, i) => {
-      const radius = Math.max(Math.sqrt(size / largest) * scale, SMALLEST)
+      const radius = Math.max(Math.sqrt(size / largest) * scale, small)
       const x = bubblePosition(value, width, height, limit)
       placed.push({ id, x, y: freeOffset(x, radius, i % 2 === 0 ? 1 : -1, placed), radius })
     })
