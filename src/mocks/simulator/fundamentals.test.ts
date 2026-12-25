@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest'
 
-import { fundamentalsSchema } from '@/lib/schemas/fundamentals'
+import { dividendSchema, fundamentalsSchema } from '@/lib/schemas/fundamentals'
+import { tradingDaysBetween } from '@/lib/market/sessions'
 import { yearRange } from '@/lib/market/ranges'
 import { keyRatios } from '@/lib/valuation/ratios'
 
 import { findInstrument, stocks } from '../fixtures'
-import { fundamentalsAt, ratiosAt } from './fundamentals'
+import { dividendsAt, fundamentalsAt, ratiosAt } from './fundamentals'
 import { candlesUntil, quoteAt } from './prices'
 
 const now = Date.parse('2026-12-24T06:00:00Z')
@@ -46,6 +47,36 @@ it('has no debt for financial companies and no sector for a lone company', () =>
   expect(fundamentalsAt('NSE:BHARTIARTL', now)!.sector).toBeNull()
   expect(fundamentalsAt('NSE:TCS', now)!.sector).not.toBeNull()
   expect(fundamentalsAt('NSE:NIFTY', now)).toBeUndefined()
+})
+
+it('pays dividends on trading days that add up to those in the accounts', () => {
+  for (const { symbol, market } of stocks) {
+    const dividends = dividendsAt(symbol, now)!
+    for (const dividend of dividends) {
+      const { exDate } = dividendSchema.parse(dividend)
+      expect(tradingDaysBetween(exDate, exDate, market)).toHaveLength(1)
+      expect(exDate <= '2026-12-24').toBe(true)
+    }
+    expect(dividends).toEqual(dividends.toSorted((a, b) => a.exDate.localeCompare(b.exDate)))
+    // All payments for FY25 lie between these dates
+    const [from, to] = market === 'IN' ? ['2024-10', '2025-10'] : ['2025-01', '2026-01']
+    const paid = dividends.filter(({ exDate }) => exDate > from && exDate < to)
+    const year = fundamentalsAt(symbol, now)!.years.find(({ endDate }) =>
+      endDate.startsWith('2025'),
+    )
+    expect(paid.reduce((sum, { amount }) => sum + amount, 0)).toBeCloseTo(year!.dividendPerShare, 6)
+  }
+})
+
+it('never changes a dividend that was already paid', () => {
+  for (const { symbol } of stocks) {
+    const later = dividendsAt(symbol, now)!
+    for (const time of ['2026-01-20', '2026-03-31', '2026-06-15', '2026-09-30']) {
+      const known = dividendsAt(symbol, Date.parse(`${time}T06:00:00Z`))!
+      expect(later.slice(0, known.length)).toEqual(known)
+      expect(later.slice(known.length).every(({ exDate }) => exDate > time)).toBe(true)
+    }
+  }
 })
 
 it('gives the same ratios for a whole market as for one company', () => {
