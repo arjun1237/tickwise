@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is built on branch `feat/news` and waits for its PR to be merged. It is the last step of Phase 4.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are on branch `fix/day-story-bubbles`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -209,6 +209,8 @@
 - Researched first: ChartRow animates bubbles over months, Trade Ideas replays a day as a race, and StockMojo lists who moved the index. None of the pages checked splits a day into chapters and explains them.
 - `lib/market/day-story.ts` finds the turning points and who moved the market. It says who, never why, as there is no news in the data. A turn is 20% of the day's range: on ten weeks of simulated days, 30% left more days with a single chapter.
 - The line is the average of our 30 stocks by value, not the index, so the two can differ. The label says "All 30 stocks together".
+- Every bubble shows its ticker, with an ellipsis when it doesn't fit (user request, 2026-12-25). The smallest radius is 18 px for that, and 12 px when it is crowded.
+- Pointing at a bubble, or focusing it, opens a card with the stock at the moment shown. The card is dark in both themes, as a white one didn't stand out. The rest of its sector stays bright, which the card and the line below explain, as the user wondered why.
 - `lib/bubbles.ts` packs the bubbles. The horizontal position is exact, the height only makes room. Narrow screens show the 15 most valuable companies.
 - At the user's request, the top gainers and losers are beside it from 1280 px, and the heatmap has the full width below. On narrower screens they are under it, as the story would lose its names.
 - New endpoint `/api/day` with a market's session in five-minute steps, so that it takes one request instead of 30.
@@ -268,7 +270,7 @@
 - The links to Google News and NSE or SEC filings stay when the stories fail to load. All links open a new tab and send no referrer.
 
 ## Next steps
-1. Merge the PR of step 6 when the user says so. Then Phase 5. Cross-Border Twins was dropped.
+1. Merge `fix/day-story-bubbles` when the user says so. Then Phase 5. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
