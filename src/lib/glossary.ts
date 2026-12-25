@@ -28,6 +28,7 @@ export type LessonAnchor =
   | 'ratios'
   | 'pe'
   | 'debt'
+  | 'dividends'
   | 'dividend-yield'
   | 'signals'
   | 'buy-zone'
@@ -185,7 +186,15 @@ const definitions = {
     name: 'Change since the same day',
     group: 'market',
     meaning:
-      'Every line starts at 0% on the same day, so a ₹300 stock and a ₹3,000 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends are left out.',
+      'Every line starts at 0% on the same day, so a ₹300 stock and a ₹3,000 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends only count if you include them.',
+  },
+  withDividends: {
+    name: 'With dividends',
+    full: 'Total return',
+    group: 'market',
+    lesson: 'dividends',
+    meaning:
+      'The change in price plus the dividends paid on the way, each used to buy more of the same stock. Without them, a company that pays out much of its profit looks worse than it was for its owners. Taxes and fees are left out.',
   },
   worstFall: {
     name: 'Worst fall',
@@ -312,6 +321,28 @@ const definitions = {
     lesson: 'debt',
     meaning:
       "What the company has borrowed compared with the shareholders' money in it. Below 1, it has borrowed less than that. Normal levels differ a lot between sectors.",
+  },
+  dividend: {
+    name: 'Dividend',
+    group: 'company',
+    lesson: 'dividends',
+    meaning:
+      'A part of the profit that a company pays to its shareholders in cash, for every share they own. No company has to pay one, and it can be cut at any time.',
+  },
+  exDate: {
+    name: 'Ex-date',
+    full: 'Ex-dividend date',
+    group: 'company',
+    lesson: 'dividends',
+    meaning:
+      'The first day on which a share is sold without its next dividend. To get it, you have to own the share before that day. The price often falls by about the dividend then, so buying just before it gains nothing.',
+  },
+  payout: {
+    name: 'Payout ratio',
+    group: 'company',
+    lesson: 'dividends',
+    meaning:
+      "The part of the yearly profit that is paid out as dividends. Above 100%, a company pays more than it earns, which it can't do for long.",
   },
   dividendYield: {
     name: 'Dividend yield',

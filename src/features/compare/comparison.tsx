@@ -24,10 +24,13 @@ interface ComparisonProps {
   /** Symbols from the address. Some may not be covered. */
   symbols: string[]
   range: PerformanceRange
+  /** Whether the performance includes dividends */
+  withDividends: boolean
   /** The two symbols of the battle. Empty for the first two stocks. */
   battle: string[]
   onSymbolsChange: (symbols: string[]) => void
   onRangeChange: (range: PerformanceRange) => void
+  onDividendsChange: (withDividends: boolean) => void
   onBattleChange: (pair: string[]) => void
   /** For the examples, before there is a stock */
   market: Market
@@ -73,10 +76,12 @@ function ComparisonSections({
   stocks,
   slots,
   range,
+  withDividends,
   battle,
   market,
   onSymbolsChange,
   onRangeChange,
+  onDividendsChange,
   onBattleChange,
   search,
 }: Omit<ComparisonProps, 'symbols'> & {
@@ -100,6 +105,7 @@ function ComparisonSections({
   // Deferred, so the old comparison stays visible until the figures of a new stock have loaded
   const shown = useDeferredValue(compared)
   const shownRange = useDeferredValue(range)
+  const showsDividends = useDeferredValue(withDividends)
   const isChanging = shown !== compared
 
   return (
@@ -127,6 +133,9 @@ function ComparisonSections({
             range={range}
             shownRange={shownRange}
             onRangeChange={onRangeChange}
+            withDividends={withDividends}
+            showsDividends={showsDividends}
+            onDividendsChange={onDividendsChange}
           />
           <BattlePanel compared={shown} wanted={battle} onPairChange={onBattleChange} />
           <SideBySide compared={shown} />

@@ -150,9 +150,14 @@ function DataAndMethods() {
                 "The latest price compared with the last close on or before the first day of the range. YTD starts from the last close of the previous year. All stocks start on the same day: if one has a shorter history, all start later. On days when a stock didn't trade, it keeps its last close.",
             },
             {
-              name: 'Markets and dividends',
+              name: 'Include dividends',
               meaning:
-                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries. Dividends are not included.',
+                'Each dividend buys more of the same stock at the close of its ex-dividend date, or at the next close if it did not trade then. The small figure is the difference to the change in price alone. The worst fall then includes dividends too. Taxes and fees are left out. Real prices tend to drop on the ex-dividend date, but the simulated ones do not.',
+            },
+            {
+              name: 'One market',
+              meaning:
+                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries.',
             },
             {
               name: 'Worst fall',

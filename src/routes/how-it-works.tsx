@@ -108,7 +108,7 @@ function HowItWorks() {
         <ul>
           <li>
             <strong>Performance</strong>: how much each rose or fell since the same day, and its
-            worst fall on the way.
+            worst fall on the way. You can include dividends.
           </li>
           <li>
             <strong>Battle</strong>: two of them in six rounds, such as value, growth and low debt,
