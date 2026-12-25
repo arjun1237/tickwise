@@ -1,7 +1,15 @@
-import { Link, linkOptions, useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import {
+  Link,
+  linkOptions,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearch,
+} from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { MarketClock, MarketSwitch } from '@/features/market'
+import { MarketNews } from '@/features/news'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { StockSearch } from '@/features/search'
 import { parseSelection } from '@/lib/market/comparison'
@@ -20,9 +28,25 @@ const pages = linkOptions([
   { to: '/theses', label: 'Theses' },
 ])
 
+/** The market of the page, and the one the user chose for all other pages. */
+function useMarkets() {
+  const saved = usePreferences((state) => state.market)
+  // A stock page or a comparison belongs to its market, whichever one was chosen before
+  const symbol = useParams({ strict: false, select: (params) => params.symbol })
+  const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
+  const pageSymbol = symbol && symbolPattern.test(symbol) ? symbol : compared
+  const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : undefined
+  return { market: ofPage ?? saved, ofPage, compared }
+}
+
 /** The frame around every page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
+  const { market } = useMarkets()
+  // Only where people look at prices, as moving text distracts from reading
+  const hasNews = useLocation({
+    select: ({ pathname }) => pathname === '/' || pathname.startsWith('/stocks/'),
+  })
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -41,6 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           real.
         </p>
       )}
+      {hasNews && <MarketNews market={market} />}
       <TopBar />
       <main
         id="content"
@@ -57,19 +82,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 function TopBar() {
   const navigate = useNavigate()
-  const savedMarket = usePreferences((state) => state.market)
   const setMarket = usePreferences((state) => state.setMarket)
-
-  // A stock page or a comparison belongs to its market, whichever one was chosen before
-  const symbol = useParams({ strict: false, select: (params) => params.symbol })
-  const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
-  const pageSymbol = symbol && symbolPattern.test(symbol) ? symbol : compared
-  const pageMarket = pageSymbol ? parseSymbol(pageSymbol).market : undefined
-  const market = pageMarket ?? savedMarket
+  const { market, ofPage, compared } = useMarkets()
 
   const changeMarket = (next: Market) => {
     setMarket(next)
-    if (pageMarket) void navigate({ to: compared ? '/compare' : '/' })
+    if (ofPage) void navigate({ to: compared ? '/compare' : '/' })
   }
 
   return (

@@ -26,8 +26,8 @@ function HowItWorks() {
         </p>
         <ul>
           <li>
-            The latest stories, moving along the top. They stop while you point at them, and you can
-            pause them.
+            The latest stories, moving along the top, here and on stock pages. They stop while you
+            point at them, and you can pause them.
           </li>
           <li>The main indices and how far they have moved today.</li>
           <li>Market mood, a score from 0 to 100 for how strong the day is.</li>

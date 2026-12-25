@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue } from 'react'
 
 import { pageTitle } from '@/app/page-title'
-import { MarketNews } from '@/features/news'
 import {
   DayStory,
   MarketIndices,
@@ -30,7 +29,6 @@ function MarketsPage() {
   const market = useDeferredValue(usePreferences((state) => state.market))
   return (
     <div className="grid grid-cols-1 gap-4">
-      <MarketNews market={market} />
       <h1 className="text-2xl font-bold tracking-tight">{markets[market].name}</h1>
       <div className="grid gap-4 lg:grid-cols-[3fr_1fr]">
         <MarketIndices market={market} />
