@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useMarketDay } from '@/data/queries/day'
 import { useMarketQuotes } from '@/data/queries/market-quotes'
 import { stocksQuery } from '@/data/queries/stocks'
-import { formatAmount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { moveLimit, tellDay, type Chapter, type Shape } from '@/lib/market/day-story'
@@ -87,10 +86,12 @@ function Story({ market }: { market: Market }) {
     const history = past.get(stock.symbol)
     const size = companyValue(row)
     if (moment === null || !history) {
-      return { stock, size, price: quote.price, move: dayChange(quote) }
+      const prices = [...(history?.prices ?? []), quote.price]
+      return { stock, size, price: quote.price, move: dayChange(quote), prices }
     }
     const price = history.prices[position]!
-    return { stock, size, price, move: price / history.previousClose - 1 }
+    const prices = history.prices.slice(0, position + 1)
+    return { stock, size, price, move: price / history.previousClose - 1, prices }
   })
   const active = rows.find(({ stock }) => stock.symbol === activeSymbol)
   // The same scale all day, or the axis would change while it plays
@@ -154,21 +155,10 @@ function Story({ market }: { market: Market }) {
         onActivate={setActiveSymbol}
       />
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 border-y px-4 py-2 text-sm sm:min-h-11">
-        {active ? (
-          <>
-            <span className="font-semibold">{active.stock.name}</span>
-            <span className="font-mono">{formatPrice(active.price, market)}</span>
-            <Change ratio={active.move} />
-            <span className="text-muted-foreground">
-              {active.stock.sector}, worth{' '}
-              {formatAmount(active.stock.sharesOutstanding * active.price, market)}
-            </span>
-          </>
-        ) : (
-          <span className="text-muted-foreground">
-            Point at a bubble to see the company and its sector. Select it to open the stock.
-          </span>
-        )}
+        <p className="text-muted-foreground">
+          Point at a bubble for details. The rest of its sector stays bright too. Select it to open
+          the stock.
+        </p>
       </div>
       <div className="grid grid-cols-1 gap-2 p-3">
         <DayTimeline
@@ -198,7 +188,7 @@ function StorySkeleton() {
         <Skeleton className="h-8 w-32" />
         <Skeleton className="h-5 w-48" />
       </div>
-      <div className="h-88 p-2">
+      <div className="h-104 p-2">
         <Skeleton className="h-full" />
       </div>
       <div className="flex min-h-14 items-center border-y px-4 sm:min-h-11">

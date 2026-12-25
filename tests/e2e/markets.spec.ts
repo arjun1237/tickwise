@@ -66,6 +66,8 @@ test('plays the story of the day', async ({ page }) => {
   await page.goto('/')
   const story = page.getByRole('region', { name: 'Day Story' })
   await expect(story.getByRole('link')).toHaveCount(30)
+  await story.getByRole('link', { name: /^Reliance/ }).hover()
+  await expect(page.getByText('The other bright bubbles are also in Energy.')).toBeVisible()
   const time = story.getByRole('slider', { name: 'Time of day' })
   const latest = await time.inputValue()
 
