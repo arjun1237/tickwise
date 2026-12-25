@@ -45,6 +45,7 @@ describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
     ['muted-foreground', 'muted'],
     ['secondary-foreground', 'secondary'],
     ['primary-foreground', 'primary'],
+    ['company-foreground', 'company'],
   ] as [string, string][]
 
   // 4.5:1 is the WCAG AA minimum for normal text

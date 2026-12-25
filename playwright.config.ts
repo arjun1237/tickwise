@@ -19,6 +19,8 @@ export default defineConfig({
     channel: 'chrome',
     baseURL: url,
     trace: 'retain-on-failure',
+    // The moving news slows down machines without a graphics chip, such as GitHub's
+    contextOptions: { reducedMotion: 'reduce' },
   },
   webServer: {
     command: 'pnpm exec vite build && pnpm exec vite preview --port 4173 --strictPort',

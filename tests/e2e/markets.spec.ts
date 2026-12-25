@@ -32,6 +32,8 @@ test('sums up the past year', async ({ page }) => {
 })
 
 test('lists sample news that opens a lesson', async ({ page, context }) => {
+  // It starts paused for people who prefer less motion, as the other tests do
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const news = page.getByRole('region', { name: 'Market news' })
   await expect(news.getByRole('listitem')).toHaveCount(5)

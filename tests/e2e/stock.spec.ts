@@ -33,7 +33,7 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
   await expectChart(page, '1D')
   await expect(ratios).toBeVisible()
 
-  const stronger = page.getByRole('region', { name: 'Stronger similar companies' })
+  const stronger = page.getByRole('region', { name: 'Similar companies' })
   await expect(stronger).toContainText(/better on \d of \d|None of the \d+ similar companies/)
   await expect(stronger).toContainText(/ROE\s*\d(st|nd|rd|th) of \d/)
 
@@ -63,16 +63,24 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
 
 test('shows the price since each story and links to real news', async ({ page }) => {
   await page.goto('/stocks/NSE:M&M')
-  await expect(page.getByRole('region', { name: 'Market news' }).getByRole('listitem')).toHaveCount(
-    5,
-  )
-  const news = page.getByRole('region', { name: 'News', exact: true })
+  const banner = page.getByRole('region', { name: 'Stock news headlines' })
+  await expect(banner.getByRole('listitem')).toHaveCount(5)
+  await expect(banner.getByRole('listitem').first()).toContainText('Mahindra')
+  const news = page.getByRole('region', { name: 'Stock news', exact: true })
   await expect(news.getByRole('listitem')).toHaveCount(5)
   await expect(news.getByText(/^Price since: [+−]?[\d.]+%$/).first()).toBeVisible()
   await expect(news.getByRole('link', { name: /Official filings at NSE/ })).toHaveAttribute(
     'href',
     /symbol=M%26M$/,
   )
+  await expect(news).not.toBeInViewport()
+  // It works every time, not only once
+  for (let click = 1; click <= 2; click++) {
+    await banner.getByRole('button', { name: 'All news' }).click()
+    await expect(news).toBeInViewport()
+    await page.evaluate('window.scrollTo(0, 0)')
+    await expect(news).not.toBeInViewport()
+  }
 })
 
 test('the signal receipt judges the buy zones and lists every trade', async ({ page }) => {
