@@ -33,6 +33,7 @@ function HowItWorks() {
           </li>
           <li>How each sector did over a day, a week, a month and a year.</li>
           <li>The stocks close to their highest or lowest price of the year.</li>
+          <li>The latest stories about the market and its companies.</li>
           <li>
             A map of every stock by sector. Bigger boxes are bigger companies, and the colour and
             percentage show today&apos;s move.
@@ -43,7 +44,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has ten parts:
+          the search box. Its page has eleven parts:
         </p>
         <ul>
           <li>
@@ -88,7 +89,10 @@ function HowItWorks() {
             fast, and what came after such moves before.{' '}
           </li>{' '}
           <li>
-            {' '}
+            <strong>The news</strong>: stories about the company, when each came out, and what the
+            price did since. Links lead to real news and official filings.
+          </li>
+          <li>
             <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
             is, its yearly results and dividends, and who owns it.
           </li>

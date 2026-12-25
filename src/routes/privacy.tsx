@@ -67,6 +67,11 @@ function Privacy() {
             look at aren&apos;t sent to a data provider.
           </li>
           <li>
+            The links to real news and official filings on a stock page lead to Google News, NSE or
+            the SEC. If you follow one, that site learns which company you looked up, and its own
+            privacy policy applies. Nothing is sent before that.
+          </li>
+          <li>
             The logo on the price chart links to TradingView, which makes the chart software.
             TradingView&apos;s own privacy policy applies if you follow it.
           </li>

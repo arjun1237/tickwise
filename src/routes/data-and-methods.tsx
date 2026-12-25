@@ -32,6 +32,10 @@ function DataAndMethods() {
             Accounts are made to fit the simulated price, so the ratios look believable but say
             nothing about the real company.
           </li>
+          <li>
+            News stories are samples. Their headlines are about things that our lessons explain, and
+            never claim that something happened at a company.
+          </li>
           <li>Share counts are rough figures, so market caps are too.</li>
         </ul>
       </InfoSection>
@@ -142,6 +146,22 @@ function DataAndMethods() {
               name: 'Place in the sector',
               meaning:
                 'Among the companies in the same sector and market that Tickwise covers, for each of the four ratios. Equal values share a place. Needs at least three companies.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="News">
+        <Definitions
+          items={[
+            {
+              name: 'When a story came out',
+              meaning:
+                "Compared with the market's own trading hours on that day, including holidays and early closes.",
+            },
+            {
+              name: 'Price since',
+              meaning:
+                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out.',
             },
           ]}
         />
