@@ -6,7 +6,7 @@ test('finds a stock by keyboard and shows its live price, chart and fundamentals
   // Prices move even while the market is closed
   await simulate(page, { clock: 'replay' })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'NIFTY 50' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'NIFTY 50', exact: true })).toBeVisible()
   await page.keyboard.press('/')
   await page.keyboard.type('infosys')
   await expect(page.getByRole('option', { name: /Infosys/ })).toBeVisible()
