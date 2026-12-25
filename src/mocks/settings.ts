@@ -9,7 +9,17 @@ const settingsSchema = z.object({
   failureRate: z.number().min(0).max(1).catch(0),
   /** Limit the delay and failures to one endpoint, to test a single section. */
   only: z
-    .enum(['stocks', 'quotes', 'candles', 'fundamentals', 'dividends', 'ratios', 'day', 'year'])
+    .enum([
+      'stocks',
+      'quotes',
+      'candles',
+      'fundamentals',
+      'dividends',
+      'ratios',
+      'news',
+      'day',
+      'year',
+    ])
     .nullable()
     .catch(null),
   /**
