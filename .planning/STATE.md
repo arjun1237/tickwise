@@ -260,9 +260,10 @@
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
 ## Phase 4, step 6: news (2026-12-25)
-- `features/news` has `MarketNews` (overview, beside the heatmap from 1280 px and above it on narrower screens, on the `highlight` background, both at the user's request) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- `features/news` has `MarketNews` (a moving line at the top of the overview, at the user's request; a panel above and then beside the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
 - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
 - The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
+- **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
 - The links to Google News and NSE or SEC filings stay when the stories fail to load. All links open a new tab and send no referrer.
 
 ## Next steps
