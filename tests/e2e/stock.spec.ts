@@ -16,6 +16,9 @@ test('finds a stock by keyboard and shows its live price, chart and fundamentals
   await expect(page.getByRole('heading', { level: 1, name: 'Infosys' })).toBeVisible()
   await expectChart(page, '1D')
   await expect(page.getByRole('region', { name: 'Fundamentals' })).toContainText('P/E ratio')
+  const dividends = page.getByRole('region', { name: 'Dividends' })
+  await expect(dividends).toContainText(/FY26: ₹[\d.]+/)
+  await expect(dividends.getByRole('row', { name: /\d{4} ₹[\d.]+/ })).toHaveCount(4)
 
   const before = await price(page).innerText()
   await expect(price(page)).not.toHaveText(before, { timeout: 15_000 })
