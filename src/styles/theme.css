@@ -23,8 +23,8 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   --inset: #f3f5f8;
-  /* A section that should stand out. No green or red, as those mean price moves. */
-  --highlight: #f0f4ff;
+  /* A band that should stand out from the cards */
+  --highlight: #eff4fc;
 
   /* Text */
   --foreground: #0f172a;
@@ -70,7 +70,7 @@
   --popover: #121826;
   --popover-foreground: #e6eaf2;
   --inset: #0f1420;
-  --highlight: #181d3a;
+  --highlight: #1a2234;
 
   --foreground: #e6eaf2;
   --secondary-foreground: #c3cad6;

@@ -204,6 +204,12 @@ const definitions = {
       'The deepest fall from an earlier high in the time shown, measured at closing prices. It shows what an owner had to sit through on the way, which the change at the end hides. Often called the maximum drawdown.',
   },
 
+  sampleStory: {
+    name: 'Sample story',
+    group: 'market',
+    meaning:
+      "Shows how the news works until Tickwise can display real headlines. It isn't real news and doesn't say that anything happened. It opens a lesson.",
+  },
   sinceStory: {
     name: 'Price since a story',
     group: 'market',

@@ -16,15 +16,18 @@ const rowLayout = 'flex flex-col gap-x-6 gap-y-1 px-4 py-2.5 sm:flex-row sm:item
 export function NewTabLink({
   href,
   className,
+  tabIndex,
   children,
 }: {
   href: string
+  tabIndex?: number
   className?: string
   children: ReactNode
 }) {
   return (
     <a
       href={href}
+      tabIndex={tabIndex}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
@@ -42,17 +45,21 @@ export function NewTabLink({
   )
 }
 
+/** Says that a story is made up. */
+export const SampleLabel = () => (
+  <span className="rounded-full border border-input px-1.5 text-2xs text-muted-foreground">
+    Sample
+  </span>
+)
+
 /** A headline with where and when it was published. */
 export function StoryRow({
   story: { title, url, source, publishedAt, isSample },
   market,
-  about,
   aside,
 }: {
   story: NewsStory
   market: Market
-  /** What it is about, after the time */
-  about?: ReactNode
   /** Beside the headline, or below it on phones */
   aside?: ReactNode
 }) {
@@ -63,12 +70,11 @@ export function StoryRow({
           <NewTabLink href={url}>{title}</NewTabLink>
         </h3>
         <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-          {isSample && <span className="rounded-full border px-1.5 text-2xs">Sample</span>}
+          {isSample && <SampleLabel />}
           <span>{source}</span>
           <time dateTime={new Date(publishedAt).toISOString()}>
             {formatStoryTime(publishedAt, market)}
           </time>
-          {about}
         </p>
       </div>
       {aside}
@@ -93,27 +99,20 @@ export function StoryList({ stories, children }: { stories: NewsStory[]; childre
   )
 }
 
-export function StoriesSkeleton({
-  hasAside = false,
-  isColumn = false,
-}: {
-  hasAside?: boolean
-  /** In a narrow column on wide screens */
-  isColumn?: boolean
-}) {
+export function StoriesSkeleton() {
   return (
     <>
       <div className="divide-y">
         {Array.from({ length: STORIES }, (_, i) => (
           <div key={i} className={rowLayout}>
-            {/* Headlines take two lines on phones and in a column */}
-            <Skeleton className={cn('h-15 sm:h-10 sm:flex-1', isColumn && 'xl:h-15')} />
-            {hasAside && <Skeleton className="h-4 sm:h-8 sm:w-48" />}
+            {/* Headlines take two lines on phones */}
+            <Skeleton className="h-15 sm:h-10 sm:flex-1" />
+            <Skeleton className="h-4 sm:h-8 sm:w-48" />
           </div>
         ))}
       </div>
       <div className="border-t px-4 py-2.5">
-        <Skeleton className={cn('h-8 sm:h-4', isColumn && 'xl:h-8')} />
+        <Skeleton className="h-8 sm:h-4" />
       </div>
     </>
   )

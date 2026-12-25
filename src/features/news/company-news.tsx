@@ -32,7 +32,7 @@ export function CompanyNews({ stock }: { stock: Stock }) {
     >
       <SectionBoundary
         errorTitle="Couldn't load the news"
-        skeleton={<StoriesSkeleton hasAside />}
+        skeleton={<StoriesSkeleton />}
         resetKey={shown.symbol}
       >
         <div
