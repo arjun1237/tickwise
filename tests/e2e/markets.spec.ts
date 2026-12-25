@@ -31,6 +31,19 @@ test('sums up the past year', async ({ page }) => {
   )
 })
 
+test('lists sample news that opens a lesson', async ({ page, context }) => {
+  await page.goto('/')
+  const news = page.getByRole('region', { name: 'Market news' })
+  await expect(news.getByRole('listitem')).toHaveCount(5)
+  await expect(news.getByText('Sample', { exact: true })).toHaveCount(5)
+
+  const opened = context.waitForEvent('page')
+  await news.getByRole('heading').getByRole('link').first().click()
+  const lesson = await opened
+  await expect(lesson).toHaveURL(/\/learn#[a-z-]+$/)
+  await expect(lesson.locator(new URL(lesson.url()).hash)).toBeInViewport()
+})
+
 test('plays the story of the day', async ({ page }) => {
   await page.goto('/')
   const story = page.getByRole('region', { name: 'Day Story' })

@@ -61,6 +61,17 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
   await expectChart(page, '5m')
 })
 
+test('shows the price since each story and links to real news', async ({ page }) => {
+  await page.goto('/stocks/NSE:M&M')
+  const news = page.getByRole('region', { name: 'News', exact: true })
+  await expect(news.getByRole('listitem')).toHaveCount(5)
+  await expect(news.getByText(/^Price since: [+−]?[\d.]+%$/).first()).toBeVisible()
+  await expect(news.getByRole('link', { name: /Official filings at NSE/ })).toHaveAttribute(
+    'href',
+    /symbol=M%26M$/,
+  )
+})
+
 test('the signal receipt judges the buy zones and lists every trade', async ({ page }) => {
   await page.goto('/stocks/NSE:RELIANCE')
   const receipt = page.getByRole('region', { name: 'Signal receipt · Month' })
