@@ -36,7 +36,7 @@ it('defines the same colours in both themes', () => {
 })
 
 describe.each(Object.entries({ light, dark }))('%s', (_, theme) => {
-  const surfaces = ['background', 'header', 'card', 'inset']
+  const surfaces = ['background', 'header', 'card', 'inset', 'highlight']
   const texts = ['foreground', 'secondary-foreground', 'muted-foreground', 'primary', 'warning']
   const pairs = [
     ...surfaces.flatMap((surface) =>

@@ -23,6 +23,8 @@
   --popover: #ffffff;
   --popover-foreground: #0f172a;
   --inset: #f3f5f8;
+  /* A section that should stand out. No green or red, as those mean price moves. */
+  --highlight: #f0f4ff;
 
   /* Text */
   --foreground: #0f172a;
@@ -68,6 +70,7 @@
   --popover: #121826;
   --popover-foreground: #e6eaf2;
   --inset: #0f1420;
+  --highlight: #181d3a;
 
   --foreground: #e6eaf2;
   --secondary-foreground: #c3cad6;
@@ -114,6 +117,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-inset: var(--inset);
+  --color-highlight: var(--highlight);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);

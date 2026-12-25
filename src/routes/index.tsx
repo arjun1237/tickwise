@@ -48,8 +48,11 @@ function MarketsPage() {
         <SectorPeriods market={market} className="min-w-0 flex-1" />
         <NearEdges market={market} action={watchButton} className="xl:w-84" />
       </div>
-      <MarketNews market={market} />
-      <SectorHeatmap market={market} />
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]">
+        {/* Above the heatmap where there is no room beside it */}
+        <MarketNews market={market} className="xl:order-last" />
+        <SectorHeatmap market={market} />
+      </div>
     </div>
   )
 }

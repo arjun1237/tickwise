@@ -93,20 +93,27 @@ export function StoryList({ stories, children }: { stories: NewsStory[]; childre
   )
 }
 
-export function StoriesSkeleton({ hasAside = false }: { hasAside?: boolean }) {
+export function StoriesSkeleton({
+  hasAside = false,
+  isColumn = false,
+}: {
+  hasAside?: boolean
+  /** In a narrow column on wide screens */
+  isColumn?: boolean
+}) {
   return (
     <>
       <div className="divide-y">
         {Array.from({ length: STORIES }, (_, i) => (
           <div key={i} className={rowLayout}>
-            {/* Headlines take two lines on phones */}
-            <Skeleton className="h-15 sm:h-10 sm:flex-1" />
+            {/* Headlines take two lines on phones and in a column */}
+            <Skeleton className={cn('h-15 sm:h-10 sm:flex-1', isColumn && 'xl:h-15')} />
             {hasAside && <Skeleton className="h-4 sm:h-8 sm:w-48" />}
           </div>
         ))}
       </div>
       <div className="border-t px-4 py-2.5">
-        <Skeleton className="h-8 sm:h-4" />
+        <Skeleton className={cn('h-8 sm:h-4', isColumn && 'xl:h-8')} />
       </div>
     </>
   )

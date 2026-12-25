@@ -6,16 +6,17 @@ import { stocksQuery } from '@/data/queries/stocks'
 import type { Market } from '@/lib/schemas/market-data'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { cn } from '@/ui-lib/utils'
 
 import { StoriesSkeleton, StoryList, StoryRow } from './story'
 
 /** The latest stories about a market and its companies. */
-export function MarketNews({ market }: { market: Market }) {
+export function MarketNews({ market, className }: { market: Market; className?: string }) {
   return (
-    <Panel title="Market news" note="Newest first">
+    <Panel title="Market news" note="Newest first" className={cn('bg-highlight', className)}>
       <SectionBoundary
         errorTitle="Couldn't load the news"
-        skeleton={<StoriesSkeleton />}
+        skeleton={<StoriesSkeleton isColumn />}
         resetKey={market}
       >
         <Stories market={market} />
