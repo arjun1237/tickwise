@@ -133,6 +133,24 @@ const definitions = {
     meaning:
       'The lowest and highest price of the last year, and how much the price changed in that year. A price near the top has had a strong year, but that says nothing about the next one.',
   },
+  unusualMove: {
+    name: 'Unusual move',
+    group: 'market',
+    meaning:
+      'A move at least twice as far as this stock usually moves in a day. 3% is a lot for a calm stock and nothing special for a jumpy one, so each is measured against itself. It says that something is different today, not whether the price goes on or turns back.',
+  },
+  sectorPeriods: {
+    name: 'How sectors have done',
+    group: 'market',
+    meaning:
+      "How far the prices in each sector moved over a day, a week, a month and a year. Compare a sector with the row for all stocks: +2% is weak when everything else rose 5%. These are price changes. They don't show how much money went in or out, or which sector does well next.",
+  },
+  nearEdge: {
+    name: 'Near a 52-week high or low',
+    group: 'market',
+    meaning:
+      'Within 2% of the highest or lowest price of the last year. A stock near its high is not too expensive for that reason alone, and one near its low is not a bargain. Look at why it got there.',
+  },
   mood: {
     name: 'Market mood',
     group: 'market',

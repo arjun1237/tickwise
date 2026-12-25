@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
 import { sessionOn } from '@/lib/market/sessions'
+import { yearRange } from '@/lib/market/ranges'
 import { parseSymbol } from '@/lib/market/symbols'
-import { candleSchema, quoteSchema, timeframeSchema } from '@/lib/schemas/market-data'
+import {
+  candleSchema,
+  marketYearSchema,
+  quoteSchema,
+  timeframeSchema,
+} from '@/lib/schemas/market-data'
 
 import { findInstrument, instruments, stocks } from '../fixtures'
-import { candlesUntil, quoteAt } from './prices'
+import { candlesUntil, marketYearAt, quoteAt } from './prices'
 
 const reliance = findInstrument('NSE:RELIANCE')!
 const apple = findInstrument('NASDAQ:AAPL')!
@@ -21,6 +27,27 @@ describe('fixtures', () => {
 
   it('lists each stock under the market its symbol belongs to', () => {
     for (const { symbol, market } of stocks) expect(parseSymbol(symbol).market).toBe(market)
+  })
+})
+
+describe('marketYearAt', () => {
+  it.each([reliance, apple])('agrees with the daily candles of $symbol', async (stock) => {
+    const now = sessionOn('2026-12-23', stock.market).open + 3_600_000
+    const { times, stocks: years } = marketYearSchema.parse(
+      await marketYearAt([stock], stock.market, now),
+    )
+    const { closes, low, high } = years[0]!
+    const candles = candlesUntil(stock, '1D', times.length + 1, now)
+    expect(times).toEqual(candles.slice(0, -1).map(({ time }) => time))
+    expect(closes).toEqual(candles.slice(0, -1).map(({ close }) => close))
+    // Today's prices aren't in it yet
+    const quote = quoteAt(stock, now)
+    expect(closes.at(-1)).toBe(quote.previousClose)
+    expect(yearRange(candles)).toMatchObject({
+      low: Math.min(low, quote.low),
+      high: Math.max(high, quote.high),
+    })
+    expect(yearRange(candles)!.change).not.toBeNull()
   })
 })
 

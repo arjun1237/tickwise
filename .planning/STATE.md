@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is built on branch `feat/watchlist`. Next: step 4, more on the overview.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is built on branch `feat/overview-insights` and not merged yet. Next: step 5, dividends, then step 6, news.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -240,9 +240,20 @@
 - "Moved the same way on 62% of days" stands for the correlation, as beginners can read it. Simulated stocks share only a market move, so the warning from 75% never shows with them.
 - The buy zone in the list is always the one for Month.
 
+## Phase 4, step 4: more on the overview (2026-12-25)
+- **Unusual moves are inside the gainers and losers**, not in a section of their own as first planned. Over 250 simulated days, about 90% of the moves of twice the usual size were already among the six gainers and six losers. The rows say "Biggest rise in 4 months" instead of the symbol, and one line below them sums up the day and names the rest. At the user's request, that line is only there when something is unusual, so it has no skeleton.
+- When 20% of the stocks have an unusual move, the line says that much of the market is moving. That was 7 to 12 days a year.
+- **"How sectors have done"** and not "Where the money moved": price changes don't show money flows. A sector with a single company names it. The row for all stocks stays on top to measure against.
+- **Near means 2%.** With 5%, a typical day lists 14 of the 30 Indian stocks. An empty list is common, mostly for lows. It stays and says so: hiding it was tried, and the user wanted it back. A monthly high and low was tried on paper and rejected: about half of all stocks are near one on a typical day.
+- The heatmap is at the bottom of the page, at the user's request.
+- Barchart ranks moves by standard deviations and Finviz has sectors by period, both without explanations. George and Hwang found that stocks near their high did better later in the US (0.45% a month), but Tickwise doesn't say so on the page, as it would read like advice.
+- The rules are in `lib/market/past-year.ts`. New endpoint `/api/year`: a year of closes for a whole market in one request, without today, so live quotes complete it. The simulator keeps the result until a new session opens. It runs in the page, so it pauses after each stock and skips days that can't hold the high or low. The first version did it in one go and froze a slow machine for over ten seconds, which only the checks on GitHub noticed.
+- The gainers and losers don't wait for the year. Without it they show the symbols as before.
+- Real prices have more extreme days than simulated ones. Check the limits again with real data.
+
 ## Next steps
-1. **Phase 4, step 4:** more on the overview, below the heatmap. Research it further before building.
-2. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+1. **Phase 4, step 5:** dividends, as a switch on the Compare chart and a yearly history on the stock page. The yearly amounts are already in the simulated accounts (`dividendPerShare`), the dates aren't.
+2. **Phase 4, step 6:** news with links, on the overview and the stock page. The user approved labelled sample stories until there is a backend. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. When news is added, update the texts that say there is none (`dayStory` in the glossary).
 3. After it, Phase 5. Cross-Border Twins was dropped.
 
 ## Where data lives

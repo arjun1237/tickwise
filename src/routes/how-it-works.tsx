@@ -28,10 +28,15 @@ function HowItWorks() {
           <li>The main indices and how far they have moved today.</li>
           <li>Market mood, a score from 0 to 100 for how strong the day is.</li>
           <li>
+            The stocks that rose and fell the most, and which of those moves are rare for that
+            stock.
+          </li>
+          <li>How each sector did over a day, a week, a month and a year.</li>
+          <li>The stocks close to their highest or lowest price of the year.</li>
+          <li>
             A map of every stock by sector. Bigger boxes are bigger companies, and the colour and
             percentage show today&apos;s move.
           </li>
-          <li>The stocks that rose and fell the most.</li>
         </ul>
       </InfoSection>
       <InfoSection title="3. Open a stock">
