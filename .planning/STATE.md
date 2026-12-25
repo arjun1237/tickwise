@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is half built on branch `feat/news`: the data side is done, nothing shows it yet. See "Next steps".**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is built on branch `feat/news` and waits for its PR to be merged. It is the last step of Phase 4.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -259,15 +259,16 @@
 - Simulated prices don't drop on the ex-dividend date, as real ones tend to. Data and methods says so.
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
+## Phase 4, step 6: news (2026-12-25)
+- `features/news` has `MarketNews` (overview, above the heatmap) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
+- The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
+- The links to Google News and NSE or SEC filings stay when the stories fail to load. All links open a new tab and send no referrer.
+
 ## Next steps
-1. **Phase 4, step 6, in progress on `feat/news`** (not pushed, no PR yet).
-   - **Done, with tests:** the contract (`lib/schemas/news.ts`), `/api/news` for a market or a symbol, sample stories (`mocks/simulator/news.ts`), the hooks (`data/queries/news.ts`), and `lib/market/news.ts`: when a story came out compared with trading hours, the move since the last close before it, and links to Google News and NSE or SEC filings.
-   - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`.
-   - **To do:** a `features/news` with a market list (overview, planned above the heatmap, which stays last) and a company list (stock page, planned above the fundamentals, in every horizon), each with a skeleton, a "Sample" label, source, time and link. The company list also shows the timing, the price since, and the links to real news. Say that timing doesn't prove a cause.
-   - **Then:** glossary terms (filing, price since a story), How it works ("ten parts" becomes eleven), Data and methods, Privacy (following an outside link tells that site which company), and About (it still lists head-to-head scores as to come, but battle mode is built). Browser tests, a look at both themes and a phone, then the PR.
-   - **Check by hand:** the Google News and SEC links. Both sites refuse automated visits. The NSE one answered with status 200.
-   - **Notes on real news, for the backend:** news with links, on the overview and the stock page. The user approved labelled sample stories until there is a backend. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. When news is added, update the texts that say there is none (`dayStory` in the glossary).
-2. After it, Phase 5. Cross-Border Twins was dropped.
+1. Merge the PR of step 6 when the user says so. Then Phase 5. Cross-Border Twins was dropped.
+2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
