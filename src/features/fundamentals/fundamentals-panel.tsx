@@ -7,6 +7,7 @@ import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
+import { DividendSection } from './dividend-section'
 import { FundamentalsSkeleton } from './fundamentals-skeleton'
 import { RatioTiles } from './ratio-tiles'
 import { RatioTilesSkeleton } from './ratio-tiles-skeleton'
@@ -52,6 +53,7 @@ function Sections({ stock }: { stock: Stock }) {
         <RatioTiles stock={stock} fundamentals={data} />
       </SectionBoundary>
       <TrackRecord years={data.years} market={stock.market} />
+      <DividendSection stock={stock} years={data.years} />
       <ShareholdingSection quarters={data.shareholding} />
     </>
   )

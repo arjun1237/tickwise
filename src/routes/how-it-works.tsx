@@ -90,7 +90,7 @@ function HowItWorks() {
           <li>
             {' '}
             <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
-            is, its yearly results, and who owns it.
+            is, its yearly results and dividends, and who owns it.
           </li>
         </ul>
       </InfoSection>

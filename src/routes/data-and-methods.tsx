@@ -109,6 +109,11 @@ function DataAndMethods() {
             },
             { name: 'Dividend yield', meaning: "The year's dividend per share ÷ price." },
             {
+              name: 'Dividend history',
+              meaning:
+                'All dividends for a financial year added up, per share. In India the last one for a year is usually paid after it ends, and still counts for it. The percentage is the dividend ÷ earnings per share. The latest payments include those for the year in progress.',
+            },
+            {
               name: '5-year average',
               meaning:
                 "The average of the last five financial years. For P/E, it uses each year's closing price. Within 3% of it counts as near.",
