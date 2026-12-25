@@ -66,7 +66,7 @@ export function PerformancePanel({
         </div>
         <SectionBoundary
           errorTitle={`Couldn't load the prices${showsDividends ? ' and dividends' : ''}`}
-          skeleton={<PerformanceSkeleton count={compared.length} />}
+          skeleton={<PerformanceSkeleton count={compared.length} withDividends={showsDividends} />}
           resetKey={`${compared.map(({ stock }) => stock.symbol).join()} ${shownRange} ${showsDividends}`}
         >
           <div
@@ -85,7 +85,7 @@ export function PerformancePanel({
   )
 }
 
-function PerformanceSkeleton({ count }: { count: number }) {
+function PerformanceSkeleton({ count, withDividends }: { count: number; withDividends: boolean }) {
   const level = usePreferences((state) => state.level)
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -94,6 +94,7 @@ function PerformanceSkeleton({ count }: { count: number }) {
         <Skeleton style={{ height: tableHeight(count) }} />
       </div>
       {level === 'beginner' && count > 1 && <Skeleton className={summaryHeight} />}
+      {withDividends && <Skeleton className="h-[3rem] sm:h-[1rem]" />}
     </div>
   )
 }
