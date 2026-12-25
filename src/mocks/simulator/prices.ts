@@ -249,34 +249,51 @@ const YEAR = 365 * 86_400_000
 /** Trading days that always reach back further than a year. */
 const YEAR_DAYS = 265
 
-// Only changes when a new session opens, and takes about half a second to work out
-const latestYears = new Map<Market, MarketYear>()
+/** Further than a price ever gets from both its open and its close within a day. */
+const WANDER = 0.04
 
-/** The year before the latest session, for all stocks of a market. */
-export function marketYearAt(stocks: Instrument[], market: Market, now: number): MarketYear {
-  const { date, open: today } = latestSession(now, market)
-  const known = latestYears.get(market)
-  if (known?.today === today) return known
+const pause = () => new Promise((resolve) => setTimeout(resolve))
 
+async function calculateYear(stocks: Instrument[], market: Market, { date, open: today }: Session) {
   const sessions = datesUntil(date, market)
     .slice(-YEAR_DAYS - 1, -1)
     .map((day) => sessionOn(day, market))
-  const year = {
-    today,
-    times: sessions.map(({ open }) => open),
-    stocks: stocks.map((stock) => {
-      const range = sessions
-        .filter(({ open }) => open > today - YEAR)
-        .flatMap((session) => minutePath(stock, session, dayOf(stock, session)).prices)
-      return {
-        symbol: stock.symbol,
-        closes: sessions.map((session) => dayOf(stock, session).close),
-        low: range.reduce((low, price) => Math.min(low, price)),
-        high: range.reduce((high, price) => Math.max(high, price)),
+  const lastYear = sessions.filter(({ open }) => open > today - YEAR)
+
+  const years: MarketYear['stocks'] = []
+  for (const stock of stocks) {
+    // This runs in the page, which would freeze if all stocks were done in one go
+    await pause()
+    const days = lastYear.map((session) => ({ session, day: dayOf(stock, session) }))
+    // Each day starts at its open and ends at its close, so the range is at least this wide
+    const ends = days.flatMap(({ day }) => [day.open, day.close])
+    let low = Math.min(...ends)
+    let high = Math.max(...ends)
+    for (const { session, day } of days) {
+      const canRise = Math.max(day.open, day.close) * (1 + WANDER) > high
+      const canFall = Math.min(day.open, day.close) * (1 - WANDER) < low
+      if (!canRise && !canFall) continue
+      for (const price of minutePath(stock, session, day).prices) {
+        if (price < low) low = price
+        if (price > high) high = price
       }
-    }),
+    }
+    const closes = sessions.map((session) => dayOf(stock, session).close)
+    years.push({ symbol: stock.symbol, closes, low, high })
   }
-  latestYears.set(market, year)
+  return { today, times: sessions.map(({ open }) => open), stocks: years }
+}
+
+// Only changes when a new session opens, so keep the last one per market
+const latestYears = new Map<Market, { today: number; year: Promise<MarketYear> }>()
+
+/** The year before the latest session, for all stocks of a market. */
+export function marketYearAt(stocks: Instrument[], market: Market, now: number) {
+  const session = latestSession(now, market)
+  const known = latestYears.get(market)
+  if (known?.today === session.open) return known.year
+  const year = calculateYear(stocks, market, session)
+  latestYears.set(market, { today: session.open, year })
   return year
 }
 

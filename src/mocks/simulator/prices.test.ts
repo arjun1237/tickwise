@@ -31,10 +31,10 @@ describe('fixtures', () => {
 })
 
 describe('marketYearAt', () => {
-  it.each([reliance, apple])('agrees with the daily candles of $symbol', (stock) => {
+  it.each([reliance, apple])('agrees with the daily candles of $symbol', async (stock) => {
     const now = sessionOn('2026-12-23', stock.market).open + 3_600_000
     const { times, stocks: years } = marketYearSchema.parse(
-      marketYearAt([stock], stock.market, now),
+      await marketYearAt([stock], stock.market, now),
     )
     const { closes, low, high } = years[0]!
     const candles = candlesUntil(stock, '1D', times.length + 1, now)

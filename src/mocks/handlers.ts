@@ -114,7 +114,7 @@ export const handlers = [
     const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
     if (!market.success) return problem(400, 'Unknown market')
     const members = stocks.filter((stock) => stock.market === market.data)
-    return HttpResponse.json(marketYearAt(members, market.data, simulatedNow(market.data)))
+    return HttpResponse.json(await marketYearAt(members, market.data, simulatedNow(market.data)))
   }),
 
   stream.addEventListener('connection', ({ client }) => {

@@ -247,7 +247,7 @@
 - **Near means 2%.** With 5%, a typical day lists 14 of the 30 Indian stocks. An empty list is common, mostly for lows. It stays and says so: hiding it was tried, and the user wanted it back. A monthly high and low was tried on paper and rejected: about half of all stocks are near one on a typical day.
 - The heatmap is at the bottom of the page, at the user's request.
 - Barchart ranks moves by standard deviations and Finviz has sectors by period, both without explanations. George and Hwang found that stocks near their high did better later in the US (0.45% a month), but Tickwise doesn't say so on the page, as it would read like advice.
-- The rules are in `lib/market/past-year.ts`. New endpoint `/api/year`: a year of closes for a whole market in one request, without today, so live quotes complete it. The simulator keeps the result until a new session opens.
+- The rules are in `lib/market/past-year.ts`. New endpoint `/api/year`: a year of closes for a whole market in one request, without today, so live quotes complete it. The simulator keeps the result until a new session opens. It runs in the page, so it pauses after each stock and skips days that can't hold the high or low. The first version did it in one go and froze a slow machine for over ten seconds, which only the checks on GitHub noticed.
 - The gainers and losers don't wait for the year. Without it they show the symbols as before.
 - Real prices have more extreme days than simulated ones. Check the limits again with real data.
 
