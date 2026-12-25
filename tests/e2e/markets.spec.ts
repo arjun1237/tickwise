@@ -37,6 +37,13 @@ test('lists sample news that opens a lesson', async ({ page, context }) => {
   await expect(news.getByRole('listitem')).toHaveCount(5)
   await expect(news.getByRole('listitem').filter({ hasText: 'Sample' })).toHaveCount(5)
 
+  // The first story follows right after the last one
+  const gap = await news.getByRole('list').evaluate((list) => {
+    const last = list.lastElementChild!.getBoundingClientRect()
+    return list.nextElementSibling!.firstElementChild!.getBoundingClientRect().left - last.right
+  })
+  expect(gap).toBeCloseTo(0, 0)
+
   // Moves until it is paused
   const position = async () => (await news.getByRole('listitem').first().boundingBox())!.x
   const start = await position()

@@ -63,6 +63,9 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
 
 test('shows the price since each story and links to real news', async ({ page }) => {
   await page.goto('/stocks/NSE:M&M')
+  await expect(page.getByRole('region', { name: 'Market news' }).getByRole('listitem')).toHaveCount(
+    5,
+  )
   const news = page.getByRole('region', { name: 'News', exact: true })
   await expect(news.getByRole('listitem')).toHaveCount(5)
   await expect(news.getByText(/^Price since: [+−]?[\d.]+%$/).first()).toBeVisible()
