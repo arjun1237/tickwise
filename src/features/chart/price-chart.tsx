@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type Ref } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useBuyZone } from '@/data/queries/outlook'
@@ -17,6 +17,7 @@ import { drawingsOn, useDrawings } from '@/stores/drawings'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { PlotLegend } from '@/ui-lib/charts/plot-legend'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
+import type { ChartControls } from '@/ui-lib/charts/zoom-buttons'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
@@ -49,6 +50,7 @@ export default function PriceChart({
   setup,
   horizon,
   tool,
+  controls,
 }: {
   symbol: string
   timeframe: Timeframe
@@ -56,6 +58,7 @@ export default function PriceChart({
   /** Whose buy zone to show */
   horizon: Horizon
   tool: DrawingTool | null
+  controls: Ref<ChartControls>
 }) {
   const drawingsKey = drawingKey(symbol, timeframe)
   const strokes = useDrawings(drawingsOn(drawingsKey))
@@ -124,6 +127,7 @@ export default function PriceChart({
         formatAxisTime={axisTime}
         formatTime={candleTime}
         onHover={setHovered}
+        controls={controls}
         drawing={{
           strokes,
           ink,
