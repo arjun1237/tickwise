@@ -29,7 +29,7 @@ import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
 import { DemandControls, EndPeSlider } from './controls'
-import { columns, controlsHeight } from './layout'
+import { columns } from './layout'
 import { LossCase } from './loss'
 import { Outcome } from './outcome'
 import { PricedIn } from './priced-in'
@@ -135,7 +135,7 @@ function Calculator({
     <>
       <PricedIn {...{ stock, years, basis, assumptions }} growth={inPrice} />
       <div className={cn(columns, 'border-t pt-5')}>
-        <div className={cn('grid content-start gap-5', controlsHeight[level])}>
+        <div className="grid content-start gap-5">
           <div className="flex min-h-8 items-center justify-between gap-2">
             <h3 className="font-semibold">Try your own assumptions</h3>
             {(chosenGrowth !== null || chosenPe !== null) && (
