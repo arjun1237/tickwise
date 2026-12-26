@@ -94,7 +94,9 @@ function Loaded({ market, screen, action, onChange }: ScreenerProps) {
             {!isEmpty && (
               <Button asChild className="lg:hidden">
                 <a href={`#${RESULTS}`}>
-                  See {symbols.length} {symbols.length === 1 ? 'stock' : 'stocks'}
+                  {symbols.length === 0
+                    ? 'See what to change'
+                    : `See ${symbols.length} ${symbols.length === 1 ? 'stock' : 'stocks'}`}
                 </a>
               </Button>
             )}

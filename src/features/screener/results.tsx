@@ -98,8 +98,8 @@ export function Results({ market, screen, stocks, result, open, action, onChange
               .map(({ measured: { stock }, filter, value }) => (
                 <li key={stock.symbol}>
                   <StockLink stock={stock} />: {filterNames[filter.kind]} is{' '}
-                  <span className="font-mono">{formatValue(filter.kind, value, market)}</span>, and
-                  you asked for {describeLimits(filter, market)}.
+                  <span className="font-mono">{formatValue(filter.kind, value, market)}</span>. Your
+                  filter: {describeLimits(filter, market)}.
                 </li>
               ))}
           </ul>
