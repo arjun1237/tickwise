@@ -61,6 +61,61 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
   await expectChart(page, '5m')
 })
 
+test('zooms the chart with the wheel and buttons, also while drawing', async ({ page }) => {
+  await page.goto('/stocks/NASDAQ:AAPL')
+  await expectChart(page, '1D')
+  const panel = chart(page)
+  const image = panel.getByRole('img', { name: /^Price chart/ })
+  const undo = panel.getByRole('button', { name: 'Undo the last drawing' })
+  const move = panel.getByRole('button', { name: 'Move, without drawing' })
+  const line = panel.getByRole('button', { name: 'Draw: line' })
+  await image.scrollIntoViewIfNeeded()
+
+  /** When the candle near the left edge is from. Zooming in makes it later. */
+  const leftDate = async () => {
+    await move.click()
+    const { x, y } = (await image.boundingBox())!
+    await page.mouse.move(x + 20, y + 100)
+    await page.mouse.move(x + 30, y + 100)
+    const legend = panel.getByRole('definition').first()
+    let date = NaN
+    await expect(async () => {
+      const before = date
+      date = Date.parse(await legend.innerText())
+      expect(date).toBe(before)
+    }).toPass()
+    return date
+  }
+  const wheel = async (deltaY: number) => {
+    const { x, y } = (await image.boundingBox())!
+    await page.mouse.move(x + 300, y + 100)
+    await page.mouse.wheel(0, deltaY)
+  }
+
+  const start = await leftDate()
+  await expect(move).toHaveAttribute('aria-pressed', 'true')
+  await line.click()
+  await expect(move).toHaveAttribute('aria-pressed', 'false')
+  const scrolled = await page.evaluate('window.scrollY')
+  for (let turn = 1; turn <= 5; turn++) await wheel(-100)
+  expect(await page.evaluate('window.scrollY')).toBe(scrolled)
+  await expect(undo).toBeDisabled()
+  expect(await leftDate()).toBeGreaterThan(start)
+
+  await line.click()
+  await panel.getByRole('button', { name: 'Reset zoom' }).click()
+  expect(await leftDate()).toBe(start)
+
+  await line.click()
+  await panel.getByRole('button', { name: 'Zoom in' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(line).toHaveAttribute('aria-pressed', 'true')
+  const zoomedIn = await leftDate()
+  expect(zoomedIn).toBeGreaterThan(start)
+  await panel.getByRole('button', { name: 'Zoom out' }).click()
+  expect(await leftDate()).toBeLessThan(zoomedIn)
+})
+
 test('shows the price since each story and links to real news', async ({ page }) => {
   await page.goto('/stocks/NSE:M&M')
   const banner = page.getByRole('region', { name: 'Stock news headlines' })
