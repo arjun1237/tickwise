@@ -101,14 +101,39 @@ function HowItWorks() {
           </li>
         </ul>
       </InfoSection>
-      <InfoSection title="4. Keep the ones you follow">
+      <InfoSection title="4. Find stocks that fit">
+        <p>
+          The <Link to="/screener">Screener</Link> goes through all stocks of one market and keeps
+          those that pass your filters, such as “ROE at least 15%”:
+        </p>
+        <ul>
+          <li>
+            Start from an idea, such as “Steady earners”, which also says what it can miss. Or add
+            your own filters for the company and its price.
+          </li>
+          <li>
+            The marks below a filter show where the stocks of the market stand. Tall marks pass, so
+            you can see whether a limit is strict or easy.
+          </li>
+          <li>
+            If few stocks are left, it says which filter holds back the most and who just missed.
+            Companies without a figure are named, not silently dropped.
+          </li>
+          <li>
+            Save your filters under a name to see later which stocks joined or left. The address of
+            the page holds them too, so you can share them.
+          </li>
+        </ul>
+        <p>A match says that the figures fit your filters. It isn&apos;t a tip to buy.</p>
+      </InfoSection>
+      <InfoSection title="5. Keep the ones you follow">
         <p>
           Use the star to add a stock to your <Link to="/watchlist">Watchlist</Link>. It remembers
           the price then and your reason, and tells you what changed since your last visit. It is
           saved in this browser only, so you won&apos;t see it on another device.
         </p>
       </InfoSection>
-      <InfoSection title="5. Compare before you choose">
+      <InfoSection title="6. Compare before you choose">
         <p>
           <Link to="/compare">Compare</Link> puts up to five stocks of one market side by side:
         </p>
@@ -132,7 +157,7 @@ function HowItWorks() {
         </ul>
         <p>The address of the page holds your choice, so you can share it with Copy link.</p>
       </InfoSection>
-      <InfoSection title="6. Practise without money">
+      <InfoSection title="7. Practise without money">
         <p>
           <Link to="/time-machine">Time Machine</Link> shows the chart of a mystery stock up to a
           day in the past. Say whether the price was higher or lower a week, a month or a year
@@ -149,7 +174,7 @@ function HowItWorks() {
           choose a stock and a date, without a score.
         </p>
       </InfoSection>
-      <InfoSection title="7. Remember why you bought">
+      <InfoSection title="8. Remember why you bought">
         <p>
           In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
           stock, and what has to stay true for that. Select “Start a thesis” on a stock page, or

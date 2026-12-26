@@ -10,10 +10,11 @@ A market analysis web app for **Indian (NSE/BSE) and US stocks**: live charts, t
 - **Buy Zones + Signal Receipts:** buy ranges instead of single prices, each with its backtested track record on that stock.
 - **Time Machine:** practise calls on historical charts with the future hidden.
 - **Thesis Tracker:** write why you bought, and get alerted when that reason breaks.
+- **Screener:** filter one market by company figures and price, see which filter leaves nothing over, and which stocks joined or left since you last looked.
 
 ## Stack (Phase 1)
 
-Vite · React · TypeScript · TanStack Router / Query / Table · Tailwind CSS v4 · shadcn/ui · Lightweight Charts · ECharts · Zustand · Dexie · MSW · Zod · Vitest · Playwright
+Vite · React · TypeScript · TanStack Router / Query · Tailwind CSS v4 · shadcn/ui · Lightweight Charts · ECharts · Zustand · Dexie · MSW · Zod · Vitest · Playwright
 
 See [.planning/PROJECT.md](.planning/PROJECT.md) for the full plan and decisions.
 
