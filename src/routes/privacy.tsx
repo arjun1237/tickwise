@@ -32,7 +32,7 @@ function Privacy() {
             {
               name: 'Chart',
               meaning:
-                'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, and the layouts you saved.',
+                'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, and the layouts you saved. Also the colour you last drew with, but not the drawings.',
             },
             {
               name: 'Risk check',

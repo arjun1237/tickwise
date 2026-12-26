@@ -60,8 +60,8 @@ function HowItWorks() {
             remembers the changes you make to its chart.
           </li>
           <li>
-            <strong>The chart</strong>, from one minute to one month per candle. Add indicators to
-            it, and save a set you like as a layout to use on any stock.
+            <strong>The chart</strong>, from one minute to one month per candle. Draw on it, or add
+            indicators to it, and save a set you like as a layout to use on any stock.
           </li>
           <li>
             <strong>In plain words</strong>: what each indicator on your chart says now, and whether

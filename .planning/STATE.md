@@ -263,7 +263,7 @@
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
 ## Phase 4, step 6: news (2026-12-25)
-- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on the overview, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
 - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
 - The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
 - **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
@@ -285,7 +285,7 @@
 - **No look-ahead:** `round-chart.tsx` cuts the candles at the last day shown, and works everything out from those. Don't calculate once and hide the end: Supertrend's colours look one candle ahead.
 - Chart type (one for each span) and indicators are kept in `stores/practice.ts`, apart from the stock page's chart. A year starts as a line, because hundreds of candles are too thin to see well.
 - `lib/indicators` has the catalogue, the plots and the price series for both charts. `IndicatorMenu` comes from the chart feature through the route.
-- **Drawings** (`ui-lib/charts/strokes.ts`, `stroke-layer.tsx`) are stored as bar position and price, so they stay in place when the chart rescales and can reach into the hidden days. They last for one round and aren't saved. The layer that catches the pointer exists only while a tool is chosen, so phones can scroll otherwise. Drawing needs a mouse, pen or finger; there is no keyboard way.
+- **Drawings** (`lib/drawing.ts`, `ui-lib/charts/strokes.ts`, `stroke-layer.tsx`, `drawing-tools.tsx`) work on the stock page too, on every pane. A place is a candle's time, an offset in candles and a value, not a position in the list: the stock page drops old candles as new ones come. In the Time Machine they last for one round. On a stock page they belong to the stock and timeframe (`stores/drawings.ts`) and last until a reload. The colour is saved. The layer that catches the pointer exists only while a tool is chosen, so phones can scroll otherwise. The browser joins quick movements into one event, so the layer reads `getCoalescedEvents()`. Without it, quick loops were lost. Drawing needs a mouse, pen or finger; there is no keyboard way.
 
 ## Next steps
 1. Merge `feat/time-machine-chart-tools` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
@@ -295,7 +295,7 @@
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts` and `calls` (Time Machine).
-- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice` and `tickwise-visits`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
