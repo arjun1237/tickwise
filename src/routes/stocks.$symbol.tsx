@@ -14,6 +14,7 @@ import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
 import { ThesisButton } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
+import { WhatIfPanel } from '@/features/what-if'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
@@ -65,13 +66,20 @@ function StockIntro({ symbol }: { symbol: string }) {
         </div>
         <ReadingsPanel symbol={symbol} />
       </div>
+      {horizon === 'day' ? (
+        <HiddenFundamentals />
+      ) : (
+        <>
+          <FundamentalsPanel stock={stock} />
+          <WhatIfPanel stock={stock} />
+        </>
+      )}
       <ReceiptPanel symbol={symbol} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RiskCheck symbol={symbol} />
         <FomoCheck symbol={symbol} />
       </div>
       <CompanyNews stock={stock} />
-      {horizon === 'day' ? <HiddenFundamentals /> : <FundamentalsPanel stock={stock} />}
     </div>
   )
 }

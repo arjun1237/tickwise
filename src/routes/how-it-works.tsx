@@ -47,7 +47,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has eleven parts:
+          the search box. Its page has twelve parts:
         </p>
         <ul>
           <li>
@@ -56,8 +56,8 @@ function HowItWorks() {
           </li>
           <li>
             <strong>Horizon Lens</strong>. Choose Day, Month or Year for how long you plan to hold
-            the stock, and the page shows what suits it. Day hides the fundamentals. Each choice
-            remembers the changes you make to its chart.
+            the stock, and the page shows what suits it. Day hides the fundamentals and the what-if
+            valuation. Each choice remembers the changes you make to its chart.
           </li>
           <li>
             <strong>The chart</strong>, from one minute to one month per candle. Zoom in, draw on it
@@ -79,6 +79,16 @@ function HowItWorks() {
             sector. Day leaves this out too.
           </li>
           <li>
+            <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
+            is, its yearly results and dividends, and who owns it.
+          </li>
+          <li>
+            <strong>What-if valuation</strong>: how much growth today&apos;s price counts on, and
+            whether the company has managed that before. Move the sliders for growth, the P/E and
+            the return you want to see what a share would be worth if they came true. It isn&apos;t
+            a price target.
+          </li>
+          <li>
             <strong>The signal receipt</strong>: what those buy zones did on past prices, with every
             trade, and whether that was better than buying at any time.
           </li>
@@ -94,10 +104,6 @@ function HowItWorks() {
           <li>
             <strong>Stock news</strong>: stories about the company, when each came out, and what the
             price did since. Links lead to real news and official filings.
-          </li>
-          <li>
-            <strong>The fundamentals</strong>: how profitable, indebted and expensive the company
-            is, its yearly results and dividends, and who owns it.
           </li>
         </ul>
       </InfoSection>

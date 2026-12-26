@@ -17,7 +17,7 @@ import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
-import { receiptGrid, receiptTiles } from './layout'
+import { RECEIPT_SECTION, receiptGrid, receiptTiles } from './layout'
 import { MarketRecord } from './market-record'
 import { PastTrades, UnfinishedTrade } from './past-trades'
 import { ReceiptSkeleton } from './receipt-skeleton'
@@ -34,24 +34,26 @@ export function ReceiptPanel({ symbol }: { symbol: string }) {
   const isChanging = shownSymbol !== symbol || shownHorizon !== horizon
   const key = `${shownSymbol} ${shownHorizon}`
   return (
-    <Panel
-      title={`Signal receipt · ${wording[shownHorizon].label}`}
-      help={<HelpTip terms={explain('signalReceipt')} />}
-      note="What these buy zones did on past prices, after costs"
-    >
-      <SectionBoundary
-        errorTitle="Couldn't load the signal receipt"
-        skeleton={<ReceiptSkeleton />}
-        resetKey={key}
+    <div id={RECEIPT_SECTION} tabIndex={-1} className="grid scroll-mt-12 grid-cols-1 outline-none">
+      <Panel
+        title={`Signal receipt · ${wording[shownHorizon].label}`}
+        help={<HelpTip terms={explain('signalReceipt')} />}
+        note="What these buy zones did on past prices, after costs"
       >
-        <div
-          aria-busy={isChanging}
-          className={cn('transition-opacity', isChanging && 'opacity-50')}
+        <SectionBoundary
+          errorTitle="Couldn't load the signal receipt"
+          skeleton={<ReceiptSkeleton />}
+          resetKey={key}
         >
-          <CurrentReceipt key={key} symbol={shownSymbol} horizon={shownHorizon} />
-        </div>
-      </SectionBoundary>
-    </Panel>
+          <div
+            aria-busy={isChanging}
+            className={cn('transition-opacity', isChanging && 'opacity-50')}
+          >
+            <CurrentReceipt key={key} symbol={shownSymbol} horizon={shownHorizon} />
+          </div>
+        </SectionBoundary>
+      </Panel>
+    </div>
   )
 }
 

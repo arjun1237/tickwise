@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is built on branch `feat/screener` and waits to be merged.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is built on branch `feat/what-if-valuation` and waits to be merged.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -263,7 +263,7 @@
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
 ## Phase 4, step 6: news (2026-12-25)
-- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, at the end, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
 - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
 - The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
 - **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
@@ -317,15 +317,29 @@
 - `SortHeading` moved from the watchlist to `ui-lib/common`.
 - With storage blocked, filtering still works and the page says that screens can't be saved.
 
+## Phase 5, step 4: What-if valuation (2026-12-27)
+- Research, a few searches read as summaries only: GuruFocus has a reverse DCF beside its calculator, starts from growth over ten years held between 5% and 20%, and also shows a figure for State Bank of India. StockAnalysis shows no value without positive free cash flow. Damodaran prefers dividend models for banks, as their cash flow is hard to measure.
+- `features/what-if` on the stock page, below the fundamentals and hidden in Day like them. The rules are in `lib/valuation/what-if.ts`.
+- **No free cash flow in the data**, and nothing invented for it. A share is worth its dividends and its price at the end (profit per share × P/E), at the return the user wants. The section says what that misses. If real data brings cash flow, offer it as a second basis and don't replace this one: it wouldn't work for banks.
+- **It starts at the growth in the price**, so the first result is the price itself. Until something is moved, the growth follows the live price. Moving another slider first fixes the growth, as otherwise the worth would never change.
+- **The P/E at the end starts at the sector**, then the 5-year average. With today's P/E, the growth in the price is nearly the same for every stock: the wanted return less the dividends. On the simulated stocks it now runs from about 2% to 20% over ten years.
+- **After a loss** it shows the profit per share the price needs. No simulated company makes a loss, so this was checked by changing the answer of `/api/fundamentals` in the browser, and the calculation by unit tests.
+- **Financial companies** also get the growth that their kept profit pays for, and a warning about bad loans.
+- The other stocks are compared over three years, because `/api/ratios` has no longer growth.
+- The wanted return (per market) and the years are kept in `stores/what-if.ts`, the growth and P/E aren't. 12% and 10% are round numbers without a source. The pages say so.
+- On narrow screens the result sticks to the bottom while the sliders are in view.
+- **Order of the stock page**, at the user's request: the fundamentals and the what-if valuation come right after the chart and “In plain words”, then the receipt, the risk checks and the news. The buy zone has a button to its receipt, as that is further away now. `goToSection()` in `ui-lib/common` does the jump, also for “All news”.
+- `SliderField` (`ui-lib/common`) and `MarkStrip` (`ui-lib/charts`, from the Screener) are shared now.
+
 ## Next steps
-1. Merge `feat/screener` when the user says so. Then Phase 5, step 4: What-if valuation. Cross-Border Twins was dropped.
+1. Merge `feat/what-if-valuation` when the user says so. Then Phase 5, step 5: “Why is it moving” chart markers, alerts UI, dual market clock polish. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts`, `calls` (Time Machine), `theses` and `screens`.
-- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-what-if`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items

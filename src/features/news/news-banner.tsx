@@ -9,6 +9,7 @@ import { formatStoryTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import type { Market } from '@/lib/schemas/market-data'
 import type { NewsStory } from '@/lib/schemas/news'
+import { goToSection, prefersStill } from '@/ui-lib/common/go-to-section'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Button } from '@/ui-lib/primitives/button'
@@ -93,16 +94,6 @@ function CompanyStories({ symbol, market }: { symbol: string; market: Market }) 
 
 const NoStories = () => <p className="p-2.5 text-muted-foreground">There are no recent stories.</p>
 
-const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// Not a link to an anchor: the router doesn't scroll again if the address already ends in it
-function goToAllNews() {
-  const section = document.getElementById(NEWS_SECTION)
-  section?.scrollIntoView({ behavior: prefersStill() ? 'instant' : 'smooth' })
-  // The keyboard goes on from there
-  section?.focus({ preventScroll: true })
-}
-
 function Ticker({
   stories,
   market,
@@ -140,7 +131,7 @@ function Ticker({
         {symbol && (
           <button
             type="button"
-            onClick={goToAllNews}
+            onClick={() => goToSection(NEWS_SECTION)}
             className="flex items-center gap-1 rounded-sm px-1 text-xs whitespace-nowrap text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span className="max-sm:sr-only">All news</span>

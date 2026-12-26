@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon } from 'lucide-react'
+import { ArrowDownIcon, CheckIcon, XIcon } from 'lucide-react'
 import { useDeferredValue } from 'react'
 
 import { useOutlook } from '@/data/queries/outlook'
@@ -13,13 +13,15 @@ import type { Condition, TrendLine } from '@/lib/signals/rules'
 import type { Zone } from '@/lib/signals/trades'
 import { useChartStore } from '@/stores/chart'
 import { usePreferences } from '@/stores/preferences'
+import { goToSection } from '@/ui-lib/common/go-to-section'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
 import { BuyZoneSkeleton } from './buy-zone-skeleton'
-import { panelHeight, tileRow } from './layout'
+import { panelHeight, RECEIPT_SECTION, tileRow } from './layout'
 import { Tile } from './tile'
 import { wording } from './wording'
 
@@ -85,9 +87,15 @@ function CurrentOutlook({ symbol, horizon }: { symbol: string; horizon: Horizon 
           when the rise ends, which happens often.
         </p>
       )}
-      <p className="mt-auto text-xs text-muted-foreground">
-        A fixed rule applied to past prices, the same for every stock. Not advice to buy.
-      </p>
+      <div className="mt-auto grid justify-items-start gap-2">
+        {/* The record is further down the page, and nobody should trust a zone without it */}
+        <Button variant="outline" size="sm" onClick={() => goToSection(RECEIPT_SECTION)}>
+          See its past record <ArrowDownIcon aria-hidden />
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          A fixed rule applied to past prices, the same for every stock. Not advice to buy.
+        </p>
+      </div>
     </div>
   )
 }

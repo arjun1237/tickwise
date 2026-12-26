@@ -91,5 +91,7 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | One buy setup for all horizons, same settings for every stock | Easier to learn, and settings fitted to one stock flatter its past |
 | Signals are compared with buying at any time | A win rate alone can hide that a signal adds nothing |
 | Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |
+| What-if valuation counts profits and dividends, not free cash flow | The data has no cash flow, and inventing it would hide that. Dividends and profits also work for banks |
+| It starts at the growth that the price counts on | Any other start would be Tickwise's own opinion of what a stock is worth |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |
 | Comparisons stay within one market, and no Cross-Border Twins | The user doesn't want Indian stocks compared with US ones. Currencies, usual ratios and interest rates differ, so it isn't a fair comparison |

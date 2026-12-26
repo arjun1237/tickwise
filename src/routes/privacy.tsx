@@ -40,6 +40,11 @@ function Privacy() {
                 'The amount to invest and the most you can accept to lose, one pair for each market.',
             },
             {
+              name: 'What-if valuation',
+              meaning:
+                'The yearly return you want, one for each market, and how many years you look ahead. The growth and P/E you try for a stock aren’t saved.',
+            },
+            {
               name: 'Time Machine',
               meaning:
                 'Your calls on mystery stocks: the stock, the date, which way, how sure you were and what happened. “Start over” deletes them. Also the chart type and indicators you used last. Drawings aren’t saved.',

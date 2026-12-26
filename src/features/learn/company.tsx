@@ -73,6 +73,20 @@ export function JudgingACompany() {
           <strong>No P/E</strong> means that the company made a loss.
         </li>
       </ul>
+      <Topic id="price-counts-on" />
+      <p>
+        You can turn the question around. Say you want to earn 10% a year with the share above. Then
+        200 today has to become about 322 in five years. If people still pay a P/E of 20 then, the
+        profit per share has to grow from 10 to about 16. That is what the price counts on: 10% more
+        profit every year.
+      </p>
+      <PricedInFigure />
+      <p>
+        Now you can judge it. Has the company grown that fast before? If people only pay a P/E of 15
+        by then, the profit has to reach about 21 instead, which is 16.5% more every year. Investors
+        call this a reverse DCF, and every stock page works it out under What-if valuation. It also
+        counts the dividends, which this example leaves out.
+      </p>
       <Topic id="debt" />
       <p>
         Debt helps a company grow, but the interest has to be paid in bad years too. Debt / Equity
@@ -207,6 +221,55 @@ function PeFigure() {
           ))}
         </g>
       ))}
+    </Figure>
+  )
+}
+
+function PricedInFigure() {
+  const [top, base] = [34, 128]
+  // Five years of 10% more, from a profit of 10
+  const profits = Array.from({ length: 6 }, (_, year) => 10 * 1.1 ** year)
+  const heightOf = (profit: number) => (profit / profits.at(-1)!) * (base - top)
+  return (
+    <Figure
+      label="The profit per share has to grow from 10 today to 16.1 after five years, by 10% every year. Without growth it would stay at 10."
+      height={172}
+      caption="The solid part of each bar is the profit there is today. The rest still has to come, and the price of 200 already counts on it."
+    >
+      {profits.map((profit, year) => (
+        <g key={year}>
+          <rect
+            x={14 + year * 54}
+            y={base - heightOf(profit)}
+            width="42"
+            height={heightOf(profit)}
+            rx="3"
+            className="fill-primary/40"
+          />
+          <rect
+            x={14 + year * 54}
+            y={base - heightOf(10)}
+            width="42"
+            height={heightOf(10)}
+            rx="3"
+            className="fill-primary"
+          />
+          <Label
+            x={35 + year * 54}
+            y={base - heightOf(profit) - 7}
+            anchor="middle"
+            className="fill-foreground font-semibold"
+          >
+            {year === 0 ? '10' : profit.toFixed(1)}
+          </Label>
+          <Label x={35 + year * 54} y={base + 18} anchor="middle">
+            {year === 0 ? 'Now' : `Year ${year}`}
+          </Label>
+        </g>
+      ))}
+      <Label x={170} y={166} anchor="middle">
+        Profit per share
+      </Label>
     </Figure>
   )
 }
