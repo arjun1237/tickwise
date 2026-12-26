@@ -1,9 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, notFound } from '@tanstack/react-router'
+import { useState } from 'react'
 
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
-import { ChartPanel, ReadingsPanel } from '@/features/chart'
+import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
 import { HiddenFundamentals, HorizonLens } from '@/features/horizon'
@@ -51,19 +52,24 @@ function StockIntro({ symbol }: { symbol: string }) {
   const { data: stocks } = useSuspenseQuery(stocksQuery(parseSymbol(symbol).market))
   const horizon = useChartStore((state) => state.horizon)
   const stock = stocks.find((item) => item.symbol === symbol)
+  // Belongs to one stock, so another one starts at its latest day
+  const [picked, setPicked] = useState<{ symbol: string; day: number | null } | null>(null)
+  const day = picked?.symbol === symbol ? picked.day : null
+  const setDay = (next: number | null) => setPicked({ symbol, day: next })
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader stock={stock} action={actions} />
       <HorizonLens />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
-        <ChartPanel symbol={symbol} />
-        {/* Beside both the chart and the readings, or between them on narrower screens */}
-        <div className="grid grid-cols-1 gap-4 xl:row-span-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_auto_1fr] xl:items-start">
+        <ChartPanel symbol={symbol} day={day} onDayChange={setDay} />
+        {/* Beside the chart and what follows it, or between them on narrower screens */}
+        <div className="grid grid-cols-1 gap-4 xl:row-span-3">
           <BuyZonePanel symbol={symbol} />
           {/* About fundamentals, which Day leaves out */}
           {horizon !== 'day' && <StrongerCompanies stock={stock} action={smallWatchButton} />}
         </div>
+        <MovesPanel symbol={symbol} day={day} onDayChange={setDay} />
         <ReadingsPanel symbol={symbol} />
       </div>
       {horizon === 'day' ? (

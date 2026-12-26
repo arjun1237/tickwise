@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type Ref } from 'react'
 
-import { useLiveCandles } from '@/data/queries/candles'
+import { useDailyCandlesIfAny, useLiveCandles } from '@/data/queries/candles'
+import { useEventSources } from '@/data/queries/events'
 import { useBuyZone } from '@/data/queries/outlook'
 import type { DrawingTool } from '@/lib/drawing'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
@@ -8,20 +9,24 @@ import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/ti
 import { explain } from '@/lib/glossary'
 import { indicators, isAvailable } from '@/lib/indicators/catalogue'
 import { placeInPanes, plot, pricePlot, type Plot } from '@/lib/indicators/plots'
+import { isIntraday } from '@/lib/market/candles'
+import { dayMoves, eventsByDay, marksByCandle } from '@/lib/market/day-events'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { ChartSetup, Horizon } from '@/lib/schemas/chart'
 import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
 import { signalRules } from '@/lib/signals/rules'
 import type { Zone } from '@/lib/signals/trades'
+import { useChartStore } from '@/stores/chart'
 import { drawingsOn, useDrawings } from '@/stores/drawings'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { PlotLegend } from '@/ui-lib/charts/plot-legend'
-import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
+import { TimeChart, type ChartSeries, type Mark } from '@/ui-lib/charts/time-chart'
 import type { ChartControls } from '@/ui-lib/charts/zoom-buttons'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
 import { drawingKey } from './drawing-key'
+import { eventMarks } from './event-marks'
 import { chartHeight, paneHeights } from './heights'
 
 /** The buy zone as a band, with lines for its stop-loss and target. */
@@ -51,6 +56,8 @@ export default function PriceChart({
   horizon,
   tool,
   controls,
+  day,
+  onDayChange,
 }: {
   symbol: string
   timeframe: Timeframe
@@ -59,6 +66,9 @@ export default function PriceChart({
   horizon: Horizon
   tool: DrawingTool | null
   controls: Ref<ChartControls>
+  /** The day the user looks at, to mark it. Null for the latest one. */
+  day: number | null
+  onDayChange: (day: number) => void
 }) {
   const drawingsKey = drawingKey(symbol, timeframe)
   const strokes = useDrawings(drawingsOn(drawingsKey))
@@ -67,6 +77,7 @@ export default function PriceChart({
   const zone = useBuyZone(symbol, horizon)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
+  const { marks, dayAt } = useMarks(symbol, timeframe, candles, day, colors)
   const [hovered, setHovered] = useState<number | null>(null)
   const { market, ticker } = parseSymbol(symbol)
   const { type, indicators: chosen } = setup
@@ -98,8 +109,8 @@ export default function PriceChart({
     const price = pricePlot(candles, type, colors, (value) => formatPrice(value, market))
     // On other timeframes the levels can be so far apart that the candles would look flat
     const fit = timeframe === signalRules[horizon].timeframe
-    return [zone ? withZone(price, zone, colors, fit) : price, volume, ...drawn]
-  }, [candles, colors, horizon, market, plots, timeframe, type, zone])
+    return [{ ...(zone ? withZone(price, zone, colors, fit) : price), marks }, volume, ...drawn]
+  }, [candles, colors, horizon, market, marks, plots, timeframe, type, zone])
 
   const axisTime = useCallback(
     (time: number, unit: AxisUnit) => formatAxisTime(time, unit, market),
@@ -127,6 +138,10 @@ export default function PriceChart({
         formatAxisTime={axisTime}
         formatTime={candleTime}
         onHover={setHovered}
+        onPick={(time) => {
+          const picked = dayAt(time)
+          if (picked !== undefined) onDayChange(picked)
+        }}
         controls={controls}
         drawing={{
           strokes,
@@ -137,6 +152,37 @@ export default function PriceChart({
       />
     </>
   )
+}
+
+/** Signs for unusual days and what came out, and which day a click on a candle means. */
+function useMarks(
+  symbol: string,
+  timeframe: Timeframe,
+  candles: Candle[],
+  day: number | null,
+  colors: ChartColors,
+) {
+  const { market } = parseSymbol(symbol)
+  const isShown = useChartStore((state) => state.showEvents) && !isIntraday(timeframe)
+  const daily = useDailyCandlesIfAny(symbol)
+  const { stories, years, dividends } = useEventSources(symbol)
+  const days = useMemo(() => dayMoves(daily ?? []), [daily])
+  const found = useMemo(
+    () => marksByCandle(candles, days, eventsByDay(days, { stories, years, dividends }, market)),
+    [candles, days, dividends, market, stories, years],
+  )
+  const marks = useMemo<Mark[]>(
+    () => (isShown ? eventMarks(found, candles, day, colors) : []),
+    [candles, colors, day, found, isShown],
+  )
+  const dayAt = (time: number) => {
+    if (isIntraday(timeframe)) return undefined
+    const next = candles.find((candle) => candle.time > time)?.time ?? Infinity
+    const inside = days.filter((item) => item.time >= time && item.time < next)
+    // In a longer candle, the day that moved furthest
+    return inside.toSorted((a, b) => Math.abs(b.change) - Math.abs(a.change))[0]?.time
+  }
+  return { marks, dayAt }
 }
 
 /** Values of the candle under the pointer, or of the latest one. */
