@@ -54,7 +54,7 @@ Cross-Border Twins was once step 3. The user dropped it on 2026-12-25, along wit
 Done when: up to 5 stocks of one market can be compared and shared as a link, with or without dividends.
 
 ## Phase 5: Differentiators
-1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time.
+1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time. ✅
 2. **Thesis Tracker:** checkable conditions, alert when one breaks.
 3. Screener: fundamental + technical filters, saved screens, virtualised table.
 4. What-if valuation (growth / P/E sliders, reverse DCF).

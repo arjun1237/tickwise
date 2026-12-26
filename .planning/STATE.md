@@ -1,10 +1,10 @@
 # Tickwise: Current state
 
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-27
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are on branch `fix/day-story-bubbles`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is built on branch `feat/time-machine`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -269,14 +269,25 @@
 - **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
 - The links to Google News and NSE or SEC filings stay when the stories fail to load. All links open a new tab and send no referrer.
 
+## Phase 5, step 1: Time Machine (2026-12-27)
+- Research: games that hide the stock's name and ask up or down exist (Ticker League, Bull or Bear Chart Challenge), and TradesViz hides the date. None of those found asks how sure the player is. So Tickwise does, and shows over time whether "75% sure" comes true 75% of the time. Moore, Swift and colleagues found that training reduces overconfidence, in political forecasts. Nothing was found that shows the same for stock prices, so the page doesn't claim it.
+- `features/time-machine` on `/time-machine`, with the rules in `lib/practice`: `round.ts` picks the day, the clues and the outcome, `score.ts` the points and the verdict. Calls are saved in Dexie (`calls`), for both markets together, as the score is about the user and not about stocks.
+- **Points** are a Brier score moved so that a guess earns 0. A test checks that honesty pays best. Don't change the numbers without it.
+- **Mystery stock** hides the name, the dates and the real prices (100 = the day of the call). **Choose my own** shows them and isn't scored, as the user may know what happened.
+- "How often it rose before" is the first clue on purpose: it is the best starting point, and people tend to ignore it. No clue looks past the day of the call, which a test checks.
+- The verdict needs 20 calls that aren't guesses. Always saying "higher" is shown beside the user's own result to measure against.
+- The chart carries the price of the call forward as a dashed line. That also keeps the space for the future: Lightweight Charts lines up with the last real value, so empty points alone left the space on the wrong side.
+- A round that is open is lost on a reload. Only finished calls are kept.
+- With real Indian prices, see the note on SEBI in `ROADMAP.md`: `momentRange()` is the place to leave out recent days.
+
 ## Next steps
-1. Merge `fix/day-story-bubbles` when the user says so. Then Phase 5. Cross-Border Twins was dropped.
+1. Merge `feat/time-machine` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
-- **Dexie (IndexedDB `tickwise`):** `watchlist` and `layouts`.
+- **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts` and `calls` (Time Machine).
 - **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk` and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
