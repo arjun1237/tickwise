@@ -1,7 +1,13 @@
 import type { TermId } from '@/lib/glossary'
 import { isIntraday } from '@/lib/market/candles'
-import type { ChartSetup, IndicatorId } from '@/lib/schemas/chart'
+import type { ChartType, IndicatorId } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
+
+export const chartTypeNames: Record<ChartType, string> = {
+  candles: 'Candles',
+  line: 'Line',
+  'heikin-ashi': 'Heikin-Ashi',
+}
 
 interface Indicator {
   name: string
@@ -68,19 +74,3 @@ export const indicators: Record<IndicatorId, Indicator> = {
 
 export const isAvailable = (id: IndicatorId, timeframe: Timeframe) =>
   !indicators[id].intradayOnly || isIntraday(timeframe)
-
-const PRICE_HEIGHT = 340
-const VOLUME_HEIGHT = 70
-const INDICATOR_HEIGHT = 100
-const TIME_AXIS_HEIGHT = 28
-
-/** Heights of the price, the volume and each indicator that has its own pane. */
-export const paneHeights = ({ indicators: chosen }: ChartSetup) => [
-  PRICE_HEIGHT,
-  VOLUME_HEIGHT,
-  ...chosen.filter((id) => indicators[id].hasPane).map(() => INDICATOR_HEIGHT),
-]
-
-/** Height of the whole chart in pixels. */
-export const chartHeight = (setup: ChartSetup) =>
-  paneHeights(setup).reduce((sum, pane) => sum + pane, TIME_AXIS_HEIGHT)

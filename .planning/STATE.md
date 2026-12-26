@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is built on branch `feat/time-machine`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are built on branch `feat/time-machine-chart-tools`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -263,7 +263,7 @@
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
 ## Phase 4, step 6: news (2026-12-25)
-- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on the overview, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
 - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
 - The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
 - **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
@@ -280,18 +280,29 @@
 - A round that is open is lost on a reload. Only finished calls are kept.
 - With real Indian prices, see the note on SEBI in `ROADMAP.md`: `momentRange()` is the place to leave out recent days.
 
+## Phase 5, step 1b: Time Machine chart tools (2026-12-27)
+- Asked for by the user: line and Heikin-Ashi charts, indicators, and a drawing pad with straight lines and scribbles.
+- **No look-ahead:** `round-chart.tsx` cuts the candles at the last day shown, and works everything out from those. Don't calculate once and hide the end: Supertrend's colours look one candle ahead.
+- Chart type (one for each span) and indicators are kept in `stores/practice.ts`, apart from the stock page's chart. A year starts as a line, because hundreds of candles are too thin to see well.
+- `lib/indicators` has the catalogue, the plots and the price series for both charts. `IndicatorMenu` comes from the chart feature through the route.
+- **Drawings** (`lib/drawing.ts`, `ui-lib/charts/strokes.ts`, `stroke-layer.tsx`, `drawing-tools.tsx`) work on the stock page too, on every pane. A place is a candle's time, an offset in candles and a value, not a position in the list: the stock page drops old candles as new ones come. In the Time Machine they last for one round. On a stock page they belong to the stock and timeframe (`stores/drawings.ts`) and last until a reload. The colour is saved. The layer that catches the pointer exists only while a tool is chosen, so phones can scroll otherwise. The browser joins quick movements into one event, so the layer reads `getCoalescedEvents()`. Without it, quick loops were lost. Drawing needs a mouse, pen or finger; there is no keyboard way.
+- **Zooming while drawing** (asked for by the user): the layer passes the wheel and trackpad on to the chart, so only dragging is taken over. Drag, Line and Scribble are one group with one always on; Drag means no tool. The pointer is a plus sign for Drag and a pen for the other two. A stroke doesn't switch the tool off. No pinch zoom while drawing, on purpose, as two fingers can draw two strokes.
+- **Zoom buttons** (`ui-lib/charts/zoom-buttons.tsx`, `lib/chart-zoom.ts`) are on the stock chart only, as the Time Machine always shows the whole period. They keep the latest candle in place while it is in sight, otherwise the middle. Reset also undoes a stretched price axis.
+- At 360 px the drawing buttons only just fit on one line, so phones show them without icons. Check that width before adding another.
+
 ## Next steps
-1. Merge `feat/time-machine` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
+1. Merge `feat/time-machine-chart-tools` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts` and `calls` (Time Machine).
-- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk` and `tickwise-visits`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
+- Drawings on stock pages aren't saved. The user decided against it on 2026-12-27, so don't ask again.
 - With real data, the last quote of a day can be from before the close. The day's candle would then only count as finished after the next quote. Let the backend send the time, or use the clock after the close.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
@@ -305,6 +316,7 @@
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
 ## Working in this environment
+- Simulated prices can stand still for a minute or more, as real ones do. A browser test that waits for a price to move needs a fixed time (`page.clock.install`) at which it does. Changing the simulator's prices can make that time unsuitable.
 - For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
 - The Playwright browser window is visible, so the user may move or click in it during a check. If something changes by itself, log input events before looking for a bug.
 - To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.

@@ -1,14 +1,21 @@
 import { useCallback, useMemo, useState } from 'react'
 
+import type { DrawingTool, Stroke } from '@/lib/drawing'
 import { formatPrice, formatRatio } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
+import { explain } from '@/lib/glossary'
+import { indicators } from '@/lib/indicators/catalogue'
+import { placeInPanes, plot, pricePlot } from '@/lib/indicators/plots'
 import { spanDays, type Span } from '@/lib/practice/round'
 import type { Candle, Market } from '@/lib/schemas/market-data'
+import { useDrawings } from '@/stores/drawings'
+import { usePracticeStore } from '@/stores/practice'
 import { useChartColors } from '@/ui-lib/charts/colors'
+import { PlotLegend } from '@/ui-lib/charts/plot-legend'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
 
-import { CHART_HEIGHT } from './layout'
+import { chartHeight, paneHeights } from './layout'
 
 /** What the price of a mystery stock is on the day of the call. Its real price could give it away. */
 const START = 100
@@ -22,6 +29,9 @@ export default function RoundChart({
   shown,
   isMystery,
   hasDates,
+  tool,
+  strokes,
+  onDraw,
 }: {
   candles: Candle[]
   /** The candle on which the call is made */
@@ -34,7 +44,13 @@ export default function RoundChart({
   isMystery: boolean
   /** Whether the dates may be seen */
   hasDates: boolean
+  tool: DrawingTool | null
+  strokes: Stroke[]
+  onDraw: (stroke: Stroke) => void
 }) {
+  const type = usePracticeStore((state) => state.types[span])
+  const chosen = usePracticeStore((state) => state.indicators)
+  const ink = useDrawings((state) => state.ink)
   const colors = useChartColors()
   const [hovered, setHovered] = useState<number | null>(null)
   const { ahead, shown: past } = spanDays[span]
@@ -46,36 +62,40 @@ export default function RoundChart({
     [isMystery, market],
   )
 
+  // Everything is worked out from these, so nothing on the chart can hint at the hidden days
+  const known = useMemo(
+    () =>
+      candles.slice(0, at + 1 + shown).map((candle) => ({
+        ...candle,
+        open: candle.open * scale,
+        high: candle.high * scale,
+        low: candle.low * scale,
+        close: candle.close * scale,
+      })),
+    [at, candles, scale, shown],
+  )
+  const plots = useMemo(
+    () => chosen.map((id) => plot(id, known, market, colors)),
+    [chosen, colors, known, market],
+  )
+
   const series = useMemo(() => {
-    const visible = candles.slice(at - past + 1, at + 1 + shown)
-    const base = {
-      id: 'price',
-      pane: 0,
-      format,
-      showLast: true,
-      levels: [{ value: start * scale, colour: colors.accent }],
-    }
+    const first = at - past + 1
+    const whole = pricePlot(known, type, colors, format)
+    const levels = [
+      ...('levels' in whole ? whole.levels : []),
+      { value: start * scale, colour: colors.accent },
+    ]
+    // Cut only now, as averages need the days before the chart begins
     const price: ChartSeries =
-      span === 'year'
-        ? {
-            ...base,
-            kind: 'line', // Hundreds of candles would be too thin to see
-            colour: colors.accent,
-            data: visible.map(({ time, close }) => ({ time, value: close * scale })),
-          }
-        : {
-            ...base,
-            kind: 'candles',
-            up: colors.up,
-            down: colors.down,
-            data: visible.map(({ time, open, high, low, close }) => ({
-              time,
-              open: open * scale,
-              high: high * scale,
-              low: low * scale,
-              close: close * scale,
-            })),
-          }
+      whole.kind === 'line'
+        ? { ...whole, levels, data: whole.data.slice(first) }
+        : { ...whole, levels, data: whole.data.slice(first) }
+    const lines = placeInPanes(plots, 1).map((line): ChartSeries => ({
+      ...line,
+      title: undefined, // Would cover the last days. The legend has the names.
+      data: line.data.slice(first),
+    }))
     // Carries the price of the call forward, which also keeps the space for the days to come
     const future: ChartSeries = {
       id: 'future',
@@ -87,8 +107,8 @@ export default function RoundChart({
       dashed: true,
       data: candles.slice(at, at + 1 + ahead).map(({ time }) => ({ time, value: start * scale })),
     }
-    return [price, future]
-  }, [ahead, at, candles, colors, format, past, scale, shown, span, start])
+    return [price, future, ...lines]
+  }, [ahead, at, candles, colors, format, known, past, plots, scale, start, type])
 
   const daysFromCall = useCallback(
     (time: number) => {
@@ -125,16 +145,31 @@ export default function RoundChart({
           </span>
         )}
       </p>
+      {plots.length > 0 && (
+        <div className="text-xs">
+          <PlotLegend
+            items={plots.map(({ id, colour, dashed, describe }) => ({
+              id,
+              colour,
+              dashed,
+              name: indicators[id].name,
+              value: describe(index),
+              terms: explain(indicators[id].term),
+            }))}
+          />
+        </div>
+      )}
       <TimeChart
         label={`Price chart of the ${past} trading days up to the call${shown > 0 ? `, and ${shown} after it` : '. What came after is hidden'}. The clues describe it in words.`}
         series={series}
-        height={CHART_HEIGHT}
-        paneHeights={[1]}
+        height={chartHeight(chosen)}
+        paneHeights={paneHeights(chosen)}
         viewKey={`${candles[at]!.time} ${span}`}
         fitWithSpace={4}
         formatAxisTime={formatAxis}
         formatTime={formatTime}
         onHover={setHovered}
+        drawing={{ strokes, ink, tool, onDraw }}
       />
     </div>
   )

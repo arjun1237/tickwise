@@ -1,10 +1,15 @@
-import { lazy, useDeferredValue } from 'react'
+import { lazy, useDeferredValue, useRef, useState } from 'react'
 
+import type { DrawingTool } from '@/lib/drawing'
 import { explain } from '@/lib/glossary'
-import type { ChartSetup, ChartType } from '@/lib/schemas/chart'
+import { chartTypeNames } from '@/lib/indicators/catalogue'
+import { chartTypeSchema, type ChartSetup } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { currentSetup, useChartStore } from '@/stores/chart'
+import { drawingsOn, useDrawings } from '@/stores/drawings'
 import { usePreferences } from '@/stores/preferences'
+import { DrawingTools } from '@/ui-lib/charts/drawing-tools'
+import { ZoomButtons, type ChartControls } from '@/ui-lib/charts/zoom-buttons'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -12,6 +17,7 @@ import { Segmented } from '@/ui-lib/common/segmented'
 import { cn } from '@/ui-lib/utils'
 
 import { ChartSkeleton } from './chart-skeleton'
+import { drawingKey } from './drawing-key'
 import { IndicatorMenu } from './indicator-menu'
 import { LayoutMenu } from './layout-menu'
 
@@ -28,11 +34,10 @@ const timeframes: { value: Timeframe; label: string }[] = [
   { value: '1M', label: '1M' },
 ]
 
-const chartTypes: { value: ChartType; label: string }[] = [
-  { value: 'candles', label: 'Candles' },
-  { value: 'line', label: 'Line' },
-  { value: 'heikin-ashi', label: 'Heikin-Ashi' },
-]
+const chartTypes = chartTypeSchema.options.map((value) => ({
+  value,
+  label: chartTypeNames[value],
+}))
 
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
 export function ChartPanel({ symbol }: { symbol: string }) {
@@ -47,6 +52,14 @@ export function ChartPanel({ symbol }: { symbol: string }) {
   const shownSetup = useDeferredValue(setup)
   const shownHorizon = useDeferredValue(horizon)
   const isChanging = shownSymbol !== symbol || shownSetup.timeframe !== setup.timeframe
+
+  const [tool, setTool] = useState<DrawingTool | null>(null)
+  const controls = useRef<ChartControls>(null)
+  const drawingsKey = drawingKey(shownSymbol, shownSetup.timeframe)
+  const strokes = useDrawings(drawingsOn(drawingsKey))
+  const replaceStrokes = useDrawings((state) => state.replace)
+  const ink = useDrawings((state) => state.ink)
+  const setInk = useDrawings((state) => state.setInk)
 
   return (
     <Panel title="Price chart">
@@ -82,6 +95,20 @@ export function ChartPanel({ symbol }: { symbol: string }) {
             <LayoutMenu setup={setup} onApply={changeSetup} />
           </div>
         </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1">
+            <DrawingTools
+              tool={tool}
+              onToolChange={setTool}
+              ink={ink}
+              onInkChange={setInk}
+              strokes={strokes}
+              onStrokesChange={(next) => replaceStrokes(drawingsKey, next)}
+              hint="Press and move to draw. You can still zoom with the wheel or the buttons. Choose Drag to move the chart."
+            />
+          </div>
+          <ZoomButtons controls={controls} />
+        </div>
         <SectionBoundary
           errorTitle="Couldn't load the chart"
           skeleton={<ChartSkeleton setup={shownSetup} />}
@@ -96,6 +123,8 @@ export function ChartPanel({ symbol }: { symbol: string }) {
               timeframe={shownSetup.timeframe}
               setup={shownSetup}
               horizon={shownHorizon}
+              tool={tool}
+              controls={controls}
             />
           </div>
         </SectionBoundary>

@@ -12,12 +12,17 @@ import {
   type SeriesDataItemTypeMap,
   type UTCTimestamp,
 } from 'lightweight-charts'
-import { useEffect, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
 
+import { zoomView } from '@/lib/chart-zoom'
+import type { DrawingTool, Ink, Stroke } from '@/lib/drawing'
 import type { AxisUnit } from '@/lib/format/times'
 
 import { BandDrawing, type Band } from './band'
 import { useChartColors } from './colors'
+import { StrokeLayer } from './stroke-layer'
+import { StrokesDrawing } from './strokes'
+import type { ChartControls } from './zoom-buttons'
 
 export interface Bar {
   time: number
@@ -68,6 +73,8 @@ interface Drawn {
 const barSpacing = (width: number) => (width < 500 ? 5 : 8)
 /** In bars. Leaves room for the names on the axis. */
 const RIGHT_OFFSET = 7
+/** How much one press of a zoom button changes the size */
+const ZOOM_STEP = 1.3
 
 const definitions = {
   candles: CandlestickSeries,
@@ -151,6 +158,27 @@ const seriesOptions = (series: ChartSeries) => {
   }
 }
 
+function showLatest(chart: IChartApi) {
+  const timeScale = chart.timeScale()
+  timeScale.applyOptions({ barSpacing: barSpacing(chart.chartElement().clientWidth) })
+  timeScale.scrollToPosition(RIGHT_OFFSET, false)
+}
+
+function zoom(chart: IChartApi, factor: number, bars: number) {
+  const timeScale = chart.timeScale()
+  const width = timeScale.width()
+  if (width === 0 || bars === 0) return
+  const { barSpacing, minBarSpacing } = timeScale.options()
+  const view = { spacing: barSpacing, offset: timeScale.scrollPosition() }
+  const next = zoomView(view, factor, width, {
+    // Far enough to see everything, but not to shrink it into a corner
+    min: Math.max(minBarSpacing, width / (bars + RIGHT_OFFSET)),
+    max: width / 10,
+  })
+  timeScale.applyOptions({ barSpacing: next.spacing })
+  timeScale.scrollToPosition(next.offset, false)
+}
+
 /**
  * Series over time in panes that share one time axis. Heavy: load it lazily. The pointer
  * zooms and scrolls it, unless `fitWithSpace` is set. Everything it draws needs to be available as text too.
@@ -165,6 +193,8 @@ export function TimeChart({
   formatAxisTime,
   formatTime,
   onHover,
+  drawing,
+  controls,
 }: {
   /** Says in words what the chart shows, for screen readers */
   label: string
@@ -185,10 +215,23 @@ export function TimeChart({
   formatTime: (time: number) => string
   /** Gets the time under the pointer, or null once it leaves */
   onHover: (time: number | null) => void
+  /** Lets the user draw over any pane. A chosen tool takes over dragging. */
+  drawing?: {
+    strokes: Stroke[]
+    /** Colour of the next stroke */
+    ink: Ink
+    /** Null leaves the pointer to the chart */
+    tool: DrawingTool | null
+    onDraw: (stroke: Stroke) => void
+  }
+  /** For `ZoomButtons`. Not together with `fitWithSpace`. */
+  controls?: Ref<ChartControls>
 }) {
   const container = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi>(undefined)
   const drawn = useRef(new Map<string, Drawn>())
+  /** One for each pane, by the id of its first series */
+  const pads = useRef(new Map<string, StrokesDrawing>())
   /** Which view is on screen, and where to scroll once new data is in */
   const shownView = useRef<string>(undefined)
   const nextRange = useRef<LogicalRange | 'latest'>(undefined)
@@ -282,10 +325,18 @@ export function TimeChart({
     shownView.current = viewKey
     all.forEach(({ api }) => current.removeSeries(api))
     all.clear()
+    pads.current.clear()
+    const panes = new Set<number>()
     for (const { id, kind, pane } of parts.current) {
       const api = current.addSeries(definitions[kind], {}, pane)
       const band = new BandDrawing()
       api.attachPrimitive(band)
+      if (!panes.has(pane)) {
+        panes.add(pane)
+        const pad = new StrokesDrawing()
+        api.attachPrimitive(pad)
+        pads.current.set(id, pad)
+      }
       all.set(id, { api, data: [], levels: [], band })
     }
   }, [structure, viewKey])
@@ -313,13 +364,47 @@ export function TimeChart({
     if (isFitted) {
       current.timeScale().fitContent()
     } else if (nextRange.current === 'latest') {
-      current.timeScale().applyOptions({ barSpacing: barSpacing(container.current!.clientWidth) })
-      current.timeScale().scrollToPosition(RIGHT_OFFSET, false)
+      showLatest(current)
     } else if (nextRange.current) {
       current.timeScale().setVisibleLogicalRange(nextRange.current)
     }
     nextRange.current = undefined
   }, [series, structure, viewKey, isFitted])
+
+  useImperativeHandle(controls, () => {
+    const zoomBy = (factor: number) => {
+      const bars = Math.max(0, ...[...drawn.current.values()].map(({ data }) => data.length))
+      if (chart.current) zoom(chart.current, factor, bars)
+    }
+    return {
+      zoomIn: () => zoomBy(ZOOM_STEP),
+      zoomOut: () => zoomBy(1 / ZOOM_STEP),
+      reset: () => {
+        if (!chart.current) return
+        showLatest(chart.current)
+        // Dragging a price axis stretches it, and stops it from following the prices
+        drawn.current.forEach(({ api }) => api.priceScale().applyOptions({ autoScale: true }))
+      },
+    }
+  }, [])
+
+  const strokes = drawing?.strokes
+  const canDraw = strokes !== undefined
+  useEffect(() => {
+    if (!canDraw) return
+    const times = new Set(series.flatMap(({ data }) => data.map(({ time }) => time)))
+    const sorted = [...times].sort((a, b) => a - b)
+    pads.current.forEach((pad) => pad.setTimes(sorted))
+  }, [canDraw, series, structure, viewKey])
+  useEffect(() => {
+    if (!strokes) return
+    pads.current.forEach((pad, id) =>
+      pad.show(
+        strokes.filter(({ on }) => on === id),
+        colors,
+      ),
+    )
+  }, [strokes, colors, structure, viewKey])
 
   const heights = paneHeights.join()
   useEffect(() => {
@@ -327,5 +412,25 @@ export function TimeChart({
     chart.current?.panes().forEach((pane, i) => pane.setStretchFactor(wanted[i] ?? 1))
   }, [heights, structure, viewKey])
 
-  return <div ref={container} role="img" aria-label={label} style={{ height }} />
+  return (
+    <div className="relative isolate">
+      <div
+        ref={container}
+        role="img"
+        aria-label={label}
+        // A plus sign, unlike the pen of the drawing tools
+        className={drawing && 'cursor-crosshair'}
+        style={{ height }}
+      />
+      {drawing?.tool && (
+        <StrokeLayer
+          chart={chart}
+          pads={pads}
+          tool={drawing.tool}
+          ink={drawing.ink}
+          onDraw={drawing.onDraw}
+        />
+      )}
+    </div>
+  )
 }

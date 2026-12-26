@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
+import { IndicatorMenu } from '@/features/chart'
 import { StockSearch } from '@/features/search'
 import { ScorePanel, TimeMachine } from '@/features/time-machine'
 import { usePreferences } from '@/stores/preferences'
@@ -33,6 +34,9 @@ function TimeMachinePage() {
             onlyMarket={market}
             onSelect={onSelect}
           />
+        )}
+        indicatorMenu={(chosen, onChange) => (
+          <IndicatorMenu chosen={chosen} timeframe="1D" onChange={onChange} />
         )}
       />
       <ScorePanel />

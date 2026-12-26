@@ -1,15 +1,34 @@
 import { formatLevel } from '@/lib/format/numbers'
-import { macd, rsi } from '@/lib/indicators/momentum'
-import type { Series } from '@/lib/indicators/smoothing'
-import { ema, sma, supertrend } from '@/lib/indicators/trend'
-import { atr, bollingerBands } from '@/lib/indicators/volatility'
-import { vwap } from '@/lib/indicators/volume'
-import type { IndicatorId } from '@/lib/schemas/chart'
+import { heikinAshi } from '@/lib/market/candles'
+import type { ChartType, IndicatorId } from '@/lib/schemas/chart'
 import type { Candle, Market } from '@/lib/schemas/market-data'
-import type { ChartColors } from '@/ui-lib/charts/colors'
-import type { ChartSeries } from '@/ui-lib/charts/time-chart'
 
-import { indicators } from './indicators'
+import { indicators } from './catalogue'
+import { macd, rsi } from './momentum'
+import type { Series } from './smoothing'
+import { ema, sma, supertrend } from './trend'
+import { atr, bollingerBands } from './volatility'
+import { vwap } from './volume'
+
+/** The chart's theme colours that indicators use. */
+export type PlotColours = Record<
+  'accent' | 'text' | 'strongText' | 'up' | 'down' | 'movingAverage' | 'warning',
+  string
+>
+
+/** One line or set of bars, in the form that the chart takes. */
+interface PlotSeries {
+  id: string
+  kind: 'line' | 'histogram'
+  data: { time: number; value: number | null; colour?: string }[]
+  colour: string
+  format: (value: number) => string
+  width?: 1 | 2
+  dashed?: boolean
+  title?: string
+  showLast?: boolean
+  levels?: { value: number; colour: string }[]
+}
 
 export interface Plot {
   id: IndicatorId
@@ -19,18 +38,52 @@ export interface Plot {
   /** Its value at one candle, in words */
   describe: (index: number) => string
   /** Without a pane number */
-  series: Omitted[]
+  series: PlotSeries[]
 }
 
-type WithoutPane<T> = T extends unknown ? Omit<T, 'pane'> : never
-type Omitted = WithoutPane<ChartSeries>
+/** The price itself, drawn as `type`. */
+export function pricePlot(
+  candles: Candle[],
+  type: ChartType,
+  colors: PlotColours,
+  format: (value: number) => string,
+) {
+  const base = { id: 'price', pane: 0, format }
+  if (type === 'line') {
+    const data = candles.map(({ time, close }) => ({ time, value: close }))
+    return { ...base, kind: 'line' as const, data, colour: colors.accent, showLast: true }
+  }
+  const candlesticks = {
+    ...base,
+    kind: 'candles' as const,
+    up: colors.up,
+    down: colors.down,
+  }
+  if (type === 'candles') return { ...candlesticks, data: candles, showLast: true }
+  // Its candles are averages, so mark the real price instead of the last candle's
+  const price = candles.at(-1)?.close
+  return {
+    ...candlesticks,
+    data: heikinAshi(candles),
+    levels: price === undefined ? [] : [{ value: price, colour: colors.accent, showOnAxis: true }],
+  }
+}
+
+/** The series of all plots: over the price, or in panes of their own from `firstPane` down. */
+export function placeInPanes(plots: Plot[], firstPane: number) {
+  let next = firstPane
+  return plots.flatMap(({ id, series }) => {
+    const pane = indicators[id].hasPane ? next++ : 0
+    return series.map((item) => ({ ...item, pane }))
+  })
+}
 
 /** Calculates an indicator and says how to draw it. */
 export function plot(
   id: IndicatorId,
   candles: Candle[],
   market: Market,
-  colors: ChartColors,
+  colors: PlotColours,
 ): Plot {
   const { name } = indicators[id]
   const format = (value: number) => formatLevel(value, market)

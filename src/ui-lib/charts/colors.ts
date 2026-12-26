@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
+import { inkNames, type Ink, type NamedInk } from '@/lib/drawing'
+
 const tokens = {
   background: '--card',
   text: '--muted-foreground',
@@ -10,6 +12,7 @@ const tokens = {
   up: '--up',
   down: '--down',
   movingAverage: '--chart-ma',
+  ink: '--ink',
   accent: '--primary',
   warning: '--warning',
   series1: '--series-1',
@@ -20,6 +23,23 @@ const tokens = {
 } as const
 
 export type ChartColors = Record<keyof typeof tokens, string>
+
+const inks: Record<NamedInk, keyof ChartColors> = {
+  pink: 'series5',
+  teal: 'accent',
+  orange: 'series2',
+  purple: 'series3',
+  gold: 'series4',
+  contrast: 'ink',
+}
+
+/** The colour of a drawing as a plain value. */
+export const inkColour = (ink: Ink, colors: ChartColors) =>
+  ink in inks ? colors[inks[ink as NamedInk]] : ink
+
+/** The name of a colour of the theme, as it looks now. */
+export const inkName = (ink: NamedInk, colors: ChartColors) =>
+  ink === 'contrast' && parseInt(colors.ink.slice(1), 16) > 0 ? 'White' : inkNames[ink]
 
 function readColors(): ChartColors {
   const style = getComputedStyle(document.documentElement)

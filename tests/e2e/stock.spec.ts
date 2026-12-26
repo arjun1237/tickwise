@@ -3,8 +3,9 @@ import { chart, expect, expectChart, price, simulate, test } from './app.ts'
 test('finds a stock by keyboard and shows its live price, chart and fundamentals', async ({
   page,
 }) => {
-  // Prices move even while the market is closed
-  await simulate(page, { clock: 'replay' })
+  // The market is open, and this price changes every 5 seconds for a while. At other times it
+  // can stay the same for a minute or more, as real prices do.
+  await page.clock.install({ time: '2026-12-23T12:06:00+05:30' })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'NIFTY 50', exact: true })).toBeVisible()
   await page.keyboard.press('/')
@@ -59,6 +60,61 @@ test('Horizon Lens changes the page and remembers each chart', async ({ page }) 
 
   await horizon.getByRole('button', { name: 'Reset chart' }).click()
   await expectChart(page, '5m')
+})
+
+test('zooms the chart with the wheel and buttons, also while drawing', async ({ page }) => {
+  await page.goto('/stocks/NASDAQ:AAPL')
+  await expectChart(page, '1D')
+  const panel = chart(page)
+  const image = panel.getByRole('img', { name: /^Price chart/ })
+  const undo = panel.getByRole('button', { name: 'Undo the last drawing' })
+  const drag = panel.getByRole('button', { name: 'Drag, without drawing' })
+  const line = panel.getByRole('button', { name: 'Draw: line' })
+  await image.scrollIntoViewIfNeeded()
+
+  /** When the candle near the left edge is from. Zooming in makes it later. */
+  const leftDate = async () => {
+    await drag.click()
+    const { x, y } = (await image.boundingBox())!
+    await page.mouse.move(x + 20, y + 100)
+    await page.mouse.move(x + 30, y + 100)
+    const legend = panel.getByRole('definition').first()
+    let date = NaN
+    await expect(async () => {
+      const before = date
+      date = Date.parse(await legend.innerText())
+      expect(date).toBe(before)
+    }).toPass()
+    return date
+  }
+  const wheel = async (deltaY: number) => {
+    const { x, y } = (await image.boundingBox())!
+    await page.mouse.move(x + 300, y + 100)
+    await page.mouse.wheel(0, deltaY)
+  }
+
+  const start = await leftDate()
+  await expect(drag).toHaveAttribute('aria-pressed', 'true')
+  await line.click()
+  await expect(drag).toHaveAttribute('aria-pressed', 'false')
+  const scrolled = await page.evaluate('window.scrollY')
+  for (let turn = 1; turn <= 5; turn++) await wheel(-100)
+  expect(await page.evaluate('window.scrollY')).toBe(scrolled)
+  await expect(undo).toBeDisabled()
+  expect(await leftDate()).toBeGreaterThan(start)
+
+  await line.click()
+  await panel.getByRole('button', { name: 'Reset zoom' }).click()
+  expect(await leftDate()).toBe(start)
+
+  await line.click()
+  await panel.getByRole('button', { name: 'Zoom in' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(line).toHaveAttribute('aria-pressed', 'true')
+  const zoomedIn = await leftDate()
+  expect(zoomedIn).toBeGreaterThan(start)
+  await panel.getByRole('button', { name: 'Zoom out' }).click()
+  expect(await leftDate()).toBeLessThan(zoomedIn)
 })
 
 test('shows the price since each story and links to real news', async ({ page }) => {

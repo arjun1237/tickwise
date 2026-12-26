@@ -1,0 +1,71 @@
+import type { ReactNode } from 'react'
+
+import type { DrawingTool, Stroke } from '@/lib/drawing'
+import { explain } from '@/lib/glossary'
+import { chartTypeNames } from '@/lib/indicators/catalogue'
+import type { Span } from '@/lib/practice/round'
+import { chartTypeSchema } from '@/lib/schemas/chart'
+import { useDrawings } from '@/stores/drawings'
+import { usePracticeStore } from '@/stores/practice'
+import { DrawingTools } from '@/ui-lib/charts/drawing-tools'
+import { HelpTip } from '@/ui-lib/common/help-tip'
+import { Segmented } from '@/ui-lib/common/segmented'
+
+const chartTypes = chartTypeSchema.options.map((value) => ({ value, label: chartTypeNames[value] }))
+
+/** Chooses how the chart looks, and draws on it. */
+export function ChartTools({
+  span,
+  indicatorMenu,
+  tool,
+  onToolChange,
+  strokes,
+  onStrokesChange,
+  hasHiddenDays,
+}: {
+  span: Span
+  indicatorMenu: ReactNode
+  tool: DrawingTool | null
+  onToolChange: (tool: DrawingTool | null) => void
+  strokes: Stroke[]
+  onStrokesChange: (strokes: Stroke[]) => void
+  hasHiddenDays: boolean
+}) {
+  const ink = useDrawings((state) => state.ink)
+  const setInk = useDrawings((state) => state.setInk)
+  const type = usePracticeStore((state) => state.types[span])
+  const setType = usePracticeStore((state) => state.setType)
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex items-center gap-1.5">
+        <Segmented
+          label="Chart type"
+          tone="neutral"
+          options={chartTypes}
+          value={type}
+          onChange={(next) => setType(span, next)}
+        />
+        <HelpTip terms={explain('candle', 'line', 'heikinAshi')} />
+      </div>
+      <div className="flex items-center gap-1.5">
+        {indicatorMenu}
+        <HelpTip terms={explain('indicator')} />
+      </div>
+      <div className="basis-full">
+        <DrawingTools
+          tool={tool}
+          onToolChange={onToolChange}
+          ink={ink}
+          onInkChange={setInk}
+          strokes={strokes}
+          onStrokesChange={onStrokesChange}
+          hint={
+            hasHiddenDays
+              ? 'Press and move to draw, also into the hidden space. Choose Drag to stop.'
+              : undefined
+          }
+        />
+      </div>
+    </div>
+  )
+}

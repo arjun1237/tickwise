@@ -4,6 +4,7 @@ import { lazy, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePastCandles } from '@/data/queries/practice'
 import { stocksQuery } from '@/data/queries/stocks'
 import { saveCall } from '@/data/storage/calls'
+import type { DrawingTool, Stroke } from '@/lib/drawing'
 import { marketDate } from '@/lib/market/sessions'
 import {
   findClues,
@@ -16,13 +17,15 @@ import {
 } from '@/lib/practice/round'
 import type { Call, Direction, Sureness } from '@/lib/practice/score'
 import type { Market } from '@/lib/schemas/market-data'
+import { usePracticeStore } from '@/stores/practice'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { CallForm } from './call-form'
+import { ChartTools } from './chart-tools'
 import { ClueTiles } from './clue-tiles'
-import { cluesLayout, CHART_HEIGHT, roundLayout, sideHeight } from './layout'
+import { chartHeight, cluesLayout, roundLayout, sideHeight } from './layout'
 import { Result } from './result'
 import { useReveal } from './use-reveal'
 
@@ -49,6 +52,7 @@ export function Round({
   setup,
   isLoading,
   search,
+  indicatorMenu,
   onDateChange,
   onNext,
 }: {
@@ -58,6 +62,7 @@ export function Round({
   isLoading: boolean
   /** Chooses another stock. Only for rounds that aren't a mystery. */
   search: ReactNode
+  indicatorMenu: ReactNode
   /** Keeps the stock that is shown */
   onDateChange: (symbol: string, date: string) => void
   onNext: () => void
@@ -69,6 +74,8 @@ export function Round({
     stocks[Math.floor(stockDraw * stocks.length)]!
   const candles = usePastCandles(stock.symbol)
   const [call, setCall] = useState<Call | null>(null)
+  const [tool, setTool] = useState<DrawingTool | null>(null)
+  const [strokes, setStrokes] = useState<Stroke[]>([])
   const chart = useRef<HTMLDivElement>(null)
   const [hasFailed, setFailed] = useState(false)
   const { ahead } = spanDays[span]
@@ -140,6 +147,17 @@ export function Round({
       <div className={roundLayout}>
         <div className="grid min-w-0 grid-cols-1 content-start gap-3">
           <h3 className="order-1 font-semibold">{isNamed ? stock.name : 'Mystery stock'}</h3>
+          <div className="order-3 lg:order-2">
+            <ChartTools
+              span={span}
+              indicatorMenu={indicatorMenu}
+              tool={tool}
+              onToolChange={setTool}
+              strokes={strokes}
+              onStrokesChange={setStrokes}
+              hasHiddenDays={shown < ahead}
+            />
+          </div>
           {/* Beside the buttons on narrow screens, so the reveal is in view */}
           <div ref={chart} className="order-3 min-w-0 scroll-mt-9 lg:order-2">
             <RoundChart
@@ -150,6 +168,9 @@ export function Round({
               shown={shown}
               isMystery={isMystery}
               hasDates={isNamed}
+              tool={tool}
+              strokes={strokes}
+              onDraw={(stroke) => setStrokes((drawn) => [...drawn, stroke])}
             />
           </div>
           <div className="order-2 lg:order-3">
@@ -180,11 +201,13 @@ export function Round({
 }
 
 export function RoundSkeleton() {
+  const chosen = usePracticeStore((state) => state.indicators)
   return (
     <div className={roundLayout}>
       <div className="grid grid-cols-1 content-start gap-3">
         <Skeleton className="h-6 w-40" />
-        <Skeleton style={{ height: CHART_HEIGHT + 20 }} />
+        <Skeleton className="h-22" />
+        <Skeleton style={{ height: chartHeight(chosen) + (chosen.length > 0 ? 40 : 20) }} />
         <div className={cluesLayout}>
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-[6rem]" />

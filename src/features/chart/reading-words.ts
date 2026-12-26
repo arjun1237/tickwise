@@ -1,10 +1,9 @@
+import { indicators } from '@/lib/indicators/catalogue'
 import { formatPercent, formatRatio, formatShare } from '@/lib/format/numbers'
 import type { Reading } from '@/lib/indicators/readings'
 import { isIntraday, minutesPerCandle } from '@/lib/market/candles'
 import type { IndicatorId } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
-
-import { indicators } from './indicators'
 
 export interface Words {
   /** What the indicator says, in one line */

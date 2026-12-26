@@ -252,6 +252,11 @@ function DataAndMethods() {
                 'Use only prices up to that day. "How often it rose before" covers all earlier periods of the same length since 2016. They overlap, so for a year there are only a few separate ones.',
             },
             {
+              name: 'Indicators',
+              meaning:
+                'Worked out from daily candles up to the last day that is shown, so they never hint at the hidden days. For a mystery stock, they use the same scale as its price.',
+            },
+            {
               name: 'Points',
               meaning:
                 '100 − 400 × (the chance you gave to what did not happen)². At 60%, that is +36 or −44, at 75% +75 or −125, and at 90% +96 or −224.',

@@ -60,8 +60,8 @@ function HowItWorks() {
             remembers the changes you make to its chart.
           </li>
           <li>
-            <strong>The chart</strong>, from one minute to one month per candle. Add indicators to
-            it, and save a set you like as a layout to use on any stock.
+            <strong>The chart</strong>, from one minute to one month per candle. Zoom in, draw on it
+            or add indicators to it, and save a set you like as a layout to use on any stock.
           </li>
           <li>
             <strong>In plain words</strong>: what each indicator on your chart says now, and whether
@@ -137,6 +137,11 @@ function HowItWorks() {
           <Link to="/time-machine">Time Machine</Link> shows the chart of a mystery stock up to a
           day in the past. Say whether the price was higher or lower a week, a month or a year
           later, and how sure you are. Then watch what happened.
+        </p>
+        <p>
+          Show the prices as candles or a line, add indicators, and draw on the chart: straight
+          lines or a scribble, also into the hidden part. When it plays out, you see how close you
+          were. Drawings don&apos;t count for the score and go away with the next chart.
         </p>
         <p>
           You earn the most points by being honest about how sure you are. After 20 calls that

@@ -54,6 +54,8 @@
   --down: #c62828;
   --chart-grid: #eef1f5;
   --chart-ma: #7c3aed;
+  /* For drawing on charts */
+  --ink: #000000;
 
   /* Lines of compared stocks. Any two can be told apart by colour-blind users too. */
   --series-1: #1ba588;
@@ -100,6 +102,7 @@
   --down: #ff6b6b;
   --chart-grid: #1c2433;
   --chart-ma: #a78bfa;
+  --ink: #ffffff;
 
   --series-1: #008976;
   --series-2: #ab4327;
@@ -174,6 +177,10 @@
   body[data-scroll-locked]:has([data-slot='select-content']) {
     overflow: visible !important;
     margin-right: 0 !important;
+  }
+  /* While a popover fades out, clicks go to what is behind it. Radix puts it in a box of its own. */
+  [data-radix-popper-content-wrapper]:has(> [data-slot='popover-content'][data-state='closed']) {
+    pointer-events: none;
   }
   /* Tailwind leaves buttons with the default arrow cursor */
   button:not(:disabled),

@@ -1,7 +1,7 @@
 import type { ChartSetup } from '@/lib/schemas/chart'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
-import { chartHeight } from './indicators'
+import { chartHeight } from './heights'
 
 export function ChartSkeleton({ setup }: { setup: ChartSetup }) {
   return (

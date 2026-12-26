@@ -1,45 +1,28 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type Ref } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useBuyZone } from '@/data/queries/outlook'
+import type { DrawingTool } from '@/lib/drawing'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
-import { heikinAshi } from '@/lib/market/candles'
+import { indicators, isAvailable } from '@/lib/indicators/catalogue'
+import { placeInPanes, plot, pricePlot, type Plot } from '@/lib/indicators/plots'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { ChartSetup, Horizon } from '@/lib/schemas/chart'
 import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
 import { signalRules } from '@/lib/signals/rules'
 import type { Zone } from '@/lib/signals/trades'
+import { drawingsOn, useDrawings } from '@/stores/drawings'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
+import { PlotLegend } from '@/ui-lib/charts/plot-legend'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
+import type { ChartControls } from '@/ui-lib/charts/zoom-buttons'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
-import { indicators, isAvailable, paneHeights, chartHeight } from './indicators'
-import { plot, type Plot } from './plots'
-
-function priceSeries(
-  candles: Candle[],
-  type: ChartSetup['type'],
-  colors: ChartColors,
-  format: (value: number) => string,
-): ChartSeries {
-  const base = { id: 'price', pane: 0, format }
-  if (type === 'line') {
-    const data = candles.map(({ time, close }) => ({ time, value: close }))
-    return { ...base, kind: 'line', data, colour: colors.accent, showLast: true }
-  }
-  const candlesticks = { ...base, kind: 'candles', up: colors.up, down: colors.down } as const
-  if (type === 'candles') return { ...candlesticks, data: candles, showLast: true }
-  // Its candles are averages, so mark the real price instead of the last candle's
-  const price = candles.at(-1)?.close
-  return {
-    ...candlesticks,
-    data: heikinAshi(candles),
-    levels: price === undefined ? [] : [{ value: price, colour: colors.accent, showOnAxis: true }],
-  }
-}
+import { drawingKey } from './drawing-key'
+import { chartHeight, paneHeights } from './heights'
 
 /** The buy zone as a band, with lines for its stop-loss and target. */
 function withZone(price: ChartSeries, zone: Zone, colors: ChartColors, fit: boolean): ChartSeries {
@@ -66,13 +49,21 @@ export default function PriceChart({
   timeframe,
   setup,
   horizon,
+  tool,
+  controls,
 }: {
   symbol: string
   timeframe: Timeframe
   setup: ChartSetup
   /** Whose buy zone to show */
   horizon: Horizon
+  tool: DrawingTool | null
+  controls: Ref<ChartControls>
 }) {
+  const drawingsKey = drawingKey(symbol, timeframe)
+  const strokes = useDrawings(drawingsOn(drawingsKey))
+  const ink = useDrawings((state) => state.ink)
+  const addStroke = useDrawings((state) => state.add)
   const zone = useBuyZone(symbol, horizon)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
@@ -103,12 +94,8 @@ export default function PriceChart({
         colour: close < open ? colors.down : colors.up,
       })),
     }
-    let pane = 1
-    const drawn = plots.flatMap(({ id, series: lines }) => {
-      const target = indicators[id].hasPane ? ++pane : 0
-      return lines.map((line): ChartSeries => ({ ...line, pane: target }))
-    })
-    const price = priceSeries(candles, type, colors, (value) => formatPrice(value, market))
+    const drawn = placeInPanes(plots, 2)
+    const price = pricePlot(candles, type, colors, (value) => formatPrice(value, market))
     // On other timeframes the levels can be so far apart that the candles would look flat
     const fit = timeframe === signalRules[horizon].timeframe
     return [zone ? withZone(price, zone, colors, fit) : price, volume, ...drawn]
@@ -140,6 +127,13 @@ export default function PriceChart({
         formatAxisTime={axisTime}
         formatTime={candleTime}
         onHover={setHovered}
+        controls={controls}
+        drawing={{
+          strokes,
+          ink,
+          tool,
+          onDraw: (stroke) => addStroke(drawingsKey, stroke),
+        }}
       />
     </>
   )
@@ -194,24 +188,16 @@ function Legend({
         )}
       </dl>
       {plots.length > 0 && (
-        <dl className="flex flex-wrap gap-x-4 gap-y-0.5">
-          {plots.map(({ id, colour, dashed, describe }) => (
-            <div key={id} className="flex items-center gap-1.5">
-              <dt className="flex items-center gap-1.5 text-secondary-foreground">
-                <span
-                  aria-hidden
-                  className="w-3.5 border-t-2"
-                  style={{ borderColor: colour, borderStyle: dashed ? 'dashed' : 'solid' }}
-                />
-                {indicators[id].name}
-              </dt>
-              <dd className="flex items-center gap-1.5 font-mono">
-                {describe(index)}
-                <HelpTip terms={explain(indicators[id].term)} />
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <PlotLegend
+          items={plots.map(({ id, colour, dashed, describe }) => ({
+            id,
+            colour,
+            dashed,
+            name: indicators[id].name,
+            value: describe(index),
+            terms: explain(indicators[id].term),
+          }))}
+        />
       )}
     </div>
   )
