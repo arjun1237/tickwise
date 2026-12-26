@@ -6,6 +6,8 @@ import { symbolSchema } from './market-data'
 export const financialYearSchema = z.object({
   /** Last day of the financial year: in India usually 31 March. */
   endDate: z.iso.date(),
+  /** When the figures came out, which is weeks after the year ended. */
+  publishedOn: z.iso.date(),
   revenue: z.number().positive(),
   /** Negative for a loss. */
   netProfit: z.number(),
