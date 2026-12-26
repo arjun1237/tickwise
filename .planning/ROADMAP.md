@@ -57,7 +57,7 @@ Done when: up to 5 stocks of one market can be compared and shared as a link, wi
 1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time. Chart types, indicators and drawing on the chart. ✅
 2. **Thesis Tracker:** checkable conditions, alert when one breaks. ✅
 3. **Screener:** fundamental + technical filters, saved screens. The virtualised table waits until a market has several hundred stocks. ✅
-4. What-if valuation (growth / P/E sliders, reverse DCF).
+4. What-if valuation (growth / P/E sliders, reverse DCF). ✅
 5. "Why is it moving" chart markers, alerts UI, dual market clock polish.
 
 Done when: every planned feature works on simulated data, so the UI is complete.
