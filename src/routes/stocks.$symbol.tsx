@@ -12,6 +12,7 @@ import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
+import { ThesisButton } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -31,6 +32,7 @@ const actions = (stock: Stock) => (
   <>
     <WatchButton stock={stock} showText />
     <CompareButton stock={stock} />
+    <ThesisButton stock={stock} />
   </>
 )
 const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />

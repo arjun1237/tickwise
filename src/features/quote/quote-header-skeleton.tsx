@@ -14,7 +14,8 @@ export function QuoteHeaderSkeleton() {
         <Skeleton className="h-[2.25rem] w-72 max-w-full" />
       </div>
       <QuoteSkeleton />
-      <Skeleton className={`${layout.actions} h-9 w-40`} />
+      {/* The buttons take two lines on phones */}
+      <Skeleton className={`${layout.actions} h-20 w-72 sm:h-9`} />
     </div>
   )
 }
