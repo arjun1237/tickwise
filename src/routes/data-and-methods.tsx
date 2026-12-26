@@ -150,6 +150,68 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
+      <InfoSection title="What-if valuation">
+        <p>
+          This works out what a share would be worth if some assumptions came true. They are yours
+          to change, so the result is neither a forecast nor a price target.
+        </p>
+        <Definitions
+          items={[
+            {
+              name: 'Worth today',
+              meaning:
+                'The profit per share of the latest financial year grows by the same rate every year. At the end, a share costs that profit × the P/E at the end. This price and the dividends on the way are each divided by (1 + the return you want) for every year until you get them, and added up.',
+            },
+            {
+              name: 'Growth in the price',
+              meaning:
+                'The same calculation backwards, also called a reverse DCF: the growth rate at which the worth equals the live price. The sliders start there, so that the first result is the price itself and not an opinion of ours.',
+            },
+            {
+              name: 'P/E at the end',
+              meaning:
+                "Starts at the median of the sector, or the company's own 5-year average if we cover too few companies in the sector. Starting at today's P/E would give nearly every stock the same growth: the return you want, less the dividends.",
+            },
+            {
+              name: 'Return you want',
+              meaning:
+                'Starts at 12% a year for India and 10% for the US. These are round numbers to begin with, not a recommendation.',
+            },
+            {
+              name: 'Dividends',
+              meaning:
+                'The average part of the profit paid out over the last five years, at most all of it. They are assumed to stay at that part of the profit.',
+            },
+            {
+              name: 'Its own past',
+              meaning:
+                'The average yearly growth of the profit per share over ten years, or fewer if there are no accounts or no profit that far back. Within one point counts as about as fast.',
+            },
+            {
+              name: 'Other stocks',
+              meaning:
+                'How many others of the same market that we cover grew at least that fast. This is over three years, as growth over ten years is only loaded for one stock at a time.',
+            },
+            {
+              name: 'After a loss',
+              meaning:
+                'A loss has no growth rate. Instead it shows the profit per share that the price needs at the end: price × (1 + the return you want) for each year ÷ the P/E at the end, without dividends.',
+            },
+            {
+              name: 'Banks and other financial companies',
+              meaning:
+                'The same calculation, as it only counts what shareholders get. It adds the growth that the kept profit can pay for: the 5-year average ROE × the part of the profit that is not paid out.',
+            },
+          ]}
+        />
+        <p>
+          Most DCF calculators use a company&apos;s free cash flow, the cash left after costs and
+          investments. Our data doesn&apos;t have it, so we use profits and don&apos;t guess the
+          rest. The result is too high for a company that turns little of its profit into cash, and
+          it leaves out taxes, new shares, share buybacks and spare cash. The first year of growth
+          counts from today, although the latest accounts are already some months old.
+        </p>
+      </InfoSection>
       <InfoSection title="News">
         <Definitions
           items={[
