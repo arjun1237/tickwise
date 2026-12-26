@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useBuyZone } from '@/data/queries/outlook'
+import type { DrawingTool } from '@/lib/drawing'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
@@ -12,12 +13,14 @@ import type { ChartSetup, Horizon } from '@/lib/schemas/chart'
 import type { Candle, Market, Timeframe } from '@/lib/schemas/market-data'
 import { signalRules } from '@/lib/signals/rules'
 import type { Zone } from '@/lib/signals/trades'
+import { drawingsOn, useDrawings } from '@/stores/drawings'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { PlotLegend } from '@/ui-lib/charts/plot-legend'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
+import { drawingKey } from './drawing-key'
 import { chartHeight, paneHeights } from './heights'
 
 /** The buy zone as a band, with lines for its stop-loss and target. */
@@ -45,13 +48,19 @@ export default function PriceChart({
   timeframe,
   setup,
   horizon,
+  tool,
 }: {
   symbol: string
   timeframe: Timeframe
   setup: ChartSetup
   /** Whose buy zone to show */
   horizon: Horizon
+  tool: DrawingTool | null
 }) {
+  const drawingsKey = drawingKey(symbol, timeframe)
+  const strokes = useDrawings(drawingsOn(drawingsKey))
+  const ink = useDrawings((state) => state.ink)
+  const addStroke = useDrawings((state) => state.add)
   const zone = useBuyZone(symbol, horizon)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
@@ -115,6 +124,12 @@ export default function PriceChart({
         formatAxisTime={axisTime}
         formatTime={candleTime}
         onHover={setHovered}
+        drawing={{
+          strokes,
+          ink,
+          tool,
+          onDraw: (stroke) => addStroke(drawingsKey, stroke),
+        }}
       />
     </>
   )
