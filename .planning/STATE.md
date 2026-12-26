@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is built on branch `feat/time-machine`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are built on branch `feat/time-machine-chart-tools`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -280,15 +280,22 @@
 - A round that is open is lost on a reload. Only finished calls are kept.
 - With real Indian prices, see the note on SEBI in `ROADMAP.md`: `momentRange()` is the place to leave out recent days.
 
+## Phase 5, step 1b: Time Machine chart tools (2026-12-27)
+- Asked for by the user: line and Heikin-Ashi charts, indicators, and a drawing pad with straight lines and scribbles.
+- **No look-ahead:** `round-chart.tsx` cuts the candles at the last day shown, and works everything out from those. Don't calculate once and hide the end: Supertrend's colours look one candle ahead.
+- Chart type (one for each span) and indicators are kept in `stores/practice.ts`, apart from the stock page's chart. A year starts as a line, because hundreds of candles are too thin to see well.
+- `lib/indicators` has the catalogue, the plots and the price series for both charts. `IndicatorMenu` comes from the chart feature through the route.
+- **Drawings** (`ui-lib/charts/strokes.ts`, `stroke-layer.tsx`) are stored as bar position and price, so they stay in place when the chart rescales and can reach into the hidden days. They last for one round and aren't saved. The layer that catches the pointer exists only while a tool is chosen, so phones can scroll otherwise. Drawing needs a mouse, pen or finger; there is no keyboard way.
+
 ## Next steps
-1. Merge `feat/time-machine` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
+1. Merge `feat/time-machine-chart-tools` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts` and `calls` (Time Machine).
-- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk` and `tickwise-visits`.
+- **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice` and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
