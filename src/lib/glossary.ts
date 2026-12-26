@@ -1,4 +1,12 @@
-export const termGroups = ['market', 'company', 'chart', 'indicator', 'signal', 'practice'] as const
+export const termGroups = [
+  'market',
+  'company',
+  'chart',
+  'indicator',
+  'signal',
+  'thesis',
+  'practice',
+] as const
 
 /** Places on the Learn page that can be linked to. */
 export type LessonAnchor =
@@ -637,6 +645,36 @@ const definitions = {
     lesson: 'fomo',
     meaning:
       'The urge to buy quickly because the price is rising and others seem to profit. The check shows whether the latest move is unusual for this stock, and what came after such moves.',
+  },
+  thesis: {
+    name: 'Thesis',
+    group: 'thesis',
+    meaning:
+      'Why you own or want a stock, written down. It helps you later to tell a real reason to think again from a bad day.',
+  },
+  condition: {
+    name: 'Condition',
+    group: 'thesis',
+    meaning:
+      'Something that has to stay true for your reason to make sense, such as a dividend that isn’t cut. Tickwise can check it, because it is about a figure and not a feeling.',
+  },
+  brokenCondition: {
+    name: 'No longer holds',
+    group: 'thesis',
+    meaning:
+      'A condition was true and isn’t any more. Prices count at the close of a day, so a dip in between breaks nothing. It is a fact about your own rule and doesn’t tell you to sell.',
+  },
+  heldBefore: {
+    name: 'Held before',
+    group: 'thesis',
+    meaning:
+      'How often a condition was true in the past, over a year of closes or ten years of results. If it often wasn’t, it will probably break soon without anything being wrong.',
+  },
+  goalposts: {
+    name: 'Moving the goalposts',
+    group: 'thesis',
+    meaning:
+      'Making a condition easier after it broke, so that your reason still seems right. Sometimes that is fair, as things change. Tickwise notes every change, so you can judge it later.',
   },
   usuallyHigher: {
     name: 'How often it rose before',
