@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview and performance, lib/valuation, lib/indicators, lib/signals and the default
+// Describes lib/market/overview and performance, lib/practice, lib/valuation, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -229,6 +229,37 @@ function DataAndMethods() {
               name: 'How varied is this list?',
               meaning:
                 'Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Time Machine">
+        <Definitions
+          items={[
+            {
+              name: 'The draw',
+              meaning:
+                'Every stock of the market is equally likely, and so is every day with at least 500 trading days before it and a known outcome. A mystery stock is shown as if it cost 100 on the day of the call.',
+            },
+            {
+              name: 'Outcome',
+              meaning:
+                'From the close on the day of the call to the close 5, 21 or 250 trading days later. An unchanged price counts as lower. Dividends and costs are left out. The lowest and highest on the way include prices during the day.',
+            },
+            {
+              name: 'Clues',
+              meaning:
+                'Use only prices up to that day. "How often it rose before" covers all earlier periods of the same length since 2016. They overlap, so for a year there are only a few separate ones.',
+            },
+            {
+              name: 'Points',
+              meaning:
+                '100 − 400 × (the chance you gave to what did not happen)². At 60%, that is +36 or −44, at 75% +75 or −125, and at 90% +96 or −224.',
+            },
+            {
+              name: 'Sure, or too sure?',
+              meaning:
+                'Compares how many calls came true with how many should have, from 20 calls that are not pure guesses. It gives a verdict only outside the 95% range of luck, and treats calls as independent.',
             },
           ]}
         />

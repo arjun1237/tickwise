@@ -132,6 +132,18 @@ function HowItWorks() {
         </ul>
         <p>The address of the page holds your choice, so you can share it with Copy link.</p>
       </InfoSection>
+      <InfoSection title="6. Practise without money">
+        <p>
+          <Link to="/time-machine">Time Machine</Link> shows the chart of a mystery stock up to a
+          day in the past. Say whether the price was higher or lower a week, a month or a year
+          later, and how sure you are. Then watch what happened.
+        </p>
+        <p>
+          You earn the most points by being honest about how sure you are. After 20 calls that
+          aren&apos;t pure guesses, it tells you whether you are too sure of yourself. You can also
+          choose a stock and a date, without a score.
+        </p>
+      </InfoSection>
       <InfoSection title="Beginner or Pro">
         <p>
           Beginner explains the chart and the figures as you go. Pro replaces the explanations with

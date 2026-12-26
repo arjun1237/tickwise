@@ -39,6 +39,11 @@ function Privacy() {
               meaning:
                 'The amount to invest and the most you can accept to lose, one pair for each market.',
             },
+            {
+              name: 'Time Machine',
+              meaning:
+                'Your calls on mystery stocks: the stock, the date, which way, how sure you were and what happened. “Start over” deletes them.',
+            },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {
               name: 'Scroll position',
@@ -52,7 +57,7 @@ function Privacy() {
       <InfoSection title="How to delete it">
         <p>
           Clear the data for this site in your browser&apos;s settings. This also deletes your
-          watchlist and layouts, and there is no copy to restore them from.
+          watchlist, layouts and practice calls, and there is no copy to restore them from.
         </p>
       </InfoSection>
       <InfoSection title="What is sent">
@@ -82,7 +87,7 @@ function Privacy() {
           Accounts or real market data would change what is stored and sent. We will update this
           page before that happens.
         </p>
-        <p className="text-sm text-muted-foreground">Last updated 25 December 2026</p>
+        <p className="text-sm text-muted-foreground">Last updated 27 December 2026</p>
       </InfoSection>
     </InfoPage>
   )
