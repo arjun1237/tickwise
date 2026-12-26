@@ -11,6 +11,7 @@ test('every page linked from the navigation and the footer opens', async ({ page
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 }), path).toBeVisible()
     await expect(page.getByText('Page not found'), path).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Market news headlines' }), path).toBeVisible()
   }
 })
 

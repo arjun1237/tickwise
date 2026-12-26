@@ -1,11 +1,4 @@
-import {
-  Link,
-  linkOptions,
-  useLocation,
-  useNavigate,
-  useParams,
-  useSearch,
-} from '@tanstack/react-router'
+import { Link, linkOptions, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
 import { MarketClock, MarketSwitch } from '@/features/market'
@@ -44,10 +37,6 @@ function useMarkets() {
 export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
   const { market, symbol } = useMarkets()
-  // Only where people look at prices, as moving text distracts from reading
-  const hasNews = useLocation({
-    select: ({ pathname }) => pathname === '/' || pathname.startsWith('/stocks/'),
-  })
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -66,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           real.
         </p>
       )}
-      {hasNews && <NewsBanner market={market} symbol={symbol} />}
+      <NewsBanner market={market} symbol={symbol} />
       <TopBar />
       <main
         id="content"
