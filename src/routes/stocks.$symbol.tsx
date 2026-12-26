@@ -66,20 +66,20 @@ function StockIntro({ symbol }: { symbol: string }) {
         </div>
         <ReadingsPanel symbol={symbol} />
       </div>
+      {horizon === 'day' ? (
+        <HiddenFundamentals />
+      ) : (
+        <>
+          <FundamentalsPanel stock={stock} />
+          <WhatIfPanel stock={stock} />
+        </>
+      )}
       <ReceiptPanel symbol={symbol} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RiskCheck symbol={symbol} />
         <FomoCheck symbol={symbol} />
       </div>
       <CompanyNews stock={stock} />
-      {horizon === 'day' ? (
-        <HiddenFundamentals />
-      ) : (
-        <>
-          <WhatIfPanel stock={stock} />
-          <FundamentalsPanel stock={stock} />
-        </>
-      )}
     </div>
   )
 }
