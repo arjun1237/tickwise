@@ -3,8 +3,9 @@ import { chart, expect, expectChart, price, simulate, test } from './app.ts'
 test('finds a stock by keyboard and shows its live price, chart and fundamentals', async ({
   page,
 }) => {
-  // Prices move even while the market is closed
-  await simulate(page, { clock: 'replay' })
+  // The market is open, and this price changes every 5 seconds for a while. At other times it
+  // can stay the same for a minute or more, as real prices do.
+  await page.clock.install({ time: '2026-12-23T12:06:00+05:30' })
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'NIFTY 50', exact: true })).toBeVisible()
   await page.keyboard.press('/')

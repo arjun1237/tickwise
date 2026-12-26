@@ -303,7 +303,6 @@
 
 ## Open items
 - Drawings on stock pages aren't saved. The user decided against it on 2026-12-27, so don't ask again.
-- The browser test “finds a stock by keyboard…” sometimes fails, because the price of Infosys stays at ₹1,544.35 for over 15 seconds. It happened on `main` on 2026-12-25 and once locally on 2026-12-27. The cause isn't known yet.
 - With real data, the last quote of a day can be from before the close. The day's candle would then only count as finished after the next quote. Let the backend send the time, or use the clock after the close.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
@@ -317,6 +316,7 @@
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
 ## Working in this environment
+- Simulated prices can stand still for a minute or more, as real ones do. A browser test that waits for a price to move needs a fixed time (`page.clock.install`) at which it does. Changing the simulator's prices can make that time unsuitable.
 - For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
 - The Playwright browser window is visible, so the user may move or click in it during a check. If something changes by itself, log input events before looking for a bug.
 - To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
