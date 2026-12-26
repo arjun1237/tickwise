@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { explain } from '@/lib/glossary'
+import { indicators, isAvailable } from '@/lib/indicators/catalogue'
 import { leaning, readIndicator, type Reading } from '@/lib/indicators/readings'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { IndicatorId } from '@/lib/schemas/chart'
@@ -15,7 +16,6 @@ import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { indicators, isAvailable } from './indicators'
 import { putInWords } from './reading-words'
 
 /** What the indicators on the chart say right now, in plain words. */

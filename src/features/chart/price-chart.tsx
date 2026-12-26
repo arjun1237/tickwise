@@ -5,6 +5,8 @@ import { useBuyZone } from '@/data/queries/outlook'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { indicators, isAvailable } from '@/lib/indicators/catalogue'
+import { plot, type Plot } from '@/lib/indicators/plots'
 import { heikinAshi } from '@/lib/market/candles'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { ChartSetup, Horizon } from '@/lib/schemas/chart'
@@ -16,8 +18,7 @@ import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
-import { indicators, isAvailable, paneHeights, chartHeight } from './indicators'
-import { plot, type Plot } from './plots'
+import { chartHeight, paneHeights } from './heights'
 
 function priceSeries(
   candles: Candle[],

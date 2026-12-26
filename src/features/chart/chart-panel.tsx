@@ -1,7 +1,8 @@
 import { lazy, useDeferredValue } from 'react'
 
 import { explain } from '@/lib/glossary'
-import type { ChartSetup, ChartType } from '@/lib/schemas/chart'
+import { chartTypeNames } from '@/lib/indicators/catalogue'
+import { chartTypeSchema, type ChartSetup } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { currentSetup, useChartStore } from '@/stores/chart'
 import { usePreferences } from '@/stores/preferences'
@@ -28,11 +29,10 @@ const timeframes: { value: Timeframe; label: string }[] = [
   { value: '1M', label: '1M' },
 ]
 
-const chartTypes: { value: ChartType; label: string }[] = [
-  { value: 'candles', label: 'Candles' },
-  { value: 'line', label: 'Line' },
-  { value: 'heikin-ashi', label: 'Heikin-Ashi' },
-]
+const chartTypes = chartTypeSchema.options.map((value) => ({
+  value,
+  label: chartTypeNames[value],
+}))
 
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
 export function ChartPanel({ symbol }: { symbol: string }) {

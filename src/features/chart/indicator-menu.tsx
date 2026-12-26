@@ -2,12 +2,11 @@ import { ChevronDownIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { explain } from '@/lib/glossary'
+import { indicators, isAvailable } from '@/lib/indicators/catalogue'
 import { indicatorSchema, type IndicatorId } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
-
-import { indicators, isAvailable } from './indicators'
 
 /** Turns indicators on and off. */
 export function IndicatorMenu({
