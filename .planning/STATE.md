@@ -286,7 +286,7 @@
 - Chart type (one for each span) and indicators are kept in `stores/practice.ts`, apart from the stock page's chart. A year starts as a line, because hundreds of candles are too thin to see well.
 - `lib/indicators` has the catalogue, the plots and the price series for both charts. `IndicatorMenu` comes from the chart feature through the route.
 - **Drawings** (`lib/drawing.ts`, `ui-lib/charts/strokes.ts`, `stroke-layer.tsx`, `drawing-tools.tsx`) work on the stock page too, on every pane. A place is a candle's time, an offset in candles and a value, not a position in the list: the stock page drops old candles as new ones come. In the Time Machine they last for one round. On a stock page they belong to the stock and timeframe (`stores/drawings.ts`) and last until a reload. The colour is saved. The layer that catches the pointer exists only while a tool is chosen, so phones can scroll otherwise. The browser joins quick movements into one event, so the layer reads `getCoalescedEvents()`. Without it, quick loops were lost. Drawing needs a mouse, pen or finger; there is no keyboard way.
-- **Zooming while drawing** (asked for by the user): the layer passes the wheel and trackpad on to the chart, so only dragging is taken over. Move, Line and Scribble are one group with one always on; Move means no tool. A stroke doesn't switch the tool off. No pinch zoom while drawing, on purpose, as two fingers can draw two strokes.
+- **Zooming while drawing** (asked for by the user): the layer passes the wheel and trackpad on to the chart, so only dragging is taken over. Drag, Line and Scribble are one group with one always on; Drag means no tool. The pointer is a plus sign for Drag and a pen for the other two. A stroke doesn't switch the tool off. No pinch zoom while drawing, on purpose, as two fingers can draw two strokes.
 - **Zoom buttons** (`ui-lib/charts/zoom-buttons.tsx`, `lib/chart-zoom.ts`) are on the stock chart only, as the Time Machine always shows the whole period. They keep the latest candle in place while it is in sight, otherwise the middle. Reset also undoes a stretched price axis.
 - At 360 px the drawing buttons only just fit on one line, so phones show them without icons. Check that width before adding another.
 
@@ -302,6 +302,7 @@
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
 ## Open items
+- Drawings on stock pages aren't saved. The user decided against it on 2026-12-27, so don't ask again.
 - The browser test “finds a stock by keyboard…” sometimes fails, because the price of Infosys stays at ₹1,544.35 for over 15 seconds. It happened on `main` on 2026-12-25 and once locally on 2026-12-27. The cause isn't known yet.
 - With real data, the last quote of a day can be from before the close. The day's candle would then only count as finished after the next quote. Let the backend send the time, or use the clock after the close.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
