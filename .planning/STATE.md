@@ -263,7 +263,7 @@
 - Upcoming dividends aren't shown, as the endpoint only has past ones.
 
 ## Phase 4, step 6: news (2026-12-25)
-- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, above the fundamentals, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
+- `features/news` has `NewsBanner` (a moving line right below the "Simulated data" note, at the user's request: "Market news" on every page, as the user asked on 2026-12-27, and "Stock news" on stock pages, with a label in another colour (`company`) and "All news", which scrolls down to the section. It sits in `app-shell.tsx`. A panel by the heatmap was tried first) and `CompanyNews` (stock page, at the end, in every horizon). The hooks are in `data/queries/news.ts`, the rules in `lib/market/news.ts`, and the endpoint is `/api/news`, for a market or a symbol.
 - **Sample stories:** each headline is about a topic that the Learn page explains, and links there. So there are no dead links and no invented events. The API marks them with `isSample`, which shows the "Sample" label and the note below the list.
 - The company list says when a story came out compared with trading hours, and the price since the last close before it. It never says that a story was the reason. The stories don't wait for the prices.
 - **The moving line** (`use-marquee.ts`) has a pause button, as WCAG 2.2.2 asks for. It stops under the mouse and the keyboard, and is then a normal scrolling list. It starts paused for people who prefer less motion, and rests while it is out of view. Moving takes about 12% of a processor core without a graphics chip. That made browser tests time out on a slow GitHub machine, so they run with reduced motion, except for the news test. Its look follows financial TV: a solid label and a calm band. A strong indigo background was tried and rejected.
@@ -319,7 +319,7 @@
 
 ## Phase 5, step 4: What-if valuation (2026-12-27)
 - Research, a few searches read as summaries only: GuruFocus has a reverse DCF beside its calculator, starts from growth over ten years held between 5% and 20%, and also shows a figure for State Bank of India. StockAnalysis shows no value without positive free cash flow. Damodaran prefers dividend models for banks, as their cash flow is hard to measure.
-- `features/what-if` on the stock page, above the fundamentals and hidden in Day like them. The rules are in `lib/valuation/what-if.ts`.
+- `features/what-if` on the stock page, below the fundamentals and hidden in Day like them. The rules are in `lib/valuation/what-if.ts`.
 - **No free cash flow in the data**, and nothing invented for it. A share is worth its dividends and its price at the end (profit per share × P/E), at the return the user wants. The section says what that misses. If real data brings cash flow, offer it as a second basis and don't replace this one: it wouldn't work for banks.
 - **It starts at the growth in the price**, so the first result is the price itself. Until something is moved, the growth follows the live price. Moving another slider first fixes the growth, as otherwise the worth would never change.
 - **The P/E at the end starts at the sector**, then the 5-year average. With today's P/E, the growth in the price is nearly the same for every stock: the wanted return less the dividends. On the simulated stocks it now runs from about 2% to 20% over ten years.
@@ -328,6 +328,7 @@
 - The other stocks are compared over three years, because `/api/ratios` has no longer growth.
 - The wanted return (per market) and the years are kept in `stores/what-if.ts`, the growth and P/E aren't. 12% and 10% are round numbers without a source. The pages say so.
 - On narrow screens the result sticks to the bottom while the sliders are in view.
+- **Order of the stock page**, at the user's request: the fundamentals and the what-if valuation come right after the chart and “In plain words”, then the receipt, the risk checks and the news. The buy zone has a button to its receipt, as that is further away now. `goToSection()` in `ui-lib/common` does the jump, also for “All news”.
 - `SliderField` (`ui-lib/common`) and `MarkStrip` (`ui-lib/charts`, from the Screener) are shared now.
 
 ## Next steps
