@@ -1,5 +1,6 @@
 import { Dexie, type EntityTable } from 'dexie'
 
+import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
 
 export interface WatchedStock {
@@ -17,11 +18,19 @@ interface SavedLayout {
   savedAt: number
 }
 
+/** A call made in the Time Machine. */
+export interface SavedCall extends Call {
+  id: number
+  madeAt: number
+}
+
 /** What the user saves in this browser. Changing the tables needs a new version number. */
 export const db = new Dexie('tickwise') as Dexie & {
   watchlist: EntityTable<WatchedStock, 'symbol'>
   layouts: EntityTable<SavedLayout, 'name'>
+  calls: EntityTable<SavedCall, 'id'>
 }
 
 db.version(1).stores({ watchlist: 'symbol, addedAt' })
 db.version(2).stores({ layouts: 'name, savedAt' })
+db.version(3).stores({ calls: '++id' })

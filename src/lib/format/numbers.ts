@@ -36,6 +36,7 @@ const growths = decimals(1, { style: 'percent', signDisplay: 'exceptZero' })
 const shares = decimals(1, { style: 'percent' })
 const roughShares = decimals(0, { style: 'percent' })
 const points = decimals(1, { signDisplay: 'exceptZero' })
+const scores = decimals(0, { signDisplay: 'exceptZero' })
 const ratios = { 1: decimals(1), 2: decimals(2) }
 
 /** `₹1,23,456.70` or `$123,456.70`. */
@@ -69,6 +70,9 @@ export const formatRoughShare = (ratio: number) => withMinus(roughShares.format(
 /** The difference between two shares: `+0.8 pts` from 0.008. */
 export const formatPoints = (difference: number) =>
   `${withMinus(points.format(difference * 100))} pts`
+
+/** Points won or lost in a game: `+36`. */
+export const formatScore = (score: number) => withMinus(scores.format(score))
 
 /** A plain ratio, such as `24.6` for a P/E. */
 export const formatRatio = (ratio: number, digits: 1 | 2 = 1) =>

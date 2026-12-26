@@ -1,4 +1,4 @@
-export const termGroups = ['market', 'company', 'chart', 'indicator', 'signal'] as const
+export const termGroups = ['market', 'company', 'chart', 'indicator', 'signal', 'practice'] as const
 
 /** Places on the Learn page that can be linked to. */
 export type LessonAnchor =
@@ -637,6 +637,39 @@ const definitions = {
     lesson: 'fomo',
     meaning:
       'The urge to buy quickly because the price is rising and others seem to profit. The check shows whether the latest move is unusual for this stock, and what came after such moves.',
+  },
+  usuallyHigher: {
+    name: 'How often it rose before',
+    full: 'Also called the base rate',
+    group: 'practice',
+    meaning:
+      'Out of all earlier periods of the same length, how many ended with a higher price. Start from this figure, and move away from it only if you have a good reason.',
+  },
+  yearPlace: {
+    name: 'Place in the past year',
+    group: 'practice',
+    meaning:
+      'Where the price stands between the lowest and highest close of the year before that day: 0% is the lowest and 100% the highest.',
+  },
+  sureness: {
+    name: 'How sure you are',
+    group: 'practice',
+    meaning:
+      'The chance you give yourself of being right. 50% is a coin toss. If you say 75%, about 3 in 4 of those calls should come true.',
+  },
+  practicePoints: {
+    name: 'Practice points',
+    full: 'Based on the Brier score',
+    group: 'practice',
+    meaning:
+      'A right call earns points and a wrong one costs points, more of both the surer you were. A pure guess earns nothing. Over many calls you do best by saying how sure you really are.',
+  },
+  calibration: {
+    name: 'Sure or too sure?',
+    full: 'Also called calibration',
+    group: 'practice',
+    meaning:
+      'Whether your calls come true as often as you said. Many people are right less often than they feel, and take too much risk because of it.',
   },
 } satisfies Record<string, Omit<Term, 'id'>>
 

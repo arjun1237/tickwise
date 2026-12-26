@@ -1,6 +1,6 @@
 import { Link, linkOptions } from '@tanstack/react-router'
 
-// Only pages that work: add Screener, Time Machine and the rest here as each one is built
+// Only pages that work: add Screener and Theses here as each one is built
 const groups = [
   {
     title: 'Product',
@@ -8,6 +8,7 @@ const groups = [
       { to: '/', label: 'Markets' },
       { to: '/watchlist', label: 'Watchlist' },
       { to: '/compare', label: 'Compare' },
+      { to: '/time-machine', label: 'Time Machine' },
     ]),
   },
   {
