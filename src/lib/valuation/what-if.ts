@@ -146,6 +146,15 @@ export function knownPes(
   return values.flatMap(([source, value]) => (value == null ? [] : [{ source, value }]))
 }
 
+/** One of the known ones, which can follow the price, or a figure of the user's own */
+export type ChosenPe = PeSource | number
+
+/** The P/E to use. Without a choice the first known one, and nothing if there is none. */
+export function resolvePe(chosen: ChosenPe | null, known: KnownPe[]) {
+  if (typeof chosen === 'number') return chosen
+  return (known.find(({ source }) => source === chosen) ?? known[0])?.value ?? null
+}
+
 /** The longest past growth there is: over ten years, or as many as it has a profit for. */
 export function pastGrowth(years: FinancialYear[]) {
   for (let span = Math.min(10, years.length - 1); span >= 3; span--) {

@@ -9,6 +9,7 @@ import {
   knownPes,
   pastGrowth,
   profitNeeded,
+  resolvePe,
   returnAt,
   selfFundedGrowth,
   worthOf,
@@ -118,6 +119,19 @@ describe('knownPes', () => {
     expect(knownPes(300, [year()], null)[0]).toEqual({ source: 'past', value: 20 })
     expect(knownPes(300, earning(-1), null)).toEqual([])
   })
+})
+
+it('uses the chosen P/E, and otherwise the first known one', () => {
+  const known = [
+    { source: 'sector', value: 25 },
+    { source: 'now', value: 30 },
+  ] as const
+  expect(resolvePe(null, [...known])).toBe(25)
+  expect(resolvePe('now', [...known])).toBe(30)
+  expect(resolvePe(12, [...known])).toBe(12)
+  // The sector figure can disappear when the data reloads
+  expect(resolvePe('past', [...known])).toBe(25)
+  expect(resolvePe(null, [])).toBeNull()
 })
 
 it('looks back as far as there was a profit', () => {
