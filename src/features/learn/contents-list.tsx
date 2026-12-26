@@ -1,14 +1,13 @@
 import { useLinkProps } from '@tanstack/react-router'
 import { useEffect, useRef, type ReactNode } from 'react'
 
+import { prefersStill } from '@/ui-lib/common/go-to-section'
 import { cn } from '@/ui-lib/utils'
 
 import { lessons } from './contents'
 import { useCurrentAnchor } from './use-current-anchor'
 
 const CONTENTS = 'contents'
-
-const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Scrolls to a place on the Learn page. */
 function JumpLink({
