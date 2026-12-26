@@ -171,7 +171,7 @@ export interface ScreenResult {
 /** With a single filter, whoever is next in line is easy to see by moving the limit. */
 const FEWEST_FOR_NEAR = 2
 /** At most this part of the usual spread away from the limit counts as only just. */
-const NEAR = 0.25
+const NEAR = 0.15
 
 /** Finds the stocks that pass everything, and what each filter does to the result. */
 export function runScreen(screen: Screen, market: Measured[]): ScreenResult {

@@ -68,7 +68,7 @@ describe('matches', () => {
 describe('runScreen', () => {
   const market = [
     stock('BOTH', { priceToEarnings: 15, returnOnEquity: 0.2 }),
-    stock('CLOSE', { priceToEarnings: 21, returnOnEquity: 0.2 }),
+    stock('CLOSE', { priceToEarnings: 20.5, returnOnEquity: 0.2 }),
     stock('FAR', { priceToEarnings: 60, returnOnEquity: 0.2 }),
     stock('LOSS', { priceToEarnings: null, returnOnEquity: 0.2 }),
     stock('WEAK', { priceToEarnings: 10, returnOnEquity: 0.02 }, 'Technology'),
