@@ -41,13 +41,12 @@ function About() {
         <p>
           Tickwise is an early version that runs on <strong>simulated data</strong>. The market
           overview, stock pages with buy zones, their past record, a risk check and similar
-          companies, comparing up to five stocks, the watchlist and the Time Machine work today.
-          News is there with sample stories. Still to come:
+          companies, comparing up to five stocks, the watchlist, the Time Machine and the Thesis
+          Tracker work today. News is there with sample stories. Still to come:
         </p>
         <ul>
           <li>Real news stories.</li>
           <li>A stock screener.</li>
-          <li>Thesis Tracker, to write down why you bought and see when that changes.</li>
         </ul>
       </InfoSection>
     </InfoPage>
