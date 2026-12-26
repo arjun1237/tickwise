@@ -48,7 +48,7 @@ export function DrawingTools({
       <div
         role="group"
         aria-label="Draw on the chart"
-        className="flex items-center gap-0.5 rounded-lg border bg-card p-[3px]"
+        className="flex w-fit flex-wrap items-center rounded-lg border bg-card p-[3px] sm:gap-0.5"
       >
         {tools.map(({ value, label, name, icon: Icon }) => (
           <Button
@@ -56,10 +56,11 @@ export function DrawingTools({
             variant="ghost"
             aria-label={name}
             aria-pressed={tool === value}
-            className="text-xs font-semibold text-secondary-foreground aria-pressed:bg-input aria-pressed:text-foreground"
+            className="text-xs font-semibold text-secondary-foreground aria-pressed:bg-input aria-pressed:text-foreground max-sm:px-1.5"
             onClick={() => onToolChange(value)}
           >
-            <Icon />
+            {/* The buttons don't fit on one line of a phone with them */}
+            <Icon className="max-sm:hidden" />
             {label}
           </Button>
         ))}
