@@ -1,7 +1,9 @@
-import { Dexie, type EntityTable } from 'dexie'
+import { Dexie, type EntityTable, type Table } from 'dexie'
 
 import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
+import type { Market } from '@/lib/schemas/market-data'
+import type { Screen } from '@/lib/screener/filters'
 import type { Thesis } from '@/lib/thesis/thesis'
 
 export interface WatchedStock {
@@ -25,15 +27,27 @@ export interface SavedCall extends Call {
   madeAt: number
 }
 
+/** Filters under a name. They belong to one market, as what is usual differs between them. */
+export interface SavedScreen {
+  market: Market
+  name: string
+  screen: Screen
+  savedAt: number
+  /** The stocks that matched when the user last looked */
+  seen: { at: number; symbols: string[] }
+}
+
 /** What the user saves in this browser. Changing the tables needs a new version number. */
 export const db = new Dexie('tickwise') as Dexie & {
   watchlist: EntityTable<WatchedStock, 'symbol'>
   layouts: EntityTable<SavedLayout, 'name'>
   calls: EntityTable<SavedCall, 'id'>
   theses: EntityTable<Thesis, 'symbol'>
+  screens: Table<SavedScreen, [Market, string]>
 }
 
 db.version(1).stores({ watchlist: 'symbol, addedAt' })
 db.version(2).stores({ layouts: 'name, savedAt' })
 db.version(3).stores({ calls: '++id' })
 db.version(4).stores({ theses: 'symbol, startedAt' })
+db.version(5).stores({ screens: '[market+name], savedAt' })
