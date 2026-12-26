@@ -4,6 +4,7 @@ export const termGroups = [
   'chart',
   'indicator',
   'signal',
+  'screener',
   'thesis',
   'practice',
 ] as const
@@ -645,6 +646,37 @@ const definitions = {
     lesson: 'fomo',
     meaning:
       'The urge to buy quickly because the price is rising and others seem to profit. The check shows whether the latest move is unusual for this stock, and what came after such moves.',
+  },
+  screener: {
+    name: 'Screener',
+    group: 'screener',
+    meaning:
+      'A tool that goes through all stocks of a market and keeps those that pass your filters. It gives you a list to look into, not a list to buy.',
+  },
+  screen: {
+    name: 'Screen',
+    group: 'screener',
+    meaning:
+      'A set of filters, such as “ROE at least 15%” and “Debt / Equity at most 1”. A stock has to pass all of them.',
+  },
+  peAgainstSector: {
+    name: 'P/E against its sector',
+    group: 'screener',
+    lesson: 'pe',
+    meaning:
+      'How much more or less the profit of a company costs than is usual in its sector. −20% means that its P/E is a fifth lower than the middle one. That can be a bargain, or investors expect worse from it.',
+  },
+  justMissed: {
+    name: 'Just missed',
+    group: 'screener',
+    meaning:
+      'Stocks that fail only one of your filters, and only by a little. A company with an ROE of 14.8% is hardly different from one with 15%, but a limit has to be somewhere.',
+  },
+  joinedAndLeft: {
+    name: 'Joined and left',
+    group: 'screener',
+    meaning:
+      'Which stocks started or stopped matching a saved screen since you last marked it as seen. The price or the results changed. It says nothing about whether to buy or sell.',
   },
   thesis: {
     name: 'Thesis',
