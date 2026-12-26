@@ -184,6 +184,34 @@ test('the risk check uses the amounts of the user and keeps them', async ({ page
   await expect(limit).toHaveValue('')
 })
 
+test('the what-if valuation starts at the price and follows the sliders', async ({ page }) => {
+  await page.goto('/stocks/NSE:TCS')
+  const whatIf = page.getByRole('region', { name: 'What-if valuation' })
+  await expect(whatIf).toContainText(
+    /price counts on profit growing by [\d.]+% a year for 10 years/,
+  )
+  await expect(whatIf).toContainText(/\d+ of the 29 other Indian stocks here/)
+  await expect(whatIf).toContainText('The same as the price now')
+
+  await whatIf.getByRole('button', { name: 'No growth' }).click()
+  await expect(whatIf).toContainText(/That is [\d.]+% below the price now of ₹/)
+  const growth = whatIf.getByRole('slider', { name: 'Profit growth' })
+  await growth.press('End')
+  await expect(growth).toHaveAttribute('aria-valuetext', '+40.0% a year')
+  await expect(whatIf).toContainText(/That is [\d.]+% above the price now of ₹/)
+
+  const wanted = whatIf.getByRole('slider', { name: 'Return you want' })
+  await wanted.press('End')
+  await whatIf.getByRole('radio', { name: '5 years' }).click()
+  await expect(whatIf).toContainText(/for 5 years/)
+
+  // The demands on any stock are kept, the assumptions about this one start again
+  await page.reload()
+  await expect(wanted).toHaveAttribute('aria-valuetext', '25.0% a year')
+  await expect(whatIf.getByRole('radio', { name: '5 years' })).toBeChecked()
+  await expect(whatIf).toContainText('The same as the price now')
+})
+
 test('a failed section leaves the others alone and can be retried', async ({ page, errors }) => {
   await simulate(page, { failureRate: 1, only: 'fundamentals' })
   await page.goto('/stocks/NSE:RELIANCE')
