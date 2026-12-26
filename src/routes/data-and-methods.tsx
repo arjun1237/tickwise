@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview and performance, lib/practice, lib/thesis, lib/valuation, lib/indicators, lib/signals and the default
+// Describes lib/market/overview and performance, lib/practice, lib/screener, lib/thesis, lib/valuation, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -208,6 +208,52 @@ function DataAndMethods() {
               name: 'Price against the sector',
               meaning:
                 'P/E ÷ the sector figure. ROE is compared with its sector figure in the same way. Differences within 3% count as about the same.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Screener">
+        <Definitions
+          items={[
+            {
+              name: 'Company figures',
+              meaning:
+                'The same ratios as on the stock pages, from the latest full financial year. Market cap, P/E and dividend yield follow the live price.',
+            },
+            {
+              name: 'P/E against its sector',
+              meaning:
+                'P/E ÷ the middle P/E of its sector in the same market − 1. Needs at least three companies with a P/E.',
+            },
+            {
+              name: 'Price figures',
+              meaning:
+                'From about a year of closing prices, with the live price as the latest one. A month is 30 days and a year 365. The 50- and 200-day averages are simple ones, and RSI and MACD use the settings below.',
+            },
+            {
+              name: '52-week high and low',
+              meaning:
+                'How far the price is below the highest, or above the lowest, price of the past 365 days, today included.',
+            },
+            {
+              name: 'Passing a filter',
+              meaning:
+                'Figures are compared as they are shown, so an ROE of 14.96% passes “at least 15%”. The limits themselves pass. A stock without the figure doesn’t.',
+            },
+            {
+              name: 'What holds back the most',
+              meaning:
+                'The filter without which the most stocks would match, while all others stay as they are.',
+            },
+            {
+              name: 'Just missed',
+              meaning:
+                'Fails a single filter, by at most 15% of the distance between the two quarter marks of the market. Half of all stocks lie between these marks. Only shown with two filters or more.',
+            },
+            {
+              name: 'Ideas to start from',
+              meaning:
+                'Their limits are common rules of thumb. They were not tested on past prices, so they say nothing about future returns.',
             },
           ]}
         />

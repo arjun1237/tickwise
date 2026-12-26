@@ -9,6 +9,7 @@ import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
+import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
 
 import { Footer } from './footer'
@@ -29,9 +30,11 @@ function useMarkets() {
   const param = useParams({ strict: false, select: (params) => params.symbol })
   const symbol = param && symbolPattern.test(param) ? param : undefined
   const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
+  // Filters belong to a market too
+  const screened = useSearch({ strict: false, select: ({ market }) => market })
   const pageSymbol = symbol ?? compared
-  const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : undefined
-  return { market: ofPage ?? saved, ofPage, symbol, compared }
+  const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : screened
+  return { market: ofPage ?? saved, ofPage, symbol, compared, screened }
 }
 
 /** The frame around every page. */
@@ -75,10 +78,18 @@ export function AppShell({ children }: { children: ReactNode }) {
 function TopBar() {
   const navigate = useNavigate()
   const setMarket = usePreferences((state) => state.setMarket)
-  const { market, ofPage, compared } = useMarkets()
+  const { market, ofPage, compared, screened } = useMarkets()
 
   const changeMarket = (next: Market) => {
     setMarket(next)
+    if (screened) {
+      return void navigate({
+        to: '/screener',
+        // The same filters, as far as they make sense there
+        search: ({ sectors, filters }) =>
+          toSearch(forOtherMarket(fromSearch(sectors, filters, screened)), next),
+      })
+    }
     if (ofPage) void navigate({ to: compared ? '/compare' : '/' })
   }
 

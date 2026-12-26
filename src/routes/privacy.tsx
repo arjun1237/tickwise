@@ -49,6 +49,11 @@ function Privacy() {
               meaning:
                 'The stock, whether you own or want it, your reason and conditions, the date and price when you wrote it, which breaks you marked as seen, and what you changed since. Deleting a thesis deletes all of this.',
             },
+            {
+              name: 'Screens',
+              meaning:
+                'The name, market and filters of each screen you saved, when you saved it, and which stocks matched when you last marked it as seen. Deleting a screen deletes all of this.',
+            },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {
               name: 'Scroll position',
@@ -62,7 +67,8 @@ function Privacy() {
       <InfoSection title="How to delete it">
         <p>
           Clear the data for this site in your browser&apos;s settings. This also deletes your
-          watchlist, layouts, practice calls and theses, and there is no copy to restore them from.
+          watchlist, layouts, practice calls, theses and screens, and there is no copy to restore
+          them from.
         </p>
       </InfoSection>
       <InfoSection title="What is sent">
@@ -70,7 +76,7 @@ function Privacy() {
           <li>
             Opening Tickwise loads its files from the server that hosts it. As with any website,
             that server receives technical details such as your IP address, browser and the address
-            of the page you opened.
+            of the page you opened. The address of a comparison or a screen holds what you chose.
           </li>
           <li>
             Prices and company figures are made in your browser, so your searches and the stocks you

@@ -1,12 +1,12 @@
 import { Link, linkOptions } from '@tanstack/react-router'
 
-// Only pages that work: add Screener here when it is built
 const groups = [
   {
     title: 'Product',
     links: linkOptions([
       { to: '/', label: 'Markets' },
       { to: '/watchlist', label: 'Watchlist' },
+      { to: '/screener', label: 'Screener' },
       { to: '/compare', label: 'Compare' },
       { to: '/time-machine', label: 'Time Machine' },
       { to: '/theses', label: 'Theses' },

@@ -11,7 +11,7 @@ import { fetchQuotes } from './quotes'
 import { stocksQuery } from './stocks'
 
 /** Every company of a market with its value and ratios, at the prices of the same moment. */
-const companiesQuery = (market: Market) =>
+export const companiesQuery = (market: Market) =>
   queryOptions({
     queryKey: ['companies', market],
     queryFn: async ({ client, signal }): Promise<Company[]> => {

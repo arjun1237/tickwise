@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import type { WatchedStock } from '@/data/storage/watchlist'
@@ -10,6 +9,7 @@ import type { Market } from '@/lib/schemas/market-data'
 import { Sparkline } from '@/ui-lib/charts/sparkline'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
+import { SortHeading } from '@/ui-lib/common/sort-heading'
 import { cn } from '@/ui-lib/utils'
 
 import { headingHeight, rowHeight } from './layout'
@@ -78,9 +78,8 @@ export function WatchedTable({
   const heading = (key: SortKey, text: string, term?: TermId, className?: string) => (
     <SortHeading
       text={text}
-      term={term}
-      className={className}
-      isLeft={key === 'name'}
+      help={term && <HelpTip terms={explain(term)} className="max-sm:hidden" />}
+      className={cn(cell, key === 'name' && 'pl-4 text-left', className)}
       sorted={sorting?.key === key ? (sorting.isDescending ? 'descending' : 'ascending') : 'none'}
       onSort={() => sortBy(key)}
     />
@@ -119,50 +118,6 @@ export function WatchedTable({
         ))}
       </tbody>
     </table>
-  )
-}
-
-function SortHeading({
-  text,
-  term,
-  sorted,
-  isLeft,
-  className,
-  onSort,
-}: {
-  text: string
-  term?: TermId
-  sorted: 'ascending' | 'descending' | 'none'
-  isLeft: boolean
-  className?: string
-  onSort: () => void
-}) {
-  const Icon = sorted === 'ascending' ? ChevronUpIcon : ChevronDownIcon
-  return (
-    <th
-      scope="col"
-      aria-sort={sorted}
-      className={cn(cell, 'font-medium', isLeft && 'pl-4 text-left', className)}
-    >
-      <span className="inline-flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onSort}
-          title="Sort"
-          className="group inline-flex items-center gap-0.5 rounded-sm outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {text}
-          <Icon
-            aria-hidden
-            className={cn(
-              'size-3.5',
-              sorted === 'none' ? 'opacity-40 group-hover:opacity-100' : 'text-primary',
-            )}
-          />
-        </button>
-        {term && <HelpTip terms={explain(term)} className="max-sm:hidden" />}
-      </span>
-    </th>
   )
 }
 

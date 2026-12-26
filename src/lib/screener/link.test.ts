@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Screen } from './filters'
+import { forOtherMarket, fromSearch, isSameScreen, toSearch } from './link'
+import { describeScreen, parseLimit } from './words'
+
+const screen: Screen = {
+  sectors: ['Health Care', 'Technology'],
+  filters: [
+    { kind: 'marketCap', min: 5e12 },
+    { kind: 'returnOnEquity', min: 0.15 },
+    { kind: 'sectorPremium', min: -0.255, max: 0 },
+    { kind: 'rsi' },
+  ],
+}
+
+describe('the address of a screen', () => {
+  it('is readable and gives the same screen back', () => {
+    const search = toSearch(screen, 'IN')
+    expect(search).toEqual({
+      market: 'IN',
+      sectors: 'Health Care,Technology',
+      filters: 'marketCap:500000..,returnOnEquity:15..,sectorPremium:-25.5..0,rsi:..',
+    })
+    expect(fromSearch(search.sectors, search.filters, 'IN')).toEqual(screen)
+  })
+
+  it('is empty without filters', () => {
+    expect(toSearch({ sectors: [], filters: [] }, 'US')).toEqual({})
+  })
+
+  it('leaves out what it does not understand', () => {
+    const { sectors, filters } = fromSearch(
+      'Magic,Energy',
+      'luck:7..,rsi:abc..,debtToEquity:-1..,priceToEarnings:..20,priceToEarnings:..30,nonsense',
+      'IN',
+    )
+    expect(sectors).toEqual(['Energy'])
+    expect(filters).toEqual([{ kind: 'priceToEarnings', max: 20 }])
+    expect(fromSearch(undefined, 5, 'IN')).toEqual({ sectors: [], filters: [] })
+  })
+})
+
+it('drops company sizes for the other market, as its currency differs', () => {
+  expect(forOtherMarket(screen).filters.map(({ kind }) => kind)).not.toContain('marketCap')
+})
+
+it('compares screens without looking at the order', () => {
+  const turned = { sectors: screen.sectors.toReversed(), filters: screen.filters.toReversed() }
+  expect(isSameScreen(screen, turned, 'IN')).toBe(true)
+  expect(isSameScreen(screen, { ...screen, sectors: [] }, 'IN')).toBe(false)
+})
+
+describe('parseLimit', () => {
+  it('reads what people type', () => {
+    expect(parseLimit('returnOnEquity', ' 12.5 %', 'IN')).toBe(0.125)
+    expect(parseLimit('month', '−5', 'IN')).toBe(-0.05)
+    expect(parseLimit('marketCap', '1,50,000', 'IN')).toBe(1.5e12)
+    expect(parseLimit('marketCap', '$200', 'US')).toBe(2e11)
+    expect(parseLimit('rsi', '', 'IN')).toBeUndefined()
+  })
+
+  it('refuses what cannot be a limit', () => {
+    for (const text of ['abc', '1.2.3', '-', '-5']) expect(parseLimit('rsi', text, 'IN')).toBeNull()
+  })
+})
+
+it('describes a screen in words', () => {
+  expect(describeScreen(screen, 'IN')).toBe(
+    'Health Care or Technology, Market cap at least ₹5,00,000 Cr, ROE at least 15%, P/E against its sector from −25.5% to 0%, RSI any',
+  )
+  expect(describeScreen({ sectors: [], filters: [{ kind: 'macd', max: 0 }] }, 'US')).toBe(
+    'MACD below its signal',
+  )
+})

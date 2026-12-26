@@ -3,13 +3,16 @@ import type { Candle } from '@/lib/schemas/market-data'
 import { average, exponential, rolling, type Series } from './smoothing'
 import { atr } from './volatility'
 
-const closes = (candles: Candle[]) => candles.map(({ close }) => close)
+/** Averages need nothing but the close, so a list of closing prices is enough. */
+export type Closing = Pick<Candle, 'close'>
+
+const closes = (candles: Closing[]) => candles.map(({ close }) => close)
 
 /** Simple moving average of the close. */
-export const sma = (candles: Candle[], period: number) => rolling(closes(candles), period, average)
+export const sma = (candles: Closing[], period: number) => rolling(closes(candles), period, average)
 
 /** Exponential moving average of the close, in which recent candles count for more. */
-export const ema = (candles: Candle[], period: number) => exponential(closes(candles), period)
+export const ema = (candles: Closing[], period: number) => exponential(closes(candles), period)
 
 export interface Supertrend {
   /** Below the price while the trend is up, above it while the trend is down. */
