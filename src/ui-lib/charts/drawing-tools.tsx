@@ -1,4 +1,11 @@
-import { ChevronDownIcon, PencilIcon, SlashIcon, Trash2Icon, Undo2Icon } from 'lucide-react'
+import {
+  ChevronDownIcon,
+  MoveIcon,
+  PencilIcon,
+  SlashIcon,
+  Trash2Icon,
+  Undo2Icon,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { inkNames, type DrawingTool, type Ink, type NamedInk, type Stroke } from '@/lib/drawing'
@@ -8,13 +15,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/pop
 import { inkColour, inkName, useChartColors } from './colors'
 
 const tools = [
-  { value: 'line', label: 'Line', icon: SlashIcon },
-  { value: 'scribble', label: 'Scribble', icon: PencilIcon },
+  { value: null, label: 'Move', name: 'Move, without drawing', icon: MoveIcon },
+  { value: 'line', label: 'Line', name: 'Draw: line', icon: SlashIcon },
+  { value: 'scribble', label: 'Scribble', name: 'Draw: scribble', icon: PencilIcon },
 ] as const
 
 const inks = Object.keys(inkNames) as NamedInk[]
 
-/** Buttons to draw on a chart, change the colour, undo and clear. */
+/** Buttons to draw on a chart or stop drawing, change the colour, undo and clear. */
 export function DrawingTools({
   tool,
   onToolChange,
@@ -22,8 +30,9 @@ export function DrawingTools({
   onInkChange,
   strokes,
   onStrokesChange,
-  hint = 'Drag to draw. Press the button again to stop.',
+  hint = 'Drag to draw. Choose Move to stop.',
 }: {
+  /** Null for Move, which leaves the pointer to the chart */
   tool: DrawingTool | null
   onToolChange: (tool: DrawingTool | null) => void
   ink: Ink
@@ -41,14 +50,14 @@ export function DrawingTools({
         aria-label="Draw on the chart"
         className="flex items-center gap-0.5 rounded-lg border bg-card p-[3px]"
       >
-        {tools.map(({ value, label, icon: Icon }) => (
+        {tools.map(({ value, label, name, icon: Icon }) => (
           <Button
-            key={value}
+            key={label}
             variant="ghost"
-            aria-label={`Draw: ${label.toLowerCase()}`}
+            aria-label={name}
             aria-pressed={tool === value}
             className="text-xs font-semibold text-secondary-foreground aria-pressed:bg-input aria-pressed:text-foreground"
-            onClick={() => onToolChange(tool === value ? null : value)}
+            onClick={() => onToolChange(value)}
           >
             <Icon />
             {label}

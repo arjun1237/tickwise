@@ -100,7 +100,7 @@ export function ChartPanel({ symbol }: { symbol: string }) {
           onInkChange={setInk}
           strokes={strokes}
           onStrokesChange={(next) => replaceStrokes(drawingsKey, next)}
-          hint="Drag to draw. Press the button again to stop, and to move the chart."
+          hint="Drag to draw. Choose Move to drag the chart again."
         />
         <SectionBoundary
           errorTitle="Couldn't load the chart"
