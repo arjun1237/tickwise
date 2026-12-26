@@ -10,7 +10,8 @@ export function HiddenFundamentals() {
       className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed bg-card p-4"
     >
       <p className="text-sm text-secondary-foreground">
-        Fundamentals are hidden in Day view: they rarely move a stock within one session.
+        Fundamentals and the what-if valuation are hidden in Day view: they rarely move a stock
+        within one session.
       </p>
       <Button variant="outline" onClick={() => setHorizon('month')}>
         Switch to Month view
