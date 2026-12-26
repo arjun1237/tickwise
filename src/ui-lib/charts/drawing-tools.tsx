@@ -1,5 +1,5 @@
 import { ChevronDownIcon, PencilIcon, SlashIcon, Trash2Icon, Undo2Icon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { inkNames, type DrawingTool, type Ink, type NamedInk, type Stroke } from '@/lib/drawing'
 import { Button } from '@/ui-lib/primitives/button'
@@ -83,12 +83,13 @@ export function DrawingTools({
 }
 
 function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) {
+  const [isOpen, setOpen] = useState(false)
   const colors = useChartColors()
   const current = inkColour(ink, colors)
   const isCustom = ink.startsWith('#')
   const name = isCustom ? 'your own' : inkName(ink as NamedInk, colors).toLowerCase()
   return (
-    <Popover>
+    <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="ghost" aria-label={`Drawing colour: ${name}`} title="Colour">
           <Dot colour={current} />
@@ -102,7 +103,10 @@ function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) 
             type="button"
             aria-pressed={ink === value}
             className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:font-semibold"
-            onClick={() => onChange(value)}
+            onClick={() => {
+              onChange(value)
+              setOpen(false)
+            }}
           >
             <Dot colour={inkColour(value, colors)} />
             {inkName(value, colors)}

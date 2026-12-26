@@ -178,6 +178,10 @@
     overflow: visible !important;
     margin-right: 0 !important;
   }
+  /* While a popover fades out, clicks go to what is behind it. Radix puts it in a box of its own. */
+  [data-radix-popper-content-wrapper]:has(> [data-slot='popover-content'][data-state='closed']) {
+    pointer-events: none;
+  }
   /* Tailwind leaves buttons with the default arrow cursor */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
