@@ -30,8 +30,8 @@ A market analysis web app for India and US stocks that combines technical and fu
 | Data | TanStack Query, MSW (fake API), seeded price simulator, JSON fixtures |
 | Schemas | Zod (`lib/schemas`, doubles as the future API contract) |
 | State / storage | Zustand, Dexie (IndexedDB) |
-| Tables | TanStack Table + TanStack Virtual |
-| Heavy compute | On the main thread for now; Web Workers when the screener needs them |
+| Tables | Plain HTML tables for now. TanStack Virtual once a market has several hundred stocks |
+| Heavy compute | On the main thread; Web Workers only if a measurement asks for them |
 | Lint / format | ESLint (with `eslint-plugin-boundaries`) + Prettier |
 | Tests | Vitest for logic; Playwright smoke tests for the main journeys |
 | Hosting | Vercel or Netlify (static) |
@@ -86,6 +86,8 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Simulated prices depend only on the stock and the time | Quotes, candles and live ticks always agree, and history survives a reload without storing anything |
 | Playwright in the installed Chrome only | No browser to download here or on CI. Other browsers can be added if a bug calls for it |
 | No Web Worker for backtests | Testing one stock takes about 9 ms at most |
+| No Web Worker or new endpoint for the screener | The figures of 30 stocks take about 10 ms (54 ms on a processor 6 times slower), and `/api/year` already has enough closes |
+| No TanStack Table or Virtual yet | 30 short rows per market render at once, and sorting them is one function |
 | One buy setup for all horizons, same settings for every stock | Easier to learn, and settings fitted to one stock flatter its past |
 | Signals are compared with buying at any time | A win rate alone can hide that a signal adds nothing |
 | Green/red price colours only | The user dropped the blue/orange option; signs and labels carry the meaning without colour |

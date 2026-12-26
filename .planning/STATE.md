@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is in progress on branch `feat/screener`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is built on branch `feat/screener` and waits to be merged.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -122,7 +122,7 @@
 
 ## Phase 2, step 5: footer and information pages (2026-12-24)
 - The first footer only repeated the top bar, and the user doubted it. We compared 12 finance sites (TradingView, Screener.in, Zerodha and others): almost all link to About, help, privacy and terms, and many name their data source and the risks.
-- `src/app/footer.tsx`: links under Product, Learn and Tickwise, the risk text, the simulated data note and the copyright line. Product lists only pages that work, so add Screener, Compare and the others there when they are built.
+- `src/app/footer.tsx`: links under Product, Learn and Tickwise, the risk text, the simulated data note and the copyright line. Product lists only pages that work.
 - New pages: How it works, Glossary, Data and methods, About, Disclaimer and Privacy. `src/app/info-page.tsx` has their shared layout, and the text is in the route files.
 - **Keep the text true.** Update Data and methods when a calculation or indicator changes, Privacy when something new is stored or sent, and About when a planned feature is built. Real data changes nearly all of them.
 - Checked for Privacy: the app sets no cookies and sends no requests to other servers.
@@ -302,14 +302,29 @@
 - To see a break, start a thesis with a strict limit under a fixed clock and move the clock on, as `tests/e2e/theses.spec.ts` does.
 - History before a thesis is about four years of closes, which also limits how far back a break can be found.
 
+## Phase 5, step 3: Screener (2026-12-27)
+- Research, two quick searches read as summaries only: TradingView and YCharts have help pages about empty results, and YCharts advises removing filters one by one. Trendlyne alerts when a stock enters or leaves a screen. So Tickwise names the filter that holds back the most, and shows who joined and left.
+- `features/screener` on `/screener`, with the rules in `lib/screener`: `filters.ts` (limits, matches, what each filter does, just missed), `measure.ts` (all figures of a market), `words.ts`, `link.ts` (the address), `ideas.ts` (screens to start from).
+- **Measured in the browser**, without the simulated delay: a year of closes for 30 stocks takes 0.9 s the first time and 5 ms after that, 6.2 s and 22 ms on a processor 6 times slower. Nearly all of that is the simulator making prices, which a real server would do. RSI, two averages and MACD take 10 ms (54 ms). 1,000 candles for each stock would take 1.4 s (10.7 s). So there is no Web Worker, no new endpoint, and no TanStack Table or Virtual. Measure again with a full market.
+- `/api/year` only has closes, a high and a low. Filters for volume, ATR and Supertrend need more, so they were left out.
+- 265 closes give the same RSI as 1,000 to six decimal places.
+- **One market at a time.** The address holds the market with the filters, and the top bar follows it. Switching the market keeps the filters except the market cap, as the currency differs. Saved screens belong to a market.
+- The filters aren't shared with `lib/thesis`: a thesis checks one stock over time, a screen many stocks now. Both compare figures as they are shown.
+- A stock without a figure is named with the possible reasons. Banks have no debt figure, for example.
+- Limits are typed into the address with `replace`, so the back button undoes whole filters and not single keys.
+- "Mark as seen" is a button on purpose, like in the Thesis Tracker, so a glance doesn't clear the changes.
+- The limits of the ideas are rules of thumb, checked to find something in both simulated markets on six dates. They weren't backtested, and the page says so. Check them again with real data.
+- `SortHeading` moved from the watchlist to `ui-lib/common`.
+- With storage blocked, filtering still works and the page says that screens can't be saved.
+
 ## Next steps
-1. Phase 5, step 3: Screener, on `feat/screener`. Cross-Border Twins was dropped.
+1. Merge `feat/screener` when the user says so. Then Phase 5, step 4: What-if valuation. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
-- **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts`, `calls` (Time Machine) and `theses`.
+- **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts`, `calls` (Time Machine), `theses` and `screens`.
 - **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 
@@ -320,7 +335,6 @@
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
 - `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo. The user wants it updated at the end of the project, not now, so don't ask again before then.
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
-- Loading about 11 years of daily candles for one stock took around 0.4 s, including the simulated delay. Measure again when the screener needs many stocks.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
 - Decide hosting: Vercel or Netlify.
