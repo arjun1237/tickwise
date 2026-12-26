@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are built on branch `feat/time-machine-chart-tools`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is built on branch `feat/thesis-tracker`.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -108,7 +108,7 @@
 - `features/quote`: name, live price, change, day and 52-week ranges. `layout.ts` holds the grid that the header and its skeleton share.
 - The 52-week range comes from the daily candles (`yearRange()` in `lib/market/ranges.ts`), so the contract didn't change. It shares its request with the daily chart; on other timeframes it loads those candles itself. It has its own skeleton and error state.
 - When the stock changes, the whole old header stays, dimmed, until the new price is there. A name never stands above another stock's price.
-- The only action is Watchlist. Add Compare (Phase 4), Set alert and Start a thesis (Phase 5) with their features, through the `action` prop. There are no buttons that do nothing.
+- The only action is Watchlist. Compare and Start a thesis came with their features, through the `action` prop. Add Set alert the same way (Phase 5, step 5). There are no buttons that do nothing.
 - The mockup's "Large cap" label is left out: it needs a definition per market, and the share counts are rough.
 
 ## Phase 2, step 4: fundamentals (2026-12-24)
@@ -290,14 +290,26 @@
 - **Zoom buttons** (`ui-lib/charts/zoom-buttons.tsx`, `lib/chart-zoom.ts`) are on the stock chart only, as the Time Machine always shows the whole period. They keep the latest candle in place while it is in sight, otherwise the middle. Reset also undoes a stretched price axis.
 - At 360 px the drawing buttons only just fit on one line, so phones show them without icons. Check that width before adding another.
 
+## Phase 5, step 2: Thesis Tracker (2026-12-27)
+- Research, two quick searches only: Trendlyne alerts when a stock enters or leaves a screen. No big app was found that ties alerts to the user's own reason. Vendor blogs advise fixing the conditions in advance and keeping the original text.
+- `features/thesis` on `/theses`, with one thesis per stock. `?stock=NSE:TCS` shows its thesis, or the form if there is none. The rules are in `lib/thesis`: `conditions.ts` (the checks), `suggestions.ts` (common reasons and first limits), `thesis.ts` (edits and their history), `words.ts`.
+- **Nothing about a break is stored, except which one was seen.** `judge()` goes through every close or yearly result since the condition was added, so a break is found with its date even if the app was closed. A new limit starts again from that day.
+- **Closes only**, so a dip during the day breaks nothing. The card says if the live price would change the result at the close.
+- A condition that was never true is "Not true yet" and can't break. A ratio that is missing because of a loss counts as not true.
+- New in the contract: `publishedOn` for each financial year, as a break needs a date and the P/E needs the profit known on that day. SEC EDGAR has filing dates. Check that the provider for India does too.
+- **Alerts in this step:** a count in the navigation, a notice on every page (closing it lasts until the next load) and the stock page's button. They stop with "Mark as seen". No browser notifications, no sound and no alert centre: step 5 can build on `useBreaks()`.
+- Facts reload every 15 minutes for each thesis, on every page. Measure that again if people keep dozens of theses.
+- To see a break, start a thesis with a strict limit under a fixed clock and move the clock on, as `tests/e2e/theses.spec.ts` does.
+- History before a thesis is about four years of closes, which also limits how far back a break can be found.
+
 ## Next steps
-1. Merge `feat/time-machine-chart-tools` when the user says so. Then Phase 5, step 2: Thesis Tracker. Cross-Border Twins was dropped.
+1. Merge `feat/thesis-tracker` when the user says so. Then Phase 5, step 3: Screener. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
-- **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts` and `calls` (Time Machine).
+- **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts`, `calls` (Time Machine) and `theses`.
 - **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-practice`, `tickwise-drawing` (colour only) and `tickwise-visits`.
 - Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
 

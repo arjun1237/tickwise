@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview and performance, lib/practice, lib/valuation, lib/indicators, lib/signals and the default
+// Describes lib/market/overview and performance, lib/practice, lib/thesis, lib/valuation, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -265,6 +265,46 @@ function DataAndMethods() {
               name: 'Sure, or too sure?',
               meaning:
                 'Compares how many calls came true with how many should have, from 20 calls that are not pure guesses. It gives a verdict only outside the 95% range of luck, and treats calls as independent.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Thesis Tracker">
+        <Definitions
+          items={[
+            {
+              name: 'Price conditions',
+              meaning:
+                'Checked at the close of every trading day since you added the condition, and not during the day. The 200-day average is the simple one. A fall counts from the highest close since you wrote the thesis.',
+            },
+            {
+              name: 'Company conditions',
+              meaning:
+                'Checked with the yearly accounts on the day they came out. Growth in sales and a dividend cut compare a year with the one before. Growth in profit per share is the average over 3 years.',
+            },
+            {
+              name: 'P/E condition',
+              meaning: 'The close ÷ the yearly profit per share that was known on that day.',
+            },
+            {
+              name: 'No longer holds',
+              meaning:
+                'A condition that was true at some check since you added it, and isn’t at the latest one. A ratio that is missing because of a loss, or because the company owes more than it owns, counts as not true.',
+            },
+            {
+              name: 'Close to your limit',
+              meaning:
+                'Within 1 percentage point, or within 3% of the limit for prices, P/E and debt.',
+            },
+            {
+              name: 'Held before',
+              meaning:
+                'The last 250 closes or 10 yearly results for which the condition can be checked.',
+            },
+            {
+              name: 'Limits filled in',
+              meaning:
+                'Set from the figure now: 15% away for a price, 25% higher for P/E and debt, half for growth, and a fifth lower for ROE and margin, then rounded. A fall starts at 20%.',
             },
           ]}
         />

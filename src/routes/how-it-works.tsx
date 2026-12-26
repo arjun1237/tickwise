@@ -149,6 +149,32 @@ function HowItWorks() {
           choose a stock and a date, without a score.
         </p>
       </InfoSection>
+      <InfoSection title="7. Remember why you bought">
+        <p>
+          In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
+          stock, and what has to stay true for that. Select “Start a thesis” on a stock page, or
+          search for the stock there.
+        </p>
+        <ul>
+          <li>
+            Start from a common reason, such as “Pays dividends”, and Tickwise adds conditions that
+            fit. Change the limits to what would make you think again.
+          </li>
+          <li>
+            Each condition says whether it is true now and how often it was before, so you notice a
+            limit that is too strict.
+          </li>
+          <li>
+            When one no longer holds, you see it on every page, with the day it broke. That is a
+            fact about your own condition, not a signal to sell.
+          </li>
+          <li>If you change a condition or your reason later, the thesis keeps a note of it.</li>
+        </ul>
+        <p>
+          Tickwise only checks while it is open. When you come back, it looks at every day you
+          missed. There are no emails or messages.
+        </p>
+      </InfoSection>
       <InfoSection title="Beginner or Pro">
         <p>
           Beginner explains the chart and the figures as you go. Pro replaces the explanations with

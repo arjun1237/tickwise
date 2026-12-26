@@ -6,6 +6,7 @@ import { dividendChange, dividendRecord, payoutRatio } from './dividends'
 
 const year = (dividendPerShare: number, earningsPerShare = 10): FinancialYear => ({
   endDate: '2026-03-31',
+  publishedOn: '2026-05-30',
   revenue: 1000,
   netProfit: 100,
   equity: 500,

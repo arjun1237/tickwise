@@ -23,6 +23,7 @@ test.describe('on a phone', () => {
     '/stocks/NSE:RELIANCE',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/time-machine',
+    '/theses?stock=NSE:TCS',
     '/learn',
   ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {

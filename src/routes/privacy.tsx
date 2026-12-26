@@ -44,6 +44,11 @@ function Privacy() {
               meaning:
                 'Your calls on mystery stocks: the stock, the date, which way, how sure you were and what happened. “Start over” deletes them. Also the chart type and indicators you used last. Drawings aren’t saved.',
             },
+            {
+              name: 'Theses',
+              meaning:
+                'The stock, whether you own or want it, your reason and conditions, the date and price when you wrote it, which breaks you marked as seen, and what you changed since. Deleting a thesis deletes all of this.',
+            },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {
               name: 'Scroll position',
@@ -57,7 +62,7 @@ function Privacy() {
       <InfoSection title="How to delete it">
         <p>
           Clear the data for this site in your browser&apos;s settings. This also deletes your
-          watchlist, layouts and practice calls, and there is no copy to restore them from.
+          watchlist, layouts, practice calls and theses, and there is no copy to restore them from.
         </p>
       </InfoSection>
       <InfoSection title="What is sent">

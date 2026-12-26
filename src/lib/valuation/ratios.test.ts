@@ -17,6 +17,7 @@ import {
 
 const year = (extra: Partial<FinancialYear> = {}): FinancialYear => ({
   endDate: '2026-03-31',
+  publishedOn: '2026-05-30',
   revenue: 1000,
   netProfit: 100,
   equity: 500,

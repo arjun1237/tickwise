@@ -42,8 +42,10 @@ const QUARTERS = 5
 const RESULTS_DELAY = 60
 const HOLDINGS_DELAY = 30
 
+const publicationOf = (endDate: string, delay: number) =>
+  new Date(Date.parse(endDate) + delay * 86_400_000).toISOString().slice(0, 10)
 const isPublished = (endDate: string, delay: number, today: string) =>
-  Date.parse(endDate) + delay * 86_400_000 <= Date.parse(today)
+  publicationOf(endDate, delay) <= today
 
 const PER_UNIT = 100
 const roundMoney = (amount: number) => Math.round(amount * PER_UNIT) / PER_UNIT
@@ -133,6 +135,7 @@ function accounts(
     dividends.push(...payments)
     years.push({
       endDate,
+      publishedOn: publicationOf(endDate, RESULTS_DELAY),
       revenue: Math.round(netProfit / (margin * strength)),
       netProfit,
       equity,

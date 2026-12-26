@@ -18,7 +18,10 @@ test('shows each market and switches between them', async ({ page }) => {
 
 test('sums up the past year', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Near the 52-week high' })).toBeVisible()
+  // A year of prices for every stock takes over 5 seconds on a slow machine, such as GitHub's
+  await expect(page.getByRole('region', { name: 'Near the 52-week high' })).toBeVisible({
+    timeout: 15_000,
+  })
   await expect(page.getByRole('region', { name: 'Near the 52-week low' })).toBeVisible()
 
   const sectors = page.getByRole('region', { name: 'How sectors have done' })

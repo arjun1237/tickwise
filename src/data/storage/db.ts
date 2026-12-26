@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie'
 
 import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
+import type { Thesis } from '@/lib/thesis/thesis'
 
 export interface WatchedStock {
   symbol: string
@@ -29,8 +30,10 @@ export const db = new Dexie('tickwise') as Dexie & {
   watchlist: EntityTable<WatchedStock, 'symbol'>
   layouts: EntityTable<SavedLayout, 'name'>
   calls: EntityTable<SavedCall, 'id'>
+  theses: EntityTable<Thesis, 'symbol'>
 }
 
 db.version(1).stores({ watchlist: 'symbol, addedAt' })
 db.version(2).stores({ layouts: 'name, savedAt' })
 db.version(3).stores({ calls: '++id' })
+db.version(4).stores({ theses: 'symbol, startedAt' })
