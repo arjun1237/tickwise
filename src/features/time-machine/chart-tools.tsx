@@ -61,7 +61,7 @@ export function ChartTools({
           onStrokesChange={onStrokesChange}
           hint={
             hasHiddenDays
-              ? 'Drag to draw, also into the hidden space. Choose Move to stop.'
+              ? 'Press and move to draw, also into the hidden space. Choose Drag to stop.'
               : undefined
           }
         />

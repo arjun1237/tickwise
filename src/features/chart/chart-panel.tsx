@@ -104,7 +104,7 @@ export function ChartPanel({ symbol }: { symbol: string }) {
               onInkChange={setInk}
               strokes={strokes}
               onStrokesChange={(next) => replaceStrokes(drawingsKey, next)}
-              hint="Drag to draw. You can still zoom with the wheel or the buttons. Choose Move to drag the chart."
+              hint="Press and move to draw. You can still zoom with the wheel or the buttons. Choose Drag to move the chart."
             />
           </div>
           <ZoomButtons controls={controls} />

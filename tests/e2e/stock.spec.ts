@@ -67,13 +67,13 @@ test('zooms the chart with the wheel and buttons, also while drawing', async ({ 
   const panel = chart(page)
   const image = panel.getByRole('img', { name: /^Price chart/ })
   const undo = panel.getByRole('button', { name: 'Undo the last drawing' })
-  const move = panel.getByRole('button', { name: 'Move, without drawing' })
+  const drag = panel.getByRole('button', { name: 'Drag, without drawing' })
   const line = panel.getByRole('button', { name: 'Draw: line' })
   await image.scrollIntoViewIfNeeded()
 
   /** When the candle near the left edge is from. Zooming in makes it later. */
   const leftDate = async () => {
-    await move.click()
+    await drag.click()
     const { x, y } = (await image.boundingBox())!
     await page.mouse.move(x + 20, y + 100)
     await page.mouse.move(x + 30, y + 100)
@@ -93,9 +93,9 @@ test('zooms the chart with the wheel and buttons, also while drawing', async ({ 
   }
 
   const start = await leftDate()
-  await expect(move).toHaveAttribute('aria-pressed', 'true')
+  await expect(drag).toHaveAttribute('aria-pressed', 'true')
   await line.click()
-  await expect(move).toHaveAttribute('aria-pressed', 'false')
+  await expect(drag).toHaveAttribute('aria-pressed', 'false')
   const scrolled = await page.evaluate('window.scrollY')
   for (let turn = 1; turn <= 5; turn++) await wheel(-100)
   expect(await page.evaluate('window.scrollY')).toBe(scrolled)

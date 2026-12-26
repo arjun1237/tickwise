@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/pop
 import { inkColour, inkName, useChartColors } from './colors'
 
 const tools = [
-  { value: null, label: 'Move', name: 'Move, without drawing', icon: MoveIcon },
+  { value: null, label: 'Drag', name: 'Drag, without drawing', icon: MoveIcon },
   { value: 'line', label: 'Line', name: 'Draw: line', icon: SlashIcon },
   { value: 'scribble', label: 'Scribble', name: 'Draw: scribble', icon: PencilIcon },
 ] as const
@@ -30,9 +30,9 @@ export function DrawingTools({
   onInkChange,
   strokes,
   onStrokesChange,
-  hint = 'Drag to draw. Choose Move to stop.',
+  hint = 'Press and move to draw. Choose Drag to stop.',
 }: {
-  /** Null for Move, which leaves the pointer to the chart */
+  /** Null for Drag, which leaves the pointer to the chart */
   tool: DrawingTool | null
   onToolChange: (tool: DrawingTool | null) => void
   ink: Ink
