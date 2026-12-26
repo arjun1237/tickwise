@@ -1,10 +1,8 @@
-import type { Candle } from '@/lib/schemas/market-data'
-
 import { exponential, startAfter, wilder, type Series } from './smoothing'
-import { ema } from './trend'
+import { ema, type Closing } from './trend'
 
 /** Relative strength index: how much of the recent movement was upwards, from 0 to 100. */
-export function rsi(candles: Candle[], period = 14): Series {
+export function rsi(candles: Closing[], period = 14): Series {
   if (candles.length === 0) return []
   const changes = candles.slice(1).map(({ close }, i) => close - candles[i]!.close)
   const gains = wilder(
@@ -35,7 +33,7 @@ export interface Macd {
 }
 
 /** Moving average convergence divergence. */
-export function macd(candles: Candle[], fast = 12, slow = 26, signalPeriod = 9): Macd {
+export function macd(candles: Closing[], fast = 12, slow = 26, signalPeriod = 9): Macd {
   const minus = (a: Series, b: Series): Series =>
     a.map((value, i) => {
       const other = b[i] ?? null
