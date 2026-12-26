@@ -1,4 +1,5 @@
-import { useRef, type PointerEvent, type RefObject } from 'react'
+import type { IChartApi } from 'lightweight-charts'
+import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 
 import type { DrawingTool, Ink, Stroke } from '@/lib/drawing'
 
@@ -43,13 +44,18 @@ function locate(pad: StrokesDrawing, { clientX, clientY }: { clientX: number; cl
   return { x: clamp(clientX - area.left, area.width), y: clamp(clientY - area.top, area.height) }
 }
 
-/** Lies over a chart while a drawing tool is chosen, and turns drags into strokes. */
+/**
+ * Lies over a chart while a drawing tool is chosen, and turns drags into strokes. The wheel still
+ * goes to the chart.
+ */
 export function StrokeLayer({
+  chart,
   pads,
   tool,
   ink,
   onDraw,
 }: {
+  chart: RefObject<IChartApi | undefined>
   /** By the id of the series they draw over */
   pads: RefObject<Map<string, StrokesDrawing>>
   tool: DrawingTool
@@ -58,6 +64,19 @@ export function StrokeLayer({
 }) {
   /** One for each finger, as the next stroke can begin before the last one ends */
   const drafts = useRef(new Map<number, Draft>())
+  const layer = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const element = layer.current!
+    const passOn = (event: WheelEvent) => {
+      const copy = new WheelEvent(event.type, event)
+      // The chart cancels it when it zooms. Otherwise the page scrolls as usual.
+      if (chart.current?.chartElement().dispatchEvent(copy) === false) event.preventDefault()
+    }
+    // Not `onWheel`, as React's listener can't keep the page from scrolling
+    element.addEventListener('wheel', passOn, { passive: false })
+    return () => element.removeEventListener('wheel', passOn)
+  }, [chart])
 
   const begin = (event: PointerEvent) => {
     if (event.button !== 0) return
@@ -109,6 +128,7 @@ export function StrokeLayer({
 
   return (
     <div
+      ref={layer}
       aria-hidden
       // Dragging a finger draws instead of scrolling the page
       className="absolute inset-0 z-10 cursor-crosshair touch-none select-none"

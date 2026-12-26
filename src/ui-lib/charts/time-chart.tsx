@@ -189,7 +189,7 @@ export function TimeChart({
   formatTime: (time: number) => string
   /** Gets the time under the pointer, or null once it leaves */
   onHover: (time: number | null) => void
-  /** Lets the user draw over any pane. A chosen tool takes over the pointer. */
+  /** Lets the user draw over any pane. A chosen tool takes over dragging. */
   drawing?: {
     strokes: Stroke[]
     /** Colour of the next stroke */
@@ -372,7 +372,13 @@ export function TimeChart({
     <div className="relative isolate">
       <div ref={container} role="img" aria-label={label} style={{ height }} />
       {drawing?.tool && (
-        <StrokeLayer pads={pads} tool={drawing.tool} ink={drawing.ink} onDraw={drawing.onDraw} />
+        <StrokeLayer
+          chart={chart}
+          pads={pads}
+          tool={drawing.tool}
+          ink={drawing.ink}
+          onDraw={drawing.onDraw}
+        />
       )}
     </div>
   )
