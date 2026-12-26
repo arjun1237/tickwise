@@ -1,5 +1,6 @@
 import { formatLevel } from '@/lib/format/numbers'
-import type { IndicatorId } from '@/lib/schemas/chart'
+import { heikinAshi } from '@/lib/market/candles'
+import type { ChartType, IndicatorId } from '@/lib/schemas/chart'
 import type { Candle, Market } from '@/lib/schemas/market-data'
 
 import { indicators } from './catalogue'
@@ -38,6 +39,43 @@ export interface Plot {
   describe: (index: number) => string
   /** Without a pane number */
   series: PlotSeries[]
+}
+
+/** The price itself, drawn as `type`. */
+export function pricePlot(
+  candles: Candle[],
+  type: ChartType,
+  colors: PlotColours,
+  format: (value: number) => string,
+) {
+  const base = { id: 'price', pane: 0, format }
+  if (type === 'line') {
+    const data = candles.map(({ time, close }) => ({ time, value: close }))
+    return { ...base, kind: 'line' as const, data, colour: colors.accent, showLast: true }
+  }
+  const candlesticks = {
+    ...base,
+    kind: 'candles' as const,
+    up: colors.up,
+    down: colors.down,
+  }
+  if (type === 'candles') return { ...candlesticks, data: candles, showLast: true }
+  // Its candles are averages, so mark the real price instead of the last candle's
+  const price = candles.at(-1)?.close
+  return {
+    ...candlesticks,
+    data: heikinAshi(candles),
+    levels: price === undefined ? [] : [{ value: price, colour: colors.accent, showOnAxis: true }],
+  }
+}
+
+/** The series of all plots: over the price, or in panes of their own from `firstPane` down. */
+export function placeInPanes(plots: Plot[], firstPane: number) {
+  let next = firstPane
+  return plots.flatMap(({ id, series }) => {
+    const pane = indicators[id].hasPane ? next++ : 0
+    return series.map((item) => ({ ...item, pane }))
+  })
 }
 
 /** Calculates an indicator and says how to draw it. */
