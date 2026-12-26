@@ -24,13 +24,19 @@ export const netMargin = ({ netProfit, revenue }: FinancialYear) => netProfit / 
 export const growth = (value: number, previous: number | undefined) =>
   previous !== undefined && previous > 0 ? value / previous - 1 : null
 
-/** Average yearly growth of the profit per share over the last 3 years. */
-export function earningsGrowth(years: FinancialYear[]) {
+/**
+ * Average yearly growth of the profit per share over the last years. Nothing without that many
+ * years, or if either end was a loss.
+ */
+export function averageGrowth(years: FinancialYear[], span: number) {
   const last = years.at(-1)?.earningsPerShare
-  const first = years.at(-1 - GROWTH_YEARS)?.earningsPerShare
+  const first = years.at(-1 - span)?.earningsPerShare
   if (last === undefined || first === undefined || first <= 0 || last <= 0) return null
-  return (last / first) ** (1 / GROWTH_YEARS) - 1
+  return (last / first) ** (1 / span) - 1
 }
+
+/** Average yearly growth of the profit per share over the last 3 years. */
+export const earningsGrowth = (years: FinancialYear[]) => averageGrowth(years, GROWTH_YEARS)
 
 export function keyRatios(price: number, years: FinancialYear[]): KeyRatios {
   const latest = years.at(-1)!
