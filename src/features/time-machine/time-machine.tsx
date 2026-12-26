@@ -2,7 +2,9 @@ import { useState, useTransition, type ReactNode } from 'react'
 
 import { explain } from '@/lib/glossary'
 import { spanSchema, type Span } from '@/lib/practice/round'
+import type { IndicatorId } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
+import { usePracticeStore } from '@/stores/practice'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -30,11 +32,15 @@ const drawRound = (id: number, span: Span, isMystery: boolean): RoundSetup => ({
 export function TimeMachine({
   market,
   search,
+  indicatorMenu,
 }: {
   market: Market
   /** A search box that calls `onSelect` with a symbol */
   search: (onSelect: (symbol: string) => void) => ReactNode
+  indicatorMenu: (chosen: IndicatorId[], onChange: (chosen: IndicatorId[]) => void) => ReactNode
 }) {
+  const indicators = usePracticeStore((state) => state.indicators)
+  const setIndicators = usePracticeStore((state) => state.setIndicators)
   const [setup, setSetup] = useState(() => drawRound(0, 'month', true))
   // The settings change at once, and the chart once its prices are there
   const [chosen, setChosen] = useState({ span: setup.span, isMystery: setup.isMystery })
@@ -86,6 +92,7 @@ export function TimeMachine({
               setup={setup}
               isLoading={isLoading}
               search={search((symbol) => start({ symbol }))}
+              indicatorMenu={indicatorMenu(indicators, setIndicators)}
               onDateChange={(symbol, date) => start({ symbol, date })}
               onNext={() => start({ symbol: chosen.isMystery ? undefined : setup.symbol })}
             />
