@@ -36,6 +36,7 @@ export type LessonAnchor =
   | 'profit'
   | 'ratios'
   | 'pe'
+  | 'price-counts-on'
   | 'debt'
   | 'dividends'
   | 'dividend-yield'
@@ -326,6 +327,50 @@ const definitions = {
     lesson: 'pe',
     meaning:
       'The price divided by the earnings per share. At a P/E of 20, you pay 20 for every 1 of yearly profit. A high P/E often means investors expect growth, and a low one that they expect problems.',
+  },
+  growthInPrice: {
+    name: 'Growth in the price',
+    full: 'Reverse DCF',
+    group: 'company',
+    lesson: 'price-counts-on',
+    meaning:
+      "How fast the profit has to grow for today's price to give you the return you want. It turns the usual question around: not what a share is worth, but what has to come true. Compare it with what the company has managed before.",
+  },
+  dcf: {
+    name: 'DCF',
+    full: 'Discounted cash flow',
+    group: 'company',
+    lesson: 'price-counts-on',
+    meaning:
+      'A way to work out what a share is worth: add up the money you expect from it, and count later money for less. Tickwise uses the dividends and the price of the share at the end. Small changes in the assumptions change the result a lot.',
+  },
+  wantedReturn: {
+    name: 'Wanted return',
+    full: 'Also called the discount rate',
+    group: 'company',
+    lesson: 'price-counts-on',
+    meaning:
+      'What you want to earn a year for taking the risk of owning a share. It should be more than a savings account or a government bond pays. The more you want, the less a share is worth to you today.',
+  },
+  endPe: {
+    name: 'P/E at the end',
+    group: 'company',
+    lesson: 'price-counts-on',
+    meaning:
+      "What people will pay for each 1 of the company's profit at the end of the years you chose. Nobody knows it. A high P/E tends to come down once a company grows more slowly, so today's may not last.",
+  },
+  freeCashFlow: {
+    name: 'Free cash flow',
+    group: 'company',
+    meaning:
+      "The cash that is left after a company has paid its costs and investments. It can be well below the profit, for example when customers pay late or new factories are needed. Tickwise's data doesn't have it.",
+  },
+  selfFundedGrowth: {
+    name: 'Growth it can fund itself',
+    full: 'Also called sustainable growth',
+    group: 'company',
+    meaning:
+      "How fast a company can grow on the profit it keeps: its ROE times the part of the profit that it doesn't pay out. A bank has to hold its own money against what it lends, so to grow faster than this for long, it usually has to sell new shares or earn more.",
   },
   roe: {
     name: 'ROE',

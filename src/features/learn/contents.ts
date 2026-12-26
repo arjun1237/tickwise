@@ -55,6 +55,7 @@ export const lessons: (Heading & { topics: Heading[] })[] = [
       { id: 'profit', title: 'Does it make money?' },
       { id: 'ratios', title: 'How are the ratios worked out?' },
       { id: 'pe', title: 'Is it expensive?' },
+      { id: 'price-counts-on', title: 'What does the price count on?' },
       { id: 'debt', title: 'Is the debt a problem?' },
       { id: 'dividends', title: 'When do you get a dividend?' },
       { id: 'dividend-yield', title: 'Can a dividend yield mislead?' },
