@@ -35,7 +35,12 @@ export interface Draft {
   conditions: Pick<Condition, 'kind' | 'limit'>[]
 }
 
-export const startThesis = (symbol: string, draft: Draft, price: number, now: number): Thesis => ({
+export const startThesis = (
+  symbol: string,
+  draft: Draft,
+  price: number,
+  now = Date.now(),
+): Thesis => ({
   symbol,
   ...draft,
   conditions: draft.conditions.map((condition) => ({ ...condition, since: now })),
@@ -52,7 +57,7 @@ export function editThesis(
   thesis: Thesis,
   draft: Draft,
   broken: ConditionKind[],
-  now: number,
+  now = Date.now(),
 ): Thesis {
   const changes: Change[] = []
   const note = (kind: ConditionKind, from: number | null, to: number | null) =>
