@@ -5,6 +5,7 @@ import { MarketClock, MarketSwitch } from '@/features/market'
 import { NewsBanner } from '@/features/news'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { StockSearch } from '@/features/search'
+import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
@@ -66,6 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <ThesisNotice />
     </div>
   )
 }
@@ -119,6 +121,7 @@ function TopBar() {
                   className="block border-b-2 border-transparent pt-1 pb-2.5 whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:border-ring focus-visible:text-foreground aria-[current=page]:border-primary aria-[current=page]:text-foreground"
                 >
                   {label}
+                  {page.to === '/theses' && <ThesisBadge />}
                 </Link>
               </li>
             ))}
