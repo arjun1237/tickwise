@@ -42,7 +42,7 @@ function Privacy() {
             {
               name: 'Time Machine',
               meaning:
-                'Your calls on mystery stocks: the stock, the date, which way, how sure you were and what happened. “Start over” deletes them.',
+                'Your calls on mystery stocks: the stock, the date, which way, how sure you were and what happened. “Start over” deletes them. Also the chart type and indicators you used last. Drawings aren’t saved.',
             },
             { name: 'Simulator', meaning: 'Technical data that the simulated prices need to run.' },
             {

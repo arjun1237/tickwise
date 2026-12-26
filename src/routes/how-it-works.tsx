@@ -139,6 +139,11 @@ function HowItWorks() {
           later, and how sure you are. Then watch what happened.
         </p>
         <p>
+          Show the prices as candles or a line, add indicators, and draw on the chart: straight
+          lines or a scribble, also into the hidden part. When it plays out, you see how close you
+          were. Drawings don&apos;t count for the score and go away with the next chart.
+        </p>
+        <p>
           You earn the most points by being honest about how sure you are. After 20 calls that
           aren&apos;t pure guesses, it tells you whether you are too sure of yourself. You can also
           choose a stock and a date, without a score.
