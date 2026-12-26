@@ -55,7 +55,7 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
 
 test('leaves out stocks of another market and follows the market switch', async ({ page }) => {
   await page.goto('/compare?stocks=NASDAQ:AAPL,NSE:TCS,NASDAQ:MSFT')
-  await expect(page.getByRole('status')).toContainText('so NSE:TCS is left out')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('so NSE:TCS is left out')
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(2)
   const markets = page.getByRole('banner')
   await expect(markets.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
