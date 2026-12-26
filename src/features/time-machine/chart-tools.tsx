@@ -1,22 +1,17 @@
-import { PencilIcon, SlashIcon, Trash2Icon, Undo2Icon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import type { DrawingTool, Stroke } from '@/lib/drawing'
 import { explain } from '@/lib/glossary'
 import { chartTypeNames } from '@/lib/indicators/catalogue'
 import type { Span } from '@/lib/practice/round'
 import { chartTypeSchema } from '@/lib/schemas/chart'
+import { useDrawings } from '@/stores/drawings'
 import { usePracticeStore } from '@/stores/practice'
-import type { DrawingTool, Stroke } from '@/ui-lib/charts/strokes'
+import { DrawingTools } from '@/ui-lib/charts/drawing-tools'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
-import { Button } from '@/ui-lib/primitives/button'
 
 const chartTypes = chartTypeSchema.options.map((value) => ({ value, label: chartTypeNames[value] }))
-
-const drawingTools = [
-  { value: 'line', label: 'Line', icon: SlashIcon },
-  { value: 'scribble', label: 'Scribble', icon: PencilIcon },
-] as const
 
 /** Chooses how the chart looks, and draws on it. */
 export function ChartTools({
@@ -26,6 +21,7 @@ export function ChartTools({
   onToolChange,
   strokes,
   onStrokesChange,
+  hasHiddenDays,
 }: {
   span: Span
   indicatorMenu: ReactNode
@@ -33,10 +29,12 @@ export function ChartTools({
   onToolChange: (tool: DrawingTool | null) => void
   strokes: Stroke[]
   onStrokesChange: (strokes: Stroke[]) => void
+  hasHiddenDays: boolean
 }) {
+  const ink = useDrawings((state) => state.ink)
+  const setInk = useDrawings((state) => state.setInk)
   const type = usePracticeStore((state) => state.types[span])
   const setType = usePracticeStore((state) => state.setType)
-  const isEmpty = strokes.length === 0
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <div className="flex items-center gap-1.5">
@@ -53,40 +51,20 @@ export function ChartTools({
         {indicatorMenu}
         <HelpTip terms={explain('indicator')} />
       </div>
-      <div role="group" aria-label="Draw on the chart" className="flex items-center gap-1">
-        {drawingTools.map(({ value, label, icon: Icon }) => (
-          <Button
-            key={value}
-            variant="outline"
-            aria-label={`Draw: ${label.toLowerCase()}`}
-            aria-pressed={tool === value}
-            className="aria-pressed:border-primary aria-pressed:text-primary"
-            onClick={() => onToolChange(tool === value ? null : value)}
-          >
-            <Icon />
-            {label}
-          </Button>
-        ))}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Undo the last drawing"
-          title="Undo"
-          disabled={isEmpty}
-          onClick={() => onStrokesChange(strokes.slice(0, -1))}
-        >
-          <Undo2Icon />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Clear all drawings"
-          title="Clear"
-          disabled={isEmpty}
-          onClick={() => onStrokesChange([])}
-        >
-          <Trash2Icon />
-        </Button>
+      <div className="basis-full">
+        <DrawingTools
+          tool={tool}
+          onToolChange={onToolChange}
+          ink={ink}
+          onInkChange={setInk}
+          strokes={strokes}
+          onStrokesChange={onStrokesChange}
+          hint={
+            hasHiddenDays
+              ? 'Drag to draw, also into the hidden space. Press the button again to stop.'
+              : undefined
+          }
+        />
       </div>
     </div>
   )

@@ -1,74 +1,110 @@
 import { useRef, type PointerEvent, type RefObject } from 'react'
 
-import type { DrawingTool, Stroke, StrokesDrawing } from './strokes'
+import type { DrawingTool, Ink, Stroke } from '@/lib/drawing'
+
+import type { StrokesDrawing } from './strokes'
 
 /** In pixels. Anything shorter is a click and not a stroke. */
-const MIN_LENGTH = 5
+const MIN_LENGTH = 4
 /** In pixels, between the points of a scribble */
-const STEP = 3
+const STEP = 2
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
+interface Place {
+  x: number
+  y: number
+}
+
 interface Draft {
+  pad: StrokesDrawing
   stroke: Stroke
-  start: { x: number; y: number }
-  last: { x: number; y: number }
+  start: Place
+  last: Place
   isLongEnough: boolean
+}
+
+/** The pane at a height in the window, or the nearest one. */
+function findPad(pads: Map<string, StrokesDrawing>, y: number) {
+  let nearest: { on: string; pad: StrokesDrawing; distance: number } | undefined
+  for (const [on, pad] of pads) {
+    const area = pad.area()
+    if (!area) continue
+    const distance = Math.max(area.top - y, y - area.top - area.height, 0)
+    if (!nearest || distance < nearest.distance) nearest = { on, pad, distance }
+  }
+  return nearest
+}
+
+/** In pixels within the pane. Stays inside it, so no stroke is lost at the edges. */
+function locate(pad: StrokesDrawing, { clientX, clientY }: { clientX: number; clientY: number }) {
+  const area = pad.area()
+  if (!area) return null
+  return { x: clamp(clientX - area.left, area.width), y: clamp(clientY - area.top, area.height) }
 }
 
 /** Lies over a chart while a drawing tool is chosen, and turns drags into strokes. */
 export function StrokeLayer({
-  pad,
+  pads,
   tool,
+  ink,
   onDraw,
 }: {
-  pad: RefObject<StrokesDrawing | undefined>
+  /** By the id of the series they draw over */
+  pads: RefObject<Map<string, StrokesDrawing>>
   tool: DrawingTool
+  ink: Ink
   onDraw: (stroke: Stroke) => void
 }) {
-  const draft = useRef<Draft | null>(null)
-
-  const locate = ({ currentTarget, clientX, clientY }: PointerEvent) => {
-    const { left, top } = currentTarget.getBoundingClientRect()
-    return { x: clientX - left, y: clientY - top }
-  }
+  /** One for each finger, as the next stroke can begin before the last one ends */
+  const drafts = useRef(new Map<number, Draft>())
 
   const begin = (event: PointerEvent) => {
-    if (!event.isPrimary || event.button !== 0) return
-    const area = pad.current?.area()
-    const start = locate(event)
-    if (!area || start.x > area.width || start.y > area.height) return
-    const spot = pad.current?.toSpot(start.x, start.y)
+    if (event.button !== 0) return
+    const found = findPad(pads.current, event.clientY)
+    const start = found && locate(found.pad, event)
+    const spot = start && found.pad.toSpot(start.x, start.y)
     if (!spot) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    draft.current = { stroke: [spot], start, last: start, isLongEnough: false }
+    drafts.current.set(event.pointerId, {
+      pad: found.pad,
+      stroke: { on: found.on, ink, spots: [spot] },
+      start,
+      last: start,
+      isLongEnough: false,
+    })
   }
 
-  const extend = (event: PointerEvent) => {
-    const current = draft.current
-    const area = pad.current?.area()
-    if (!event.isPrimary || !current || !area) return
-    const place = locate(event)
-    const x = clamp(place.x, area.width)
-    const y = clamp(place.y, area.height)
-    const { start, last } = current
-    if (tool === 'scribble' && Math.hypot(x - last.x, y - last.y) < STEP) return
-    const spot = pad.current?.toSpot(x, y)
-    if (!spot) return
-    current.stroke = tool === 'line' ? [current.stroke[0]!, spot] : [...current.stroke, spot]
-    current.last = { x, y }
-    // A scribble may end where it began, but a line can't
-    const isFar = Math.hypot(x - start.x, y - start.y) >= MIN_LENGTH
-    current.isLongEnough = isFar || (tool === 'scribble' && current.isLongEnough)
-    pad.current?.sketch(current.stroke)
+  const extend = ({ pointerId, nativeEvent }: PointerEvent) => {
+    const draft = drafts.current.get(pointerId)
+    if (!draft) return
+    const { pad, stroke, start } = draft
+    // The browser joins quick movements into one event. Its last place alone would cut corners,
+    // and make a quick loop look like a click.
+    const joined = nativeEvent.getCoalescedEvents()
+    for (const event of joined.length > 0 ? joined : [nativeEvent]) {
+      const place = locate(pad, event)
+      if (!place) return
+      const { x, y } = place
+      if (tool === 'scribble' && Math.hypot(x - draft.last.x, y - draft.last.y) < STEP) continue
+      const spot = pad.toSpot(x, y)
+      if (!spot) return
+      stroke.spots = tool === 'line' ? [stroke.spots[0]!, spot] : [...stroke.spots, spot]
+      draft.last = place
+      // A scribble may end where it began, but a line can't
+      const isFar = Math.hypot(x - start.x, y - start.y) >= MIN_LENGTH
+      draft.isLongEnough = isFar || (tool === 'scribble' && draft.isLongEnough)
+    }
+    pad.sketch(pointerId, stroke)
   }
 
-  const end = (event: PointerEvent, isKept: boolean) => {
-    if (!event.isPrimary) return
-    const current = draft.current
-    draft.current = null
-    pad.current?.sketch(null)
-    if (isKept && current?.isLongEnough) onDraw(current.stroke)
+  // Also when the browser cancels it, so nothing that was drawn disappears
+  const end = ({ pointerId }: PointerEvent) => {
+    const draft = drafts.current.get(pointerId)
+    if (!draft) return
+    drafts.current.delete(pointerId)
+    draft.pad.sketch(pointerId, null)
+    if (draft.isLongEnough) onDraw(draft.stroke)
   }
 
   return (
@@ -80,8 +116,11 @@ export function StrokeLayer({
       onMouseDown={(event) => event.preventDefault()}
       onPointerDown={begin}
       onPointerMove={extend}
-      onPointerUp={(event) => end(event, true)}
-      onPointerCancel={(event) => end(event, false)}
+      onPointerUp={(event) => {
+        extend(event)
+        end(event)
+      }}
+      onPointerCancel={end}
     />
   )
 }

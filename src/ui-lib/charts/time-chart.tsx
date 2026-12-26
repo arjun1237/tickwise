@@ -14,12 +14,13 @@ import {
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
 
+import type { DrawingTool, Ink, Stroke } from '@/lib/drawing'
 import type { AxisUnit } from '@/lib/format/times'
 
 import { BandDrawing, type Band } from './band'
 import { useChartColors } from './colors'
 import { StrokeLayer } from './stroke-layer'
-import { StrokesDrawing, type DrawingTool, type Stroke } from './strokes'
+import { StrokesDrawing } from './strokes'
 
 export interface Bar {
   time: number
@@ -188,10 +189,11 @@ export function TimeChart({
   formatTime: (time: number) => string
   /** Gets the time under the pointer, or null once it leaves */
   onHover: (time: number | null) => void
-  /** Lets the user draw over the top pane. A chosen tool takes over the pointer. */
+  /** Lets the user draw over any pane. A chosen tool takes over the pointer. */
   drawing?: {
     strokes: Stroke[]
-    colour: string
+    /** Colour of the next stroke */
+    ink: Ink
     /** Null leaves the pointer to the chart */
     tool: DrawingTool | null
     onDraw: (stroke: Stroke) => void
@@ -200,7 +202,8 @@ export function TimeChart({
   const container = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi>(undefined)
   const drawn = useRef(new Map<string, Drawn>())
-  const pad = useRef<StrokesDrawing>(undefined)
+  /** One for each pane, by the id of its first series */
+  const pads = useRef(new Map<string, StrokesDrawing>())
   /** Which view is on screen, and where to scroll once new data is in */
   const shownView = useRef<string>(undefined)
   const nextRange = useRef<LogicalRange | 'latest'>(undefined)
@@ -294,14 +297,17 @@ export function TimeChart({
     shownView.current = viewKey
     all.forEach(({ api }) => current.removeSeries(api))
     all.clear()
-    pad.current = undefined
+    pads.current.clear()
+    const panes = new Set<number>()
     for (const { id, kind, pane } of parts.current) {
       const api = current.addSeries(definitions[kind], {}, pane)
       const band = new BandDrawing()
       api.attachPrimitive(band)
-      if (pane === 0 && !pad.current) {
-        pad.current = new StrokesDrawing()
-        api.attachPrimitive(pad.current)
+      if (!panes.has(pane)) {
+        panes.add(pane)
+        const pad = new StrokesDrawing()
+        api.attachPrimitive(pad)
+        pads.current.set(id, pad)
       }
       all.set(id, { api, data: [], levels: [], band })
     }
@@ -339,10 +345,22 @@ export function TimeChart({
   }, [series, structure, viewKey, isFitted])
 
   const strokes = drawing?.strokes
-  const strokeColour = drawing?.colour
+  const canDraw = strokes !== undefined
   useEffect(() => {
-    if (strokes && strokeColour) pad.current?.show(strokes, strokeColour)
-  }, [strokes, strokeColour, structure, viewKey])
+    if (!canDraw) return
+    const times = new Set(series.flatMap(({ data }) => data.map(({ time }) => time)))
+    const sorted = [...times].sort((a, b) => a - b)
+    pads.current.forEach((pad) => pad.setTimes(sorted))
+  }, [canDraw, series, structure, viewKey])
+  useEffect(() => {
+    if (!strokes) return
+    pads.current.forEach((pad, id) =>
+      pad.show(
+        strokes.filter(({ on }) => on === id),
+        colors,
+      ),
+    )
+  }, [strokes, colors, structure, viewKey])
 
   const heights = paneHeights.join()
   useEffect(() => {
@@ -353,7 +371,9 @@ export function TimeChart({
   return (
     <div className="relative isolate">
       <div ref={container} role="img" aria-label={label} style={{ height }} />
-      {drawing?.tool && <StrokeLayer pad={pad} tool={drawing.tool} onDraw={drawing.onDraw} />}
+      {drawing?.tool && (
+        <StrokeLayer pads={pads} tool={drawing.tool} ink={drawing.ink} onDraw={drawing.onDraw} />
+      )}
     </div>
   )
 }

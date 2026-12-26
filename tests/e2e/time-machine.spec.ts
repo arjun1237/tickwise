@@ -32,6 +32,33 @@ test('draws on the chart, and keeps its type and indicators for the next one', a
   await undo.click()
   await expect(undo).toBeDisabled()
 
+  // Quick loops that end where they began, faster than the browser reports each movement
+  const { x, y } = (await chart.boundingBox())!
+  const mouse = await page.context().newCDPSession(page)
+  const send = (
+    type: 'mousePressed' | 'mouseMoved' | 'mouseReleased',
+    angle: number,
+    left: number,
+  ) =>
+    mouse.send('Input.dispatchMouseEvent', {
+      type,
+      x: left + 15 * Math.sin(angle),
+      y: y + 100 - 15 * Math.cos(angle),
+      button: type === 'mouseMoved' ? 'none' : 'left',
+      buttons: type === 'mouseReleased' ? 0 : 1,
+      clickCount: 1,
+    })
+  const loops = [60, 100, 140, 180, 220]
+  await Promise.all(
+    loops.flatMap((left) => [
+      send('mousePressed', 0, x + left),
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => send('mouseMoved', (i * Math.PI) / 4, x + left)),
+      send('mouseReleased', 0, x + left),
+    ]),
+  )
+  for (let left = loops.length; left > 0; left--) await undo.click()
+  await expect(undo).toBeDisabled()
+
   await page.reload()
   await expect(round.getByRole('radio', { name: 'Heikin-Ashi' })).toBeChecked()
   await expect(round.getByRole('button', { name: 'Indicators (1)' })).toBeVisible()

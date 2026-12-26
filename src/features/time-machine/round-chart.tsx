@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 
+import type { DrawingTool, Stroke } from '@/lib/drawing'
 import { formatPrice, formatRatio } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
@@ -7,10 +8,10 @@ import { indicators } from '@/lib/indicators/catalogue'
 import { placeInPanes, plot, pricePlot } from '@/lib/indicators/plots'
 import { spanDays, type Span } from '@/lib/practice/round'
 import type { Candle, Market } from '@/lib/schemas/market-data'
+import { useDrawings } from '@/stores/drawings'
 import { usePracticeStore } from '@/stores/practice'
 import { useChartColors } from '@/ui-lib/charts/colors'
 import { PlotLegend } from '@/ui-lib/charts/plot-legend'
-import type { DrawingTool, Stroke } from '@/ui-lib/charts/strokes'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { Change } from '@/ui-lib/common/change'
 
@@ -49,6 +50,7 @@ export default function RoundChart({
 }) {
   const type = usePracticeStore((state) => state.types[span])
   const chosen = usePracticeStore((state) => state.indicators)
+  const ink = useDrawings((state) => state.ink)
   const colors = useChartColors()
   const [hovered, setHovered] = useState<number | null>(null)
   const { ahead, shown: past } = spanDays[span]
@@ -134,16 +136,8 @@ export default function RoundChart({
       <p className="flex min-h-8 flex-wrap items-center gap-x-3 text-xs sm:min-h-4">
         <span className="text-muted-foreground">{formatTime(time)}</span>
         <span className="font-mono">{format(close * scale)}</span>
-        {tool ? (
-          <span className="text-muted-foreground">
-            Drag on the chart to draw{shown === 0 && ', also into the hidden space on the right'}.
-            {' Press the button again to stop.'}
-          </span>
-        ) : (
-          index === at &&
-          shown === 0 && (
-            <span className="text-muted-foreground">The space on the right is still hidden.</span>
-          )
+        {index === at && shown === 0 && (
+          <span className="text-muted-foreground">The space on the right is still hidden.</span>
         )}
         {index !== at && (
           <span>
@@ -175,7 +169,7 @@ export default function RoundChart({
         formatAxisTime={formatAxis}
         formatTime={formatTime}
         onHover={setHovered}
-        drawing={{ strokes, colour: colors.series5, tool, onDraw }}
+        drawing={{ strokes, ink, tool, onDraw }}
       />
     </div>
   )

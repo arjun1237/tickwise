@@ -4,6 +4,7 @@ import { lazy, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePastCandles } from '@/data/queries/practice'
 import { stocksQuery } from '@/data/queries/stocks'
 import { saveCall } from '@/data/storage/calls'
+import type { DrawingTool, Stroke } from '@/lib/drawing'
 import { marketDate } from '@/lib/market/sessions'
 import {
   findClues,
@@ -17,7 +18,6 @@ import {
 import type { Call, Direction, Sureness } from '@/lib/practice/score'
 import type { Market } from '@/lib/schemas/market-data'
 import { usePracticeStore } from '@/stores/practice'
-import type { DrawingTool, Stroke } from '@/ui-lib/charts/strokes'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
@@ -155,6 +155,7 @@ export function Round({
               onToolChange={setTool}
               strokes={strokes}
               onStrokesChange={setStrokes}
+              hasHiddenDays={shown < ahead}
             />
           </div>
           {/* Beside the buttons on narrow screens, so the reveal is in view */}
@@ -205,7 +206,7 @@ export function RoundSkeleton() {
     <div className={roundLayout}>
       <div className="grid grid-cols-1 content-start gap-3">
         <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-10" />
+        <Skeleton className="h-22" />
         <Skeleton style={{ height: chartHeight(chosen) + (chosen.length > 0 ? 40 : 20) }} />
         <div className={cluesLayout}>
           {Array.from({ length: 4 }, (_, i) => (

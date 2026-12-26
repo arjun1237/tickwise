@@ -1,0 +1,128 @@
+import { ChevronDownIcon, PencilIcon, SlashIcon, Trash2Icon, Undo2Icon } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { inkNames, type DrawingTool, type Ink, type NamedInk, type Stroke } from '@/lib/drawing'
+import { Button } from '@/ui-lib/primitives/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
+
+import { inkColour, useChartColors } from './colors'
+
+const tools = [
+  { value: 'line', label: 'Line', icon: SlashIcon },
+  { value: 'scribble', label: 'Scribble', icon: PencilIcon },
+] as const
+
+const inks = Object.entries(inkNames) as [NamedInk, string][]
+
+/** Buttons to draw on a chart, change the colour, undo and clear. */
+export function DrawingTools({
+  tool,
+  onToolChange,
+  ink,
+  onInkChange,
+  strokes,
+  onStrokesChange,
+  hint = 'Drag to draw. Press the button again to stop.',
+}: {
+  tool: DrawingTool | null
+  onToolChange: (tool: DrawingTool | null) => void
+  ink: Ink
+  onInkChange: (ink: Ink) => void
+  strokes: Stroke[]
+  onStrokesChange: (strokes: Stroke[]) => void
+  /** Shown while a tool is chosen */
+  hint?: ReactNode
+}) {
+  const isEmpty = strokes.length === 0
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div
+        role="group"
+        aria-label="Draw on the chart"
+        className="flex items-center gap-0.5 rounded-lg border bg-card p-[3px]"
+      >
+        {tools.map(({ value, label, icon: Icon }) => (
+          <Button
+            key={value}
+            variant="ghost"
+            aria-label={`Draw: ${label.toLowerCase()}`}
+            aria-pressed={tool === value}
+            className="text-xs font-semibold text-secondary-foreground aria-pressed:bg-input aria-pressed:text-foreground"
+            onClick={() => onToolChange(tool === value ? null : value)}
+          >
+            <Icon />
+            {label}
+          </Button>
+        ))}
+        <InkMenu ink={ink} onChange={onInkChange} />
+        <span aria-hidden className="mx-0.5 h-5 border-l" />
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Undo the last drawing"
+          title="Undo"
+          disabled={isEmpty}
+          onClick={() => onStrokesChange(strokes.slice(0, -1))}
+        >
+          <Undo2Icon />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Clear all drawings"
+          title="Clear"
+          disabled={isEmpty}
+          onClick={() => onStrokesChange([])}
+        >
+          <Trash2Icon />
+        </Button>
+      </div>
+      {tool && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
+  )
+}
+
+function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) {
+  const colors = useChartColors()
+  const current = inkColour(ink, colors)
+  const isCustom = ink.startsWith('#')
+  const name = isCustom ? 'your own' : inkNames[ink as NamedInk].toLowerCase()
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" aria-label={`Drawing colour: ${name}`} title="Colour">
+          <Dot colour={current} />
+          <ChevronDownIcon />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent aria-label="Drawing colour" className="w-56 gap-1 p-1.5">
+        {inks.map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={ink === value}
+            className="flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-accent aria-pressed:font-semibold"
+            onClick={() => onChange(value)}
+          >
+            <Dot colour={inkColour(value, colors)} />
+            {label}
+          </button>
+        ))}
+        <label className="flex items-center gap-2.5 rounded-md border-t px-2 pt-2 pb-1 has-focus-visible:ring-2 has-focus-visible:ring-ring">
+          <input
+            type="color"
+            className="h-7 w-10 cursor-pointer rounded border bg-card outline-none"
+            value={current}
+            onChange={({ target }) => onChange(target.value as Ink)}
+          />
+          <span className={isCustom ? 'font-semibold' : undefined}>Any other colour</span>
+        </label>
+        <p className="px-2 pb-1 text-xs text-muted-foreground">For what you draw next.</p>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+const Dot = ({ colour }: { colour: string }) => (
+  <span aria-hidden className="size-4 rounded-full border" style={{ backgroundColor: colour }} />
+)

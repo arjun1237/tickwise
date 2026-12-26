@@ -6,28 +6,22 @@ import type {
   Time,
 } from 'lightweight-charts'
 
-export type DrawingTool = 'line' | 'scribble'
+import { toMoment, type Spot, type Stroke } from '@/lib/drawing'
 
-/** A place on the chart, which stays the same when the chart rescales. */
-export interface Spot {
-  /** Position on the time axis, from 0 at the first bar. Can lie between two bars. */
-  bar: number
-  price: number
-}
-
-/** A straight line has two spots, a scribble has many. */
-export type Stroke = Spot[]
+import { inkColour, type ChartColors } from './colors'
 
 /** Two bars to measure between: the library only gives the position of whole bars. */
 const FAR_BAR = 100
 const LINE_WIDTH = 2.5
 
-/** Draws what the user drew, on top of a series. */
+/** Draws what the user drew in one pane, on top of its first series. */
 export class StrokesDrawing implements ISeriesPrimitive<Time> {
   #strokes: Stroke[] = []
-  #colour = ''
-  /** The stroke that is being drawn */
-  #draft: Stroke | null = null
+  #colors: ChartColors | undefined
+  /** Strokes that are being drawn, one for each finger */
+  readonly #drafts = new Map<number, Stroke>()
+  #times: number[] = []
+  #indexes = new Map<number, number>()
   #chart: SeriesAttachedParameter<Time> | undefined
 
   readonly #views: IPrimitivePaneView[] = [
@@ -36,12 +30,11 @@ export class StrokesDrawing implements ISeriesPrimitive<Time> {
       renderer: () => ({
         draw: (target) =>
           target.useMediaCoordinateSpace(({ context }) => {
-            context.strokeStyle = this.#colour
             context.lineWidth = LINE_WIDTH
             context.lineCap = 'round'
             context.lineJoin = 'round'
             this.#strokes.forEach((stroke) => this.#trace(context, stroke))
-            if (this.#draft) this.#trace(context, this.#draft)
+            this.#drafts.forEach((stroke) => this.#trace(context, stroke))
           }),
       }),
     },
@@ -59,29 +52,39 @@ export class StrokesDrawing implements ISeriesPrimitive<Time> {
     return this.#views
   }
 
-  show(strokes: Stroke[], colour: string) {
+  show(strokes: Stroke[], colors: ChartColors) {
     this.#strokes = strokes
-    this.#colour = colour
+    this.#colors = colors
     this.#chart?.requestUpdate()
   }
 
-  sketch(draft: Stroke | null) {
-    this.#draft = draft
+  /** The time of every bar on the chart. */
+  setTimes(times: number[]) {
+    this.#times = times
+    this.#indexes = new Map(times.map((time, i) => [time, i]))
+  }
+
+  /** Shows a stroke while it is being drawn, or removes it. */
+  sketch(pointer: number, draft: Stroke | null) {
+    if (draft) this.#drafts.set(pointer, draft)
+    else this.#drafts.delete(pointer)
     this.#chart?.requestUpdate()
   }
 
-  /** The size in pixels that can be drawn on, from the top left. */
+  /** Where its pane is in the window, without the price axis. */
   area() {
-    if (!this.#chart) return null
-    const { chart, series } = this.#chart
-    return { width: chart.timeScale().width(), height: series.getPane().getHeight() }
+    const pane = this.#chart?.series.getPane().getHTMLElement()
+    if (!this.#chart || !pane) return null
+    const { left, top, height } = pane.getBoundingClientRect()
+    return { left, top, height, width: this.#chart.chart.timeScale().width() }
   }
 
+  /** From pixels within its area. */
   toSpot(x: number, y: number): Spot | null {
     const bars = this.#bars()
-    const price = this.#chart?.series.coordinateToPrice(y)
-    if (!bars || price == null) return null
-    return { bar: (x - bars.start) / bars.width, price }
+    const value = this.#chart?.series.coordinateToPrice(y)
+    if (!bars || value == null || this.#times.length === 0) return null
+    return { ...toMoment(this.#times, (x - bars.start) / bars.width), value }
   }
 
   #bars() {
@@ -92,17 +95,20 @@ export class StrokesDrawing implements ISeriesPrimitive<Time> {
     return { start, width: (far - start) / FAR_BAR }
   }
 
-  #trace(context: CanvasRenderingContext2D, stroke: Stroke) {
+  #trace(context: CanvasRenderingContext2D, { ink, spots }: Stroke) {
     const bars = this.#bars()
-    if (!bars) return
+    if (!bars || !this.#colors) return
     const points: { x: number; y: number }[] = []
-    for (const { bar, price } of stroke) {
-      const y = this.#chart?.series.priceToCoordinate(price)
-      if (y == null) return
-      points.push({ x: bars.start + bar * bars.width, y })
+    for (const { time, offset, value } of spots) {
+      const index = this.#indexes.get(time)
+      const y = this.#chart?.series.priceToCoordinate(value)
+      // Its candle can be too old for the chart by now
+      if (index === undefined || y == null) return
+      points.push({ x: bars.start + (index + offset) * bars.width, y })
     }
     const last = points.at(-1)
     if (!last || points.length < 2) return
+    context.strokeStyle = inkColour(ink, this.#colors)
     context.beginPath()
     context.moveTo(points[0]!.x, points[0]!.y)
     // Curves through the middle between points, so a scribble has no corners
