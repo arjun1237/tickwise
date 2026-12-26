@@ -9,7 +9,7 @@ import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
 import { dividendSchema, type Dividend } from '@/lib/schemas/fundamentals'
 
-const dividendsQuery = (symbol: string) =>
+export const dividendsQuery = (symbol: string) =>
   queryOptions({
     queryKey: ['dividends', symbol],
     queryFn: ({ signal }) =>

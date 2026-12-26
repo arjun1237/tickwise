@@ -1,5 +1,6 @@
 import {
   queryOptions,
+  useQuery,
   useQueryClient,
   useSuspenseQueries,
   useSuspenseQuery,
@@ -70,6 +71,13 @@ export function useLiveCandles(symbol: string, timeframe: Timeframe) {
     refetchInterval: isIntraday(timeframe) ? MINUTE : 5 * MINUTE,
   })
   useCandleUpdates(symbol, timeframe)
+  return data
+}
+
+/** Daily candles, or none while they load or can't be loaded. Never holds up a section. */
+export function useDailyCandlesIfAny(symbol: string) {
+  const { data } = useQuery(candlesQuery(symbol, '1D'))
+  useCandleUpdates(symbol, '1D')
   return data
 }
 
