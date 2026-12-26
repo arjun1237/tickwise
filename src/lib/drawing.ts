@@ -9,7 +9,8 @@ export const inkNames = {
   orange: 'Orange',
   purple: 'Purple',
   gold: 'Gold',
-  contrast: 'Black or white',
+  /** White in the dark theme */
+  contrast: 'Black',
 } as const
 
 export type NamedInk = keyof typeof inkNames

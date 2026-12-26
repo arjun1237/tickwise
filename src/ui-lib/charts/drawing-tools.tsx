@@ -5,14 +5,14 @@ import { inkNames, type DrawingTool, type Ink, type NamedInk, type Stroke } from
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
 
-import { inkColour, useChartColors } from './colors'
+import { inkColour, inkName, useChartColors } from './colors'
 
 const tools = [
   { value: 'line', label: 'Line', icon: SlashIcon },
   { value: 'scribble', label: 'Scribble', icon: PencilIcon },
 ] as const
 
-const inks = Object.entries(inkNames) as [NamedInk, string][]
+const inks = Object.keys(inkNames) as NamedInk[]
 
 /** Buttons to draw on a chart, change the colour, undo and clear. */
 export function DrawingTools({
@@ -86,7 +86,7 @@ function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) 
   const colors = useChartColors()
   const current = inkColour(ink, colors)
   const isCustom = ink.startsWith('#')
-  const name = isCustom ? 'your own' : inkNames[ink as NamedInk].toLowerCase()
+  const name = isCustom ? 'your own' : inkName(ink as NamedInk, colors).toLowerCase()
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -96,7 +96,7 @@ function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) 
         </Button>
       </PopoverTrigger>
       <PopoverContent aria-label="Drawing colour" className="w-56 gap-1 p-1.5">
-        {inks.map(([value, label]) => (
+        {inks.map((value) => (
           <button
             key={value}
             type="button"
@@ -105,7 +105,7 @@ function InkMenu({ ink, onChange }: { ink: Ink; onChange: (ink: Ink) => void }) 
             onClick={() => onChange(value)}
           >
             <Dot colour={inkColour(value, colors)} />
-            {label}
+            {inkName(value, colors)}
           </button>
         ))}
         <label className="flex items-center gap-2.5 rounded-md border-t px-2 pt-2 pb-1 has-focus-visible:ring-2 has-focus-visible:ring-ring">
