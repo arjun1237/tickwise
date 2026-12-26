@@ -414,7 +414,14 @@ export function TimeChart({
 
   return (
     <div className="relative isolate">
-      <div ref={container} role="img" aria-label={label} style={{ height }} />
+      <div
+        ref={container}
+        role="img"
+        aria-label={label}
+        // A plus sign, unlike the pen of the drawing tools
+        className={drawing && 'cursor-crosshair'}
+        style={{ height }}
+      />
       {drawing?.tool && (
         <StrokeLayer
           chart={chart}

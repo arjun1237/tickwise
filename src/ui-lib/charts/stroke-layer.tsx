@@ -3,12 +3,19 @@ import { useEffect, useRef, type PointerEvent, type RefObject } from 'react'
 
 import type { DrawingTool, Ink, Stroke } from '@/lib/drawing'
 
+import { useChartColors, type ChartColors } from './colors'
 import type { StrokesDrawing } from './strokes'
 
 /** In pixels. Anything shorter is a click and not a stroke. */
 const MIN_LENGTH = 4
 /** In pixels, between the points of a scribble */
 const STEP = 2
+
+/** A pen as the pointer, which draws at its tip. In both themes it stands out from the chart. */
+function penCursor({ background, strongText }: ChartColors) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="${background}" stroke="${strongText}" stroke-width="1.5" stroke-linejoin="round"><path d="M2 22l1.5-6L17 2.5a2.1 2.1 0 0 1 3 0l1.5 1.5a2.1 2.1 0 0 1 0 3L8 20.5z"/><path d="M14.5 5l4.5 4.5M3.5 16L8 20.5"/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") 2 22, crosshair`
+}
 
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
 
@@ -65,6 +72,7 @@ export function StrokeLayer({
   /** One for each finger, as the next stroke can begin before the last one ends */
   const drafts = useRef(new Map<number, Draft>())
   const layer = useRef<HTMLDivElement>(null)
+  const colors = useChartColors()
 
   useEffect(() => {
     const element = layer.current!
@@ -131,7 +139,8 @@ export function StrokeLayer({
       ref={layer}
       aria-hidden
       // Dragging a finger draws instead of scrolling the page
-      className="absolute inset-0 z-10 cursor-crosshair touch-none select-none"
+      className="absolute inset-0 z-10 touch-none select-none"
+      style={{ cursor: penCursor(colors) }}
       // Otherwise the drag selects the text around the chart, which cancels the stroke
       onMouseDown={(event) => event.preventDefault()}
       onPointerDown={begin}
