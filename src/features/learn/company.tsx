@@ -234,7 +234,7 @@ function PricedInFigure() {
     <Figure
       label="The profit per share has to grow from 10 today to 16.1 after five years, by 10% every year. Without growth it would stay at 10."
       height={172}
-      caption="The dark part of each bar is the profit there is today. The rest still has to come, and the price of 200 already counts on it."
+      caption="The solid part of each bar is the profit there is today. The rest still has to come, and the price of 200 already counts on it."
     >
       {profits.map((profit, year) => (
         <g key={year}>
