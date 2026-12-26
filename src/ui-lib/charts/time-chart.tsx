@@ -18,6 +18,8 @@ import type { AxisUnit } from '@/lib/format/times'
 
 import { BandDrawing, type Band } from './band'
 import { useChartColors } from './colors'
+import { StrokeLayer } from './stroke-layer'
+import { StrokesDrawing, type DrawingTool, type Stroke } from './strokes'
 
 export interface Bar {
   time: number
@@ -165,6 +167,7 @@ export function TimeChart({
   formatAxisTime,
   formatTime,
   onHover,
+  drawing,
 }: {
   /** Says in words what the chart shows, for screen readers */
   label: string
@@ -185,10 +188,19 @@ export function TimeChart({
   formatTime: (time: number) => string
   /** Gets the time under the pointer, or null once it leaves */
   onHover: (time: number | null) => void
+  /** Lets the user draw over the top pane. A chosen tool takes over the pointer. */
+  drawing?: {
+    strokes: Stroke[]
+    colour: string
+    /** Null leaves the pointer to the chart */
+    tool: DrawingTool | null
+    onDraw: (stroke: Stroke) => void
+  }
 }) {
   const container = useRef<HTMLDivElement>(null)
   const chart = useRef<IChartApi>(undefined)
   const drawn = useRef(new Map<string, Drawn>())
+  const pad = useRef<StrokesDrawing>(undefined)
   /** Which view is on screen, and where to scroll once new data is in */
   const shownView = useRef<string>(undefined)
   const nextRange = useRef<LogicalRange | 'latest'>(undefined)
@@ -282,10 +294,15 @@ export function TimeChart({
     shownView.current = viewKey
     all.forEach(({ api }) => current.removeSeries(api))
     all.clear()
+    pad.current = undefined
     for (const { id, kind, pane } of parts.current) {
       const api = current.addSeries(definitions[kind], {}, pane)
       const band = new BandDrawing()
       api.attachPrimitive(band)
+      if (pane === 0 && !pad.current) {
+        pad.current = new StrokesDrawing()
+        api.attachPrimitive(pad.current)
+      }
       all.set(id, { api, data: [], levels: [], band })
     }
   }, [structure, viewKey])
@@ -321,11 +338,22 @@ export function TimeChart({
     nextRange.current = undefined
   }, [series, structure, viewKey, isFitted])
 
+  const strokes = drawing?.strokes
+  const strokeColour = drawing?.colour
+  useEffect(() => {
+    if (strokes && strokeColour) pad.current?.show(strokes, strokeColour)
+  }, [strokes, strokeColour, structure, viewKey])
+
   const heights = paneHeights.join()
   useEffect(() => {
     const wanted = heights.split(',').map(Number)
     chart.current?.panes().forEach((pane, i) => pane.setStretchFactor(wanted[i] ?? 1))
   }, [heights, structure, viewKey])
 
-  return <div ref={container} role="img" aria-label={label} style={{ height }} />
+  return (
+    <div className="relative isolate">
+      <div ref={container} role="img" aria-label={label} style={{ height }} />
+      {drawing?.tool && <StrokeLayer pad={pad} tool={drawing.tool} onDraw={drawing.onDraw} />}
+    </div>
+  )
 }
