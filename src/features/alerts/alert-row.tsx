@@ -38,6 +38,7 @@ export function AlertRow({
         )}
       </div>
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         aria-label={`Delete the alert “${text}” for ${alert.symbol}`}
