@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are in review, see “Modals for forms”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Two more uses of them are next, see “More modals”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -371,8 +371,15 @@ Asked for by the user. Built on `feat/modals`; the details were left to Claude.
 - Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
 - Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
 
+## More modals (agreed with the user on 2026-12-27, not started)
+Both reuse the modals above, in one PR on `feat/more-modals`. The user agreed to the two features; the details below are suggestions.
+1. **Edit an alert.** Today it can only be deleted and set again. An “Edit” button on `AlertRow` opens the alert modal with the price or move and the note filled in. A reached alert that is edited starts waiting again from that moment, and so does one with a new level: `from` has to move, or `useAlertWatch()` finds a hit in the past. Changing only the note shouldn't restart it. The address needs to name the alert.
+2. **Set an alert or start a thesis from the Watchlist**, with the list still behind the modal. The route combines the features, as features can't import each other. `AlertButton` and `ThesisButton` link to the stock page now, so they can't be used as they are. Check the width of the rows on phones.
+
+Extend `alerts.spec.ts` and `watchlist.spec.ts`, and update How it works.
+
 ## Next steps
-1. Merge the PR for modals when the user says so.
+1. **More modals**, see above, on branch `feat/more-modals`.
 2. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
 3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
