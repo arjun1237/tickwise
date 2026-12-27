@@ -1,1 +1,7 @@
+# GitHub can't protect main on a free private repo, so this does it locally
+if [ "$(git branch --show-current)" = "main" ]; then
+  echo "Committing to main is blocked. Create a branch first: git switch -c <name>"
+  exit 1
+fi
+
 pnpm exec lint-staged
