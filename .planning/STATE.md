@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. See “Phase 5, step 5”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are in review, see “Modals for forms”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -358,25 +358,20 @@
 
 **Tests:** “Why did it move?” has a browser test, `/alerts` is in the phone widths, and the clock's rules have unit tests only.
 
-## Modals for forms (asked for by the user on 2026-12-27, not started)
-Use branch `feat/modals`, which has only this note so far. The user's request: Tickwise has no modals yet, and forms such as adding a thesis or an alert could open in one.
-
-**How the forms work now**
-- Thesis: `ThesisButton` on the stock page is a link that leaves for `/theses?stock=…`. The form replaces the list there, for a new thesis and with `edit` for changing one (`features/thesis/theses.tsx`).
-- Alert: a popover from “Set alert” on the stock page, and a panel beside the lists on `/alerts?stock=…`. Both use `AlertForm`.
-- Small forms: chart layouts (popover), saving a screen and the watchlist reason (in place).
-- There is no dialog primitive in `ui-lib/primitives`. `pnpm exec shadcn add dialog` adds one on Radix.
-
-**Suggested, not agreed with the user yet**
-- Modal for the thesis form (new and edit), opened on the stock page without leaving it, and for a new alert on both pages. On phones nearly full screen, with the buttons always in reach.
-- Leave the small forms, help texts, the market clock and menus as they are: a modal would hide the chart or list they belong to.
-- Deleting has Undo already, so it needs no “Are you sure?”.
-- Keep the `?stock=` addresses working, as other pages link to them. Back should close the modal.
-- Ask before closing a thesis with unsaved text. Check focus, Escape, scrolling, and the “?” popovers and stock search inside a modal.
-- `alerts.spec.ts` and `theses.spec.ts` follow these forms and need changes, as do the texts in How it works.
+## Modals for forms (2026-12-27)
+Asked for by the user. Built on `feat/modals`; the details were left to Claude.
+- **In a modal:** the thesis form (new and edit) and a new alert, on the stock page and on `/theses` and `/alerts`. The small forms, help texts, the clock and menus stay as they were, because a modal would hide the chart or list they belong to. Deleting has Undo, so it doesn't ask. The modal for alerts has Undo now too.
+- **Parts:** `ui-lib/primitives/dialog.tsx` (Radix), `ui-lib/common/form-dialog.tsx` (`FormDialog` for the frame and focus, `DialogForm` for the scrolling form, its buttons and the question), `ui-lib/common/use-close-modal.ts`. Use these for the next form.
+- **Each modal has an address:** `/stocks/NSE:TCS?form=thesis` or `form=alert`, `/alerts?stock=…`, `/theses?stock=…` (the form only if there is no thesis) and `/theses?edit=…`, which keeps the list behind it. The old `?stock=…&edit=true` still works.
+- **Back closes it.** Links that open one set `state: { isModal: true }`, and closing then goes back in the history. After a shared link there is nothing to go back to, so the address is replaced.
+- **“Close without saving?”** appears in the footer for every way out, through one `useBlocker`: Escape, Back, a click outside, a link in a “?”. It refuses the navigation at once and doesn't wait for the answer, because the address would be wrong until then. So “Discard” closes the modal and doesn't follow the link. For an alert, only a written note counts as a change.
+- Saving closes the modal. The focus returns to what opened it, or to the page if that is gone. “Start a thesis” and “Your thesis” are both links for that reason.
+- The label “Simulated data” stays above the dimmed page. New token: `overlay`.
+- Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
+- Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
 
 ## Next steps
-1. **Modals for forms**, see above. The user wants to start this in a new session.
+1. Merge the PR for modals when the user says so.
 2. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
 3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
