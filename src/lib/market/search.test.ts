@@ -5,6 +5,7 @@ import type { Stock } from '@/lib/schemas/market-data'
 import { searchStocks } from './search'
 
 const stock = (symbol: string, name: string, market: Stock['market']): Stock => ({
+  type: 'stock',
   symbol,
   name,
   market,

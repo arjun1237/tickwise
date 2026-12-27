@@ -10,6 +10,7 @@ const DAYS = 400
 
 const listed = (name: string, price: number, closes: number[], pe: number | null = 20) => {
   const stock = {
+    type: 'stock' as const,
     symbol: `NSE:${name}`,
     name,
     market: 'IN' as const,

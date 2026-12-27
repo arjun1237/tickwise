@@ -27,7 +27,7 @@ const company = (
 ): Company => ({
   symbol: `NSE:${name}`,
   ratios: { ...usual, ...ratios },
-  stock: { symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
+  stock: { type: 'stock', symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
   value,
   yearChange: 0,
   profitRises: { risen: 5, years: 10 },

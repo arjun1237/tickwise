@@ -21,7 +21,7 @@ const row = (
   sector: Sector = 'Energy',
   sharesOutstanding = 1,
 ): QuotedStock => ({
-  stock: { symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding },
+  stock: { type: 'stock', symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding },
   quote: quote(change),
 })
 const names = (rows: QuotedStock[]) => rows.map(({ stock }) => stock.name)

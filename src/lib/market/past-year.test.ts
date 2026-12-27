@@ -31,6 +31,7 @@ const stockYear = (
   } = {},
 ): StockYear => ({
   stock: {
+    type: 'stock',
     symbol: `NSE:${name}`,
     name,
     market: 'IN',

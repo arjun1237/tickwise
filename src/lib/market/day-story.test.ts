@@ -5,6 +5,7 @@ import type { Sector, Stock } from '@/lib/schemas/market-data'
 import { moveLimit, tellDay, turningPoints } from './day-story'
 
 const stock = (name: string, sector: Sector, sharesOutstanding: number): Stock => ({
+  type: 'stock',
   symbol: `NSE:${name}`,
   name,
   market: 'IN',

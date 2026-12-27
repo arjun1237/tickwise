@@ -18,7 +18,7 @@ function company(name: string, changes: Changes = {}): Company {
       dividendYield: 0.02,
       ...ratios,
     },
-    stock: { symbol, name, market: 'IN', sector: 'Energy', sharesOutstanding: 1 },
+    stock: { type: 'stock', symbol, name, market: 'IN', sector: 'Energy', sharesOutstanding: 1 },
     value: 100,
     yearChange,
     profitRises,

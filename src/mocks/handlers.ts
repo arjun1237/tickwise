@@ -51,7 +51,8 @@ export const handlers = [
     return HttpResponse.json(
       stocks
         .filter((stock) => stock.market === market.data)
-        .map(({ symbol, name, market, sector, sharesOutstanding }) => ({
+        .map(({ type, symbol, name, market, sector, sharesOutstanding }) => ({
+          type,
           symbol,
           name,
           market,

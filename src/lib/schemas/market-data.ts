@@ -23,14 +23,40 @@ export const sectorSchema = z.enum([
 /** Such as `NSE:RELIANCE` or `NASDAQ:AAPL`. */
 export const symbolSchema = z.string().regex(symbolPattern)
 
-export const stockSchema = z.object({
+export const instrumentTypeSchema = z.enum(['stock', 'index', 'etf', 'trust'])
+
+/** What every instrument has. */
+const listedSchema = z.object({
   symbol: symbolSchema,
   name: z.string().min(1),
   market: marketSchema,
+})
+
+export const stockSchema = listedSchema.extend({
+  type: z.literal('stock'),
   sector: sectorSchema,
   /** Times the price, this is what the whole company is worth. */
   sharesOutstanding: z.number().int().positive(),
 })
+
+/** A figure that follows a group of stocks. Nobody can buy it directly. */
+export const indexSchema = listedSchema.extend({ type: z.literal('index') })
+
+export const etfSchema = listedSchema.extend({ type: z.literal('etf') })
+
+/** Owns property (REIT) or infrastructure (InvIT, only in India) and pays out what it earns. */
+export const trustSchema = listedSchema.extend({
+  type: z.literal('trust'),
+  kind: z.enum(['reit', 'invit']),
+})
+
+/** Anything with a price. The type decides which pages and lists it belongs to. */
+export const instrumentSchema = z.discriminatedUnion('type', [
+  stockSchema,
+  indexSchema,
+  etfSchema,
+  trustSchema,
+])
 
 export const quoteSchema = z.object({
   symbol: symbolSchema,
@@ -104,6 +130,8 @@ export const streamMessageSchema = z.object({
 export type Market = z.infer<typeof marketSchema>
 export type Sector = z.infer<typeof sectorSchema>
 export type Stock = z.infer<typeof stockSchema>
+export type Instrument = z.infer<typeof instrumentSchema>
+export type InstrumentType = z.infer<typeof instrumentTypeSchema>
 export type Quote = z.infer<typeof quoteSchema>
 export type Timeframe = z.infer<typeof timeframeSchema>
 export type Candle = z.infer<typeof candleSchema>

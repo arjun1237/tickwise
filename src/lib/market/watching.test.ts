@@ -110,7 +110,14 @@ describe('sameWay', () => {
 
 it('starts a list with big companies from different sectors', () => {
   const row = (name: string, sector: Sector, price: number) => ({
-    stock: { symbol: `NSE:${name}`, name, market: 'IN' as const, sector, sharesOutstanding: 1 },
+    stock: {
+      type: 'stock' as const,
+      symbol: `NSE:${name}`,
+      name,
+      market: 'IN' as const,
+      sector,
+      sharesOutstanding: 1,
+    },
     quote: {
       symbol: `NSE:${name}`,
       price,
