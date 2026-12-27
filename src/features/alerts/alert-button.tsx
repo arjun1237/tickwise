@@ -25,15 +25,18 @@ export function AlertButton({ stock: { symbol } }: { stock: Stock }) {
   )
 }
 
-/** The same for a row of the watchlist, over the list. */
+/**
+ * The same for a row of a list, over that list. Its route needs `alert` in the address, and keeps
+ * the rest of it, such as filters.
+ */
 export function AlertIconButton({ stock: { symbol, name } }: { stock: Stock }) {
   const waiting = useWaiting(symbol)
   const text = waiting === 0 ? 'Set alert' : countAlerts(waiting)
   return (
     <Button asChild variant="ghost" size="icon">
       <Link
-        to="/watchlist"
-        search={{ alert: symbol }}
+        to="."
+        search={(current) => ({ ...current, alert: symbol })}
         aria-label={`${text}: ${name}`}
         title={text}
         {...overlay}
