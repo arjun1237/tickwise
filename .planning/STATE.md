@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is built on branch `feat/moves-alerts-clock` and waits for the user's word to merge it. See “Phase 5, step 5”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. See “Phase 5, step 5”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -359,8 +359,8 @@
 **Tests:** “Why did it move?” has a browser test, `/alerts` is in the phone widths, and the clock's rules have unit tests only.
 
 ## Next steps
-1. Merge the PR of Phase 5, step 5, when the user says so. That completes Phase 5 and the UI. Then agree with the user on what comes next (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
-2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+1. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
+2. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
@@ -374,7 +374,7 @@
 - With real data, the last quote of a day can be from before the close. The day's candle would then only count as finished after the next quote. Let the backend send the time, or use the clock after the close.
 - nvm reports its malware definitions as "missing or invalid"; try `nvm doctor`.
 - Check India's 2026 and 2027 holidays in `holidays.ts` against NSE's circulars, and add India 2028 in December 2027.
-- `docs/Tickwise-Project-Overview.pdf` still mentions the removed blue/orange palette. Its script is outside the repo. The user wants it updated at the end of the project, not now, so don't ask again before then.
+- `docs/Tickwise-Project-Overview.pdf` was updated on 2026-12-27, after Phase 5. Its script is outside the repo, so rebuild it there after big changes to features, stack or roadmap.
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
