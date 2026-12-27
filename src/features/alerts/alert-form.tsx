@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useLiveQuotes } from '@/data/queries/quotes'
@@ -10,16 +10,15 @@ import {
   lastDayAt,
   type Alert,
 } from '@/lib/alerts/alerts'
-import { describeAlert, parseWish } from '@/lib/alerts/words'
+import { parseWish } from '@/lib/alerts/words'
 import { formatPrice, formatRatio, formatShare } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
-import { explain } from '@/lib/glossary'
 import { dayMoves } from '@/lib/market/day-events'
 import { yearRange } from '@/lib/market/ranges'
 import { parseSymbol } from '@/lib/market/symbols'
 import { UNUSUAL } from '@/lib/market/watching'
 import type { Candle, Quote } from '@/lib/schemas/market-data'
-import { HelpTip } from '@/ui-lib/common/help-tip'
+import { DialogForm, type CloseModal } from '@/ui-lib/common/form-dialog'
 import { Segmented } from '@/ui-lib/common/segmented'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -42,18 +41,28 @@ const input =
 const currentTime = () => Date.now()
 
 export const AlertFormSkeleton = () => (
-  <div className="grid gap-3">
+  <div className="grid gap-3 p-4">
     <Skeleton className="h-10" />
     <Skeleton className="h-15" />
     <Skeleton className="h-8" />
     <Skeleton className="h-13" />
     <Skeleton className="h-15" />
-    <Skeleton className="h-8" />
+    <Skeleton className="h-12" />
+    <Skeleton className="h-9" />
   </div>
 )
 
 /** Sets an alert for a stock. Says beforehand whether it would ring on an ordinary day. */
-export function AlertForm({ symbol }: { symbol: string }) {
+export function AlertForm({
+  symbol,
+  onClose,
+  children,
+}: {
+  symbol: string
+  onClose: CloseModal
+  /** Comes before the fields */
+  children?: ReactNode
+}) {
   const id = useId()
   const { market } = parseSymbol(symbol)
   const quote = useLiveQuotes([symbol])[0]!
@@ -65,7 +74,7 @@ export function AlertForm({ symbol }: { symbol: string }) {
   // Starts where a move becomes unusual for this stock
   const [limit, setLimit] = useState(() => ((usual ?? 0.02) * UNUSUAL * 100).toFixed(1))
   const [note, setNote] = useState('')
-  const [result, setResult] = useState<{ text: string; hasFailed?: boolean } | null>(null)
+  const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing')
 
   const text = kind === 'price' ? level : limit
   const value = parseWish(kind, text)
@@ -78,156 +87,155 @@ export function AlertForm({ symbol }: { symbol: string }) {
     const wish = kind === 'price' ? { kind, level: value } : { kind, limit: value }
     const alert = createAlert(wish, quote, market, currentTime(), note.trim())
     if (!alert) return
+    setState('saving')
     try {
       await saveAlert(alert)
-      setLevel('')
-      setNote('')
-      setResult({ text: `Alert set: ${describeAlert(alert)}.` })
+      onClose(true)
     } catch {
-      setResult({
-        text: "Couldn't save. Your browser may be blocking storage.",
-        hasFailed: true,
-      })
+      setState('failed')
     }
   }
   const choose = (price: number) => {
     // Nobody waits for ₹1,358.26
     setLevel(String(price >= 100 ? Math.round(price) : Number(price.toFixed(2))))
-    setResult(null)
   }
   return (
-    <form
-      className="grid grid-cols-1 justify-items-start gap-3 text-sm"
-      onSubmit={(event) => {
-        event.preventDefault()
-        void save()
-      }}
+    <DialogForm
+      // A price is quickly chosen again, a note isn't
+      hasChanges={note.trim() !== ''}
+      onSubmit={() => void save()}
+      onClose={onClose}
+      actions={
+        <>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={value === null || isHere}
+            loading={state === 'saving'}
+          >
+            Set alert
+          </Button>
+          {state === 'failed' && (
+            <p role="alert" className="order-last basis-full text-destructive">
+              Couldn&apos;t save. Your browser may be blocking storage.
+            </p>
+          )}
+        </>
+      }
     >
-      <div className="flex items-center gap-1.5">
-        <Segmented
-          label="Tell me"
-          tone="neutral"
-          options={kinds}
-          value={kind}
-          onChange={(next) => {
-            setKind(next)
-            setResult(null)
-          }}
-        />
-        <HelpTip terms={explain('alert')} />
-      </div>
-      <div className="grid w-full gap-1">
-        <label htmlFor={`${id}-value`} className="text-xs text-secondary-foreground">
-          {kind === 'price' ? (
-            <>
-              When the price reaches (now{' '}
-              <span className="font-mono">{formatPrice(quote.price, market)}</span>)
-            </>
-          ) : (
-            'When it is this far above or below the previous close'
-          )}
-        </label>
-        <span className={cn(box, (isWrong || isHere) && 'border-destructive')}>
-          {kind === 'price' && (
-            <span aria-hidden className="text-muted-foreground">
-              {market === 'IN' ? '₹' : '$'}
-            </span>
-          )}
-          <input
-            id={`${id}-value`}
-            inputMode="decimal"
-            autoComplete="off"
-            aria-invalid={isWrong || isHere}
-            aria-describedby={`${id}-says`}
-            value={text}
-            onChange={({ target }) => {
-              if (kind === 'price') setLevel(target.value)
-              else setLimit(target.value)
-              setResult(null)
-            }}
-            className={cn(input, 'font-mono')}
-          />
-          {kind === 'move' && (
-            <span aria-hidden className="text-muted-foreground">
-              %
-            </span>
-          )}
-        </span>
-      </div>
-      {kind === 'price' && (
-        <div role="group" aria-label="Quick choices" className="flex flex-wrap gap-1.5">
-          {STEPS.map((step) => (
-            <Button
-              key={step}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => choose(quote.price * (1 + step))}
-            >
-              {step > 0 ? '+' : '−'}
-              {Math.abs(step * 100)}%
-            </Button>
-          ))}
-          {range && (
-            <>
-              <Button type="button" variant="outline" size="sm" onClick={() => choose(range.low)}>
-                52-week low
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => choose(range.high)}>
-                52-week high
-              </Button>
-            </>
-          )}
+      <div className="grid grid-cols-1 justify-items-start gap-3">
+        {children}
+        <Segmented label="Tell me" tone="neutral" options={kinds} value={kind} onChange={setKind} />
+        <div className="grid w-full gap-1">
+          <label htmlFor={`${id}-value`} className="text-xs text-secondary-foreground">
+            {kind === 'price' ? (
+              <>
+                When the price reaches (now{' '}
+                <span className="font-mono">{formatPrice(quote.price, market)}</span>)
+              </>
+            ) : (
+              'When it is this far above or below the previous close'
+            )}
+          </label>
+          <span className={cn(box, (isWrong || isHere) && 'border-destructive')}>
+            {kind === 'price' && (
+              <span aria-hidden className="text-muted-foreground">
+                {market === 'IN' ? '₹' : '$'}
+              </span>
+            )}
+            <input
+              id={`${id}-value`}
+              inputMode="decimal"
+              autoComplete="off"
+              aria-invalid={isWrong || isHere}
+              aria-describedby={`${id}-says`}
+              value={text}
+              onChange={({ target }) => {
+                if (kind === 'price') setLevel(target.value)
+                else setLimit(target.value)
+              }}
+              className={cn(input, 'font-mono')}
+            />
+            {kind === 'move' && (
+              <span aria-hidden className="text-muted-foreground">
+                %
+              </span>
+            )}
+          </span>
         </div>
-      )}
-      <p
-        id={`${id}-says`}
-        role={isWrong || isHere ? 'alert' : undefined}
-        className={cn(
-          'min-h-12 text-xs',
-          isWrong || isHere ? 'text-destructive' : 'text-secondary-foreground',
+        {kind === 'price' && (
+          <div role="group" aria-label="Quick choices" className="flex flex-wrap gap-1.5">
+            {STEPS.map((step) => (
+              <Button
+                key={step}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => choose(quote.price * (1 + step))}
+              >
+                {step > 0 ? '+' : '−'}
+                {Math.abs(step * 100)}%
+              </Button>
+            ))}
+            {range && (
+              <>
+                <Button type="button" variant="outline" size="sm" onClick={() => choose(range.low)}>
+                  52-week low
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => choose(range.high)}
+                >
+                  52-week high
+                </Button>
+              </>
+            )}
+          </div>
         )}
-      >
-        {isWrong
-          ? kind === 'price'
-            ? 'Enter a price above 0.'
-            : 'Enter a percentage from 0.1 to 100, with one decimal at most.'
-          : isHere
-            ? 'The price is there now. Choose another one.'
-            : value === null
-              ? 'Choose a price that would make you look at the stock again.'
-              : kind === 'price'
-                ? describeLevel(value, quote, usual, daily)
-                : describeLimit(value, quote, daily)}
-      </p>
-      <div className="grid w-full gap-1">
-        <label htmlFor={`${id}-note`} className="text-xs text-secondary-foreground">
-          Note to yourself (optional)
-        </label>
-        <span className={box}>
-          <input
-            id={`${id}-note`}
-            value={note}
-            maxLength={120}
-            autoComplete="off"
-            placeholder="What will you check then?"
-            onChange={({ target }) => setNote(target.value)}
-            className={input}
-          />
-        </span>
+        <p
+          id={`${id}-says`}
+          role={isWrong || isHere ? 'alert' : undefined}
+          className={cn(
+            'min-h-12 text-xs',
+            isWrong || isHere ? 'text-destructive' : 'text-secondary-foreground',
+          )}
+        >
+          {isWrong
+            ? kind === 'price'
+              ? 'Enter a price above 0.'
+              : 'Enter a percentage from 0.1 to 100, with one decimal at most.'
+            : isHere
+              ? 'The price is there now. Choose another one.'
+              : value === null
+                ? 'Choose a price that would make you look at the stock again.'
+                : kind === 'price'
+                  ? describeLevel(value, quote, usual, daily)
+                  : describeLimit(value, quote, daily)}
+        </p>
+        <div className="grid w-full gap-1">
+          <label htmlFor={`${id}-note`} className="text-xs text-secondary-foreground">
+            Note to yourself (optional)
+          </label>
+          <span className={box}>
+            <input
+              id={`${id}-note`}
+              value={note}
+              maxLength={120}
+              autoComplete="off"
+              placeholder="What will you check then?"
+              onChange={({ target }) => setNote(target.value)}
+              className={input}
+            />
+          </span>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Tickwise checks prices only while it is open. When you come back, it goes through what you
+          missed. It can&apos;t send emails or messages to your phone.
+        </p>
       </div>
-      <Button type="submit" disabled={value === null || isHere}>
-        Set alert
-      </Button>
-      {/* Always there, as screen readers only announce what changes inside */}
-      <p role="status" className={cn('text-xs', result?.hasFailed && 'text-destructive')}>
-        {result?.text}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        Tickwise checks prices only while it is open. When you come back, it goes through what you
-        missed. It can&apos;t send emails or messages to your phone.
-      </p>
-    </form>
+    </DialogForm>
   )
 }
 

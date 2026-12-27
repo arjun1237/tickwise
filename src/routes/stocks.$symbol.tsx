@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
-import { AlertButton } from '@/features/alerts'
+import { AlertButton, AlertDialog } from '@/features/alerts'
 import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
@@ -14,15 +14,23 @@ import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
-import { ThesisButton } from '@/features/thesis'
+import { ThesisButton, ThesisDialog } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { WhatIfPanel } from '@/features/what-if'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { useCloseModal } from '@/ui-lib/common/use-close-modal'
+
+interface StockSearchParams {
+  /** Opens a modal over the page */
+  form?: 'thesis' | 'alert'
+}
 
 export const Route = createFileRoute('/stocks/$symbol')({
+  validateSearch: ({ form }: Record<string, unknown>): StockSearchParams =>
+    form === 'thesis' || form === 'alert' ? { form } : {},
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.symbol)) throw notFound()
@@ -43,10 +51,19 @@ const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function StockPage() {
   const { symbol } = Route.useParams()
+  const { form } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const closeForm = useCloseModal(
+    (options) => void navigate({ search: {}, replace: true, resetScroll: false, ...options }),
+  )
   return (
-    <SectionBoundary errorTitle="Couldn't load this stock" skeleton={<QuoteHeaderSkeleton />}>
-      <StockIntro symbol={symbol} />
-    </SectionBoundary>
+    <>
+      <SectionBoundary errorTitle="Couldn't load this stock" skeleton={<QuoteHeaderSkeleton />}>
+        <StockIntro symbol={symbol} />
+      </SectionBoundary>
+      {form === 'thesis' && <ThesisDialog symbol={symbol} onClose={closeForm} />}
+      {form === 'alert' && <AlertDialog symbol={symbol} onClose={closeForm} />}
+    </>
   )
 }
 

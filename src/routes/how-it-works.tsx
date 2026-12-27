@@ -190,7 +190,8 @@ function HowItWorks() {
         <p>
           In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
           stock, and what has to stay true for that. Select “Start a thesis” on a stock page, or
-          search for the stock there.
+          search for the stock there. The form opens over the page, and asks before it closes if you
+          have written something.
         </p>
         <ul>
           <li>

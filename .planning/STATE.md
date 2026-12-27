@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. See “Phase 5, step 5”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are in review, see “Modals for forms”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -358,10 +358,24 @@
 
 **Tests:** “Why did it move?” has a browser test, `/alerts` is in the phone widths, and the clock's rules have unit tests only.
 
+## Modals for forms (2026-12-27)
+Asked for by the user. Built on `feat/modals`; the details were left to Claude.
+- **In a modal:** the thesis form (new and edit) and a new alert, on the stock page and on `/theses` and `/alerts`. The small forms, help texts, the clock and menus stay as they were, because a modal would hide the chart or list they belong to. Deleting has Undo, so it doesn't ask. The modal for alerts has Undo now too.
+- **Parts:** `ui-lib/primitives/dialog.tsx` (Radix), `ui-lib/common/form-dialog.tsx` (`FormDialog` for the frame and focus, `DialogForm` for the scrolling form, its buttons and the question), `ui-lib/common/use-close-modal.ts`. Use these for the next form.
+- **Each modal has an address:** `/stocks/NSE:TCS?form=thesis` or `form=alert`, `/alerts?stock=…`, `/theses?stock=…` (the form only if there is no thesis) and `/theses?edit=…`, which keeps the list behind it. The old `?stock=…&edit=true` still works.
+- **Back closes it.** Links that open one set `state: { isModal: true }`, and closing then goes back in the history. After a shared link there is nothing to go back to, so the address is replaced.
+- **“Close without saving?”** appears in the footer for every way out, through one `useBlocker`: Escape, Back, a click outside, a link in a “?”. It refuses the navigation at once and doesn't wait for the answer, because the address would be wrong until then. So “Discard” closes the modal and doesn't follow the link. For an alert, only a written note counts as a change.
+- Saving closes the modal. The focus returns to what opened it, or to the page if that is gone. “Start a thesis” and “Your thesis” are both links for that reason.
+- The label “Simulated data” stays above the dimmed page. New token: `overlay`.
+- The page's scrollbar stays while a modal or dropdown is open (`theme.css`), as hiding it left an empty strip. Radix stops the wheel and touch, and `scroll-keys.ts` the keys, so the page behind doesn't scroll.
+- Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
+- Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
+
 ## Next steps
-1. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
-2. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
-3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
+1. Merge the PR for modals when the user says so.
+2. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
+3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.

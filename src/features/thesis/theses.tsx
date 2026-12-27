@@ -6,23 +6,26 @@ import { explain } from '@/lib/glossary'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import type { Thesis } from '@/lib/thesis/thesis'
+import type { CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Button } from '@/ui-lib/primitives/button'
 
 import { summaryHeight } from './layout'
 import { ThesisCard, ThesisCardSkeleton } from './thesis-card'
-import { ThesisForm, ThesisFormSkeleton } from './thesis-form'
+import { ThesisDialog } from './thesis-dialog'
 import { useBreaks } from './use-breaks'
-import { useStock } from './use-stock'
 
 interface ThesesProps {
   /** Its theses come first */
   market: Market
-  /** Shows only this stock: its thesis, or the form to write one */
+  /** Shows only the thesis on this stock, or opens the form if there is none */
   stock?: string
-  isEditing: boolean
-  onOpen: (stock?: string, isEditing?: boolean) => void
+  /** Opens the form for this stock */
+  editing?: string
+  onEdit: (stock: string) => void
+  onCloseForm: CloseModal
+  onShowAll: () => void
   /** To choose a stock without a thesis */
   search: (exclude: string[]) => ReactNode
 }
@@ -42,7 +45,15 @@ const ThesesSkeleton = () => (
   </div>
 )
 
-function SavedTheses({ market, stock, isEditing, onOpen, search }: ThesesProps) {
+function SavedTheses({
+  market,
+  stock,
+  editing,
+  onEdit,
+  onCloseForm,
+  onShowAll,
+  search,
+}: ThesesProps) {
   // Not a suspense query: this one reads the browser's own storage
   const theses = useTheses()
   const [deleted, setDeleted] = useState<{ thesis: Thesis; name: string } | null>(null)
@@ -54,26 +65,9 @@ function SavedTheses({ market, stock, isEditing, onOpen, search }: ThesesProps) 
     ? [open]
     : [...theses.filter(isOfMarket), ...theses.filter((thesis) => !isOfMarket(thesis))]
 
-  if (stock && (!open || isEditing)) {
-    return (
-      <div className="grid grid-cols-1 gap-4">
-        <AllLink />
-        <SectionBoundary
-          errorTitle="Couldn't load the figures of this stock"
-          skeleton={<ThesisFormSkeleton />}
-          resetKey={stock}
-        >
-          <Editor
-            // Another stock starts with an empty form
-            key={stock}
-            symbol={stock}
-            thesis={open}
-            onDone={(isSaved) => onOpen(isSaved || open ? stock : undefined)}
-          />
-        </SectionBoundary>
-      </div>
-    )
-  }
+  // Not while a deleted one leaves the address
+  const isNew = stock !== undefined && !open && deleted?.thesis.symbol !== stock
+  const formFor = editing ?? (isNew ? stock : undefined)
   return (
     <div className="grid grid-cols-1 gap-4">
       {deleted && !theses.some(({ symbol }) => symbol === deleted.thesis.symbol) && (
@@ -92,10 +86,10 @@ function SavedTheses({ market, stock, isEditing, onOpen, search }: ThesesProps) 
         <ThesisCard
           key={thesis.symbol}
           thesis={thesis}
-          onEdit={() => onOpen(thesis.symbol, true)}
+          onEdit={() => onEdit(thesis.symbol)}
           onDeleted={(removed, name) => {
             setDeleted({ thesis: removed, name })
-            onOpen()
+            onShowAll()
           }}
         />
       ))}
@@ -106,22 +100,9 @@ function SavedTheses({ market, stock, isEditing, onOpen, search }: ThesesProps) 
           are facts about your own conditions, not advice.
         </p>
       )}
+      {formFor && <ThesisDialog key={formFor} symbol={formFor} onClose={onCloseForm} />}
     </div>
   )
-}
-
-function Editor({
-  symbol,
-  thesis,
-  onDone,
-}: {
-  symbol: string
-  thesis: Thesis | undefined
-  onDone: (isSaved: boolean) => void
-}) {
-  const stock = useStock(symbol)
-  if (!stock) return <p>Tickwise doesn&apos;t cover {symbol}.</p>
-  return <ThesisForm stock={stock} thesis={thesis} onDone={onDone} />
 }
 
 const AllLink = () => (

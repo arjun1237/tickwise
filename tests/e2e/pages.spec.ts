@@ -30,7 +30,12 @@ test.describe('on a phone', () => {
   ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {
       await page.goto(path)
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // A modal hides the page behind it from screen readers, and from this check
+      const isModal = path.includes('?stock=')
+      const heading = isModal
+        ? page.getByRole('dialog').getByRole('heading')
+        : page.getByRole('heading', { level: 1 })
+      await expect(heading).toBeVisible()
       if (path.startsWith('/stocks')) await expectChart(page, '1D')
       if (path.startsWith('/compare')) {
         await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
@@ -41,6 +46,9 @@ test.describe('on a phone', () => {
       if (path.startsWith('/alerts')) {
         await expect(page.getByRole('textbox', { name: /^When the price/ })).toBeVisible()
       }
+      if (path.startsWith('/theses')) {
+        await expect(page.getByRole('textbox', { name: /^1. Why do you own it/ })).toBeVisible()
+      }
       if (path.startsWith('/screener')) {
         await expect(page.getByRole('region', { name: 'Results' })).toContainText('stocks match')
       }
@@ -48,6 +56,11 @@ test.describe('on a phone', () => {
         .locator('html')
         .evaluate((html) => html.scrollWidth - html.clientWidth)
       expect(extra).toBeLessThanOrEqual(0)
+      if (isModal) {
+        const form = page.getByRole('dialog').locator('form > div')
+        const extraInside = await form.evaluate((box) => box.scrollWidth - box.clientWidth)
+        expect(extraInside).toBeLessThanOrEqual(0)
+      }
     })
   }
 })

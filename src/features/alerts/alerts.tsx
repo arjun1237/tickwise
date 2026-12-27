@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 
 import { useLiveQuotes } from '@/data/queries/quotes'
-import { markAlertsSeen, saveAlert, useAlerts } from '@/data/storage/alerts'
+import { markAlertsSeen, useAlerts } from '@/data/storage/alerts'
 import { expiresAt, type Alert } from '@/lib/alerts/alerts'
 import { describeHit } from '@/lib/alerts/words'
 import { formatPercent, formatPrice, formatShare } from '@/lib/format/numbers'
@@ -11,33 +11,39 @@ import { explain } from '@/lib/glossary'
 import { dayChange } from '@/lib/market/overview'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
+import type { CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
-import { AlertForm, AlertFormSkeleton } from './alert-form'
+import { AlertDialog } from './alert-dialog'
 import { AlertRow } from './alert-row'
 import { NotifySwitch } from './notify-switch'
+import { Undo } from './undo'
 import { useNames } from './use-names'
 
 interface AlertsProps {
   /** Its alerts come first */
   market: Market
-  /** Shows the form for this stock */
+  /** Opens the form for this stock */
   stock?: string
-  onClose: () => void
+  onClose: CloseModal
   /** To choose a stock for a new alert */
   search: ReactNode
 }
 
-/** Every alert: those that were reached, those that wait, and a form for new ones. */
+/** Every alert: those that were reached, those that wait, and a modal for new ones. */
 export function Alerts(props: AlertsProps) {
+  const { stock, onClose } = props
   return (
-    <SectionBoundary errorTitle="Couldn't open your alerts" skeleton={<AlertsSkeleton />}>
-      <SavedAlerts {...props} />
-    </SectionBoundary>
+    <>
+      <SectionBoundary errorTitle="Couldn't open your alerts" skeleton={<AlertsSkeleton />}>
+        <SavedAlerts {...props} />
+      </SectionBoundary>
+      {stock && <AlertDialog symbol={stock} onClose={onClose} />}
+    </>
   )
 }
 
@@ -48,14 +54,13 @@ const AlertsSkeleton = () => (
   </div>
 )
 
-function SavedAlerts({ market, stock, onClose, search }: AlertsProps) {
+function SavedAlerts({ market, search }: AlertsProps) {
   // Not a suspense query: this one reads the browser's own storage
   const alerts = useAlerts()
   const [now] = useState(() => Date.now())
   const [deleted, setDeleted] = useState<Alert | null>(null)
   const nameOf = useNames([
     ...(alerts ?? []).map(({ symbol }) => symbol),
-    ...(stock ? [stock] : []),
     ...(deleted ? [deleted.symbol] : []),
   ])
   if (!alerts) return <AlertsSkeleton />
@@ -146,26 +151,7 @@ function SavedAlerts({ market, stock, onClose, search }: AlertsProps) {
             </Panel>
           )}
         </div>
-        {/* On narrow screens, the form comes before the lists and the explanation after them */}
-        <div className="grid grid-cols-1 gap-4 max-lg:contents">
-          {stock && (
-            <Panel title={`New alert for ${nameOf(stock)}`} className="max-lg:order-first">
-              <div className="grid grid-cols-1 gap-2 p-4">
-                <SectionBoundary
-                  errorTitle="Couldn't load the price"
-                  skeleton={<AlertFormSkeleton />}
-                  resetKey={stock}
-                >
-                  <AlertForm key={stock} symbol={stock} />
-                </SectionBoundary>
-                <Button variant="ghost" className="justify-self-start" onClick={onClose}>
-                  Close
-                </Button>
-              </div>
-            </Panel>
-          )}
-          <NotifySwitch />
-        </div>
+        <NotifySwitch />
       </div>
     </div>
   )
@@ -205,28 +191,5 @@ function Distance({ alert }: { alert: Alert }) {
         · Set on {formatCandleTime(alert.createdAt, '1D', market)}
       </span>
     </p>
-  )
-}
-
-function Undo({ alert, name, onClose }: { alert: Alert; name: string; onClose: () => void }) {
-  const [hasFailed, setFailed] = useState(false)
-  return (
-    <div
-      role="status"
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-4 py-2 text-sm"
-    >
-      <p>{hasFailed ? "Couldn't put it back. Try again." : `An alert for ${name} was deleted.`}</p>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          onClick={() => void saveAlert(alert).then(onClose, () => setFailed(true))}
-        >
-          Undo
-        </Button>
-        <Button variant="ghost" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-    </div>
   )
 }

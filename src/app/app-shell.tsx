@@ -55,7 +55,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {import.meta.env.VITE_DATA_SOURCE === 'simulated' && (
         <p
           role="note"
-          className="sticky top-0 z-40 border-b bg-header px-4 py-1.5 text-center text-xs text-warning"
+          // Above a modal too, as those also show company names
+          className="sticky top-0 z-40 border-b bg-header px-4 py-1.5 text-center text-xs text-warning [body:has([data-slot=dialog-content])_&]:z-51"
         >
           <strong className="font-semibold">Simulated data.</strong> Only the company names are
           real.
