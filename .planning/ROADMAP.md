@@ -63,6 +63,14 @@ Done when: up to 5 stocks of one market can be compared and shared as a link, wi
 Done when: every planned feature works on simulated data, so the UI is complete.
 
 ## Later: backend and launch
+**Hosting: Vercel** (decided on 2026-12-27, not set up yet). For the first deployment:
+- Start on the free Hobby plan, on simulated data. Move to Pro before any commercial use.
+- Opt out of model training in the account settings before connecting the repo. It is on by default on Hobby, and the repo is private.
+- Send every address of the app to `index.html`, so that links to a stock open directly.
+- For the backend: a live connection closes after 5 minutes at most on Hobby and 13 on Pro. The app reconnects by itself. Check that FastAPI's own WebSockets work there, as Vercel's guide shows only Node.js and Socket.IO.
+
+The market data provider is still open.
+
 Python/FastAPI backend following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
 
 Footer at launch: Contact (needs a public address), Terms (needs a legal entity and a lawyer's review), the source and delay of the market data, and any regulatory details (SEBI/SEC). Also have Privacy and Disclaimer reviewed. They wait for the data provider and registration decisions.
