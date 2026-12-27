@@ -1,2 +1,11 @@
+# GitHub can't protect main on a free private repo, so this does it locally.
+# Git lists the branches being pushed on standard input.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Pushing to main is blocked. Push a branch and open a PR."
+    exit 1
+  fi
+done
+
 pnpm typecheck
 pnpm test
