@@ -25,6 +25,8 @@
   --inset: #f3f5f8;
   /* A card over the page that shows details. Dark in both themes. */
   --raised: #26324a;
+  /* Dims the page behind a modal */
+  --overlay: #0f172a;
   /* A band that should stand out from the cards */
   --highlight: #eff4fc;
   /* The label of news about one company, where news about the market has the primary colour */
@@ -78,6 +80,7 @@
   --popover-foreground: #e6eaf2;
   --inset: #0f1420;
   --raised: #26324a;
+  --overlay: #05070c;
   --highlight: #1a2234;
   --company: #a5b4fc;
   --company-foreground: #1e1b4b;
@@ -129,6 +132,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-inset: var(--inset);
   --color-raised: var(--raised);
+  --color-overlay: var(--overlay);
   --color-highlight: var(--highlight);
   --color-company: var(--company);
   --color-company-foreground: var(--company-foreground);
