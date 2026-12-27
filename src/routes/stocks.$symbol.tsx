@@ -17,6 +17,7 @@ import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
 import { ThesisButton, ThesisDialog } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { WhatIfPanel } from '@/features/what-if'
+import { toAlertId } from '@/lib/alerts/alerts'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
@@ -26,11 +27,15 @@ import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 interface StockSearchParams {
   /** Opens a modal over the page */
   form?: 'thesis' | 'alert'
+  /** The alert to edit in it, instead of a new one */
+  edit?: string
 }
 
 export const Route = createFileRoute('/stocks/$symbol')({
-  validateSearch: ({ form }: Record<string, unknown>): StockSearchParams =>
-    form === 'thesis' || form === 'alert' ? { form } : {},
+  validateSearch: ({ form, edit }: Record<string, unknown>): StockSearchParams => {
+    if (form === 'alert') return { form, edit: toAlertId(edit) }
+    return form === 'thesis' ? { form } : {}
+  },
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.symbol)) throw notFound()
@@ -51,7 +56,7 @@ const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function StockPage() {
   const { symbol } = Route.useParams()
-  const { form } = Route.useSearch()
+  const { form, edit } = Route.useSearch()
   const navigate = Route.useNavigate()
   const closeForm = useCloseModal(
     (options) => void navigate({ search: {}, replace: true, resetScroll: false, ...options }),
@@ -62,7 +67,21 @@ function StockPage() {
         <StockIntro symbol={symbol} />
       </SectionBoundary>
       {form === 'thesis' && <ThesisDialog symbol={symbol} onClose={closeForm} />}
-      {form === 'alert' && <AlertDialog symbol={symbol} onClose={closeForm} />}
+      {form === 'alert' && (
+        <AlertDialog
+          symbol={symbol}
+          editing={edit}
+          onEdit={(id) =>
+            void navigate({
+              search: { form, edit: id },
+              replace: true,
+              state: true,
+              resetScroll: false,
+            })
+          }
+          onClose={closeForm}
+        />
+      )}
     </>
   )
 }

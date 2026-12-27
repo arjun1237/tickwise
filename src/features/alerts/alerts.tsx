@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { markAlertsSeen, useAlerts } from '@/data/storage/alerts'
-import { expiresAt, type Alert } from '@/lib/alerts/alerts'
+import { expiresAt, symbolOfId, type Alert } from '@/lib/alerts/alerts'
 import { describeHit } from '@/lib/alerts/words'
 import { formatPercent, formatPrice, formatShare } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
@@ -29,20 +29,24 @@ interface AlertsProps {
   market: Market
   /** Opens the form for this stock */
   stock?: string
+  /** Opens the form with this alert */
+  editing?: string
+  onEdit: (id: string) => void
   onClose: CloseModal
   /** To choose a stock for a new alert */
   search: ReactNode
 }
 
-/** Every alert: those that were reached, those that wait, and a modal for new ones. */
+/** Every alert: those that were reached, those that wait, and a modal to set or edit one. */
 export function Alerts(props: AlertsProps) {
-  const { stock, onClose } = props
+  const { editing, onEdit, onClose } = props
+  const stock = editing ? symbolOfId(editing) : props.stock
   return (
     <>
       <SectionBoundary errorTitle="Couldn't open your alerts" skeleton={<AlertsSkeleton />}>
         <SavedAlerts {...props} />
       </SectionBoundary>
-      {stock && <AlertDialog symbol={stock} onClose={onClose} />}
+      {stock && <AlertDialog symbol={stock} editing={editing} onEdit={onEdit} onClose={onClose} />}
     </>
   )
 }
@@ -54,7 +58,7 @@ const AlertsSkeleton = () => (
   </div>
 )
 
-function SavedAlerts({ market, search }: AlertsProps) {
+function SavedAlerts({ market, search, onEdit }: AlertsProps) {
   // Not a suspense query: this one reads the browser's own storage
   const alerts = useAlerts()
   const [now] = useState(() => Date.now())
@@ -79,6 +83,7 @@ function SavedAlerts({ market, search }: AlertsProps) {
       key={alert.id}
       alert={alert}
       name={<StockLink symbol={alert.symbol} name={nameOf(alert.symbol)} />}
+      onEdit={onEdit}
       onDeleted={setDeleted}
     >
       {says}
