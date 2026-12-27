@@ -39,4 +39,35 @@ test('tells when a price was reached while Tickwise was closed', async ({ page }
   await expect(page.getByText('No alerts yet.')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(reached).toContainText('Read the results')
+
+  // A new note leaves it as it is
+  const edited = page.getByRole('dialog', { name: /^Edit alert for/ })
+  const save = edited.getByRole('button', { name: 'Save alert' })
+  await reached.getByRole('button', { name: /^Edit the alert/ }).click()
+  const note = edited.getByRole('textbox', { name: /^Note to yourself/ })
+  await expect(note).toHaveValue('Read the results')
+  await note.fill('Compare it with Infosys')
+  await save.click()
+  await expect(edited).toHaveCount(0)
+  await expect(reached).toContainText('Compare it with Infosys')
+
+  // It can wait for the same price again, from now on
+  const waiting = page.getByRole('region', { name: 'Waiting' })
+  await reached.getByRole('button', { name: /^Edit the alert/ }).click()
+  await edited.getByRole('checkbox', { name: 'Wait for this again' }).check()
+  await save.click()
+  await expect(edited).toHaveCount(0)
+  await expect(waiting).toContainText('Compare it with Infosys')
+  await expect(reached).toHaveCount(0)
+
+  // The price was at this level since the alert was first set, which no longer counts
+  await waiting.getByRole('button', { name: /^Edit the alert/ }).click()
+  await edited.getByRole('textbox', { name: /^When the price reaches/ }).fill(String(now))
+  await save.click()
+  await expect(edited).toHaveCount(0)
+  await page.reload()
+  await expect(waiting.getByRole('listitem')).toHaveCount(1)
+  await expect(waiting).toContainText(/away/)
+  await expect(waiting).toContainText('Set on 20 Nov 2026')
+  await expect(menu).toHaveAccessibleName('Alerts')
 })
