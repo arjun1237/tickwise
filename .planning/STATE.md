@@ -387,7 +387,7 @@ Asked for by the user, merged as PR #40.
 - The filters stay outside a modal, because the list has to be visible while they change.
 
 ## Next steps
-1. Create the frontend project on Vercel (the backend gets its own later) once `vercel.json` is merged. Then open a stock link directly there, and check that the simulated data starts.
+1. Create the frontend project on Vercel (frontend only: the user creates the backend's repo and project) once `vercel.json` is merged. Then open a stock link directly there, and check that the simulated data starts.
 2. Decide the market data provider with the user. Don't start the backend before that.
 3. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.

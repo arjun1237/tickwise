@@ -71,7 +71,7 @@ Done when: every planned feature works on simulated data, so the UI is complete.
 
 The market data provider is still open.
 
-Python/FastAPI backend following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
+Python/FastAPI backend in its own repo, following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
 
 Footer at launch: Contact (needs a public address), Terms (needs a legal entity and a lawyer's review), the source and delay of the market data, and any regulatory details (SEBI/SEC). Also have Privacy and Disclaimer reviewed. They wait for the data provider and registration decisions.
 
