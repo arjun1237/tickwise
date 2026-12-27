@@ -30,12 +30,14 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible()
     await expect(panel).toHaveCount(0)
 
-    // Going back closes it too
+    // Back closes the panel and stays on the page. The next one leaves it.
     await menu.getByRole('button', { name: 'More' }).click()
     await expect(panel.getByRole('radio', { name: 'Beginner' })).toBeChecked()
     await page.goBack()
-    await expect(page.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeVisible()
     await expect(panel).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeVisible()
   })
 
   for (const path of [

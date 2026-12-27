@@ -1,4 +1,4 @@
-import { Link, linkOptions, useLocation } from '@tanstack/react-router'
+import { Link, linkOptions, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import {
   BellIcon,
   BookOpenIcon,
@@ -13,13 +13,19 @@ import {
   StarIcon,
   XIcon,
 } from 'lucide-react'
-import { useState } from 'react'
 
 import { AlertBadge } from '@/features/alerts'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { ThesisBadge } from '@/features/thesis'
 import { Button } from '@/ui-lib/primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/ui-lib/primitives/dialog'
+
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    /** Set while the panel “More” is open. An entry of its own, so that Back closes only the panel. */
+    isMoreOpen?: boolean
+  }
+}
 
 const mainPages = linkOptions([
   { to: '/', label: 'Markets', icon: ChartCandlestickIcon },
@@ -58,9 +64,18 @@ const badgeStyle = 'absolute top-0.5 left-1/2'
 /** The main menu on phones: a bar at the bottom, and a panel with everything that isn't in it. */
 export function PhoneMenu() {
   const path = useLocation({ select: ({ pathname }) => pathname })
-  // The page it was opened on, so that going to another one closes it, also with the back button
-  const [openedOn, setOpenedOn] = useState<string | null>(null)
-  const isOpen = openedOn === path
+  const isOpen = useLocation({ select: ({ state }) => state.isMoreOpen === true })
+  const navigate = useNavigate()
+  const { history } = useRouter()
+  const open = () =>
+    void navigate({
+      to: '.',
+      search: true,
+      hash: true,
+      state: { isMoreOpen: true },
+      resetScroll: false,
+      hashScrollIntoView: false,
+    })
   return (
     <>
       <nav
@@ -87,7 +102,7 @@ export function PhoneMenu() {
               aria-haspopup="dialog"
               aria-expanded={isOpen}
               aria-current={otherPaths.includes(path) ? 'true' : undefined}
-              onClick={() => setOpenedOn(path)}
+              onClick={open}
               className={itemStyle}
             >
               <EllipsisIcon aria-hidden className="size-5" />
@@ -99,14 +114,14 @@ export function PhoneMenu() {
           </li>
         </ul>
       </nav>
-      <Dialog open={isOpen} onOpenChange={(open) => setOpenedOn(open ? path : null)}>
-        <MorePanel onLeave={() => setOpenedOn(null)} />
+      <Dialog open={isOpen} onOpenChange={(next) => !next && history.back()}>
+        <MorePanel />
       </Dialog>
     </>
   )
 }
 
-function MorePanel({ onLeave }: { onLeave: () => void }) {
+function MorePanel() {
   return (
     <DialogContent
       aria-describedby={undefined}
@@ -130,7 +145,8 @@ function MorePanel({ onLeave }: { onLeave: () => void }) {
                   <li key={page.to}>
                     <Link
                       {...page}
-                      onClick={onLeave}
+                      // Takes the place of the open panel, so that Back leads to the page before
+                      replace
                       className="flex min-h-12 items-center gap-2.5 rounded-lg border bg-inset px-3 py-2 font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-primary"
                     >
                       <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
