@@ -62,14 +62,40 @@ Done when: up to 5 stocks of one market can be compared and shared as a link, wi
 
 Done when: every planned feature works on simulated data, so the UI is complete.
 
+## Phase 6: Beyond stocks
+Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with the user on 2026-12-28, after looking at the public pages of Groww, Tickertape, Zerodha, TradingView, Yahoo Finance and StockAnalysis.
+
+1. **Phone menu:** a bar at the bottom (Markets, Watchlist, Screener, Alerts, More). "More" is a panel with the other pages in groups (Explore, My space, Practise and learn), Beginner/Pro and the theme, and shows a badge when a thesis breaks. Desktop keeps the top menu and gets a Learn link. Today, Theses and Alerts are out of sight at 390 px.
+2. **Types:** every instrument is a stock, index, ETF or REIT/InvIT in `lib/schemas`, and search shows which. Nothing else changes for the user. Write the API spec for the backend after this step.
+3. **Index pages:** the index tiles on Markets open them. Chart, what moved the index today, and its main companies with their weights.
+4. **ETF pages:** the layout of a stock page, with "What's inside" and "What it costs you" (in money over the years, not only a percentage) instead of the fundamentals.
+5. **ETFs across the app**, one PR each:
+   - a. Watchlist, alerts and theses. Alerts and the watchlist take indices too, theses don't.
+   - b. Screener: a switch for the type, each with its own filters.
+   - c. Compare: the first pick sets the type and the market. Costs, returns, and how much two ETFs overlap. Index pages list the ETFs that track them.
+6. **REITs and InvITs:** payouts first, split into what they are made of, as a part can be the investor's own money coming back. They join the watchlist, alerts, theses, Screener and Compare.
+7. **Ways to invest:** a section on Markets below Day Story, and entries for all new terms on Learn and in the glossary.
+
+Rules for all steps:
+- Types never mix in rankings or comparisons. Movers, mood and heatmap stay stocks only.
+- A figure that doesn't apply to a type is left out, not shown as a blank.
+- Buy zone and signal receipts work for ETFs, not for indices, which nobody can buy directly. What-if valuation and the battle stay stocks only.
+- Time Machine doesn't change.
+
+Done when: on a phone or a desktop, a beginner can go from an index to its companies and ETFs, and compare two ETFs.
+
+Not in this phase: IPOs and mutual funds (see "Later"). Futures and options, crypto, currencies and single bonds aren't planned.
+
 ## Later: backend and launch
-**Hosting: Vercel** (decided on 2026-12-27, not set up yet). For the first deployment:
+**Hosting: Vercel** (decided on 2026-12-27). The frontend is live at https://tickwise-plum.vercel.app since 2026-12-28:
 - Start on the free Hobby plan, on simulated data. Move to Pro before any commercial use.
 - Done by the user on 2026-12-28: model training is turned off, and Vercel can access the repo on GitHub.
 - Done in `vercel.json`: every address of the app is answered with `index.html`, so that links to a stock open directly. `/api` and `/assets` are left out, so a missing file there is a 404 and not a page.
 - For the backend: a live connection closes after 5 minutes at most on Hobby and 13 on Pro. The app reconnects by itself. Check that FastAPI's own WebSockets work there, as Vercel's guide shows only Node.js and Socket.IO.
 
 The market data provider is still open.
+
+**More types:** an IPO calendar needs a source of real listings. Mutual funds matter a lot in India, but need the most new design. AMFI publishes their daily prices, so check its terms of use. With both, group the desktop menu too, or move it to a sidebar.
 
 Python/FastAPI backend in its own repo, following `lib/schemas` (via OpenAPI), licensed data (~₹50k–70k/month estimate: delayed for free users, real-time for paid), auth, cloud sync, LLM explanations, payments, deployment, mobile app. Switching to real data touches only `src/data/` plus turning MSW off.
 
