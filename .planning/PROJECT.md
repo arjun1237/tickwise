@@ -95,5 +95,6 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | It starts at the growth that the price counts on | Any other start would be Tickwise's own opinion of what a stock is worth |
 | The live stream sends whole quotes, not just prices | A new session or a reconnect needs no special handling in the UI |
 | Vercel over Netlify (2026-12-27) | It runs the planned Python/FastAPI backend and has a Mumbai region. No Python support was found for Netlify's functions, and Mumbai isn't among its self-serve regions |
+| Frontend and backend as two Vercel projects (2026-12-28) | The user's decision. Both come from this repo, the backend from a `backend/` folder. Each can be released, rolled back or moved to another host without the other. API changes must keep working with the previous frontend, as the two do not go live at the same moment |
 | Vercel's free Hobby plan first, Pro ($20/month plus usage) before any commercial use | Vercel's terms limit Hobby to personal or non-commercial use |
 | Comparisons stay within one market, and no Cross-Border Twins | The user doesn't want Indian stocks compared with US ones. Currencies, usual ratios and interest rates differ, so it isn't a fair comparison |
