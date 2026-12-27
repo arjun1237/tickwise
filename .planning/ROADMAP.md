@@ -65,7 +65,7 @@ Done when: every planned feature works on simulated data, so the UI is complete.
 ## Phase 6: Beyond stocks
 Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with the user on 2026-12-28, after looking at the public pages of Groww, Tickertape, Zerodha, TradingView, Yahoo Finance and StockAnalysis.
 
-1. **Phone menu:** a bar at the bottom (Markets, Watchlist, Screener, Alerts, More). "More" is a panel with the other pages in groups (Explore, My space, Practise and learn), Beginner/Pro and the theme, and shows a badge when a thesis breaks. Desktop keeps the top menu and gets a Learn link. Today, Theses and Alerts are out of sight at 390 px.
+1. **Phone menu:** a bar at the bottom (Markets, Watchlist, Screener, Alerts, More). "More" is a panel with the other pages in groups (Explore, My space, Practise and learn), Beginner/Pro and the theme, and shows a badge when a thesis breaks. Desktop keeps the top menu and gets a Learn link. Before, Theses and Alerts were out of sight at 390 px. ✅
 2. **Types:** every instrument is a stock, index, ETF or REIT/InvIT in `lib/schemas`, and search shows which. Nothing else changes for the user. Write the API spec for the backend after this step.
 3. **Index pages:** the index tiles on Markets open them. Chart, what moved the index today, and its main companies with their weights.
 4. **ETF pages:** the layout of a stock page, with "What's inside" and "What it costs you" (in money over the years, not only a percentage) instead of the fundamentals.

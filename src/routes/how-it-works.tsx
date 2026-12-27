@@ -16,9 +16,9 @@ function HowItWorks() {
     >
       <InfoSection title="1. Choose a market">
         <p>
-          Switch between India and the US at the top of the page. The clock beside the search box
-          shows whether that market is open. Select it to see when both markets trade, in their time
-          and in yours, and which holiday comes next.
+          Switch between India and the US at the top of the page. The clock beside the switch shows
+          whether that market is open. Select it to see when both markets trade, in their time and
+          in yours, and which holiday comes next.
         </p>
       </InfoSection>
       <InfoSection title="2. See how the day is going">

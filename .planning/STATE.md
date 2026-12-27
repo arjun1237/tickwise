@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned, not started.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is built.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -392,8 +392,17 @@ Asked for by the user, merged as PR #40.
 - **No long caching of `/assets`:** browsers ask again for every file on each visit. The user postponed a rule for it, so don't add one without asking.
 - Hooks refuse commits on `main` and pushes to it, as GitHub protects branches of private repos only on a paid plan (PR #42).
 
+## Phase 6, step 1: phone menu (2026-12-28)
+- `src/app/phone-menu.tsx`: a bar at the bottom below 768 px, and the panel "More", which is the modal primitive placed at the bottom. Above that width the top menu stays, now with Learn.
+- Both menus are in the page and CSS shows one, so nothing jumps while it loads. Both are called "Main", but only the visible one exists for screen readers.
+- The open panel is an entry of its own in the history (`isMoreOpen`), so Back closes it and stays on the page. A link in it takes the place of that entry.
+- **Popups have their own surface** (asked for by the user): the `floating` utility in `theme.css` also changes the lines, highlights and grey text inside. Use it for anything that opens over cards, as `--popover` was the same colour as `--card` before. Modals keep the colour of a card, because they dim the page.
+- `--phone-menu` in `theme.css` is the height of the bar, and 0 on larger screens. Whatever sticks to the bottom of the screen has to add it, as the notices and the What-if result do.
+- The clock moved to the first row and the Beginner/Pro and theme switches into "More" on phones, so the header is 34 px shorter there.
+- Not tried on a real phone, only at phone sizes in Chrome.
+
 ## Next steps
-1. Phase 6, step 1: the phone menu (see `ROADMAP.md`).
+1. Phase 6, step 2: types (see `ROADMAP.md`).
 2. After step 2 of Phase 6, write the API spec for the backend, with the types in it. The user creates its repo and Vercel project. It can start on simulated data, with the data source as a part that can be replaced.
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.

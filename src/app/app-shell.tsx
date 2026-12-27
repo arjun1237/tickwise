@@ -14,6 +14,7 @@ import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
 
 import { Footer } from './footer'
+import { PhoneMenu } from './phone-menu'
 
 const pages = linkOptions([
   { to: '/', label: 'Markets' },
@@ -23,6 +24,7 @@ const pages = linkOptions([
   { to: '/time-machine', label: 'Time Machine' },
   { to: '/theses', label: 'Theses' },
   { to: '/alerts', label: 'Alerts' },
+  { to: '/learn', label: 'Learn' },
 ])
 
 /** The market of the page, and the one the user chose for all other pages. */
@@ -44,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const level = usePreferences((state) => state.level)
   const { market, symbol } = useMarkets()
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col pb-(--phone-menu)">
       <a
         href="#content"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -73,10 +75,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
-      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-40 grid justify-items-end gap-3">
+      <div className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--phone-menu)+1rem)] z-40 grid justify-items-end gap-3">
         <ThesisNotice />
         <AlertNotice />
       </div>
+      <PhoneMenu />
     </div>
   )
 }
@@ -101,34 +104,32 @@ function TopBar() {
 
   return (
     <header className="border-b bg-header">
-      <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-3 px-4 pt-3 md:px-6">
+      <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-3 px-4 py-3 md:px-6 md:pb-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-x-4">
           <Link to="/" aria-label="Tickwise" className="flex shrink-0 items-center gap-2.5">
             <Logo />
             <span className="hidden text-lg font-bold tracking-tight sm:inline">Tickwise</span>
           </Link>
           <MarketSwitch market={market} onChange={changeMarket} />
-          {/* On its own row with the clock on small screens */}
-          <div className="order-last flex min-w-0 basis-full items-center gap-3 lg:order-none lg:flex-1 lg:basis-0">
-            <StockSearch
-              className="min-w-0 flex-1"
-              market={market}
-              hasShortcut
-              onSelect={(selected) =>
-                void navigate({ to: '/stocks/$symbol', params: { symbol: selected } })
-              }
-            />
+          {/* On its own row on small screens */}
+          <StockSearch
+            className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"
+            market={market}
+            hasShortcut
+            onSelect={(selected) =>
+              void navigate({ to: '/stocks/$symbol', params: { symbol: selected } })
+            }
+          />
+          <div className="ml-auto md:ml-0">
             <MarketClock market={market} />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          {/* In the phone menu on small screens */}
+          <div className="ml-auto hidden items-center gap-2 md:flex">
             <LevelSwitch />
             <ThemeToggle />
           </div>
         </div>
-        <nav
-          aria-label="Main"
-          className="-mx-4 flex [scrollbar-width:none] overflow-x-auto px-4 text-sm md:mx-0 md:px-0"
-        >
+        <nav aria-label="Main" className="hidden text-sm md:block">
           <ul className="flex gap-5">
             {pages.map(({ label, ...page }) => (
               <li key={page.to}>

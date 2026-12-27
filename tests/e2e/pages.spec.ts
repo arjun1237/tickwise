@@ -18,6 +18,28 @@ test('every page linked from the navigation and the footer opens', async ({ page
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 800 } })
 
+  test('the menu at the bottom leads to every page', async ({ page }) => {
+    await page.goto('/')
+    const menu = page.getByRole('navigation', { name: 'Main' })
+    await menu.getByRole('link', { name: 'Watchlist' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeVisible()
+
+    const panel = page.getByRole('dialog', { name: 'More' })
+    await menu.getByRole('button', { name: 'More' }).click()
+    await panel.getByRole('link', { name: 'Learn' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible()
+    await expect(panel).toHaveCount(0)
+
+    // Back closes the panel and stays on the page. The next one leaves it.
+    await menu.getByRole('button', { name: 'More' }).click()
+    await expect(panel.getByRole('radio', { name: 'Beginner' })).toBeChecked()
+    await page.goBack()
+    await expect(panel).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeVisible()
+  })
+
   for (const path of [
     '/',
     '/stocks/NSE:RELIANCE',

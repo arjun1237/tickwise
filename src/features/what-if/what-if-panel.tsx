@@ -175,10 +175,11 @@ function Calculator({
             }}
           />
           <DemandControls symbol={symbol} onBeforeChange={keepGrowth} />
-          {/* The outcome is below the sliders on narrow screens, so keep its result in sight */}
+          {/* The outcome is below the sliders on narrow screens, so keep its result in sight.
+              Dark in both themes, like a help card, so that it stands out from the panel. */}
           <p
             aria-hidden
-            className="sticky bottom-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg border bg-popover px-3 py-2 text-sm shadow-md lg:hidden"
+            className="dark sticky bottom-[calc(var(--phone-menu)+0.5rem)] flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg border border-foreground/20 bg-raised px-3 py-2.5 text-sm text-foreground shadow-xl lg:hidden"
           >
             <span>
               Worth{' '}

@@ -20,8 +20,12 @@
   --header: #ffffff;
   --card: #ffffff;
   --card-foreground: #0f172a;
+  /* Menus and popups over the page. Has to differ from the cards below them. */
   --popover: #ffffff;
   --popover-foreground: #0f172a;
+  --popover-border: #b8c1cf;
+  --popover-accent: #e6eaf1;
+  --popover-muted-foreground: #556072;
   --inset: #f3f5f8;
   /* A card over the page that shows details. Dark in both themes. */
   --raised: #26324a;
@@ -67,6 +71,12 @@
   --series-5: #c41872;
 
   --radius: 0.625rem;
+
+  /* Height of the menu at the bottom of phones, which larger screens don't have */
+  --phone-menu: 3.75rem;
+  @media (width >= 48rem) {
+    --phone-menu: 0rem;
+  }
 }
 
 .dark {
@@ -76,8 +86,11 @@
   --header: #0e131d;
   --card: #121826;
   --card-foreground: #e6eaf2;
-  --popover: #121826;
+  --popover: #1e283c;
   --popover-foreground: #e6eaf2;
+  --popover-border: #42506b;
+  --popover-accent: #2c3952;
+  --popover-muted-foreground: #a3adbf;
   --inset: #0f1420;
   --raised: #26324a;
   --overlay: #05070c;
@@ -161,6 +174,16 @@
   --radius-xl: calc(var(--radius) * 1.4);
 }
 
+/* The surface of a menu or popup. Lines, highlights and placeholders inside it stand out too. */
+@utility floating {
+  --border: var(--popover-border);
+  --accent: var(--popover-accent);
+  --muted: var(--popover-accent);
+  --muted-foreground: var(--popover-muted-foreground);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+}
+
 @layer base {
   /* Pro mode is denser: every spacing and size on the page shrinks by an eighth */
   [data-level='pro'] {
@@ -173,6 +196,8 @@
     @apply font-sans;
     /* Always leaves room for the scrollbar, so long and short pages line up */
     scrollbar-gutter: stable;
+    /* Keeps what has the focus from ending up behind the phone menu */
+    scroll-padding-bottom: var(--phone-menu);
   }
   body {
     @apply bg-background text-foreground tabular-nums antialiased;
