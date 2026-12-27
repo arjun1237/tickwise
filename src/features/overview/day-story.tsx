@@ -79,19 +79,22 @@ function Story({ market }: { market: Market }) {
   }, [playing, position, last])
 
   const { line, chapters, shape } = useMemo(() => tellDay(stocks, day), [stocks, day])
-  const past = useMemo(() => new Map(day.stocks.map((stock) => [stock.symbol, stock])), [day])
+  const histories = useMemo(() => new Map(day.stocks.map((stock) => [stock.symbol, stock])), [day])
 
   const rows = quoted.map((row): BubbleRow => {
     const { stock, quote } = row
-    const history = past.get(stock.symbol)
+    const history = histories.get(stock.symbol)
     const size = companyValue(row)
+    const move = dayChange(quote)
+    const past = history?.prices.map((price) => price / history.previousClose - 1) ?? []
+    const path = [...past, move]
     if (moment === null || !history) {
       const prices = [...(history?.prices ?? []), quote.price]
-      return { stock, size, price: quote.price, move: dayChange(quote), prices }
+      return { stock, size, price: quote.price, move, prices, path }
     }
     const price = history.prices[position]!
     const prices = history.prices.slice(0, position + 1)
-    return { stock, size, price, move: price / history.previousClose - 1, prices }
+    return { stock, size, price, move: path[position]!, prices, path }
   })
   const active = rows.find(({ stock }) => stock.symbol === activeSymbol)
   // The same scale all day, or the axis would change while it plays
@@ -150,6 +153,7 @@ function Story({ market }: { market: Market }) {
       <BubbleField
         rows={rows}
         limit={limit}
+        isLatest={moment === null}
         stepTime={playing ? STEP_TIME : LIVE_STEP_TIME}
         active={active}
         onActivate={setActiveSymbol}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bubblePosition, packBubbles, type Bubble } from './bubbles'
+import { bubblePosition, freeHidden, packBubbles, planLanes, type Bubble } from './bubbles'
 
 const WIDTH = 1200
 const HEIGHT = 300
@@ -63,4 +63,36 @@ it('puts zero in the middle and stops at the edges', () => {
   expect(at(0.5)).toBe(at(0.02))
   expect(at(-0.5)).toBe(at(-0.02))
   expect(at(0.01)).toBeGreaterThan(at(0))
+})
+
+describe('lanes', () => {
+  // Each starts at zero and ends at its value
+  const paths = items.map(({ id, size, value }) => ({ id, size, path: [0, value / 2, value] }))
+  const lanes = planLanes(paths, WIDTH, HEIGHT, 0.02)
+
+  it('has one for every bubble, inside the field and the biggest first', () => {
+    expect(lanes.map(({ id }) => id)).toEqual(items.map(({ id }) => id))
+    for (const { y, radius } of lanes) {
+      expect(y - radius).toBeGreaterThanOrEqual(0)
+      expect(y + radius).toBeLessThanOrEqual(HEIGHT)
+    }
+  })
+
+  it('stays as it is while no bubble is hidden', () => {
+    expect(freeHidden(lanes, paths, WIDTH, HEIGHT, 0.02)).toBe(lanes)
+  })
+
+  it('moves only the smaller of two bubbles that end up on top of each other', () => {
+    const pair = [
+      { id: 'big', size: 4, path: [0.01] },
+      { id: 'small', size: 1, path: [0.01] },
+    ]
+    const covered = [
+      { id: 'big', radius: 60, y: 150 },
+      { id: 'small', radius: 20, y: 150 },
+    ]
+    const [big, small] = freeHidden(covered, pair, WIDTH, HEIGHT, 0.02)
+    expect(big).toEqual(covered[0])
+    expect(Math.abs(small!.y - 150)).toBeGreaterThanOrEqual(80)
+  })
 })
