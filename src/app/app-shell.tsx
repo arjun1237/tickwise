@@ -9,9 +9,10 @@ import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
-import type { Market } from '@/lib/schemas/market-data'
+import type { InstrumentType, Market } from '@/lib/schemas/market-data'
 import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
+import { goToSection } from '@/ui-lib/common/go-to-section'
 
 import { Footer } from './footer'
 import { PhoneMenu } from './phone-menu'
@@ -84,8 +85,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
+const searchedTypes: InstrumentType[] = ['stock', 'index']
+
+/** Opens the page of a stock, or the tile of an index on Markets while indices have no page. */
+function useOpenInstrument() {
+  const navigate = useNavigate()
+  const setMarket = usePreferences((state) => state.setMarket)
+  return (symbol: string, type: InstrumentType) => {
+    if (type === 'stock') return void navigate({ to: '/stocks/$symbol', params: { symbol } })
+    setMarket(parseSymbol(symbol).market)
+    // The tiles scroll to it themselves, as they may still have to load
+    void navigate({ to: '/', hash: symbol, hashScrollIntoView: false })
+    // The router ignores the same address again, but the user may have scrolled away
+    goToSection(symbol)
+  }
+}
+
 function TopBar() {
   const navigate = useNavigate()
+  const openInstrument = useOpenInstrument()
   const setMarket = usePreferences((state) => state.setMarket)
   const { market, ofPage, compared, screened } = useMarkets()
 
@@ -115,10 +133,11 @@ function TopBar() {
           <InstrumentSearch
             className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"
             market={market}
+            // Only types with a place to go to
+            types={searchedTypes}
+            label="Search"
             hasShortcut
-            onSelect={(selected) =>
-              void navigate({ to: '/stocks/$symbol', params: { symbol: selected } })
-            }
+            onSelect={openInstrument}
           />
           <div className="ml-auto md:ml-0">
             <MarketClock market={market} />
