@@ -415,7 +415,7 @@ Asked for by the user, merged as PR #40.
 - The lines below no longer repeat the price: a thesis says how far it moved since it was written, a waiting alert how far away it is.
 
 ## Next steps
-1. Write the API spec for the backend, with the types in it. The user creates its repo and Vercel project. It can start on simulated data, with the data source as a part that can be replaced.
+1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
 2. Phase 6, step 3: index pages (see `ROADMAP.md`).
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
