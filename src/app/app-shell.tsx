@@ -5,7 +5,7 @@ import { AlertBadge, AlertNotice } from '@/features/alerts'
 import { MarketClock, MarketSwitch } from '@/features/market'
 import { NewsBanner } from '@/features/news'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
-import { StockSearch } from '@/features/search'
+import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -112,7 +112,7 @@ function TopBar() {
           </Link>
           <MarketSwitch market={market} onChange={changeMarket} />
           {/* On its own row on small screens */}
-          <StockSearch
+          <InstrumentSearch
             className="order-last min-w-0 basis-full lg:order-none lg:flex-1 lg:basis-0"
             market={market}
             hasShortcut

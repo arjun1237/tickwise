@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { Comparison } from '@/features/compare'
-import { StockSearch } from '@/features/search'
+import { InstrumentSearch } from '@/features/search'
 import { choosePair, formatSelection, parseSelection } from '@/lib/market/comparison'
 import { performanceRanges, type PerformanceRange } from '@/lib/market/performance'
 import { usePreferences } from '@/stores/preferences'
@@ -78,7 +78,7 @@ function ComparePage() {
         onDividendsChange={(withDividends) => show({ withDividends })}
         onBattleChange={(pair) => show({ battle: pair })}
         search={(exclude, add, onlyMarket) => (
-          <StockSearch
+          <InstrumentSearch
             label="Add a stock"
             className="w-full sm:w-80"
             market={market}

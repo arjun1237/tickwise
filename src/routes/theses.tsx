@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
-import { StockSearch } from '@/features/search'
+import { InstrumentSearch } from '@/features/search'
 import { Theses } from '@/features/thesis'
 import { toSymbol } from '@/lib/market/symbols'
 import { usePreferences } from '@/stores/preferences'
@@ -49,7 +49,7 @@ function ThesesPage() {
         onCloseForm={closeForm}
         onShowAll={() => void navigate({ search: {} })}
         search={(exclude) => (
-          <StockSearch
+          <InstrumentSearch
             label="Start a thesis on"
             className="w-full text-left sm:w-80"
             market={market}

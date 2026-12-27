@@ -1,1 +1,1 @@
-export { StockSearch } from './stock-search'
+export { InstrumentSearch } from './instrument-search'
