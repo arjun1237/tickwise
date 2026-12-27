@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
+import { AlertButton } from '@/features/alerts'
 import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
@@ -35,6 +36,7 @@ const actions = (stock: Stock) => (
     <WatchButton stock={stock} showText />
     <CompareButton stock={stock} />
     <ThesisButton stock={stock} />
+    <AlertButton stock={stock} />
   </>
 )
 const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />

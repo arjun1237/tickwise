@@ -10,6 +10,7 @@ const groups = [
       { to: '/compare', label: 'Compare' },
       { to: '/time-machine', label: 'Time Machine' },
       { to: '/theses', label: 'Theses' },
+      { to: '/alerts', label: 'Alerts' },
     ]),
   },
   {

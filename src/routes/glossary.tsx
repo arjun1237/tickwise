@@ -23,7 +23,7 @@ const groupTitles: Record<Term['group'], string> = {
   indicator: 'Indicators',
   signal: 'Signals',
   screener: 'Screener',
-  thesis: 'Theses',
+  thesis: 'Theses and alerts',
   practice: 'Practice',
 }
 

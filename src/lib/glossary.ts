@@ -765,6 +765,12 @@ const definitions = {
     meaning:
       'Making a condition easier after it broke, so that your reason still seems right. Sometimes that is fair, as things change. Tickwise notes every change, so you can judge it later.',
   },
+  alert: {
+    name: 'Alert',
+    group: 'thesis',
+    meaning:
+      'Tells you once when a price reaches a level you chose, or when a stock moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
+  },
   usuallyHigher: {
     name: 'How often it rose before',
     full: 'Also called the base rate',

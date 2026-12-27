@@ -1,6 +1,7 @@
 import { Link, linkOptions, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 
+import { AlertBadge, AlertNotice } from '@/features/alerts'
 import { MarketClock, MarketSwitch } from '@/features/market'
 import { NewsBanner } from '@/features/news'
 import { LevelSwitch, ThemeToggle } from '@/features/preferences'
@@ -21,6 +22,7 @@ const pages = linkOptions([
   { to: '/compare', label: 'Compare' },
   { to: '/time-machine', label: 'Time Machine' },
   { to: '/theses', label: 'Theses' },
+  { to: '/alerts', label: 'Alerts' },
 ])
 
 /** The market of the page, and the one the user chose for all other pages. */
@@ -70,7 +72,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
-      <ThesisNotice />
+      <div className="pointer-events-none fixed inset-x-4 bottom-4 z-40 grid justify-items-end gap-3">
+        <ThesisNotice />
+        <AlertNotice />
+      </div>
     </div>
   )
 }
@@ -133,6 +138,7 @@ function TopBar() {
                 >
                   {label}
                   {page.to === '/theses' && <ThesisBadge />}
+                  {page.to === '/alerts' && <AlertBadge />}
                 </Link>
               </li>
             ))}

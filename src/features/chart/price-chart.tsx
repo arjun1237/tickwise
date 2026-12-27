@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState, type Ref } from 'react'
 import { useDailyCandlesIfAny, useLiveCandles } from '@/data/queries/candles'
 import { useEventSources } from '@/data/queries/events'
 import { useBuyZone } from '@/data/queries/outlook'
+import { useAlertsIfAny } from '@/data/storage/alerts'
 import type { DrawingTool } from '@/lib/drawing'
 import { formatCount, formatPrice } from '@/lib/format/numbers'
 import { formatAxisTime, formatCandleTime, type AxisUnit } from '@/lib/format/times'
@@ -73,6 +74,7 @@ export default function PriceChart({
   const drawingsKey = drawingKey(symbol, timeframe)
   const strokes = useDrawings(drawingsOn(drawingsKey))
   const ink = useDrawings((state) => state.ink)
+  const alerts = useAlertsIfAny()
   const addStroke = useDrawings((state) => state.add)
   const zone = useBuyZone(symbol, horizon)
   const candles = useLiveCandles(symbol, timeframe)
@@ -106,11 +108,24 @@ export default function PriceChart({
       })),
     }
     const drawn = placeInPanes(plots, 2)
-    const price = pricePlot(candles, type, colors, (value) => formatPrice(value, market))
+    const plain: ChartSeries = pricePlot(candles, type, colors, (value) =>
+      formatPrice(value, market),
+    )
+    const price: ChartSeries = {
+      ...plain,
+      levels: [
+        ...(plain.levels ?? []),
+        ...alerts.flatMap((alert) =>
+          alert.symbol === symbol && alert.kind === 'price' && !alert.reached
+            ? [{ value: alert.level, colour: colors.text, title: 'Alert', showOnAxis: true }]
+            : [],
+        ),
+      ],
+    }
     // On other timeframes the levels can be so far apart that the candles would look flat
     const fit = timeframe === signalRules[horizon].timeframe
     return [{ ...(zone ? withZone(price, zone, colors, fit) : price), marks }, volume, ...drawn]
-  }, [candles, colors, horizon, market, marks, plots, timeframe, type, zone])
+  }, [alerts, symbol, candles, colors, horizon, market, marks, plots, timeframe, type, zone])
 
   const axisTime = useCallback(
     (time: number, unit: AxisUnit) => formatAxisTime(time, unit, market),
