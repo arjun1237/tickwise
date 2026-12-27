@@ -96,7 +96,7 @@ export function BubbleField({
         aria-hidden
         className="absolute top-1/4 right-[8%] h-1/2 w-1/3 rounded-full bg-up/10 blur-3xl"
       />
-      <div ref={ref} className="absolute inset-x-0 top-2 bottom-8">
+      <div ref={ref} className={cn('absolute inset-x-0 bottom-8', isNarrow ? 'top-7' : 'top-2')}>
         {width > 0 &&
           [-limit, -limit / 2, 0, limit / 2, limit].map((move) => (
             <div
@@ -114,7 +114,7 @@ export function BubbleField({
             </div>
           ))}
         {isNarrow && (
-          <p className="absolute top-0 left-4 text-2xs text-muted-foreground">
+          <p className="absolute -top-5 left-4 text-2xs text-muted-foreground">
             The {NARROW_COUNT} most valuable companies
           </p>
         )}

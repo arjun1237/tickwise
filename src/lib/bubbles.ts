@@ -65,7 +65,7 @@ export interface BubblePath {
 /** What stays the same about a bubble while its value changes. */
 export type Lane = Omit<Bubble, 'x'>
 
-/** Packed bubbles leave no room for others to pass, so they are made a little smaller. */
+/** Packed bubbles leave no room for others to pass, so all but the small ones shrink a little. */
 const ROOM_TO_PASS = 0.85
 /** How much more an overlap counts at the latest values than at an earlier moment. */
 const LATEST_WEIGHT = 100
@@ -89,7 +89,7 @@ export function planLanes(
   // The biggest first, as packed
   let lanes: Lane[] = packBubbles(latest, width, height, limit).map(({ id, radius }) => ({
     id,
-    radius: Math.max(radius * ROOM_TO_PASS, SMALLEST),
+    radius: Math.max(radius * ROOM_TO_PASS, Math.min(radius, SMALL)),
     y: NaN,
   }))
   const track = tracks(items, width, height, limit)
