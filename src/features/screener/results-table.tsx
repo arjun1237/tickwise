@@ -78,7 +78,7 @@ export function ResultsTable({
             })}
             {action && (
               <th scope="col" className="w-10">
-                <span className="sr-only">Watchlist</span>
+                <span className="sr-only">Actions</span>
               </th>
             )}
           </tr>
@@ -124,7 +124,11 @@ export function ResultsTable({
                   </td>
                 )
               })}
-              {action && <td className="pr-2">{action(stock)}</td>}
+              {action && (
+                <td className="pr-2">
+                  <div className="flex justify-end">{action(stock)}</div>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
