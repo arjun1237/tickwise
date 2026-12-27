@@ -12,6 +12,10 @@ export default defineConfig({
   forbidOnly: isCI,
   // No retries: a test that only passes sometimes should be noticed
   workers: isCI ? 2 : 4,
+  // GitHub's machines differ a lot in speed, and the slow ones need over 5 seconds for a stock page.
+  // Waiting longer changes nothing for a check that passes.
+  timeout: isCI ? 60_000 : 30_000,
+  expect: { timeout: isCI ? 15_000 : 5_000 },
   reporter: isCI ? [['github'], ['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     ...devices['Desktop Chrome'],

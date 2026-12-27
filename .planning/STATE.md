@@ -384,6 +384,7 @@
 
 ## Working in this environment
 - Simulated prices can stand still for a minute or more, as real ones do. A browser test that waits for a price to move needs a fixed time (`page.clock.install`) at which it does. Changing the simulator's prices can make that time unsuitable.
+- GitHub's machines differ in speed by about half. Browser tests failed there three times because a section took over 5 seconds, so the limits are longer on CI (`playwright.config.ts`). No retries, on purpose.
 - For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
 - The Playwright browser window is visible, so the user may move or click in it during a check. If something changes by itself, log input events before looking for a bug.
 - To try UI in the browser, use a temporary route and delete it afterwards. The dev server regenerates `src/routeTree.gen.ts`.
