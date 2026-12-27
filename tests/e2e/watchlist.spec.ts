@@ -53,3 +53,40 @@ test('tells what changed since the last visit', async ({ page }) => {
   await page.goto('/watchlist')
   await expect(changes).toContainText(/Reliance Industries \+100\.0%: far more than usual/)
 })
+
+test('sets an alert and starts a thesis over the list', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 700 })
+  await page.goto('/watchlist')
+  await page.getByRole('button', { name: '+ Reliance Industries' }).click()
+  const row = page.getByRole('row', { name: /NSE:RELIANCE/ })
+  const form = page.getByRole('dialog')
+
+  await row.getByRole('link', { name: 'Set alert: Reliance Industries' }).click()
+  await expect(form).toHaveAccessibleName('New alert for Reliance Industries')
+  await form.getByRole('button', { name: '−5%' }).click()
+  await form.getByRole('button', { name: 'Set alert' }).click()
+  await expect(form).toHaveCount(0)
+  const alerts = row.getByRole('link', { name: '1 alert: Reliance Industries' })
+  await expect(alerts).toBeFocused()
+
+  // The same modal edits an alert that waits, and Back returns to the list
+  await alerts.click()
+  await form.getByRole('button', { name: /^Edit the alert/ }).click()
+  await expect(form).toHaveAccessibleName('Edit alert for Reliance Industries')
+  await expect(form.getByRole('textbox', { name: /^When the price reaches/ })).toHaveValue(/^\d+$/)
+  await page.goBack()
+  await expect(form).toHaveCount(0)
+  await expect(page).toHaveURL(/\/watchlist$/)
+
+  await row.getByRole('link', { name: 'Start a thesis: Reliance Industries' }).click()
+  await form.getByRole('button', { name: 'Steady business' }).click()
+  await form.getByRole('button', { name: 'Save thesis' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page).toHaveURL(/\/watchlist$/)
+  await expect(row.getByRole('link', { name: /thesis: Reliance|^Thesis: /i })).toBeFocused()
+  const overflow = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement
+    return scrollWidth - clientWidth
+  })
+  expect(overflow).toBeLessThanOrEqual(0)
+})

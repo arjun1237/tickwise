@@ -8,8 +8,11 @@ import {
   daysWithMove,
   firstHit,
   hitByQuote,
+  isSameWish,
   lastDayAt,
   LIFETIME,
+  symbolOfId,
+  toAlertId,
   type Alert,
 } from './alerts'
 
@@ -55,6 +58,23 @@ describe('createAlert', () => {
     const moved = quote(101, { high: 104 })
     expect(moveAlert(0.03, moved).from).toBe(at('2026-12-22T10:00:00Z'))
     expect(moveAlert(0.05, moved).from).toBe(moved.time)
+  })
+})
+
+describe('editing', () => {
+  it('knows whether an alert would wait for something else', () => {
+    expect(isSameWish(priceAlert(110), { kind: 'price', level: 110 })).toBe(true)
+    expect(isSameWish(priceAlert(110), { kind: 'price', level: 111 })).toBe(false)
+    expect(isSameWish(moveAlert(0.03), { kind: 'move', limit: 0.03 })).toBe(true)
+    expect(isSameWish(moveAlert(1), { kind: 'price', level: 1 })).toBe(false)
+  })
+
+  it('names an alert in an address', () => {
+    const { id } = priceAlert(110)
+    expect(toAlertId(id)).toBe(id)
+    expect(symbolOfId(id)).toBe('NSE:TCS')
+    expect(toAlertId('TCS|price|110')).toBeUndefined()
+    expect(toAlertId(110)).toBeUndefined()
   })
 })
 

@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { StockSearch } from '@/features/search'
 import { Theses } from '@/features/thesis'
-import { symbolPattern } from '@/lib/market/symbols'
+import { toSymbol } from '@/lib/market/symbols'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
@@ -13,9 +13,6 @@ interface ThesesSearch {
   /** Opens the form for this stock, over whatever is shown */
   edit?: string
 }
-
-const toSymbol = (value: unknown) =>
-  typeof value === 'string' && symbolPattern.test(value) ? value : undefined
 
 export const Route = createFileRoute('/theses')({
   validateSearch: (search: Record<string, unknown>): ThesesSearch => {

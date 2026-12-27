@@ -15,7 +15,7 @@ import { FEWEST_FOR_VARIETY } from './layout'
 import { EmptyWatchlist } from './starters'
 import { useWatched } from './use-watched'
 import { Variety } from './variety'
-import { WatchedTable } from './watched-table'
+import { WatchedTable, type RowAction } from './watched-table'
 import { WatchlistSkeleton } from './watchlist-skeleton'
 
 interface Removed {
@@ -24,15 +24,15 @@ interface Removed {
 }
 
 /** The watched stocks of both markets, with `market` first. */
-export function Watchlist({ market }: { market: Market }) {
+export function Watchlist({ market, action }: { market: Market; action: RowAction }) {
   return (
     <SectionBoundary errorTitle="Couldn't open your watchlist" skeleton={<WatchlistSkeleton />}>
-      <WatchedMarkets first={market} />
+      <WatchedMarkets first={market} action={action} />
     </SectionBoundary>
   )
 }
 
-function WatchedMarkets({ first }: { first: Market }) {
+function WatchedMarkets({ first, action }: { first: Market; action: RowAction }) {
   // Not a suspense query: this one reads the browser's own storage
   const watched = useWatchlist()
   const [removed, setRemoved] = useState<Removed | null>(null)
@@ -62,6 +62,7 @@ function WatchedMarkets({ first }: { first: Market }) {
               <WatchedMarket
                 market={market}
                 watched={stocks}
+                action={action}
                 onRemoved={(saved, name) => setRemoved({ saved, name })}
               />
             </SectionBoundary>
@@ -75,17 +76,19 @@ function WatchedMarkets({ first }: { first: Market }) {
 function WatchedMarket({
   market,
   watched,
+  action,
   onRemoved,
 }: {
   market: Market
   watched: WatchedStock[]
+  action: RowAction
   onRemoved: (saved: WatchedStock, name: string) => void
 }) {
   const rows = useWatched(market, watched)
   return (
     <>
       <Digest market={market} rows={rows} />
-      <WatchedTable market={market} rows={rows} onRemoved={onRemoved} />
+      <WatchedTable market={market} rows={rows} action={action} onRemoved={onRemoved} />
       {rows.length >= FEWEST_FOR_VARIETY && <Variety rows={rows} />}
     </>
   )

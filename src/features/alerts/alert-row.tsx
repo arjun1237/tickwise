@@ -1,4 +1,4 @@
-import { Trash2Icon } from 'lucide-react'
+import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { deleteAlert } from '@/data/storage/alerts'
@@ -6,11 +6,12 @@ import type { Alert } from '@/lib/alerts/alerts'
 import { describeAlert } from '@/lib/alerts/words'
 import { Button } from '@/ui-lib/primitives/button'
 
-/** One alert, with a button to delete it. */
+/** One alert, with buttons to edit and delete it. */
 export function AlertRow({
   alert,
   name,
   children,
+  onEdit,
   onDeleted,
 }: {
   alert: Alert
@@ -18,6 +19,7 @@ export function AlertRow({
   name?: ReactNode
   /** What there is to say about it now */
   children?: ReactNode
+  onEdit: (id: string) => void
   onDeleted?: (alert: Alert) => void
 }) {
   const [hasFailed, setFailed] = useState(false)
@@ -37,20 +39,33 @@ export function AlertRow({
           </p>
         )}
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label={`Delete the alert “${text}” for ${alert.symbol}`}
-        onClick={() =>
-          void deleteAlert(alert.id).then(
-            () => onDeleted?.(alert),
-            () => setFailed(true),
-          )
-        }
-      >
-        <Trash2Icon />
-      </Button>
+      <div className="flex">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Edit the alert “${text}” for ${alert.symbol}`}
+          title="Edit"
+          onClick={() => onEdit(alert.id)}
+        >
+          <PencilIcon />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title="Delete"
+          aria-label={`Delete the alert “${text}” for ${alert.symbol}`}
+          onClick={() =>
+            void deleteAlert(alert.id).then(
+              () => onDeleted?.(alert),
+              () => setFailed(true),
+            )
+          }
+        >
+          <Trash2Icon />
+        </Button>
+      </div>
     </li>
   )
 }

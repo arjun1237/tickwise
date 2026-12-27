@@ -2,13 +2,16 @@ import { useId, useState, type ReactNode } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useLiveQuotes } from '@/data/queries/quotes'
-import { saveAlert } from '@/data/storage/alerts'
+import { changeAlertNote, replaceAlert, saveAlert, useAlertsIfAny } from '@/data/storage/alerts'
 import {
   createAlert,
   daysWithMove,
+  expiresAt,
   hasMovedToday,
+  isSameWish,
   lastDayAt,
   type Alert,
+  type AlertWish,
 } from '@/lib/alerts/alerts'
 import { parseWish } from '@/lib/alerts/words'
 import { formatPrice, formatRatio, formatShare } from '@/lib/format/numbers'
@@ -52,13 +55,16 @@ export const AlertFormSkeleton = () => (
   </div>
 )
 
-/** Sets an alert for a stock. Says beforehand whether it would ring on an ordinary day. */
+/** Sets an alert for a stock, or changes the one given. Says beforehand whether it would ring on an ordinary day. */
 export function AlertForm({
   symbol,
+  alert,
   onClose,
   children,
 }: {
   symbol: string
+  /** The one to edit */
+  alert?: Alert
   onClose: CloseModal
   /** Comes before the fields */
   children?: ReactNode
@@ -69,27 +75,44 @@ export function AlertForm({
   const daily = useLiveCandles(symbol, '1D')
   const usual = dayMoves(daily.slice(-100)).at(-1)?.usual ?? null
 
-  const [kind, setKind] = useState<Alert['kind']>('price')
-  const [level, setLevel] = useState('')
+  const [kind, setKind] = useState<Alert['kind']>(alert?.kind ?? 'price')
+  const [level, setLevel] = useState(alert?.kind === 'price' ? String(alert.level) : '')
   // Starts where a move becomes unusual for this stock
-  const [limit, setLimit] = useState(() => ((usual ?? 0.02) * UNUSUAL * 100).toFixed(1))
-  const [note, setNote] = useState('')
+  const [limit, setLimit] = useState(() =>
+    ((alert?.kind === 'move' ? alert.limit : (usual ?? 0.02) * UNUSUAL) * 100).toFixed(1),
+  )
+  const [note, setNote] = useState(alert?.note ?? '')
+  const [isAgain, setAgain] = useState(false)
+  const [openedAt] = useState(currentTime)
   const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing')
 
   const text = kind === 'price' ? level : limit
   const value = parseWish(kind, text)
   const isWrong = text.trim() !== '' && value === null
-  const isHere = kind === 'price' && value === quote.price
+  const wish: AlertWish | null =
+    value === null ? null : kind === 'price' ? { kind, level: value } : { kind, limit: value }
+  const isSame = !!alert && !!wish && isSameWish(alert, wish)
+  /** It no longer waits, so there is a choice whether it should again */
+  const isOver = !!alert && (!!alert.reached || expiresAt(alert) < openedAt)
+  // A new note alone leaves the alert as it is
+  const isStarting = !isSame || (isOver && isAgain)
+  const isHere = isStarting && kind === 'price' && value === quote.price
+  const isDouble =
+    useAlertsIfAny().some(
+      (other) => !!wish && other.symbol === symbol && isSameWish(other, wish),
+    ) && !isSame
   const range = yearRange(daily)
 
   const save = async () => {
-    if (value === null) return
-    const wish = kind === 'price' ? { kind, level: value } : { kind, limit: value }
-    const alert = createAlert(wish, quote, market, currentTime(), note.trim())
-    if (!alert) return
+    if (!wish) return
+    const text = note.trim()
+    const next = isStarting ? createAlert(wish, quote, market, currentTime(), text) : null
+    if (isStarting && !next) return
     setState('saving')
     try {
-      await saveAlert(alert)
+      if (alert && next) await replaceAlert(alert.id, next)
+      else if (next) await saveAlert(next)
+      else if (alert) await changeAlertNote(alert.id, text)
       onClose(true)
     } catch {
       setState('failed')
@@ -102,7 +125,7 @@ export function AlertForm({
   return (
     <DialogForm
       // A price is quickly chosen again, a note isn't
-      hasChanges={note.trim() !== ''}
+      hasChanges={note.trim() !== (alert?.note ?? '') || (!!alert && isStarting)}
       onSubmit={() => void save()}
       onClose={onClose}
       actions={
@@ -113,7 +136,7 @@ export function AlertForm({
             disabled={value === null || isHere}
             loading={state === 'saving'}
           >
-            Set alert
+            {alert ? 'Save alert' : 'Set alert'}
           </Button>
           {state === 'failed' && (
             <p role="alert" className="order-last basis-full text-destructive">
@@ -211,9 +234,32 @@ export function AlertForm({
               : value === null
                 ? 'Choose a price that would make you look at the stock again.'
                 : kind === 'price'
-                  ? describeLevel(value, quote, usual, daily)
+                  ? value === quote.price
+                    ? 'The price is there now.'
+                    : describeLevel(value, quote, usual, daily)
                   : describeLimit(value, quote, daily)}
         </p>
+        {isDouble && (
+          <p role="status" className="text-xs text-warning">
+            You already have this alert. Saving replaces it, with its note.
+          </p>
+        )}
+        {isOver && isSame && (
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={isAgain}
+              onChange={({ target }) => setAgain(target.checked)}
+              className="size-4 accent-primary"
+            />
+            Wait for this again
+          </label>
+        )}
+        {alert && wish && isStarting && !isHere && (
+          <p role="status" className="text-xs text-secondary-foreground">
+            It starts waiting again when you save. Only prices from then on count.
+          </p>
+        )}
         <div className="grid w-full gap-1">
           <label htmlFor={`${id}-note`} className="text-xs text-secondary-foreground">
             Note to yourself (optional)

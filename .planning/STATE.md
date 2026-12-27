@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are in review, see “Modals for forms”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are built on `feat/more-modals`, see “More modals”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -371,8 +371,17 @@ Asked for by the user. Built on `feat/modals`; the details were left to Claude.
 - Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
 - Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
 
+## More modals (2026-12-27)
+Agreed with the user and built on `feat/more-modals`; the details were left to Claude.
+- **Edit an alert:** the pencil on `AlertRow` opens the modal with the values filled in, also from “Already waiting” inside the modal for a new one, which it replaces. Address: `/alerts?edit=<id>`, `/watchlist?edit=<id>` or `/stocks/…?form=alert&edit=<id>`. Alerts are saved in one browser only, so elsewhere such a link says the alert isn't there.
+- **What restarts it:** a new price or move does, as `createAlert()` then sets `from` and `createdAt` anew. A new note alone goes through `changeAlertNote()`, which touches nothing else. A reached or expired alert has a box “Wait for this again” for the same price or move, because saving a note shouldn't restart it unnoticed.
+- The id of an alert holds its level, so a new level means a new id. `replaceAlert()` swaps both in one transaction. If the new level equals another alert, the form says that saving replaces that one.
+- While editing, every change counts for “Close without saving?”, not only the note.
+- **From the Watchlist:** a bell and a notebook in each row (`AlertIconButton`, `ThesisIconButton`), at `/watchlist?alert=…` and `?thesis=…`. The route passes them to `Watchlist` as `action`. With a thesis, the notebook leads to it on `/theses`, as on the stock page.
+- On phones, both buttons share the line of the reason, so the columns keep their width. Checked from 320 to 1280 px, with scrollbars.
+
 ## Next steps
-1. Merge the PR for modals when the user says so.
+1. Merge the PR of `feat/more-modals` once the user says so.
 2. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
 3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
