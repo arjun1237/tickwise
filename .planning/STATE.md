@@ -387,10 +387,11 @@ Asked for by the user, merged as PR #40.
 - The filters stay outside a modal, because the list has to be visible while they change.
 
 ## Next steps
-1. Decide hosting and the market data provider with the user. Don't start the backend before that.
-2. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
-3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
-4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
+1. Hosting is decided: Vercel (see “Later” in `ROADMAP.md`). Nothing is deployed yet, so ask the user before setting it up.
+2. Decide the market data provider with the user. Don't start the backend before that.
+3. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
+4. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
@@ -407,7 +408,6 @@ Asked for by the user, merged as PR #40.
 - Not tried in a browser: a dropped live connection and a blocked service worker. Automated tests cover reconnecting only.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
-- Decide hosting: Vercel or Netlify.
 - The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
 - Optional: branch protection on `main`, so a PR can't merge while its checks fail.
 
