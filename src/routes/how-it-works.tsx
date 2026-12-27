@@ -135,6 +135,7 @@ function HowItWorks() {
             Save your filters under a name to see later which stocks joined or left. The address of
             the page holds them too, so you can share them.
           </li>
+          <li>The bell in a row sets an alert for the stock, without leaving your results.</li>
         </ul>
         <p>A match says that the figures fit your filters. It isn&apos;t a tip to buy.</p>
       </InfoSection>
@@ -219,9 +220,9 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="9. Let it tell you">
         <p>
-          Select “Set alert” on a stock page, or the bell in your Watchlist, to hear when the price
-          reaches a level or the stock moves far in one day. <Link to="/alerts">Alerts</Link> lists
-          all of them:
+          Select “Set alert” on a stock page, or the bell in your Watchlist or the Screener, to hear
+          when the price reaches a level or the stock moves far in one day.{' '}
+          <Link to="/alerts">Alerts</Link> lists all of them:
         </p>
         <ul>
           <li>
