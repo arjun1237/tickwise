@@ -8,7 +8,7 @@ export const Route = createFileRoute('/data-and-methods')({
   component: DataAndMethods,
 })
 
-// Describes lib/market/overview and performance, lib/practice, lib/screener, lib/thesis, lib/valuation, lib/indicators, lib/signals and the default
+// Describes lib/market (overview, performance, day-events, hours), lib/alerts, lib/practice, lib/screener, lib/thesis, lib/valuation, lib/indicators, lib/signals and the default
 // setups in lib/schemas/chart: keep them in step
 function DataAndMethods() {
   return (
@@ -84,6 +84,27 @@ function DataAndMethods() {
               name: 'Near the 52-week high or low',
               meaning:
                 'Within 2% of the highest or lowest price of the last 365 days, today included. "New high today" stays when the price has fallen back a little since.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Market clock">
+        <Definitions
+          items={[
+            {
+              name: 'Trading hours',
+              meaning:
+                '09:15 to 15:30 for NSE and BSE, and 09:30 to 16:00 for NYSE and Nasdaq. Auctions, special sessions and trading before the open or after the close are left out.',
+            },
+            {
+              name: 'Holidays and early closes',
+              meaning:
+                'From lists that are part of Tickwise. A year that the exchange hasn’t published yet has no holidays in it, and a closing on short notice is missing until we add it.',
+            },
+            {
+              name: 'Your time',
+              meaning:
+                'Taken from the clock and time zone of your device. If the clocks change within two weeks, it says when the hours move.',
             },
           ]}
         />
@@ -224,6 +245,32 @@ function DataAndMethods() {
               name: 'Price since',
               meaning:
                 'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Why did it move?">
+        <Definitions
+          items={[
+            {
+              name: 'Unusual day',
+              meaning:
+                'From twice the usual move, which is the standard deviation of the 60 daily moves before that day. It covers the past 250 trading days, from close to close.',
+            },
+            {
+              name: 'Beside the market',
+              meaning:
+                'Compares an unusual day with the main index of the same market. It moved the same way if it went at least half as far in the same direction, and against the stock if it went the other way.',
+            },
+            {
+              name: 'Which day a story belongs to',
+              meaning:
+                'The first trading day that could react to it. A story from after the close counts for the next one. For results only the date is known, not the hour.',
+            },
+            {
+              name: 'What is missing',
+              meaning:
+                'Tickwise has the last five stories of a company, its yearly results and its dividends. For older days it says that there may have been news. Something that came out before a move isn’t shown as its reason.',
             },
           ]}
         />
@@ -413,6 +460,36 @@ function DataAndMethods() {
               name: 'Limits filled in',
               meaning:
                 'Set from the figure now: 15% away for a price, 25% higher for P/E and debt, half for growth, and a fifth lower for ROE and margin, then rounded. A fall starts at 20%.',
+            },
+          ]}
+        />
+      </InfoSection>
+      <InfoSection title="Alerts">
+        <Definitions
+          items={[
+            {
+              name: 'A price',
+              meaning:
+                'Reached when the price is at your level or past it. If the price jumps over the level, you see the first price after the jump.',
+            },
+            {
+              name: 'A move in a day',
+              meaning:
+                'Counts up and down from the previous close. If the stock has already moved that far today, the alert starts with the next trading day.',
+            },
+            {
+              name: 'While Tickwise was closed',
+              meaning:
+                'It goes through the 5-minute candles since you set the alert, or hourly ones after about 60 trading days, so the time shown is the start of that candle. If you close Tickwise right after setting an alert, up to the first 5 minutes can be missed, or the first hour with hourly candles.',
+            },
+            {
+              name: 'How far away a level is',
+              meaning:
+                'The distance ÷ the usual daily move of the stock. It says how big the distance is, not how likely or how soon the price gets there.',
+            },
+            {
+              name: 'How long it waits',
+              meaning: 'Each alert tells you once and ends after 365 days.',
             },
           ]}
         />

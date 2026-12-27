@@ -32,7 +32,7 @@ function Privacy() {
             {
               name: 'Chart',
               meaning:
-                'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, and the layouts you saved. Also the colour you last drew with, but not the drawings.',
+                'Your choice of Day, Month or Year, the timeframe, chart type and indicators you used last for each, whether the chart marks events, and the layouts you saved. Also the colour you last drew with, but not the drawings.',
             },
             {
               name: 'Risk check',
@@ -55,6 +55,11 @@ function Privacy() {
                 'The stock, whether you own or want it, your reason and conditions, the date and price when you wrote it, which breaks you marked as seen, and what you changed since. Deleting a thesis deletes all of this.',
             },
             {
+              name: 'Alerts',
+              meaning:
+                'The stock, the price or move you wait for, your note, when and at what price you set it, and when it was reached and seen. Deleting an alert deletes all of this. Also whether you turned notifications on.',
+            },
+            {
               name: 'Screens',
               meaning:
                 'The name, market and filters of each screen you saved, when you saved it, and which stocks matched when you last marked it as seen. Deleting a screen deletes all of this.',
@@ -72,8 +77,8 @@ function Privacy() {
       <InfoSection title="How to delete it">
         <p>
           Clear the data for this site in your browser&apos;s settings. This also deletes your
-          watchlist, layouts, practice calls, theses and screens, and there is no copy to restore
-          them from.
+          watchlist, layouts, practice calls, theses, alerts and screens, and there is no copy to
+          restore them from.
         </p>
       </InfoSection>
       <InfoSection title="What is sent">
@@ -86,6 +91,15 @@ function Privacy() {
           <li>
             Prices and company figures are made in your browser, so your searches and the stocks you
             look at aren&apos;t sent to a data provider.
+          </li>
+          <li>
+            Alerts are checked in your browser too. If you turn notifications on, your browser hands
+            them to your computer, which may keep them in its list of notifications. They show the
+            company, the price or move that was reached, and your note.
+          </li>
+          <li>
+            The market clock reads the time and time zone of your device. They aren&apos;t saved or
+            sent.
           </li>
           <li>
             The links to real news and official filings on a stock page lead to Google News, NSE or
