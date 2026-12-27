@@ -56,6 +56,21 @@ test('asks before a thesis with changes is closed, and Back closes only the moda
   const reason = form.getByRole('textbox', { name: /^1. Why do you own it/ })
   await start.click()
   await expect(reason).toBeVisible()
+  // The page behind it stays where it is
+  await form.getByRole('button', { name: 'Steady business' }).click()
+  await form
+    .getByRole('button', { name: /^Remove/ })
+    .first()
+    .focus()
+  await page.keyboard.press('End')
+  await expect(form.getByRole('button', { name: 'Dividend not cut' })).toBeInViewport()
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await page.keyboard.press('Escape')
+  await form.getByRole('button', { name: 'Discard' }).click()
+  await expect(form).toHaveCount(0)
+
+  await start.click()
+  await expect(reason).toBeVisible()
   await page.goBack()
   await expect(form).toHaveCount(0)
   await expect(start).toBeFocused()

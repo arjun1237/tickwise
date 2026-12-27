@@ -177,8 +177,11 @@
   body {
     @apply bg-background text-foreground tabular-nums antialiased;
   }
-  /* Radix hides the page's scrollbar while a dropdown is open. A small list shouldn't do that. */
-  body[data-scroll-locked]:has([data-slot='select-content']) {
+  /*
+   * Radix hides the page's scrollbar while a dropdown or modal is open, which leaves an empty strip
+   * in the room kept for it above. So it stays. Radix still stops the wheel and touch.
+   */
+  body[data-scroll-locked] {
     overflow: visible !important;
     margin-right: 0 !important;
   }

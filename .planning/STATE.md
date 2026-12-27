@@ -367,6 +367,7 @@ Asked for by the user. Built on `feat/modals`; the details were left to Claude.
 - **“Close without saving?”** appears in the footer for every way out, through one `useBlocker`: Escape, Back, a click outside, a link in a “?”. It refuses the navigation at once and doesn't wait for the answer, because the address would be wrong until then. So “Discard” closes the modal and doesn't follow the link. For an alert, only a written note counts as a change.
 - Saving closes the modal. The focus returns to what opened it, or to the page if that is gone. “Start a thesis” and “Your thesis” are both links for that reason.
 - The label “Simulated data” stays above the dimmed page. New token: `overlay`.
+- The page's scrollbar stays while a modal or dropdown is open (`theme.css`), as hiding it left an empty strip. Radix stops the wheel and touch, and `scroll-keys.ts` the keys, so the page behind doesn't scroll.
 - Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
 - Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
 

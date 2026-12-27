@@ -5,6 +5,8 @@ import { useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/ui-lib/primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/ui-lib/primitives/dialog'
 
+import { keepScrollKeys } from './scroll-keys'
+
 /** Closes the modal. A form with changes asks first, unless the caller is sure. */
 export type CloseModal = (isSure?: boolean) => void
 
@@ -32,6 +34,9 @@ export function FormDialog({
       <DialogContent
         aria-describedby={undefined}
         className={className}
+        onKeyDown={(event) =>
+          keepScrollKeys(event, event.currentTarget.querySelector<HTMLElement>('.overflow-y-auto'))
+        }
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           opener.current = document.activeElement
