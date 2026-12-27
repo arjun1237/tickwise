@@ -395,7 +395,8 @@ Asked for by the user, merged as PR #40.
 ## Phase 6, step 1: phone menu (2026-12-28)
 - `src/app/phone-menu.tsx`: a bar at the bottom below 768 px, and the panel "More", which is the modal primitive placed at the bottom. Above that width the top menu stays, now with Learn.
 - Both menus are in the page and CSS shows one, so nothing jumps while it loads. Both are called "Main", but only the visible one exists for screen readers.
-- The panel remembers the page it was opened on, so going anywhere else closes it, also with the back button.
+- The open panel is an entry of its own in the history (`isMoreOpen`), so Back closes it and stays on the page. A link in it takes the place of that entry.
+- **Popups have their own surface** (asked for by the user): the `floating` utility in `theme.css` also changes the lines, highlights and grey text inside. Use it for anything that opens over cards, as `--popover` was the same colour as `--card` before. Modals keep the colour of a card, because they dim the page.
 - `--phone-menu` in `theme.css` is the height of the bar, and 0 on larger screens. Whatever sticks to the bottom of the screen has to add it, as the notices and the What-if result do.
 - The clock moved to the first row and the Beginner/Pro and theme switches into "More" on phones, so the header is 34 px shorter there.
 - Not tried on a real phone, only at phone sizes in Chrome.
