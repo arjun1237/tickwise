@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned, not started.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -386,10 +386,16 @@ Asked for by the user, merged as PR #40.
 - No notebook for a thesis there: a thesis needs a closer look at the stock first, which its page offers.
 - The filters stay outside a modal, because the list has to be visible while they change.
 
+## Live on Vercel (2026-12-28)
+- https://tickwise-plum.vercel.app, open to anyone with the link. Checked there: a stock link opens directly, the simulated data starts, and missing files are a 404.
+- The `deploy` job in `ci.yml` runs on every merge to `main`, after the checks. An OIDC policy in the Vercel project, added by the user, lets only this repo's `main` deploy.
+- **No long caching of `/assets`:** browsers ask again for every file on each visit. The user postponed a rule for it, so don't add one without asking.
+- Hooks refuse commits on `main` and pushes to it, as GitHub protects branches of private repos only on a paid plan (PR #42).
+
 ## Next steps
-1. First deployment of the frontend. The empty Vercel project `tickwise` and the `deploy` job in `ci.yml` exist. The job needs the user to add an OIDC policy in Vercel first (the project's Settings → Build and Deployment → OIDC Policies). After the first run, open a stock link directly on the live site, check that the simulated data starts, and check whether the site is open to everyone. The user creates the backend's repo and project.
-2. Decide the market data provider with the user. Don't start the backend before that.
-3. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
+1. Phase 6, step 1: the phone menu (see `ROADMAP.md`).
+2. After step 2 of Phase 6, write the API spec for the backend, with the types in it. The user creates its repo and Vercel project. It can start on simulated data, with the data source as a part that can be replaced.
+3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
@@ -397,7 +403,7 @@ Asked for by the user, merged as PR #40.
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
 - **Dexie (IndexedDB `tickwise`):** `watchlist`, `layouts`, `calls` (Time Machine), `theses`, `alerts` and `screens`.
 - **Zustand (localStorage):** `tickwise-preferences`, `tickwise-chart`, `tickwise-risk`, `tickwise-what-if`, `tickwise-practice`, `tickwise-drawing` (colour only), `tickwise-alerts` and `tickwise-visits`.
-- Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001.
+- Browser storage is separate per port, so a watchlist saved on port 3000 isn't there on 3001. The same goes for the live site if its address changes.
 
 ## Open items
 - Drawings on stock pages aren't saved. The user decided against it on 2026-12-27, so don't ask again.
@@ -409,7 +415,7 @@ Asked for by the user, merged as PR #40.
 - The user can still swap stocks in `src/mocks/fixtures/in.json` and `us.json`.
 - Adjustable indicator settings (EMA 30 instead of EMA 20, for example) aren't planned in any step. The user knows they are fixed for now.
 - The mood score formula and the rough share counts were pointed out to the user, who hasn't commented on them.
-- Optional: branch protection on `main`, so a PR can't merge while its checks fail.
+- Nothing stops a PR from merging while its checks fail. That needs GitHub Pro, or a public repo.
 
 ## Working in this environment
 - Simulated prices can stand still for a minute or more, as real ones do. A browser test that waits for a price to move needs a fixed time (`page.clock.install`) at which it does. Changing the simulator's prices can make that time unsuitable.
