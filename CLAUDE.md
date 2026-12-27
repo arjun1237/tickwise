@@ -14,7 +14,7 @@ India and US stock analysis web app. UI only for now, on simulated data. Start w
 | `pnpm build` | Typecheck and production build |
 | `pnpm exec shadcn add <name>` | Add a primitive (`npx shadcn` fails in this repo) |
 
-Checks run by themselves: Prettier and ESLint on staged files at commit, typecheck and tests at push, everything plus the build and the browser tests on each PR. Don't skip them with `--no-verify`.
+Checks run by themselves: Prettier and ESLint on staged files at commit, typecheck and tests at push, everything plus the build and the browser tests on each PR. The hooks also refuse commits on `main` and pushes to it. Don't skip them with `--no-verify`.
 
 ## Workflow
 - One branch and PR per roadmap step. Never commit to `main`.
