@@ -138,7 +138,7 @@ export function StockSearch({
 
       <div
         hidden={!isShown}
-        className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+        className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border floating p-1 shadow-xl"
       >
         <ul id={`${id}-list`} role="listbox" aria-label="Stocks">
           {results.map((stock, i) => (

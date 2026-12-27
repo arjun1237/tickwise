@@ -20,8 +20,12 @@
   --header: #ffffff;
   --card: #ffffff;
   --card-foreground: #0f172a;
+  /* Menus and popups over the page. Has to differ from the cards below them. */
   --popover: #ffffff;
   --popover-foreground: #0f172a;
+  --popover-border: #b8c1cf;
+  --popover-accent: #e6eaf1;
+  --popover-muted-foreground: #556072;
   --inset: #f3f5f8;
   /* A card over the page that shows details. Dark in both themes. */
   --raised: #26324a;
@@ -82,8 +86,11 @@
   --header: #0e131d;
   --card: #121826;
   --card-foreground: #e6eaf2;
-  --popover: #121826;
+  --popover: #1e283c;
   --popover-foreground: #e6eaf2;
+  --popover-border: #42506b;
+  --popover-accent: #2c3952;
+  --popover-muted-foreground: #a3adbf;
   --inset: #0f1420;
   --raised: #26324a;
   --overlay: #05070c;
@@ -165,6 +172,16 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/* The surface of a menu or popup. Lines, highlights and placeholders inside it stand out too. */
+@utility floating {
+  --border: var(--popover-border);
+  --accent: var(--popover-accent);
+  --muted: var(--popover-accent);
+  --muted-foreground: var(--popover-muted-foreground);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
 }
 
 @layer base {
