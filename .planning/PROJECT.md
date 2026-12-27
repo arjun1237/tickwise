@@ -99,3 +99,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | GitHub Actions deploys to Vercel, not Vercel's own Git connection (2026-12-28) | The user wants every merge to `main` to go live. This way it happens only after all checks pass. The sign-in uses a short-lived token (OIDC), so no Vercel secret is stored in GitHub. PRs get no preview links |
 | Vercel's free Hobby plan first, Pro ($20/month plus usage) before any commercial use | Vercel's terms limit Hobby to personal or non-commercial use |
 | Comparisons stay within one market, and no Cross-Border Twins | The user doesn't want Indian stocks compared with US ones. Currencies, usual ratios and interest rates differ, so it isn't a fair comparison |
+| New types go into the pages that exist, not into new menu items (2026-12-28) | The menu has seven items already. TradingView's markets page lists nine asset types and is very long, which doesn't suit beginners |
+| A bar at the bottom on phones, not a burger icon | The main pages stay in sight and within reach of the thumb. "More" says what it does, an icon doesn't |
