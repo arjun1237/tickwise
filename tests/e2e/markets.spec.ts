@@ -8,8 +8,11 @@ test('shows each market and switches between them', async ({ page }) => {
   // The heatmap loads separately
   await expect(page.locator('canvas').first()).toBeVisible()
 
+  const search = page.getByRole('combobox', { name: 'Search' })
+  await expect(search).toHaveAttribute('placeholder', 'Search, e.g. TCS or NIFTY 50')
   await page.getByRole('radio', { name: 'US', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'S&P 500', exact: true })).toBeVisible()
+  await expect(search).toHaveAttribute('placeholder', 'Search, e.g. AAPL or S&P 500')
   await expect(page.getByRole('heading', { name: 'NIFTY 50', exact: true })).toHaveCount(0)
 
   await page.reload()

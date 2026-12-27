@@ -15,7 +15,10 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-const examples: Record<Market, string> = { IN: 'TCS', US: 'AAPL' }
+const examples: Record<Market, { stock: string; index: string }> = {
+  IN: { stock: 'TCS', index: 'NIFTY 50' },
+  US: { stock: 'AAPL', index: 'S&P 500' },
+}
 const onlyStocks: InstrumentType[] = ['stock']
 
 const isTyping = (target: EventTarget | null) =>
@@ -71,6 +74,7 @@ export function InstrumentSearch({
 
   // With one type there is nothing to tell apart
   const isMixed = types.length > 1
+  const example = examples[onlyMarket ?? market]
   const isShown = isOpen && text.trim() !== ''
   const results = isShown && !isLoading ? searchInstruments(offered, text, market) : []
 
@@ -132,7 +136,7 @@ export function InstrumentSearch({
           aria-activedescendant={results[active] && `${id}-${active}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder={`${label}, e.g. ${onlyMarket ? examples[onlyMarket] : isMixed ? 'TCS or NIFTY 50' : 'TCS or AAPL'}`}
+          placeholder={`${label}, e.g. ${isMixed ? `${example.stock} or ${example.index}` : example.stock}`}
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
           value={text}
           onFocus={() => setOpen(true)}
