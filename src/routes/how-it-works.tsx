@@ -144,6 +144,10 @@ function HowItWorks() {
           the price then and your reason, and tells you what changed since your last visit. It is
           saved in this browser only, so you won&apos;t see it on another device.
         </p>
+        <p>
+          The bell in a row sets an alert for the stock, and the notebook starts a thesis on it.
+          Both open over the list. They look different once there is an alert or a thesis.
+        </p>
       </InfoSection>
       <InfoSection title="6. Compare before you choose">
         <p>
@@ -189,9 +193,9 @@ function HowItWorks() {
       <InfoSection title="8. Remember why you bought">
         <p>
           In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
-          stock, and what has to stay true for that. Select “Start a thesis” on a stock page, or
-          search for the stock there. The form opens over the page, and asks before it closes if you
-          have written something.
+          stock, and what has to stay true for that. Select “Start a thesis” on a stock page, the
+          notebook in your Watchlist, or search for the stock there. The form opens over the page,
+          and asks before it closes if you have written something.
         </p>
         <ul>
           <li>
@@ -215,8 +219,9 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="9. Let it tell you">
         <p>
-          Select “Set alert” on a stock page to hear when the price reaches a level or the stock
-          moves far in one day. <Link to="/alerts">Alerts</Link> lists all of them:
+          Select “Set alert” on a stock page, or the bell in your Watchlist, to hear when the price
+          reaches a level or the stock moves far in one day. <Link to="/alerts">Alerts</Link> lists
+          all of them:
         </p>
         <ul>
           <li>
@@ -224,6 +229,11 @@ function HowItWorks() {
             stock, and when the price was last there.
           </li>
           <li>Add a note to remember what you wanted to do or check then.</li>
+          <li>
+            Use the pencil to edit an alert. With a new price or move, it starts waiting again from
+            that moment. A new note alone changes nothing else. An alert that was reached can also
+            wait for the same thing again.
+          </li>
           <li>
             A reached alert shows on every page. If you like, your computer can also notify you
             while you are in another tab.
