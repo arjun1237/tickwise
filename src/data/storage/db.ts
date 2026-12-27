@@ -1,5 +1,6 @@
 import { Dexie, type EntityTable, type Table } from 'dexie'
 
+import type { Alert } from '@/lib/alerts/alerts'
 import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
@@ -44,6 +45,7 @@ export const db = new Dexie('tickwise') as Dexie & {
   calls: EntityTable<SavedCall, 'id'>
   theses: EntityTable<Thesis, 'symbol'>
   screens: Table<SavedScreen, [Market, string]>
+  alerts: EntityTable<Alert, 'id'>
 }
 
 db.version(1).stores({ watchlist: 'symbol, addedAt' })
@@ -51,3 +53,4 @@ db.version(2).stores({ layouts: 'name, savedAt' })
 db.version(3).stores({ calls: '++id' })
 db.version(4).stores({ theses: 'symbol, startedAt' })
 db.version(5).stores({ screens: '[market+name], savedAt' })
+db.version(6).stores({ alerts: 'id, createdAt' })

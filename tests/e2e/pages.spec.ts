@@ -24,6 +24,7 @@ test.describe('on a phone', () => {
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/time-machine',
     '/theses?stock=NSE:TCS',
+    '/alerts?stock=NSE:TCS',
     '/screener?market=IN&filters=returnOnEquity:15..,marketCap:100000..',
     '/learn',
   ]) {
@@ -36,6 +37,9 @@ test.describe('on a phone', () => {
         await expect(page.getByRole('region', { name: 'Side by side', exact: true })).toContainText(
           'P/E ratio',
         )
+      }
+      if (path.startsWith('/alerts')) {
+        await expect(page.getByRole('textbox', { name: /^When the price/ })).toBeVisible()
       }
       if (path.startsWith('/screener')) {
         await expect(page.getByRole('region', { name: 'Results' })).toContainText('stocks match')

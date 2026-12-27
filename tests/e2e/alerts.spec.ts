@@ -1,0 +1,40 @@
+import { expect, price, test } from './app.ts'
+
+test('tells when a price was reached while Tickwise was closed', async ({ page }) => {
+  await page.clock.install({ time: '2026-10-05T12:00:00+05:30' })
+  await page.goto('/stocks/NSE:TCS')
+  const now = Number((await price(page).innerText()).replace(/[₹,]/g, ''))
+  await page.getByRole('button', { name: 'Set alert' }).click()
+  const form = page.getByRole('dialog', { name: /^Alerts for/ })
+  const level = form.getByRole('textbox', { name: /^When the price reaches/ })
+  await level.fill('soon')
+  await expect(form.getByRole('alert')).toHaveText('Enter a price above 0.')
+  await expect(form.getByRole('button', { name: 'Set alert' })).toBeDisabled()
+  await level.fill(String(Math.round(now * 0.98)))
+  await expect(form).toContainText(/That is [\d.]+% below the price now/)
+  await form.getByRole('textbox', { name: /^Note to yourself/ }).fill('Read the results')
+  await form.getByRole('button', { name: 'Set alert' }).click()
+  await expect(form.getByRole('list', { name: 'Waiting' })).toContainText('Falls to ₹')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: '1 alert' })).toBeVisible()
+
+  // The price falls while Tickwise is closed
+  await page.clock.setSystemTime('2026-11-20T20:00:00+05:30')
+  await page.goto('/about')
+  const notice = page.getByRole('status', { name: 'Alerts' })
+  await expect(notice).toContainText(/Fell to ₹[\d,.]+ around \d+ (Oct|Nov) 2026, \d\d:\d\d IST/)
+  await expect(notice).toContainText('Your note: Read the results')
+  await notice.getByRole('link', { name: 'Look at your alerts' }).click()
+  await expect(notice).toBeEmpty()
+
+  const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Alerts/ })
+  await expect(menu).toHaveAccessibleName(/1 reached/)
+  const reached = page.getByRole('region', { name: 'Reached' })
+  await reached.getByRole('button', { name: 'Mark as seen' }).click()
+  await expect(menu).toHaveAccessibleName('Alerts')
+
+  await reached.getByRole('button', { name: /^Delete the alert/ }).click()
+  await expect(page.getByText('No alerts yet.')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(reached).toContainText('Read the results')
+})

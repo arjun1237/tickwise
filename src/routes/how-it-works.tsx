@@ -17,7 +17,8 @@ function HowItWorks() {
       <InfoSection title="1. Choose a market">
         <p>
           Switch between India and the US at the top of the page. The clock beside the search box
-          shows whether that market is open.
+          shows whether that market is open. Select it to see when both markets trade, in their time
+          and in yours, and which holiday comes next.
         </p>
       </InfoSection>
       <InfoSection title="2. See how the day is going">
@@ -47,7 +48,7 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has twelve parts:
+          the search box. Its page has thirteen parts:
         </p>
         <ul>
           <li>
@@ -62,6 +63,11 @@ function HowItWorks() {
           <li>
             <strong>The chart</strong>, from one minute to one month per candle. Zoom in, draw on it
             or add indicators to it, and save a set you like as a layout to use on any stock.
+          </li>
+          <li>
+            <strong>Why did it move?</strong> Pick a day on the chart to see whether the move was
+            unusual for this stock, what the market did, and what came out around then. It never
+            claims to know the reason, as many moves have none.
           </li>
           <li>
             <strong>In plain words</strong>: what each indicator on your chart says now, and whether
@@ -204,6 +210,27 @@ function HowItWorks() {
         <p>
           Tickwise only checks while it is open. When you come back, it looks at every day you
           missed. There are no emails or messages.
+        </p>
+      </InfoSection>
+      <InfoSection title="9. Let it tell you">
+        <p>
+          Select “Set alert” on a stock page to hear when the price reaches a level or the stock
+          moves far in one day. <Link to="/alerts">Alerts</Link> lists all of them:
+        </p>
+        <ul>
+          <li>
+            While you choose, you see how far away the level is, compared with a usual day of this
+            stock, and when the price was last there.
+          </li>
+          <li>Add a note to remember what you wanted to do or check then.</li>
+          <li>
+            A reached alert shows on every page. If you like, your computer can also notify you
+            while you are in another tab.
+          </li>
+        </ul>
+        <p>
+          Nothing is checked while Tickwise is closed. When you come back, it goes through what you
+          missed. An alert is a reminder to look again, not a signal to buy or sell.
         </p>
       </InfoSection>
       <InfoSection title="Beginner or Pro">

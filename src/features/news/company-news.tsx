@@ -1,6 +1,7 @@
 import { useDeferredValue } from 'react'
 
-import { useCandlesForNews, useCompanyNews } from '@/data/queries/news'
+import { useDailyCandlesIfAny } from '@/data/queries/candles'
+import { useCompanyNews } from '@/data/queries/news'
 import { explain } from '@/lib/glossary'
 import { changeSinceStory, newsTiming, realNewsLinks, type NewsTiming } from '@/lib/market/news'
 import type { Stock } from '@/lib/schemas/market-data'
@@ -54,7 +55,7 @@ export function CompanyNews({ stock }: { stock: Stock }) {
 
 function Stories({ stock: { symbol, market } }: { stock: Stock }) {
   const stories = useCompanyNews(symbol)
-  const candles = useCandlesForNews(symbol)
+  const candles = useDailyCandlesIfAny(symbol)
   return (
     <StoryList stories={stories}>
       {stories.map((story) => (

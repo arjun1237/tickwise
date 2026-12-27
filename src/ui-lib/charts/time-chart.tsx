@@ -1,6 +1,7 @@
 import {
   CandlestickSeries,
   createChart,
+  createSeriesMarkers,
   HistogramSeries,
   LineSeries,
   LineStyle,
@@ -8,8 +9,11 @@ import {
   type IChartApi,
   type IPriceLine,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
   type LogicalRange,
   type SeriesDataItemTypeMap,
+  type SeriesMarker,
+  type Time,
   type UTCTimestamp,
 } from 'lightweight-charts'
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
@@ -40,6 +44,16 @@ export interface Point {
   colour?: string
 }
 
+/** A small sign at one bar. */
+export interface Mark {
+  /** Of a bar in the data */
+  time: number
+  side: 'above' | 'below'
+  shape: 'arrowUp' | 'arrowDown' | 'circle' | 'square'
+  colour: string
+  text?: string
+}
+
 interface SeriesBase {
   id: string
   /** Name on the price axis, for the main series of a pane */
@@ -53,6 +67,8 @@ interface SeriesBase {
   levels?: { value: number; colour: string; title?: string; showOnAxis?: boolean }[]
   /** A shaded range of values across the whole width */
   band?: Band
+  /** Oldest first */
+  marks?: Mark[]
 }
 
 export type ChartSeries = SeriesBase &
@@ -67,6 +83,7 @@ interface Drawn {
   data: (Bar | Point)[]
   levels: IPriceLine[]
   band: BandDrawing
+  marks: ISeriesMarkersPluginApi<Time>
 }
 
 /** In pixels per bar. Closer together on phones, so a useful stretch of time fits. */
@@ -102,6 +119,13 @@ function toItem(item: Bar | Point): SeriesDataItemTypeMap['Candlestick' | 'Line'
   if (item.value === null) return { time }
   return item.colour ? { time, value: item.value, color: item.colour } : { time, value: item.value }
 }
+
+const toMarker = ({ time, side, colour, ...mark }: Mark): SeriesMarker<Time> => ({
+  ...mark,
+  time: toSeconds(time),
+  position: side === 'above' ? 'aboveBar' : 'belowBar',
+  color: colour,
+})
 
 function isSame(a: Bar | Point | undefined, b: Bar | Point | undefined) {
   if (a === b) return true
@@ -193,6 +217,7 @@ export function TimeChart({
   formatAxisTime,
   formatTime,
   onHover,
+  onPick,
   drawing,
   controls,
 }: {
@@ -215,6 +240,8 @@ export function TimeChart({
   formatTime: (time: number) => string
   /** Gets the time under the pointer, or null once it leaves */
   onHover: (time: number | null) => void
+  /** Gets the time of a bar that is clicked or tapped, but not while a drawing tool is chosen */
+  onPick?: (time: number) => void
   /** Lets the user draw over any pane. A chosen tool takes over dragging. */
   drawing?: {
     strokes: Stroke[]
@@ -236,11 +263,13 @@ export function TimeChart({
   const shownView = useRef<string>(undefined)
   const nextRange = useRef<LogicalRange | 'latest'>(undefined)
   const hover = useRef(onHover)
+  const pick = useRef(onPick)
   const colors = useChartColors()
 
   useEffect(() => {
     hover.current = onHover
-  }, [onHover])
+    pick.current = onPick
+  }, [onHover, onPick])
 
   useEffect(() => {
     const all = drawn.current
@@ -254,6 +283,9 @@ export function TimeChart({
     chart.current = created
     created.subscribeCrosshairMove(({ time }) => {
       hover.current(time === undefined ? null : toMilliseconds(time))
+    })
+    created.subscribeClick(({ time }) => {
+      if (time !== undefined) pick.current?.(toMilliseconds(time))
     })
     return () => {
       all.clear()
@@ -337,7 +369,7 @@ export function TimeChart({
         api.attachPrimitive(pad)
         pads.current.set(id, pad)
       }
-      all.set(id, { api, data: [], levels: [], band })
+      all.set(id, { api, data: [], levels: [], band, marks: createSeriesMarkers(api, []) })
     }
   }, [structure, viewKey])
 
@@ -349,6 +381,7 @@ export function TimeChart({
       target.api.applyOptions(seriesOptions(item))
       setData(target, item.data)
       target.band.show(item.band, item.data.length - 1)
+      target.marks.setMarkers((item.marks ?? []).map(toMarker))
       target.levels.forEach((line) => target.api.removePriceLine(line))
       target.levels = (item.levels ?? []).map(({ value, colour, title = '', showOnAxis = false }) =>
         target.api.createPriceLine({

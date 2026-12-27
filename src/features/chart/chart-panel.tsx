@@ -1,7 +1,9 @@
+import { CheckIcon, FlagIcon } from 'lucide-react'
 import { lazy, useDeferredValue, useRef, useState } from 'react'
 
 import type { DrawingTool } from '@/lib/drawing'
 import { explain } from '@/lib/glossary'
+import { isIntraday } from '@/lib/market/candles'
 import { chartTypeNames } from '@/lib/indicators/catalogue'
 import { chartTypeSchema, type ChartSetup } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
@@ -14,6 +16,7 @@ import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Segmented } from '@/ui-lib/common/segmented'
+import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
 import { ChartSkeleton } from './chart-skeleton'
@@ -40,10 +43,21 @@ const chartTypes = chartTypeSchema.options.map((value) => ({
 }))
 
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
-export function ChartPanel({ symbol }: { symbol: string }) {
+export function ChartPanel({
+  symbol,
+  day,
+  onDayChange,
+}: {
+  symbol: string
+  /** The day that `MovesPanel` explains. Null for the latest one. */
+  day: number | null
+  onDayChange: (day: number) => void
+}) {
   const setup = useChartStore(currentSetup)
   const horizon = useChartStore((state) => state.horizon)
   const changeSetup = useChartStore((state) => state.changeSetup)
+  const showEvents = useChartStore((state) => state.showEvents)
+  const toggleEvents = useChartStore((state) => state.toggleEvents)
   const level = usePreferences((state) => state.level)
 
   // Deferred, so the old chart stays visible until the new candles have loaded. The whole setup,
@@ -107,7 +121,21 @@ export function ChartPanel({ symbol }: { symbol: string }) {
               hint="Press and move to draw. You can still zoom with the wheel or the buttons. Choose Drag to move the chart."
             />
           </div>
-          <ZoomButtons controls={controls} />
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="lg"
+              aria-pressed={showEvents}
+              // Several candles share a day there
+              disabled={isIntraday(setup.timeframe)}
+              onClick={toggleEvents}
+            >
+              {showEvents ? <CheckIcon className="text-primary" /> : <FlagIcon />}
+              Events
+            </Button>
+            <HelpTip terms={explain('eventMarks')} />
+            <ZoomButtons controls={controls} />
+          </div>
         </div>
         <SectionBoundary
           errorTitle="Couldn't load the chart"
@@ -125,6 +153,8 @@ export function ChartPanel({ symbol }: { symbol: string }) {
               horizon={shownHorizon}
               tool={tool}
               controls={controls}
+              day={day}
+              onDayChange={onDayChange}
             />
           </div>
         </SectionBoundary>

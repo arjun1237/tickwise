@@ -11,6 +11,9 @@ import {
 } from '@/lib/schemas/chart'
 
 interface ChartStore extends Horizons {
+  /** Whether the chart marks unusual days and what came out. The same for every horizon. */
+  showEvents: boolean
+  toggleEvents: () => void
   setHorizon: (horizon: Horizon) => void
   /** Changes the chart of the current horizon only. */
   changeSetup: (change: Partial<ChartSetup>) => void
@@ -26,6 +29,8 @@ export const useChartStore = create<ChartStore>()(
   persist(
     (set) => ({
       ...parseHorizons(undefined),
+      showEvents: true,
+      toggleEvents: () => set(({ showEvents }) => ({ showEvents: !showEvents })),
       setHorizon: (horizon) => set({ horizon }),
       // Parsed, so indicators keep their order
       changeSetup: (change) =>
@@ -42,8 +47,12 @@ export const useChartStore = create<ChartStore>()(
     }),
     {
       name: 'tickwise-chart',
-      partialize: ({ horizon, setups }) => ({ horizon, setups }),
-      merge: (saved, current) => ({ ...current, ...parseHorizons(saved) }),
+      partialize: ({ horizon, setups, showEvents }) => ({ horizon, setups, showEvents }),
+      merge: (saved, current) => ({
+        ...current,
+        ...parseHorizons(saved),
+        showEvents: (saved as Partial<ChartStore> | undefined)?.showEvents !== false,
+      }),
     },
   ),
 )

@@ -117,6 +117,27 @@ test('zooms the chart with the wheel and buttons, also while drawing', async ({ 
   expect(await leftDate()).toBeLessThan(zoomedIn)
 })
 
+test('tells what is known about a day, without naming a reason', async ({ page }) => {
+  await page.clock.install({ time: '2026-12-23T12:06:00+05:30' })
+  await page.goto('/stocks/NSE:TCS')
+  const moves = page.getByRole('region', { name: 'Why did it move?' })
+  const day = moves.getByRole('heading', { level: 3 })
+  await expect(day).toHaveText('23 Dec 2026 · Latest trading day')
+  await expect(moves).toContainText('NIFTY 50, same day')
+
+  const earlier = moves.getByRole('button', { name: 'Earlier day with an event' })
+  const cameOut = moves.getByRole('region', { name: 'What came out' })
+  const results = /The results for FY\d\d came out/
+  await expect(cameOut).not.toContainText('Still looking')
+  // Back through the days until one with results, which every company has once a year
+  while (!results.test(await cameOut.innerText())) await earlier.click()
+  await expect(day).not.toContainText('Latest trading day')
+  await expect(cameOut).toContainText('isn’t always the reason for a move')
+
+  await moves.getByRole('button', { name: 'Latest day' }).click()
+  await expect(day).toContainText('Latest trading day')
+})
+
 test('shows the price since each story and links to real news', async ({ page }) => {
   await page.goto('/stocks/NSE:M&M')
   const banner = page.getByRole('region', { name: 'Stock news headlines' })

@@ -127,6 +127,18 @@ const definitions = {
     meaning:
       'Companies in the same line of business, such as Technology or Energy. Compare a company with its own sector first.',
   },
+  marketHours: {
+    name: 'Trading hours',
+    group: 'market',
+    meaning:
+      'When an exchange is open, so that prices can change. It is 09:15 to 15:30 in India and 09:30 to 16:00 in New York, from Monday to Friday except on holidays. Outside these hours you see the last price. Tickwise leaves out the auctions and special sessions around them, such as Muhurat trading on Diwali and trading before the open or after the close in the US.',
+  },
+  earlyClose: {
+    name: 'Early close',
+    group: 'market',
+    meaning:
+      'A trading day that ends sooner than usual. US exchanges close at 13:00 on a few days beside a holiday, such as the day after Thanksgiving. Fewer people tend to trade on such days.',
+  },
   previousClose: {
     name: 'Previous close',
     group: 'market',
@@ -513,6 +525,18 @@ const definitions = {
     meaning:
       'How many shares were traded in a period. A price move with high volume had many people behind it. The bars have the colour of their candle.',
   },
+  eventMarks: {
+    name: 'Events on the chart',
+    group: 'chart',
+    meaning:
+      'An arrow marks a day when the price moved unusually far for this stock. Letters mark what came out: N for a story in the news, R for the results of a year, and D for the first day without the next dividend. They show what happened around the same time, not why the price moved. Select a candle to read about that day. They are there from 1D up.',
+  },
+  ownMove: {
+    name: 'Usual move',
+    group: 'chart',
+    meaning:
+      'How far the price of this stock typically moves in a day, up or down, over the 60 trading days before. On about two days out of three it stays within that. A move twice as big counts as unusual.',
+  },
   trend: {
     name: 'Trend',
     group: 'chart',
@@ -752,6 +776,12 @@ const definitions = {
     group: 'thesis',
     meaning:
       'Making a condition easier after it broke, so that your reason still seems right. Sometimes that is fair, as things change. Tickwise notes every change, so you can judge it later.',
+  },
+  alert: {
+    name: 'Alert',
+    group: 'thesis',
+    meaning:
+      'Tells you once when a price reaches a level you chose, or when a stock moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
   },
   usuallyHigher: {
     name: 'How often it rose before',
