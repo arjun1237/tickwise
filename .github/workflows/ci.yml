@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a newer merge waits: cancelling could stop a deployment halfway
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -41,3 +42,27 @@ jobs:
           path: playwright-report
           retention-days: 7
           if-no-files-found: ignore
+
+  # Every merge to main goes live on Vercel, but only after all the checks have passed
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Signs in to Vercel with a short-lived token, so no secret is stored in GitHub
+      id-token: write
+    env:
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Pinned to a commit (v1.0.0), as it handles the sign-in
+      - uses: vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a
+        with:
+          team: ${{ vars.VERCEL_ORG_ID }}
+      - run: npm install --global vercel@69.10.0
+      - run: vercel deploy --prod
