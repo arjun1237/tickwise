@@ -1,13 +1,16 @@
+import { useIndices } from '@/data/queries/instruments'
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { formatLevel } from '@/lib/format/numbers'
 import { explain, type TermId } from '@/lib/glossary'
-import { markets } from '@/lib/market/markets'
 import { dayChange } from '@/lib/market/overview'
 import type { Market } from '@/lib/schemas/market-data'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
+
+/** As many as fit in a row. The others are in search. */
+const TILES = 3
 
 const indexTerms: Record<string, TermId> = {
   'NSE:NIFTY': 'nifty',
@@ -34,7 +37,7 @@ export function MarketIndices({ market }: { market: Market }) {
 }
 
 function IndexTiles({ market }: { market: Market }) {
-  const { indices } = markets[market]
+  const indices = useIndices(market).slice(0, TILES)
   const quotes = useLiveQuotes(indices.map(({ symbol }) => symbol))
   return (
     <ul className="grid h-full gap-4 sm:grid-cols-3">

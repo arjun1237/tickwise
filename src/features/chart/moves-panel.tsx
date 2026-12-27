@@ -3,11 +3,11 @@ import { useDeferredValue, useMemo, type ReactNode } from 'react'
 
 import { useDailyHistories, useLiveCandles } from '@/data/queries/candles'
 import { useEventSources } from '@/data/queries/events'
+import { useIndices } from '@/data/queries/instruments'
 import { formatPercent, formatPrice, formatShare } from '@/lib/format/numbers'
 import { formatCandleTime, formatFinancialYear, formatStoryTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { dayMoves, eventsByDay, type DayEvent, type DayMove } from '@/lib/market/day-events'
-import { markets } from '@/lib/market/markets'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import { Change } from '@/ui-lib/common/change'
@@ -75,7 +75,7 @@ const MovesSkeleton = () => (
 
 function Moves({ symbol, day, onDayChange }: MovesPanelProps) {
   const { market } = parseSymbol(symbol)
-  const index = markets[market].indices[0]!
+  const index = useIndices(market)[0]!
   const candles = useLiveCandles(symbol, '1D')
   const indexCandles = useDailyHistories([index.symbol], INDEX_CANDLES)[0]!
   const { stories, years, dividends, state } = useEventSources(symbol)

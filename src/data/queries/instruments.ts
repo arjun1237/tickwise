@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { get } from '@/data/api/client'
@@ -35,3 +35,7 @@ export const instrumentsQuery = <Type extends InstrumentType>(market: Market, ty
       ),
     staleTime: Infinity, // The list doesn't change during a visit
   })
+
+/** The indices of a market, the most important ones first. */
+export const useIndices = (market: Market) =>
+  useSuspenseQuery(instrumentsQuery(market, 'index')).data
