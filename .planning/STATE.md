@@ -358,10 +358,28 @@
 
 **Tests:** “Why did it move?” has a browser test, `/alerts` is in the phone widths, and the clock's rules have unit tests only.
 
+## Modals for forms (asked for by the user on 2026-12-27, not started)
+Use branch `feat/modals`, which has only this note so far. The user's request: Tickwise has no modals yet, and forms such as adding a thesis or an alert could open in one.
+
+**How the forms work now**
+- Thesis: `ThesisButton` on the stock page is a link that leaves for `/theses?stock=…`. The form replaces the list there, for a new thesis and with `edit` for changing one (`features/thesis/theses.tsx`).
+- Alert: a popover from “Set alert” on the stock page, and a panel beside the lists on `/alerts?stock=…`. Both use `AlertForm`.
+- Small forms: chart layouts (popover), saving a screen and the watchlist reason (in place).
+- There is no dialog primitive in `ui-lib/primitives`. `pnpm exec shadcn add dialog` adds one on Radix.
+
+**Suggested, not agreed with the user yet**
+- Modal for the thesis form (new and edit), opened on the stock page without leaving it, and for a new alert on both pages. On phones nearly full screen, with the buttons always in reach.
+- Leave the small forms, help texts, the market clock and menus as they are: a modal would hide the chart or list they belong to.
+- Deleting has Undo already, so it needs no “Are you sure?”.
+- Keep the `?stock=` addresses working, as other pages link to them. Back should close the modal.
+- Ask before closing a thesis with unsaved text. Check focus, Escape, scrolling, and the “?” popovers and stock search inside a modal.
+- `alerts.spec.ts` and `theses.spec.ts` follow these forms and need changes, as do the texts in How it works.
+
 ## Next steps
-1. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
-2. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
-3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
+1. **Modals for forms**, see above. The user wants to start this in a new session.
+2. Agree with the user on what comes next (“Later” in `ROADMAP.md`). Hosting and the data provider have to be decided first. Cross-Border Twins was dropped.
+3. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+4. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
 - **React Query, in memory:** stocks, quotes, candles, fundamentals, dividends and signal records (`src/data/queries`). Live quotes are written into its cache. There are no mutations, as the API is read-only until there is a backend.
