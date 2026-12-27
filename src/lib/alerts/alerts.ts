@@ -1,4 +1,5 @@
 import { latestSession, tradingDaysBetween, marketDate } from '@/lib/market/sessions'
+import { symbolPattern } from '@/lib/market/symbols'
 import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
 
 // There is no server, so nothing is checked while Tickwise is closed. When it opens again, the
@@ -45,6 +46,16 @@ const moveOf = (price: number, previousClose: number) => Math.abs(price / previo
 /** Setting the same alert again replaces the old one. */
 const idOf = (symbol: string, wish: AlertWish) =>
   `${symbol}|${wish.kind}|${wish.kind === 'price' ? wish.level : wish.limit}`
+
+/** Reads the id of an alert from an address, or undefined if it can't be one. */
+export const toAlertId = (value: unknown) =>
+  typeof value === 'string' && symbolPattern.test(symbolOfId(value)) ? value : undefined
+
+/** The stock an alert is for, from its id. */
+export const symbolOfId = (id: string) => id.split('|')[0]!
+
+/** Whether an alert already waits for this, so that only its note can differ. */
+export const isSameWish = (alert: Alert, wish: AlertWish) => alert.id === idOf(alert.symbol, wish)
 
 /** Turns a wish into an alert, or null if the price is already at that level. */
 export function createAlert(
