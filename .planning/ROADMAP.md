@@ -41,7 +41,7 @@ Rules and reasons are in `SIGNALS.md`.
 
 Done when: for all three horizons, every stock shows a buy zone or says why there is none, with a receipt or the reason why there are too few trades.
 
-## Phase 4: Compare
+## Phase 4: Compare ✅ Done
 1. Compare up to 5 stocks: normalised performance, side-by-side fundamentals, valuation vs sector. ✅
 2. Battle mode: head-to-head scorecard and factor radar. ✅
 3. **Watchlist that remembers** (asked for by the user on 2026-12-25, with extensive research first): what changed since the last visit, the price and reason when a stock was added, richer rows that can be sorted, a check for stocks that are too similar, and starter stocks on the empty page. ✅
@@ -53,12 +53,12 @@ Cross-Border Twins was once step 3. The user dropped it on 2026-12-25, along wit
 
 Done when: up to 5 stocks of one market can be compared and shared as a link, with or without dividends.
 
-## Phase 5: Differentiators
+## Phase 5: Differentiators ✅ Done
 1. **Time Machine:** past date with the future hidden, make a call, reveal, score over time. Chart types, indicators and drawing on the chart. ✅
 2. **Thesis Tracker:** checkable conditions, alert when one breaks. ✅
 3. **Screener:** fundamental + technical filters, saved screens. The virtualised table waits until a market has several hundred stocks. ✅
 4. What-if valuation (growth / P/E sliders, reverse DCF). ✅
-5. "Why is it moving" chart markers, alerts UI, dual market clock polish.
+5. "Why is it moving" chart markers, alerts, and a market clock with the hours of both markets. ✅
 
 Done when: every planned feature works on simulated data, so the UI is complete.
 
