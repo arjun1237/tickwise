@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is being built on branch `feat/moves-alerts-clock`.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is half built on branch `feat/moves-alerts-clock`: “Why did it move?” and alerts are done, the market clock and the texts aren't. See “Phase 5, step 5”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -331,8 +331,34 @@
 - **Order of the stock page**, at the user's request: the fundamentals and the what-if valuation come right after the chart and “In plain words”, then the receipt, the risk checks and the news. The buy zone has a button to its receipt, as that is further away now. `goToSection()` in `ui-lib/common` does the jump, also for “All news”.
 - `SliderField` (`ui-lib/common`) and `MarkStrip` (`ui-lib/charts`, from the Screener) are shared now.
 
+## Phase 5, step 5: why did it move, alerts, market clock (in progress, 2026-12-27)
+**One PR for all three parts**, with the commits grouped by part: they all edit the stock page, the top bar and the same text pages, so separate PRs would conflict. No PR is open yet.
+
+**Part 1, “Why did it move?”: built and checked in the browser**
+- Research, quick searches read as summaries only: Yahoo, Fidelity and TC2000 mark events on charts. None was found that says whether the day was unusual for the stock, or that nothing is known.
+- `lib/market/day-events.ts` has the rules, `data/queries/events.ts` the sources, `features/chart/moves-panel.tsx` the panel below the chart, and `event-marks.ts` the marks: arrows for unusual days, N, R and D for news, results and dividends. From 1D up only. `TimeChart` has `marks` and `onPick`. The chosen day is state of the stock route.
+- It never names a cause. A story from after the close belongs to the next trading day. The API sends five stories only, so for older days it says that there may have been news.
+- The market is the main index of the same market. The sentence about it is there for unusual days only.
+- There is no link to real news for a day on purpose: it wouldn't match simulated prices. Google News takes `after:` and `before:`, so add one with real data.
+
+**Part 2, alerts: built and checked in the browser**
+- Research, as above: TradingView checks on its servers. Zerodha Kite's alerts last 365 days, and stop when a split or similar changes the price.
+- `lib/alerts` (rules and words), `features/alerts` on `/alerts`, “Set alert” in the quote header, Dexie table `alerts` (version 6), `tickwise-alerts` in localStorage (notifications on or off).
+- Two kinds: a price, or a move from the previous close in a day. Each tells once and expires after a year. The form says how far a level is in usual moves and when the price was last there.
+- **Without a backend:** `useAlertWatch()` runs once, in `AlertNotice` on every page. It checks live quotes, and candles since the alert was set: 5-minute ones, or hourly ones after about 60 trading days. The candle in which an alert was set doesn't count, so up to 5 minutes can be missed if Tickwise is closed right after. A reached alert is saved.
+- Notifications of the computer are optional and only for a tab that is open but hidden. They don't work on Android.
+- With real data, a split must move the level of an alert too.
+- `Notice` and `CountBadge` in `ui-lib/common` are shared with the Thesis Tracker. `app-shell.tsx` places the notices.
+
+**Still to do**
+1. **Part 3, market clock:** make `MarketClock` a button that opens a popover with both markets: open or closed, hours in the market's time and in the user's, a countdown, an early close, the next holiday, and a timeline of today with both sessions. Hours only, no comparison of stocks. Reuse `sessions.ts`, `holidays.ts` and `clock.ts`, with unit tests. On phones the button shows only “NSE open”.
+2. **Texts:** How it works (the stock page has a new part, so “twelve parts” is wrong, and alerts and the clock are missing), Data and methods, About, Privacy (alerts, their setting, whether the chart marks events, notifications), and this file (“Where data lives” too). Glossary terms for parts 1 and 2 are in, the clock's aren't.
+3. **Tests:** a browser test for “Why did it move?”, `/alerts` in the phone widths of `pages.spec.ts`.
+4. **Checks:** light and dark, desktop and phone, for the clock. Then lint, typecheck, unit tests and, after those, all browser tests. Only `alerts` and `theses` of the browser tests ran so far.
+5. Open the PR, wait for GitHub's checks, show the Phase 5 table. Don't merge without the user's word.
+
 ## Next steps
-1. Phase 5, step 5: “Why is it moving” chart markers, alerts UI, dual market clock polish. Cross-Border Twins was dropped.
+1. Finish Phase 5, step 5: see “Still to do” above. Cross-Border Twins was dropped.
 2. **Check by hand:** the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
 3. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
