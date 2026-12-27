@@ -18,7 +18,7 @@ export function ThesisBadge() {
   return (
     <CountBadge
       count={count}
-      meaning={`${count} ${count === 1 ? 'has' : 'have'} a condition that no longer holds`}
+      meaning={`${count} ${count === 1 ? 'thesis has' : 'theses have'} a condition that no longer holds`}
     />
   )
 }

@@ -67,6 +67,12 @@
   --series-5: #c41872;
 
   --radius: 0.625rem;
+
+  /* Height of the menu at the bottom of phones, which larger screens don't have */
+  --phone-menu: 3.75rem;
+  @media (width >= 48rem) {
+    --phone-menu: 0rem;
+  }
 }
 
 .dark {
@@ -173,6 +179,8 @@
     @apply font-sans;
     /* Always leaves room for the scrollbar, so long and short pages line up */
     scrollbar-gutter: stable;
+    /* Keeps what has the focus from ending up behind the phone menu */
+    scroll-padding-bottom: var(--phone-menu);
   }
   body {
     @apply bg-background text-foreground tabular-nums antialiased;

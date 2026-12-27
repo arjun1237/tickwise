@@ -26,7 +26,12 @@ test('tells on any page when a condition of a thesis no longer holds', async ({ 
   await expect(thesis).toContainText(/No longer holds since the close on \d+ (Oct|Nov) 2026/)
 
   const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Theses/ })
-  await expect(menu).toHaveAccessibleName(/1 has a condition that no longer holds/)
+  await expect(menu).toHaveAccessibleName(/1 thesis has a condition that no longer holds/)
+  // Phones have the page behind "More", so the number is there too
+  const desktop = page.viewportSize()!
+  await page.setViewportSize({ width: 375, height: 800 })
+  await expect(page.getByRole('button', { name: /^More.*1 thesis has a condition/ })).toBeVisible()
+  await page.setViewportSize(desktop)
   await thesis.getByRole('button', { name: 'Mark as seen' }).click()
   await expect(menu).toHaveAccessibleName('Theses')
   await page.reload()

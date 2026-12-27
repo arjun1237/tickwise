@@ -178,7 +178,7 @@ function Calculator({
           {/* The outcome is below the sliders on narrow screens, so keep its result in sight */}
           <p
             aria-hidden
-            className="sticky bottom-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg border bg-popover px-3 py-2 text-sm shadow-md lg:hidden"
+            className="sticky bottom-[calc(var(--phone-menu)+0.5rem)] flex flex-wrap items-baseline justify-between gap-x-3 rounded-lg border bg-popover px-3 py-2 text-sm shadow-md lg:hidden"
           >
             <span>
               Worth{' '}
