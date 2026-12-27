@@ -1,5 +1,26 @@
 [
   {
+    "type": "index",
+    "symbol": "SP:SPX",
+    "name": "S&P 500",
+    "market": "US",
+    "basePrice": 6900
+  },
+  {
+    "type": "index",
+    "symbol": "NASDAQ:IXIC",
+    "name": "Nasdaq Composite",
+    "market": "US",
+    "basePrice": 23500
+  },
+  {
+    "type": "index",
+    "symbol": "DJ:DJI",
+    "name": "Dow Jones",
+    "market": "US",
+    "basePrice": 48000
+  },
+  {
     "type": "stock",
     "symbol": "NASDAQ:AAPL",
     "name": "Apple",

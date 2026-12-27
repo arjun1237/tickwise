@@ -1,0 +1,37 @@
+import { queryOptions } from '@tanstack/react-query'
+import { z } from 'zod'
+
+import { get } from '@/data/api/client'
+import { endpoints } from '@/data/api/endpoints'
+import {
+  etfSchema,
+  indexSchema,
+  stockSchema,
+  trustSchema,
+  type InstrumentType,
+  type Market,
+} from '@/lib/schemas/market-data'
+
+const schemas = {
+  stock: stockSchema,
+  index: indexSchema,
+  etf: etfSchema,
+  trust: trustSchema,
+} satisfies Record<InstrumentType, z.ZodType>
+
+/** Every instrument of one type in a market. */
+export const instrumentsQuery = <Type extends InstrumentType>(market: Market, type: Type) =>
+  queryOptions({
+    queryKey: ['instruments', market, type],
+    queryFn: ({ signal }) =>
+      get(
+        endpoints.instruments,
+        [
+          ['market', market],
+          ['type', type],
+        ],
+        z.array(schemas[type]),
+        signal,
+      ),
+    staleTime: Infinity, // The list doesn't change during a visit
+  })

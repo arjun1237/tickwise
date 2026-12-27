@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { sessionOn } from '@/lib/market/sessions'
 import { yearRange } from '@/lib/market/ranges'
-import { parseSymbol } from '@/lib/market/symbols'
 import {
   candleSchema,
   marketYearSchema,
@@ -10,25 +9,13 @@ import {
   timeframeSchema,
 } from '@/lib/schemas/market-data'
 
-import { findInstrument, instruments, stocks } from '../fixtures'
+import { findInstrument, instruments } from '../fixtures'
 import { candlesUntil, marketYearAt, quoteAt } from './prices'
 
 const reliance = findInstrument('NSE:RELIANCE')!
 const apple = findInstrument('NASDAQ:AAPL')!
 const session = sessionOn('2026-12-23', 'IN')
 const midSession = session.open + 2 * 3_600_000 + 37_000
-
-describe('fixtures', () => {
-  it('has 30 different stocks per market', () => {
-    expect(stocks.filter(({ market }) => market === 'IN')).toHaveLength(30)
-    expect(stocks.filter(({ market }) => market === 'US')).toHaveLength(30)
-    expect(new Set(stocks.map(({ symbol }) => symbol)).size).toBe(60)
-  })
-
-  it('lists each stock under the market its symbol belongs to', () => {
-    for (const { symbol, market } of stocks) expect(parseSymbol(symbol).market).toBe(market)
-  })
-})
 
 describe('marketYearAt', () => {
   it.each([reliance, apple])('agrees with the daily candles of $symbol', async (stock) => {

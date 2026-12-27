@@ -1,5 +1,26 @@
 [
   {
+    "type": "index",
+    "symbol": "NSE:NIFTY",
+    "name": "NIFTY 50",
+    "market": "IN",
+    "basePrice": 26000
+  },
+  {
+    "type": "index",
+    "symbol": "BSE:SENSEX",
+    "name": "SENSEX",
+    "market": "IN",
+    "basePrice": 85000
+  },
+  {
+    "type": "index",
+    "symbol": "NSE:BANKNIFTY",
+    "name": "NIFTY Bank",
+    "market": "IN",
+    "basePrice": 59000
+  },
+  {
     "type": "stock",
     "symbol": "NSE:TCS",
     "name": "Tata Consultancy Services",

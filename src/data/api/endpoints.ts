@@ -1,6 +1,6 @@
 /** Every address the app talks to. The simulator answers the same ones. */
 export const endpoints = {
-  stocks: '/api/stocks',
+  instruments: '/api/instruments',
   quotes: '/api/quotes',
   candles: '/api/candles',
   fundamentals: '/api/fundamentals',
