@@ -1,6 +1,6 @@
 # Tickwise: Current state
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-28
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
@@ -387,7 +387,7 @@ Asked for by the user, merged as PR #40.
 - The filters stay outside a modal, because the list has to be visible while they change.
 
 ## Next steps
-1. Hosting is decided: Vercel (see “Later” in `ROADMAP.md`). Nothing is deployed yet, so ask the user before setting it up.
+1. Create the frontend project on Vercel once `vercel.json` is merged. Then open a stock link directly there, and check that the simulated data starts.
 2. Decide the market data provider with the user. Don't start the backend before that.
 3. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
