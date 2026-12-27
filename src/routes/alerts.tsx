@@ -4,7 +4,7 @@ import { pageTitle } from '@/app/page-title'
 import { Alerts } from '@/features/alerts'
 import { StockSearch } from '@/features/search'
 import { toAlertId } from '@/lib/alerts/alerts'
-import { symbolPattern } from '@/lib/market/symbols'
+import { toSymbol } from '@/lib/market/symbols'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
@@ -17,7 +17,7 @@ interface AlertsSearch {
 
 export const Route = createFileRoute('/alerts')({
   validateSearch: ({ stock, edit }: Record<string, unknown>): AlertsSearch => ({
-    stock: typeof stock === 'string' && symbolPattern.test(stock) ? stock : undefined,
+    stock: toSymbol(stock),
     edit: toAlertId(edit),
   }),
   head: pageTitle('Alerts'),

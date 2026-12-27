@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import type { WatchedStock } from '@/data/storage/watchlist'
 import { direction, formatGrowth, formatPrice } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain, type TermId } from '@/lib/glossary'
-import type { Market } from '@/lib/schemas/market-data'
+import type { Market, Stock } from '@/lib/schemas/market-data'
 import { Sparkline } from '@/ui-lib/charts/sparkline'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -16,6 +16,9 @@ import { headingHeight, rowHeight } from './layout'
 import { Reason } from './reason'
 import type { WatchedRow, ZonePlace } from './use-watched'
 import { WatchButton } from './watch-button'
+
+/** Buttons for a row, from other features */
+export type RowAction = (stock: Stock) => ReactNode
 
 type SortKey = 'name' | 'today' | 'added' | 'year'
 
@@ -58,10 +61,12 @@ const cell = 'px-1.5 text-right whitespace-nowrap sm:px-4'
 export function WatchedTable({
   market,
   rows,
+  action,
   onRemoved,
 }: {
   market: Market
   rows: WatchedRow[]
+  action: RowAction
   onRemoved: (saved: WatchedStock, name: string) => void
 }) {
   /** Null for the order they were added in */
@@ -103,7 +108,7 @@ export function WatchedTable({
             </span>
           </th>
           <th scope="col" className="w-10">
-            <span className="sr-only">Remove</span>
+            <span className="sr-only">Actions</span>
           </th>
         </tr>
       </thead>
@@ -113,6 +118,7 @@ export function WatchedTable({
             key={row.stock.symbol}
             row={row}
             market={market}
+            action={action}
             onRemoved={(saved) => onRemoved(saved, row.stock.name)}
           />
         ))}
@@ -124,17 +130,19 @@ export function WatchedTable({
 function Row({
   row: { stock, saved, quote, today, added, candles, year, zone },
   market,
+  action,
   onRemoved,
 }: {
   row: WatchedRow
   market: Market
+  action: RowAction
   onRemoved: (saved: WatchedStock) => void
 }) {
   const closes = candles.slice(-SPARK_DAYS).map(({ close }) => close)
   const quarter = closes.at(-1)! / closes[0]! - 1
   const { text, className } = zones[zone]
   return (
-    // On phones the reason has a line of its own, across the row
+    // On phones the reason and the buttons have a line of their own, across the row
     <tr className={cn('group relative hover:bg-accent max-sm:[&>*]:pb-7', rowHeight)}>
       <th scope="row" className="w-full max-w-0 pr-2 pl-4 text-left font-medium">
         <div className="grid grid-cols-1 gap-0.5">
@@ -148,7 +156,7 @@ function Row({
               {stock.symbol}
             </span>
           </Link>
-          <div className="grid grid-cols-1 max-sm:absolute max-sm:inset-x-4 max-sm:bottom-1.5">
+          <div className="grid grid-cols-1 max-sm:absolute max-sm:right-20 max-sm:bottom-1.5 max-sm:left-4">
             <Reason stock={stock} note={saved.note} />
           </div>
         </div>
@@ -213,7 +221,12 @@ function Row({
         </span>
       </td>
       <td className="pr-2">
-        <WatchButton stock={stock} onRemoved={onRemoved} />
+        <div className="flex justify-end">
+          <div className="flex max-sm:absolute max-sm:right-2 max-sm:bottom-0.5">
+            {action(stock)}
+          </div>
+          <WatchButton stock={stock} onRemoved={onRemoved} />
+        </div>
       </td>
     </tr>
   )
