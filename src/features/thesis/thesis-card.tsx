@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { thesisFactsQuery } from '@/data/queries/thesis'
@@ -26,6 +26,8 @@ import { conditionWords } from './wording'
 
 interface ThesisCardProps {
   thesis: Thesis
+  /** The price and other facts about the stock */
+  stockInfo: ReactNode
   onEdit: () => void
   onDeleted: (thesis: Thesis, name: string) => void
 }
@@ -66,7 +68,7 @@ export function ThesisCardSkeleton({ conditions }: { conditions: number }) {
   )
 }
 
-function CheckedThesis({ thesis, onEdit, onDeleted }: ThesisCardProps) {
+function CheckedThesis({ thesis, stockInfo, onEdit, onDeleted }: ThesisCardProps) {
   const { symbol, view, reason, conditions, startedAt, price, changes } = thesis
   const { market } = parseSymbol(symbol)
   const name = useStock(symbol)?.name ?? symbol
@@ -115,14 +117,15 @@ function CheckedThesis({ thesis, onEdit, onDeleted }: ThesisCardProps) {
             )}
           </p>
         </div>
+        {stockInfo}
         <p className="text-xs text-muted-foreground">
           {view === 'own' ? 'You own it' : 'You want it'} · Written{' '}
           {formatCandleTime(startedAt, '1D', market)} at{' '}
-          <span className="font-mono">{formatPrice(price, market)}</span>, now{' '}
-          <span className="font-mono">{formatPrice(quote.price, market)}</span>{' '}
+          <span className="font-mono">{formatPrice(price, market)}</span> ·{' '}
           <span className={cn('font-mono', colour[direction(Math.round(since * 1000) / 1000)])}>
-            ({formatGrowth(since)})
-          </span>
+            {formatGrowth(since)}
+          </span>{' '}
+          since then
         </p>
         {reason && (
           <blockquote className="mt-1 border-l-2 pl-3 break-words whitespace-pre-line text-secondary-foreground">

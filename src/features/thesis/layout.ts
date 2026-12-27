@@ -1,7 +1,7 @@
 // Shared with the skeletons, so both take up the same space
 
 /** In rem where text decides the height, because Pro mode shrinks spacing but not text. */
-export const headerHeight = 'min-h-[5.5rem] sm:min-h-[4rem]'
+export const headerHeight = 'min-h-[7rem] sm:min-h-[5.5rem]'
 export const rowHeight = 'min-h-[5.25rem] sm:min-h-[4rem]'
 export const footerHeight = 'min-h-[3.5rem]'
 export const summaryHeight = 'min-h-[2.75rem]'

@@ -16,6 +16,7 @@ test('tells on any page when a condition of a thesis no longer holds', async ({ 
   const thesis = page.getByRole('article', { name: 'Thesis on NSE:TCS' })
   await expect(thesis).toContainText('The trend is up')
   await expect(thesis).not.toContainText('No longer holds')
+  await expect(thesis).toContainText(/₹[\d,.]+ [+−]?[\d.]+% today · Technology/)
 
   // The price falls while Tickwise is closed
   await page.clock.setSystemTime('2026-11-20T20:00:00+05:30')
