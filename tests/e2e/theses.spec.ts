@@ -11,6 +11,8 @@ test('tells on any page when a condition of a thesis no longer holds', async ({ 
   await expect(page.getByRole('button', { name: 'Save thesis' })).toBeDisabled()
   await limit.fill('1')
   await page.getByRole('button', { name: 'Save thesis' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Your thesis' }).click()
   const thesis = page.getByRole('article', { name: 'Thesis on NSE:TCS' })
   await expect(thesis).toContainText('The trend is up')
   await expect(thesis).not.toContainText('No longer holds')
@@ -43,4 +45,31 @@ test('tells on any page when a condition of a thesis no longer holds', async ({ 
   await expect(page.getByText('Write down why, before you forget')).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(thesis).toContainText('The trend is up')
+})
+
+test('asks before a thesis with changes is closed, and Back closes only the modal', async ({
+  page,
+}) => {
+  await page.goto('/stocks/NSE:TCS')
+  const start = page.getByRole('link', { name: 'Start a thesis' })
+  const form = page.getByRole('dialog', { name: /^Your thesis on/ })
+  const reason = form.getByRole('textbox', { name: /^1. Why do you own it/ })
+  await start.click()
+  await expect(reason).toBeVisible()
+  await page.goBack()
+  await expect(form).toHaveCount(0)
+  await expect(start).toBeFocused()
+
+  await start.click()
+  await reason.fill('It earns well')
+  for (const leave of [() => page.keyboard.press('Escape'), () => page.goBack()]) {
+    await leave()
+    await expect(form.getByText('Close without saving?')).toBeVisible()
+    await form.getByRole('button', { name: 'Keep editing' }).click()
+    await expect(reason).toHaveValue('It earns well')
+  }
+  await page.keyboard.press('Escape')
+  await form.getByRole('button', { name: 'Discard' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page).toHaveURL(/\/stocks\/NSE:TCS$/)
 })

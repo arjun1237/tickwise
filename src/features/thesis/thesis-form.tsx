@@ -21,6 +21,7 @@ import { ideas, offeredKinds, suggestLimit, type IdeaId } from '@/lib/thesis/sug
 import { editThesis, startThesis, type Thesis } from '@/lib/thesis/thesis'
 import { describeValue, limitToText, parseLimit } from '@/lib/thesis/words'
 import { usePreferences } from '@/stores/preferences'
+import { DialogForm, type CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
 import { Button } from '@/ui-lib/primitives/button'
@@ -43,21 +44,24 @@ interface Row {
 }
 
 export function ThesisFormSkeleton() {
-  return <Skeleton className="h-[34rem] rounded-xl" />
+  return (
+    <div className="min-h-0 p-4">
+      <Skeleton className="h-[30rem] max-h-[60dvh]" />
+    </div>
+  )
 }
 
 /** Writes a thesis on a stock, or changes the one there is. */
 export function ThesisForm({
   stock,
   thesis,
-  onDone,
+  onClose,
 }: {
   stock: Stock
   thesis: Thesis | undefined
-  /** After saving, or without a change */
-  onDone: (isSaved: boolean) => void
+  onClose: CloseModal
 }) {
-  const { symbol, name, market } = stock
+  const { symbol, market } = stock
   const reasonId = useId()
   const { data: facts } = useSuspenseQuery(thesisFactsQuery(symbol))
   const { price } = useLiveQuotes([symbol])[0]!
@@ -71,6 +75,10 @@ export function ThesisForm({
   )
   const [example, setExample] = useState<IdeaId>('steady')
   const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing')
+
+  // A condition that is removed and added again doesn't count as a change
+  const entered = JSON.stringify([view, reason.trim(), rows])
+  const [enteredAtFirst] = useState(entered)
 
   const offered = offeredKinds(facts)
   const broken = (thesis?.conditions ?? [])
@@ -101,133 +109,125 @@ export function ThesisForm({
       await saveThesis(
         thesis ? editThesis(thesis, draft, broken) : startThesis(symbol, draft, price),
       )
-      onDone(true)
+      onClose(true)
     } catch {
       setState('failed')
     }
   }
 
   return (
-    <form
-      aria-label={`Thesis on ${name}`}
-      onSubmit={(event) => {
-        event.preventDefault()
+    <DialogForm
+      hasChanges={entered !== enteredAtFirst}
+      onSubmit={() => {
         if (isReady) void save()
       }}
-      className="grid grid-cols-1 gap-6 rounded-xl border bg-card p-4 text-sm"
+      onClose={onClose}
+      actions={
+        <>
+          <Button type="submit" size="lg" disabled={!isReady} loading={state === 'saving'}>
+            Save thesis
+          </Button>
+          {state === 'failed' && (
+            <p role="alert" className="order-last basis-full text-destructive">
+              Couldn&apos;t save. Your browser may be blocking storage.
+            </p>
+          )}
+        </>
+      }
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <h2 className="text-base font-semibold">
-            {thesis ? 'Edit your thesis' : 'Your thesis'} on {name}
-          </h2>
-          <HelpTip terms={explain('thesis', 'condition', 'brokenCondition')} />
-        </div>
+      <div className="grid grid-cols-1 gap-6">
         <Segmented
           label="Do you own it?"
           options={views}
           value={view}
           onChange={setView}
           tone="neutral"
+          className="justify-self-start"
         />
-      </div>
 
-      <div className="grid gap-2">
-        <label htmlFor={reasonId} className="font-semibold">
-          1. Why do you {view === 'own' ? 'own' : 'want'} it?
-        </label>
-        <textarea
-          id={reasonId}
-          rows={3}
-          maxLength={LONGEST}
-          value={reason}
-          onChange={({ target }) => setReason(target.value)}
-          placeholder={`In your own words, such as: ${ideaWords[example].example}`}
-          className="w-full rounded-lg border border-input bg-inset px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
-        />
-      </div>
-
-      <div className="grid gap-3">
-        <h3 className="font-semibold">2. What has to stay true for that?</h3>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-muted-foreground">Start from a common reason:</p>
-          {ideaIds.map((id) => (
-            <Button
-              key={id}
-              variant="outline"
-              size="sm"
-              type="button"
-              disabled={!ideas[id].some((kind) => offered.includes(kind))}
-              onClick={() => {
-                setExample(id)
-                add(ideas[id])
-              }}
-            >
-              {ideaWords[id].name}
-            </Button>
-          ))}
+        <div className="grid gap-2">
+          <label htmlFor={reasonId} className="font-semibold">
+            1. Why do you {view === 'own' ? 'own' : 'want'} it?
+          </label>
+          <textarea
+            id={reasonId}
+            rows={3}
+            maxLength={LONGEST}
+            value={reason}
+            onChange={({ target }) => setReason(target.value)}
+            placeholder={`In your own words, such as: ${ideaWords[example].example}`}
+            className="w-full rounded-lg border border-input bg-inset px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+          />
         </div>
-        {rows.length === 0 ? (
-          <p className="rounded-lg border border-dashed px-4 py-6 text-center text-secondary-foreground">
-            Choose a common reason above, or add conditions one by one below. Tickwise then checks
-            them for you.
-          </p>
-        ) : (
-          <ul className="divide-y rounded-lg border">
-            {rows.map(({ kind, text }) => (
-              <ConditionField
-                key={kind}
-                {...{ kind, text, facts, startedAt, market }}
-                isBroken={broken.includes(kind)}
-                isChanged={
-                  limitOf(kind, text) !==
-                  thesis?.conditions.find((condition) => condition.kind === kind)?.limit
-                }
-                onChange={(next) =>
-                  setRows(rows.map((row) => (row.kind === kind ? { kind, text: next } : row)))
-                }
-                onRemove={() => setRows(rows.filter((row) => row.kind !== kind))}
-              />
-            ))}
-          </ul>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-muted-foreground">Add one:</p>
-          {offered
-            .filter((kind) => !rows.some((row) => row.kind === kind))
-            .map((kind) => (
+
+        <div className="grid gap-3">
+          <h3 className="font-semibold">2. What has to stay true for that?</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs text-muted-foreground">Start from a common reason:</p>
+            {ideaIds.map((id) => (
               <Button
-                key={kind}
-                variant="ghost"
+                key={id}
+                variant="outline"
                 size="sm"
                 type="button"
-                onClick={() => add([kind])}
+                disabled={!ideas[id].some((kind) => offered.includes(kind))}
+                onClick={() => {
+                  setExample(id)
+                  add(ideas[id])
+                }}
               >
-                <PlusIcon />
-                {conditionWords[kind].name}
+                {ideaWords[id].name}
               </Button>
             ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          The limits filled in are somewhat worse than the figures now. They aren&apos;t advice, so
-          change them to what would make you think again.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="lg" disabled={!isReady} loading={state === 'saving'}>
-          Save thesis
-        </Button>
-        <Button type="button" size="lg" variant="ghost" onClick={() => onDone(false)}>
-          Cancel
-        </Button>
-        {state === 'failed' && (
-          <p role="alert" className="text-destructive">
-            Couldn&apos;t save. Your browser may be blocking storage.
+          </div>
+          {rows.length === 0 ? (
+            <p className="rounded-lg border border-dashed px-4 py-6 text-center text-secondary-foreground">
+              Choose a common reason above, or add conditions one by one below. Tickwise then checks
+              them for you.
+            </p>
+          ) : (
+            <ul className="divide-y rounded-lg border">
+              {rows.map(({ kind, text }) => (
+                <ConditionField
+                  key={kind}
+                  {...{ kind, text, facts, startedAt, market }}
+                  isBroken={broken.includes(kind)}
+                  isChanged={
+                    limitOf(kind, text) !==
+                    thesis?.conditions.find((condition) => condition.kind === kind)?.limit
+                  }
+                  onChange={(next) =>
+                    setRows(rows.map((row) => (row.kind === kind ? { kind, text: next } : row)))
+                  }
+                  onRemove={() => setRows(rows.filter((row) => row.kind !== kind))}
+                />
+              ))}
+            </ul>
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs text-muted-foreground">Add one:</p>
+            {offered
+              .filter((kind) => !rows.some((row) => row.kind === kind))
+              .map((kind) => (
+                <Button
+                  key={kind}
+                  variant="ghost"
+                  size="sm"
+                  type="button"
+                  onClick={() => add([kind])}
+                >
+                  <PlusIcon />
+                  {conditionWords[kind].name}
+                </Button>
+              ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            The limits filled in are somewhat worse than the figures now. They aren&apos;t advice,
+            so change them to what would make you think again.
           </p>
-        )}
+        </div>
       </div>
-    </form>
+    </DialogForm>
   )
 }
 

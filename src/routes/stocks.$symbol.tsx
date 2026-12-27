@@ -14,7 +14,7 @@ import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
-import { ThesisButton } from '@/features/thesis'
+import { ThesisButton, ThesisDialog } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { WhatIfPanel } from '@/features/what-if'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -25,12 +25,12 @@ import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
 interface StockSearchParams {
   /** Opens a modal over the page */
-  form?: 'alert'
+  form?: 'thesis' | 'alert'
 }
 
 export const Route = createFileRoute('/stocks/$symbol')({
   validateSearch: ({ form }: Record<string, unknown>): StockSearchParams =>
-    form === 'alert' ? { form } : {},
+    form === 'thesis' || form === 'alert' ? { form } : {},
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.symbol)) throw notFound()
@@ -61,6 +61,7 @@ function StockPage() {
       <SectionBoundary errorTitle="Couldn't load this stock" skeleton={<QuoteHeaderSkeleton />}>
         <StockIntro symbol={symbol} />
       </SectionBoundary>
+      {form === 'thesis' && <ThesisDialog symbol={symbol} onClose={closeForm} />}
       {form === 'alert' && <AlertDialog symbol={symbol} onClose={closeForm} />}
     </>
   )
