@@ -390,7 +390,7 @@ Asked for by the user, merged as PR #40.
 1. Hosting is decided: Vercel (see “Later” in `ROADMAP.md`). Nothing is deployed yet, so ask the user before setting it up.
 2. Decide the market data provider with the user. Don't start the backend before that.
 3. Then agree on the first backend step (“Later” in `ROADMAP.md`). Cross-Border Twins was dropped.
-4. **Check by hand:** a real notification of an alert, and the Google News and SEC links on a stock page. Both sites refuse automated visits. The NSE one answered with status 200.
+4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
 
 ## Where data lives
