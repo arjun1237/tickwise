@@ -42,6 +42,7 @@ export const stockSchema = listedSchema.extend({
 /** A figure that follows a group of stocks. Nobody can buy it directly. */
 export const indexSchema = listedSchema.extend({ type: z.literal('index') })
 
+/** A fund that trades like a stock. What it holds and costs is in `etfProfileSchema`. */
 export const etfSchema = listedSchema.extend({ type: z.literal('etf') })
 
 /** Owns property (REIT) or infrastructure (InvIT, only in India) and pays out what it earns. */
@@ -115,10 +116,8 @@ export const marketYearSchema = z.object({
   ),
 })
 
-/** The companies of an index that Tickwise covers, and how much each counts. */
-export const indexCompaniesSchema = z.object({
-  symbol: symbolSchema,
-  /** All companies in the index, covered or not. Can be a rough figure for very large ones. */
+const basketSchema = z.object({
+  /** All companies in it, covered or not. Can be a rough figure for very large ones. */
   companyCount: z.number().int().positive(),
   /** The trading day whose close the weights are from. */
   weightsFrom: z.iso.date(),
@@ -126,10 +125,33 @@ export const indexCompaniesSchema = z.object({
   companies: z.array(
     z.object({
       symbol: symbolSchema,
-      /** Part of the whole index, from 0 to 1. Adds up to less than 1 if some aren't covered. */
+      /** Part of the whole, from 0 to 1. Adds up to less than 1 if some aren't covered. */
       weight: z.number().min(0).max(1),
     }),
   ),
+})
+
+/** The companies of an index that Tickwise covers, and how much each counts. */
+export const indexCompaniesSchema = basketSchema.extend({ symbol: symbolSchema })
+
+/** What an ETF follows, holds and charges. */
+export const etfProfileSchema = z.object({
+  symbol: symbolSchema,
+  /** The company that runs the fund. */
+  fundHouse: z.string().min(1),
+  tracks: z.object({
+    name: z.string().min(1),
+    /** Null if it isn't in the list of instruments, as for gold. */
+    symbol: symbolSchema.nullable(),
+  }),
+  /** Part of the money that the fund takes each year, such as 0.0004 for 0.04%. */
+  yearlyFee: z.number().min(0).max(1),
+  /** The day the fee was valid on. */
+  feeFrom: z.iso.date(),
+  /** Null if it holds something other than companies. */
+  companies: basketSchema.nullable(),
+  /** Null if it doesn't hold gold. */
+  gold: z.object({ gramsPerUnit: z.number().positive() }).nullable(),
 })
 
 /** Sent by the browser over the live stream. */
@@ -148,6 +170,8 @@ export type Market = z.infer<typeof marketSchema>
 export type Sector = z.infer<typeof sectorSchema>
 export type Stock = z.infer<typeof stockSchema>
 export type MarketIndex = z.infer<typeof indexSchema>
+export type Etf = z.infer<typeof etfSchema>
+export type EtfProfile = z.infer<typeof etfProfileSchema>
 export type Instrument = z.infer<typeof instrumentSchema>
 export type InstrumentType = z.infer<typeof instrumentTypeSchema>
 export type Quote = z.infer<typeof quoteSchema>

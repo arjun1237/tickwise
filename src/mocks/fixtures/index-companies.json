@@ -143,5 +143,31 @@
       "NASDAQ:WMT": 0.0144,
       "NYSE:KO": 0.009
     }
+  },
+  "NSE:NIFTYIT": {
+    "companyCount": 10,
+    "weights": {
+      "NSE:INFY": 0.3096,
+      "NSE:TCS": 0.2008,
+      "NSE:HCLTECH": 0.1144,
+      "NSE:WIPRO": 0.0471
+    }
+  },
+  "NASDAQ:NDX": {
+    "companyCount": 100,
+    "weights": {
+      "NASDAQ:AAPL": 0.0832,
+      "NASDAQ:MSFT": 0.0572,
+      "NASDAQ:NVDA": 0.0564,
+      "NASDAQ:GOOGL": 0.0548,
+      "NASDAQ:AMZN": 0.0488,
+      "NASDAQ:META": 0.0362,
+      "NASDAQ:TSLA": 0.0341,
+      "NASDAQ:AVGO": 0.0313,
+      "NASDAQ:WMT": 0.0276,
+      "NASDAQ:NFLX": 0.0124,
+      "NASDAQ:LIN": 0.0107,
+      "NASDAQ:DASH": 0.0033
+    }
   }
 }

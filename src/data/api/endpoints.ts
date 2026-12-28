@@ -10,6 +10,7 @@ export const endpoints = {
   day: '/api/day',
   year: '/api/year',
   indexCompanies: '/api/index-companies',
+  etf: '/api/etf',
 } as const
 
 export function streamUrl() {

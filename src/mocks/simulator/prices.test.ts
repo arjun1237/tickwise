@@ -4,6 +4,7 @@ import { sessionOn } from '@/lib/market/sessions'
 import { yearRange } from '@/lib/market/ranges'
 import {
   candleSchema,
+  etfProfileSchema,
   indexCompaniesSchema,
   marketYearSchema,
   quoteSchema,
@@ -11,7 +12,7 @@ import {
 } from '@/lib/schemas/market-data'
 
 import { findInstrument, instruments } from '../fixtures'
-import { candlesUntil, indexCompaniesAt, marketYearAt, quoteAt } from './prices'
+import { candlesUntil, etfProfileAt, indexCompaniesAt, marketYearAt, quoteAt } from './prices'
 
 const reliance = findInstrument('NSE:RELIANCE')!
 const apple = findInstrument('NASDAQ:AAPL')!
@@ -126,6 +127,56 @@ describe('indexCompaniesAt', () => {
 
   it('has nothing for a stock', () => {
     expect(indexCompaniesAt(reliance, midSession)).toBeUndefined()
+  })
+})
+
+describe('ETFs', () => {
+  const etfs = instruments.filter(({ type }) => type === 'etf')
+  const close = sessionOn('2026-12-23', 'IN').close
+
+  it.each(etfs)('gives a valid profile for $name', (etf) => {
+    const { open } = sessionOn('2026-12-23', etf.market)
+    const profile = etfProfileSchema.parse(etfProfileAt(etf, open))
+    // Holds one or the other
+    expect(profile.companies === null).toBe(profile.gold !== null)
+  })
+
+  it('holds the companies of its index, and links to the index only if it has a page', () => {
+    const nifty = etfProfileAt(findInstrument('NSE:NIFTYBEES')!, midSession)!
+    const { companies } = indexCompaniesAt(findInstrument('NSE:NIFTY')!, midSession)!
+    expect(nifty.companies!.companies).toEqual(companies)
+    expect(nifty.tracks.symbol).toBe('NSE:NIFTY')
+    expect(etfProfileAt(findInstrument('NASDAQ:QQQ')!, midSession)!.tracks).toEqual({
+      name: 'Nasdaq-100',
+      symbol: null,
+    })
+  })
+
+  it('moves like its index during the day', () => {
+    const change = (symbol: string, now: number) => {
+      const { price, previousClose } = quoteAt(findInstrument(symbol)!, now)
+      return price / previousClose - 1
+    }
+    for (let now = session.open; now <= session.close; now += 30 * 60_000) {
+      const index = change('NSE:NIFTY', now)
+      expect(change('NSE:NIFTYBEES', now)).toBeCloseTo(index, 3)
+      expect(change('NSE:SBINIFTY50', now)).toBeCloseTo(index, 3)
+    }
+  })
+
+  it('falls behind what it follows by its fee', () => {
+    const growth = (symbol: string) => {
+      const etf = findInstrument(symbol)!
+      const candles = candlesUntil(etf, '1D', 1500, close)
+      const years = (candles.at(-1)!.time - candles[0]!.time) / (365 * 86_400_000)
+      return (candles.at(-1)!.close / candles[0]!.close) ** (1 / years)
+    }
+    // Both hold gold, at 0.81% and 0.59% a year
+    expect(1 - growth('NSE:GOLDBEES') / growth('NSE:HDFCGOLD')).toBeCloseTo(0.0022, 3)
+  })
+
+  it('has nothing for a stock', () => {
+    expect(etfProfileAt(reliance, midSession)).toBeUndefined()
   })
 })
 

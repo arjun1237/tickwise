@@ -25,6 +25,7 @@ import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
 import { companyNewsAt, marketNewsAt } from './simulator/news'
 import {
   candlesUntil,
+  etfProfileAt,
   indexCompaniesAt,
   marketDayAt,
   marketYearAt,
@@ -158,6 +159,15 @@ export const handlers = [
     const companies = index && indexCompaniesAt(index, simulatedNow(index.market))
     if (!companies) return problem(404, 'Not an index')
     return HttpResponse.json(companies)
+  }),
+
+  http.get(endpoints.etf, async ({ request }) => {
+    const failure = await simulateNetwork('etf')
+    if (failure) return failure
+    const etf = findInstrument(new URL(request.url).searchParams.get('symbol') ?? '')
+    const profile = etf && etfProfileAt(etf, simulatedNow(etf.market))
+    if (!profile) return problem(404, 'Not an ETF')
+    return HttpResponse.json(profile)
   }),
 
   stream.addEventListener('connection', ({ client }) => {
