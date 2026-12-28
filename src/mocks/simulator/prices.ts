@@ -8,6 +8,7 @@ import {
 } from '@/lib/market/sessions'
 import type {
   Candle,
+  EtfFacts,
   EtfProfile,
   IndexCompanies,
   Market,
@@ -396,6 +397,29 @@ export function etfProfileAt(etf: SimulatedInstrument, now: number): EtfProfile 
   }
 }
 
+/** The figures of an ETF to filter it by. */
+export function etfFactsAt(etf: SimulatedInstrument, now: number): EtfFacts | undefined {
+  const profile = etfProfileAt(etf, now)
+  if (!profile) return undefined
+  const { symbol, tracks, yearlyFee, companies, gold } = profile
+  const facts = { symbol, tracks, yearlyFee }
+  if (!companies) return { ...facts, holds: gold && 'gold', companies: null }
+  const sectors = new Set(
+    companies.companies.map((company) => {
+      const stock = findInstrument(company.symbol)
+      return stock?.type === 'stock' && stock.sector
+    }),
+  )
+  return {
+    ...facts,
+    holds: sectors.size === 1 ? 'oneSector' : 'manySectors',
+    companies: {
+      companyCount: companies.companyCount,
+      largestWeight: companies.companies[0]!.weight,
+    },
+  }
+}
+
 const DAY_STEP = 5
 
 /** The latest session of all stocks of a market, every five minutes up to `now`. */
@@ -460,16 +484,17 @@ async function calculateYear(
   return { today, times: sessions.map(({ open }) => open), stocks: years }
 }
 
-// Only changes when a new session opens, so keep the last one per market
-const latestYears = new Map<Market, { today: number; year: Promise<MarketYear> }>()
+// Only changes when a new session opens, so keep the last one per market and type
+const latestYears = new Map<string, { today: number; year: Promise<MarketYear> }>()
 
-/** The year before the latest session, for all stocks of a market. */
+/** The year before the latest session, for all instruments of one type in a market. */
 export function marketYearAt(stocks: SimulatedInstrument[], market: Market, now: number) {
   const session = latestSession(now, market)
-  const known = latestYears.get(market)
+  const key = `${market}|${stocks[0]?.type}`
+  const known = latestYears.get(key)
   if (known?.today === session.open) return known.year
   const year = calculateYear(stocks, market, session)
-  latestYears.set(market, { today: session.open, year })
+  latestYears.set(key, { today: session.open, year })
   return year
 }
 

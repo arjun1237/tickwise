@@ -27,6 +27,8 @@ export const instruments = z.array(fixtureSchema).parse([...indian, ...american]
 
 export const stocks = instruments.filter((instrument) => instrument.type === 'stock')
 
+export const etfs = instruments.filter((instrument) => instrument.type === 'etf')
+
 const bySymbol = new Map(instruments.map((instrument) => [instrument.symbol, instrument]))
 
 export const findInstrument = (symbol: string) => bySymbol.get(symbol)

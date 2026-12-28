@@ -4,6 +4,7 @@ import { sessionOn } from '@/lib/market/sessions'
 import { yearRange } from '@/lib/market/ranges'
 import {
   candleSchema,
+  etfFactsSchema,
   etfProfileSchema,
   indexCompaniesSchema,
   marketYearSchema,
@@ -12,32 +13,43 @@ import {
 } from '@/lib/schemas/market-data'
 
 import { findInstrument, instruments } from '../fixtures'
-import { candlesUntil, etfProfileAt, indexCompaniesAt, marketYearAt, quoteAt } from './prices'
+import {
+  candlesUntil,
+  etfFactsAt,
+  etfProfileAt,
+  indexCompaniesAt,
+  marketYearAt,
+  quoteAt,
+} from './prices'
 
 const reliance = findInstrument('NSE:RELIANCE')!
 const apple = findInstrument('NASDAQ:AAPL')!
+const niftyBees = findInstrument('NSE:NIFTYBEES')!
 const session = sessionOn('2026-12-23', 'IN')
 const midSession = session.open + 2 * 3_600_000 + 37_000
 
 describe('marketYearAt', () => {
-  it.each([reliance, apple])('agrees with the daily candles of $symbol', async (stock) => {
-    const now = sessionOn('2026-12-23', stock.market).open + 3_600_000
-    const { times, stocks: years } = marketYearSchema.parse(
-      await marketYearAt([stock], stock.market, now),
-    )
-    const { closes, low, high } = years[0]!
-    const candles = candlesUntil(stock, '1D', times.length + 1, now)
-    expect(times).toEqual(candles.slice(0, -1).map(({ time }) => time))
-    expect(closes).toEqual(candles.slice(0, -1).map(({ close }) => close))
-    // Today's prices aren't in it yet
-    const quote = quoteAt(stock, now)
-    expect(closes.at(-1)).toBe(quote.previousClose)
-    expect(yearRange(candles)).toMatchObject({
-      low: Math.min(low, quote.low),
-      high: Math.max(high, quote.high),
-    })
-    expect(yearRange(candles)!.change).not.toBeNull()
-  })
+  it.each([reliance, apple, niftyBees])(
+    'agrees with the daily candles of $symbol',
+    async (stock) => {
+      const now = sessionOn('2026-12-23', stock.market).open + 3_600_000
+      const { times, stocks: years } = marketYearSchema.parse(
+        await marketYearAt([stock], stock.market, now),
+      )
+      const { closes, low, high } = years[0]!
+      const candles = candlesUntil(stock, '1D', times.length + 1, now)
+      expect(times).toEqual(candles.slice(0, -1).map(({ time }) => time))
+      expect(closes).toEqual(candles.slice(0, -1).map(({ close }) => close))
+      // Today's prices aren't in it yet
+      const quote = quoteAt(stock, now)
+      expect(closes.at(-1)).toBe(quote.previousClose)
+      expect(yearRange(candles)).toMatchObject({
+        low: Math.min(low, quote.low),
+        high: Math.max(high, quote.high),
+      })
+      expect(yearRange(candles)!.change).not.toBeNull()
+    },
+  )
 })
 
 describe('quoteAt', () => {
@@ -150,6 +162,23 @@ describe('ETFs', () => {
       name: 'Nasdaq-100',
       symbol: null,
     })
+  })
+
+  it('sums up each profile for a whole list', () => {
+    const facts = etfs.map((etf) => etfFactsSchema.parse(etfFactsAt(etf, midSession)))
+    const holds = (symbol: string) => facts.find((fund) => fund.symbol === symbol)!.holds
+    expect(['NSE:NIFTYBEES', 'NSE:BANKBEES', 'NSE:ITBEES', 'NYSE:GLD'].map(holds)).toEqual([
+      'manySectors',
+      'oneSector',
+      'oneSector',
+      'gold',
+    ])
+    for (const { symbol, companies } of facts) {
+      const profile = etfProfileAt(findInstrument(symbol)!, midSession)!
+      expect(companies?.largestWeight).toBe(profile.companies?.companies[0]!.weight)
+      expect(companies?.companyCount).toBe(profile.companies?.companyCount)
+    }
+    expect(etfFactsAt(reliance, midSession)).toBeUndefined()
   })
 
   it('moves like its index during the day', () => {

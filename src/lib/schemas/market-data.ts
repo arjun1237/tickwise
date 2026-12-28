@@ -98,12 +98,13 @@ export const marketDaySchema = z.object({
   ),
 })
 
-/** The year before the latest session, for every stock of a market. */
+/** The year before the latest session, for every stock of a market or every ETF. */
 export const marketYearSchema = z.object({
   /** When the latest session opened. It isn't part of the closes. */
   today: z.number(),
   /** When each earlier session opened, oldest first. Goes back a little over a year. */
   times: z.array(z.number()),
+  /** The ETFs, if those were asked for. */
   stocks: z.array(
     z.object({
       symbol: symbolSchema,
@@ -134,24 +135,49 @@ const basketSchema = z.object({
 /** The companies of an index that Tickwise covers, and how much each counts. */
 export const indexCompaniesSchema = basketSchema.extend({ symbol: symbolSchema })
 
+/** The index of an ETF, or something else that it follows. */
+const tracksSchema = z.object({
+  name: z.string().min(1),
+  /** Null if it isn't in the list of instruments, as for gold. */
+  symbol: symbolSchema.nullable(),
+})
+
+/** Part of the money that a fund takes each year, such as 0.0004 for 0.04%. */
+const yearlyFeeSchema = z.number().min(0).max(1)
+
 /** What an ETF follows, holds and charges. */
 export const etfProfileSchema = z.object({
   symbol: symbolSchema,
   /** The company that runs the fund. */
   fundHouse: z.string().min(1),
-  tracks: z.object({
-    name: z.string().min(1),
-    /** Null if it isn't in the list of instruments, as for gold. */
-    symbol: symbolSchema.nullable(),
-  }),
-  /** Part of the money that the fund takes each year, such as 0.0004 for 0.04%. */
-  yearlyFee: z.number().min(0).max(1),
+  tracks: tracksSchema,
+  yearlyFee: yearlyFeeSchema,
   /** The day the fee was valid on. */
   feeFrom: z.iso.date(),
   /** Null if it holds something other than companies. */
   companies: basketSchema.nullable(),
   /** Null if it doesn't hold gold. */
   gold: z.object({ gramsPerUnit: z.number().positive() }).nullable(),
+})
+
+/** What is inside an ETF: companies of several sectors, of a single one, or gold. */
+export const etfHoldingSchema = z.enum(['manySectors', 'oneSector', 'gold'])
+
+/** The figures to filter an ETF by, in one list for a whole market. */
+export const etfFactsSchema = z.object({
+  symbol: symbolSchema,
+  tracks: tracksSchema,
+  yearlyFee: yearlyFeeSchema,
+  /** Null for anything else, such as bonds. */
+  holds: etfHoldingSchema.nullable(),
+  /** Null if it holds something other than companies. */
+  companies: z
+    .object({
+      companyCount: z.number().int().positive(),
+      /** Part of the fund that is in its largest company, from 0 to 1. */
+      largestWeight: z.number().min(0).max(1),
+    })
+    .nullable(),
 })
 
 /** Sent by the browser over the live stream. */
@@ -172,6 +198,8 @@ export type Stock = z.infer<typeof stockSchema>
 export type MarketIndex = z.infer<typeof indexSchema>
 export type Etf = z.infer<typeof etfSchema>
 export type EtfProfile = z.infer<typeof etfProfileSchema>
+export type EtfHolding = z.infer<typeof etfHoldingSchema>
+export type EtfFacts = z.infer<typeof etfFactsSchema>
 export type Instrument = z.infer<typeof instrumentSchema>
 export type InstrumentType = z.infer<typeof instrumentTypeSchema>
 export type Quote = z.infer<typeof quoteSchema>

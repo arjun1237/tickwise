@@ -7,10 +7,19 @@ import { marketYearSchema, type Market } from '@/lib/schemas/market-data'
 
 import { useMarketQuotes } from './market-quotes'
 
-const yearQuery = (market: Market) =>
+export const yearQuery = (market: Market, type: 'stock' | 'etf' = 'stock') =>
   queryOptions({
-    queryKey: ['year', market],
-    queryFn: ({ signal }) => get(endpoints.year, [['market', market]], marketYearSchema, signal),
+    queryKey: ['year', market, type],
+    queryFn: ({ signal }) =>
+      get(
+        endpoints.year,
+        [
+          ['market', market],
+          ['type', type],
+        ],
+        marketYearSchema,
+        signal,
+      ),
     refetchInterval: 5 * 60_000, // Only changes when a new session opens
   })
 

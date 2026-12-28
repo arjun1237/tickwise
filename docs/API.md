@@ -1,6 +1,6 @@
 # Tickwise API
 
-What the frontend expects from the backend: 11 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
+What the frontend expects from the backend: 12 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
 
 Until it exists, a simulator in the browser answers the same requests. The examples below come from it: **the company names are real, the numbers are simulated**. They show Wednesday 23 December 2026, 12:06 in India.
 
@@ -34,10 +34,10 @@ Every instrument has one of four types:
 | ------- | --------------------------------------------- | -------------------------------------------------------------------- |
 | `stock` | A company                                     | Everywhere                                                           |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, watchlist, alerts, "Why did it move?" |
-| `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses                      |
+| `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener            |
 | `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                                                 |
 
-Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `/api/year` hold stocks only**, and so do fundamentals and dividends for now. An ETF has quotes, candles and `/api/etf`. An index has quotes, candles and `/api/index-companies`. Alerts need intraday candles of all three: `5m` and `1h`.
+Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends for now. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. Alerts need intraday candles of all three: `5m` and `1h`.
 
 ## Addresses
 
@@ -51,9 +51,10 @@ Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `
 | `/api/ratios`          | `market`                                | `CompanyRatios[]` | After 5 min                  |
 | `/api/news`            | `market` or `symbol`                    | `NewsStory[]`     | 5 min                        |
 | `/api/day`             | `market`                                | `MarketDay`       | 1 min                        |
-| `/api/year`            | `market`                                | `MarketYear`      | 5 min                        |
+| `/api/year`            | `market`, `type` (optional)             | `MarketYear`      | 5 min                        |
 | `/api/index-companies` | `symbol`                                | `IndexCompanies`  | 5 min                        |
 | `/api/etf`             | `symbol`                                | `EtfProfile`      | 5 min                        |
+| `/api/etfs`            | `market`                                | `EtfFacts[]`      | 5 min                        |
 
 `market` is `IN` or `US`. The last column says how often one open browser tab asks, which helps to choose caching times.
 
@@ -264,13 +265,20 @@ How every stock of a market moved through the session in progress, or the last o
 
 ### `/api/year`
 
-The year before the latest session, for every stock of a market. It only changes when a new session opens.
+The year before the latest session, for every stock or every ETF of a market. It only changes when a new session opens.
+
+| Request                 | Answer                                                  |
+| ----------------------- | ------------------------------------------------------- |
+| `?market=IN`            | Stocks, as before `type` existed. **Never add others.** |
+| `?market=IN&type=stock` | The same                                                |
+| `?market=IN&type=etf`   | Only ETFs                                               |
 
 - `today`: when the latest session opened. It isn't in the closes.
 - `times`: when each earlier session opened. Go back a little over a year: the simulator sends 265 sessions.
+- `stocks`: the list has this name for ETFs too, as renaming it would break the previous frontend.
 - `closes`: **as many as `times`**.
 - `low` and `high`: the lowest and highest price during trading in the 365 days before `today`, not only at the close.
-- Leave out a stock that was listed later than the first of `times`. The frontend then skips it in these lists.
+- Leave out a stock or an ETF that was listed later than the first of `times`. The frontend then skips it in these lists.
 
 ```json
 {
@@ -343,6 +351,36 @@ What an ETF follows, holds and charges. 404 for anything but an ETF.
 }
 ```
 
+### `/api/etfs`
+
+A few figures of every ETF in a market, so the Screener needs one request and not one for each fund. They have to agree with `/api/etf`.
+
+- `tracks` and `yearlyFee`: the same as in `/api/etf`.
+- `holds`: `manySectors` or `oneSector` for companies, counting every company in the fund and using the sectors of `Sector`. `gold` for gold. `null` for anything else, such as bonds or silver: the fund is then listed, but in none of these groups. A mix is `null` too.
+- `companies`: `null` if it holds something else.
+- `companyCount`: the same as in `/api/etf`.
+- `largestWeight`: the part of the fund that is in its largest company, **even if Tickwise doesn't cover that company**.
+- The frontend skips a fund that isn't in this list or not in `/api/year?type=etf`.
+
+```json
+[
+  {
+    "symbol": "NSE:NIFTYBEES",
+    "tracks": { "name": "NIFTY 50", "symbol": "NSE:NIFTY" },
+    "yearlyFee": 0.0004,
+    "holds": "manySectors",
+    "companies": { "companyCount": 50, "largestWeight": 0.112 }
+  },
+  {
+    "symbol": "NSE:GOLDBEES",
+    "tracks": { "name": "Price of gold in India", "symbol": null },
+    "yearlyFee": 0.0081,
+    "holds": "gold",
+    "companies": null
+  }
+]
+```
+
 ## Live prices
 
 A WebSocket at `/api/stream`, with JSON as text. Each browser tab has one connection, open only while something on screen needs live prices.
@@ -411,6 +449,7 @@ Sector = Literal[
     "Technology",
     "Utilities",
 ]
+EtfHolding = Literal["manySectors", "oneSector", "gold"]
 Holder = Literal[
     "promoters",
     "foreignInstitutions",
@@ -546,6 +585,19 @@ class EtfProfile(ApiModel):
     fee_from: date
     companies: Basket | None
     gold: Gold | None
+
+
+class EtfCompanies(ApiModel):
+    company_count: Annotated[int, Field(gt=0)]
+    largest_weight: Annotated[float, Field(ge=0, le=1)]
+
+
+class EtfFacts(ApiModel):
+    symbol: Symbol
+    tracks: Tracks
+    yearly_fee: Annotated[float, Field(ge=0, le=1)]
+    holds: EtfHolding | None
+    companies: EtfCompanies | None
 
 
 # Companies
