@@ -36,6 +36,7 @@ const marketTopics = (market: Market): Topic[] => [
   { title: 'Buying because everyone does: how to notice it in time', lesson: 'fomo' },
   { title: 'Support and resistance, explained with a drawing', lesson: 'support' },
   { title: 'What past results can and can’t tell you', lesson: 'past-results' },
+  { title: 'Buying a whole index at once: how an ETF works', lesson: 'etfs' },
 ]
 
 const companyTopics = ({ name, sector }: Company): Topic[] => [
@@ -65,10 +66,16 @@ const goldTopics: Topic[] = [
   { title: 'Gold after a jump: how to notice that you only fear missing out', lesson: 'fomo' },
   { title: 'Why gold has to double to recover if its price halves', lesson: 'losses' },
   { title: 'What the past price of gold can and can’t tell you', lesson: 'past-results' },
+  { title: 'Gold pays no dividend and no rent: what its owners count on', lesson: 'gold' },
 ]
 
 /** Other lessons than those about an index or gold, as a page has both. */
 const fundTopics = (ticker: string): Topic[] => [
+  {
+    title: `What the yearly fee of ${ticker} does to your money over 20 years`,
+    lesson: 'fund-fees',
+  },
+  { title: `${ticker} and a second fund: how to tell whether they overlap`, lesson: 'overlap' },
   { title: `What the trading volume of ${ticker} adds to a price move`, lesson: 'volume' },
   {
     title: `Reading the chart of ${ticker}: what the shape of a candle says`,
@@ -82,6 +89,8 @@ const fundTopics = (ticker: string): Topic[] => [
 ]
 
 const trustTopics = (name: string): Topic[] => [
+  { title: `Is every payout of ${name} a gain?`, lesson: 'payout-parts' },
+  { title: `Where the payouts of a trust like ${name} come from`, lesson: 'trusts' },
   { title: `${name}: why the ex-date decides who gets a payout`, lesson: 'dividends' },
   { title: `Why a high yield at ${name} isn’t always good news`, lesson: 'dividend-yield' },
   { title: `${name}: how to tell a trend from a few good days`, lesson: 'direction' },
