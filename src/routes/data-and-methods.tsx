@@ -37,7 +37,7 @@ function DataAndMethods() {
           </li>
           <li>
             News stories are samples. Their headlines are about things that our lessons explain, and
-            never claim that something happened at a company.
+            never claim that something happened at a company, an index or a fund.
           </li>
           <li>Share counts are rough figures, so market caps are too.</li>
           <li>
@@ -273,7 +273,12 @@ function DataAndMethods() {
             {
               name: 'Price since',
               meaning:
-                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out.',
+                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out. On the page of an index or an ETF, it is the move of that index or ETF.',
+            },
+            {
+              name: 'Stories about an index or an ETF',
+              meaning:
+                'An index has stories about itself and its five largest companies that Tickwise covers. An ETF has stories about the fund and about what it follows: an index with those companies, or gold.',
             },
           ]}
         />

@@ -119,7 +119,9 @@ function HowItWorks() {
         <p>
           The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
           inside the fund, and what its fee costs you in money over the years. The page of an index
-          shows what moved it, the ETFs that follow it and its main companies.
+          shows what moved it, the ETFs that follow it and its main companies. Both end with news,
+          about the fund or index and about what it holds. Links to official filings are on stock
+          pages only.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks and ETFs that fit">

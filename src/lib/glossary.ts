@@ -275,7 +275,7 @@ const definitions = {
     name: 'Price since a story',
     group: 'market',
     meaning:
-      'How far the price moved from the last close before a story came out until now. It shows what happened after the story, not because of it. News is often in the price within minutes, so a move you read about has usually happened already.',
+      'How far the price moved from the last close before a story came out until now. It shows what happened after the story, not because of it. News is often in the price within minutes, so a move you read about has usually happened already. On the page of an index or an ETF, it is the move of that index or ETF, even if the story is about one of its companies.',
   },
   sinceAdded: {
     name: 'Since you added it',
