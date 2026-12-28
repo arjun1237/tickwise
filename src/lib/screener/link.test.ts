@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Screen } from './filters'
+import { emptyScreen, type Screen } from './filters'
 import { forOtherMarket, fromSearch, isSameScreen, toSearch } from './link'
 import { describeScreen, parseLimit } from './words'
 
 const screen: Screen = {
-  sectors: ['Health Care', 'Technology'],
+  type: 'stock',
+  groups: ['Health Care', 'Technology'],
   filters: [
     { kind: 'marketCap', min: 5e12 },
     { kind: 'returnOnEquity', min: 0.15 },
@@ -22,22 +23,60 @@ describe('the address of a screen', () => {
       sectors: 'Health Care,Technology',
       filters: 'marketCap:500000..,returnOnEquity:15..,sectorPremium:-25.5..0,rsi:..',
     })
-    expect(fromSearch(search.sectors, search.filters, 'IN')).toEqual(screen)
+    expect(fromSearch(search, 'IN')).toEqual(screen)
   })
 
-  it('is empty without filters', () => {
-    expect(toSearch({ sectors: [], filters: [] }, 'US')).toEqual({})
+  it('names the type for ETFs only, so that older links still mean stocks', () => {
+    const funds: Screen = {
+      type: 'etf',
+      groups: ['manySectors', 'gold'],
+      filters: [
+        { kind: 'yearlyFee', max: 0.0005 },
+        { kind: 'companyCount', min: 50 },
+      ],
+    }
+    const search = toSearch(funds, 'US')
+    expect(search).toEqual({
+      market: 'US',
+      type: 'etf',
+      holds: 'manySectors,gold',
+      filters: 'yearlyFee:..0.05,companyCount:50..',
+    })
+    expect(fromSearch(search, 'US')).toEqual(funds)
+    expect(fromSearch({ filters: 'rsi:..40' }, 'US').type).toBe('stock')
+  })
+
+  it('drops filters and groups of the other type', () => {
+    const mixed = {
+      sectors: 'Energy',
+      holds: 'gold',
+      filters: 'yearlyFee:..1,rsi:..40,macd:0..,debtToEquity:..1',
+    }
+    const kinds = (type?: string) =>
+      fromSearch({ ...mixed, type }, 'IN').filters.map(({ kind }) => kind)
+    expect(kinds('etf')).toEqual(['yearlyFee', 'rsi', 'macd'])
+    expect(kinds()).toEqual(['rsi', 'macd', 'debtToEquity'])
+    expect(fromSearch({ ...mixed, type: 'etf' }, 'IN').groups).toEqual(['gold'])
+    expect(fromSearch(mixed, 'IN').groups).toEqual(['Energy'])
+  })
+
+  it('keeps the market without filters', () => {
+    expect(toSearch(emptyScreen('stock'), 'US')).toEqual({ market: 'US' })
   })
 
   it('leaves out what it does not understand', () => {
-    const { sectors, filters } = fromSearch(
-      'Magic,Energy',
-      'luck:7..,rsi:abc..,debtToEquity:-1..,priceToEarnings:..20,priceToEarnings:..30,nonsense',
+    const { groups, filters } = fromSearch(
+      {
+        type: 'magic',
+        sectors: 'Magic,Energy',
+        filters:
+          'luck:7..,rsi:abc..,debtToEquity:-1..,priceToEarnings:..20,priceToEarnings:..30,nonsense',
+      },
       'IN',
     )
-    expect(sectors).toEqual(['Energy'])
+    expect(groups).toEqual(['Energy'])
     expect(filters).toEqual([{ kind: 'priceToEarnings', max: 20 }])
-    expect(fromSearch(undefined, 5, 'IN')).toEqual({ sectors: [], filters: [] })
+    expect(fromSearch({ filters: 5 }, 'IN')).toEqual(emptyScreen('stock'))
   })
 })
 
@@ -46,9 +85,14 @@ it('drops company sizes for the other market, as its currency differs', () => {
 })
 
 it('compares screens without looking at the order', () => {
-  const turned = { sectors: screen.sectors.toReversed(), filters: screen.filters.toReversed() }
+  const turned = {
+    ...screen,
+    groups: screen.groups.toReversed(),
+    filters: screen.filters.toReversed(),
+  }
   expect(isSameScreen(screen, turned, 'IN')).toBe(true)
-  expect(isSameScreen(screen, { ...screen, sectors: [] }, 'IN')).toBe(false)
+  expect(isSameScreen(screen, { ...screen, groups: [] }, 'IN')).toBe(false)
+  expect(isSameScreen(emptyScreen('stock'), emptyScreen('etf'), 'IN')).toBe(false)
 })
 
 describe('parseLimit', () => {
@@ -69,7 +113,17 @@ it('describes a screen in words', () => {
   expect(describeScreen(screen, 'IN')).toBe(
     'Health Care or Technology, Market cap at least ₹5,00,000 Cr, ROE at least 15%, P/E against its sector from −25.5% to 0%, RSI any',
   )
-  expect(describeScreen({ sectors: [], filters: [{ kind: 'macd', max: 0 }] }, 'US')).toBe(
-    'MACD below its signal',
+  const below: Screen = { ...emptyScreen('stock'), filters: [{ kind: 'macd', max: 0 }] }
+  expect(describeScreen(below, 'US')).toBe('MACD below its signal')
+  const funds: Screen = {
+    type: 'etf',
+    groups: ['oneSector', 'gold'],
+    filters: [
+      { kind: 'yearlyFee', max: 0.002 },
+      { kind: 'companyCount', min: 1000 },
+    ],
+  }
+  expect(describeScreen(funds, 'US')).toBe(
+    'One sector or Gold, Yearly fee at most 0.20%, Companies inside at least 1,000',
   )
 })

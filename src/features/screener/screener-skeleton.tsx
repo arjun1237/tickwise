@@ -1,15 +1,17 @@
+import type { ScreenedType } from '@/lib/screener/filters'
+import { ideasFor } from '@/lib/screener/ideas'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { columns, headingHeight, rowHeight, SKELETON_ROWS } from './layout'
+import { columns, headingHeight, ideaColumns, rowHeight, skeletonRows } from './layout'
 
-export function ScreenerSkeleton({ hasIdeas }: { hasIdeas: boolean }) {
+export function ScreenerSkeleton({ type, hasIdeas }: { type: ScreenedType; hasIdeas: boolean }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       {hasIdeas && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-24 rounded-xl" />
+        <div className={ideaColumns[type]}>
+          {ideasFor(type).map((id) => (
+            <Skeleton key={id} className="h-24 rounded-xl" />
           ))}
         </div>
       )}
@@ -18,7 +20,7 @@ export function ScreenerSkeleton({ hasIdeas }: { hasIdeas: boolean }) {
         <div className="rounded-xl border bg-card">
           <div className="h-[5.4rem] border-b" />
           <div className={cn('border-b', headingHeight)} />
-          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+          {Array.from({ length: skeletonRows[type] }, (_, i) => (
             <div
               key={i}
               className={cn(

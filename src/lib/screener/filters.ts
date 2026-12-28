@@ -1,5 +1,17 @@
 import { formatPrice } from '@/lib/format/numbers'
-import type { Market, Sector, Stock } from '@/lib/schemas/market-data'
+import {
+  etfHoldingSchema,
+  sectorSchema,
+  type EtfHolding,
+  type Instrument,
+  type Market,
+  type Sector,
+} from '@/lib/schemas/market-data'
+
+/** The types that can be filtered, always one at a time. */
+export const screenedTypes = ['stock', 'etf'] as const
+export type ScreenedType = (typeof screenedTypes)[number]
+export type ScreenedInstrument = Extract<Instrument, { type: ScreenedType }>
 
 /** In the order they are offered. A screen has each of them once at most. */
 export const filterKinds = [
@@ -11,6 +23,9 @@ export const filterKinds = [
   'earningsGrowth',
   'profitRises',
   'dividendYield',
+  'yearlyFee',
+  'companyCount',
+  'largestWeight',
   'today',
   'month',
   'year',
@@ -24,12 +39,12 @@ export const filterKinds = [
 export type FilterKind = (typeof filterKinds)[number]
 
 interface Rule {
-  /** What the figure is about: the company or its share price */
-  group: 'company' | 'price'
+  /** What the figure is about: a company, a fund, or the price, which both have */
+  group: 'company' | 'fund' | 'price'
   /** `side` has no size: the figure is above or below something. */
   unit: 'money' | 'percent' | 'ratio' | 'count' | 'side'
   /** Decimals of the value as it is shown. The check rounds the same way. */
-  digits: 0 | 1 | 2
+  digits: 0 | 1 | 2 | 4
   /** Whether it can be below zero */
   isSigned?: boolean
   /** The limit filled in when the filter is added. Money depends on the market instead. */
@@ -69,6 +84,10 @@ export const filterRules: Record<FilterKind, Rule> = {
   },
   profitRises: { group: 'company', unit: 'count', digits: 0, start: { min: 7 } },
   dividendYield: { group: 'company', unit: 'percent', digits: 1, start: { min: 0.01 } },
+  // Fees are shown in full, such as 0.0945%
+  yearlyFee: { group: 'fund', unit: 'percent', digits: 4, start: { max: 0.002 } },
+  companyCount: { group: 'fund', unit: 'count', digits: 0, start: { min: 50 } },
+  largestWeight: { group: 'fund', unit: 'percent', digits: 1, start: { max: 0.15 } },
   today: { group: 'price', unit: 'percent', digits: 2, isSigned: true, start: { min: 0 } },
   month: { group: 'price', unit: 'percent', digits: 1, isSigned: true, start: { min: 0 } },
   year: { group: 'price', unit: 'percent', digits: 1, isSigned: true, start: { min: 0 } },
@@ -80,6 +99,21 @@ export const filterRules: Record<FilterKind, Rule> = {
   macd: { group: 'price', unit: 'side', digits: 0, isSigned: true, start: { min: 0 } },
 }
 
+const kindsWithout = (group: Rule['group']) =>
+  filterKinds.filter((kind) => filterRules[kind].group !== group)
+
+/** The filters that each type has. */
+export const kindsOf: Record<ScreenedType, FilterKind[]> = {
+  stock: kindsWithout('fund'),
+  etf: kindsWithout('company'),
+}
+
+/** The figure that everything of a type has. It is always shown, and sorts the list at first. */
+export const mainKind = { stock: 'marketCap', etf: 'yearlyFee' } as const satisfies Record<
+  ScreenedType,
+  FilterKind
+>
+
 /** Company sizes are typed in the unit that each market uses. */
 export const moneyUnits: Record<Market, { size: number; name: string; symbol: string }> = {
   IN: { size: 1e7, name: 'crore', symbol: formatPrice(0, 'IN')[0]! },
@@ -90,26 +124,48 @@ export interface Filter extends Limits {
   kind: FilterKind
 }
 
-/** What the user is looking for. A stock has to pass everything. */
+/** The sector of a stock, or what an ETF holds */
+export type Group = Sector | EtfHolding
+
+export const groupsOf: Record<ScreenedType, readonly Group[]> = {
+  stock: sectorSchema.options,
+  etf: etfHoldingSchema.options,
+}
+
+/** What the user is looking for. A stock or an ETF has to pass everything. */
 export interface Screen {
+  type: ScreenedType
   /** Any of these. Empty for all. */
-  sectors: Sector[]
+  groups: Group[]
   filters: Filter[]
 }
 
-export const emptyScreen: Screen = { sectors: [], filters: [] }
+/** How screens were saved while there were only stocks */
+export type OldScreen = { sectors: Sector[]; filters: Filter[] }
 
-export const isEmptyScreen = ({ sectors, filters }: Screen) =>
-  sectors.length === 0 && filters.length === 0
+export const readScreen = (saved: Screen | OldScreen): Screen =>
+  'sectors' in saved ? { type: 'stock', groups: saved.sectors, filters: saved.filters } : saved
 
-export type Values = Record<FilterKind, number | null>
+export const emptyScreen = (type: ScreenedType): Screen => ({ type, groups: [], filters: [] })
 
-/** A stock with every figure that can be filtered. Null where one can't be worked out. */
+export const isEmptyScreen = ({ groups, filters }: Screen) =>
+  groups.length === 0 && filters.length === 0
+
+/** The figures that a type has. Null where one can't be worked out. */
+export type Values = Partial<Record<FilterKind, number | null>>
+
+/** A stock or an ETF with every figure that can be filtered. */
 export interface Measured {
-  stock: Stock
+  instrument: ScreenedInstrument
+  /** Null for an ETF that holds something else */
+  group: Group | null
+  /** A few words below the name: its sector, or what it follows */
+  about: string
   price: number
   values: Values
 }
+
+export const valueOf = ({ values }: Measured, kind: FilterKind) => values[kind] ?? null
 
 /** The value as it is shown, so that 14.96% passes a limit of 15%. */
 export function roundValue(kind: FilterKind, value: number) {
@@ -131,25 +187,25 @@ function distance({ kind, min, max }: Filter, value: number) {
 /** A filter without limits lets everything through, even a missing figure. */
 export const isOpen = ({ min, max }: Limits) => min === undefined && max === undefined
 
-export function passes(filter: Filter, { values }: Measured) {
+export function passes(filter: Filter, measured: Measured) {
   if (isOpen(filter)) return true
-  const value = values[filter.kind]
+  const value = valueOf(measured, filter.kind)
   return value !== null && distance(filter, value) === 0
 }
 
-const inSectors = (sectors: Sector[], { stock }: Measured) =>
-  sectors.length === 0 || sectors.includes(stock.sector)
+const inGroups = (groups: Group[], { group }: Measured) =>
+  groups.length === 0 || (group !== null && groups.includes(group))
 
-export const matches = ({ sectors, filters }: Screen, stock: Measured) =>
-  inSectors(sectors, stock) && filters.every((filter) => passes(filter, stock))
+export const matches = ({ groups, filters }: Screen, measured: Measured) =>
+  inGroups(groups, measured) && filters.every((filter) => passes(filter, measured))
 
 export interface FilterEffect {
-  /** Stocks of the market that pass this filter, whatever the others say */
+  /** How many of the market pass this filter, whatever the others say */
   passing: number
   /** How many would match the screen without it */
   without: number
-  /** Stocks that pass everything else and lack the figure, so nobody knows */
-  missing: Stock[]
+  /** Those that pass everything else and lack the figure, so nobody knows */
+  missing: ScreenedInstrument[]
 }
 
 export interface NearMiss {
@@ -162,9 +218,9 @@ export interface ScreenResult {
   matches: Measured[]
   /** One for each filter, in the same order */
   effects: FilterEffect[]
-  /** How many would match in all sectors */
-  withoutSectors: number
-  /** Stocks that fail a single filter and only just, the closest first */
+  /** How many would match in all groups */
+  withoutGroups: number
+  /** Those that fail a single filter and only just, the closest first */
   nearMisses: NearMiss[]
 }
 
@@ -173,21 +229,23 @@ const FEWEST_FOR_NEAR = 2
 /** At most this part of the usual spread away from the limit counts as only just. */
 const NEAR = 0.15
 
-/** Finds the stocks that pass everything, and what each filter does to the result. */
+/** Finds what passes everything, and what each filter does to the result. */
 export function runScreen(screen: Screen, market: Measured[]): ScreenResult {
-  const { sectors, filters } = screen
-  const inSector = market.filter((stock) => inSectors(sectors, stock))
-  /** Stocks that pass all filters but one */
+  const { groups, filters } = screen
+  const inGroup = market.filter((measured) => inGroups(groups, measured))
+  /** Those that pass all filters but one */
   const passingOthers = filters.map((filter) =>
-    inSector.filter((stock) => filters.every((other) => other === filter || passes(other, stock))),
+    inGroup.filter((measured) =>
+      filters.every((other) => other === filter || passes(other, measured)),
+    ),
   )
   const effects = filters.map((filter, i) => ({
-    passing: market.filter((stock) => passes(filter, stock)).length,
+    passing: market.filter((measured) => passes(filter, measured)).length,
     without: passingOthers[i]!.length,
     missing: isOpen(filter)
       ? []
-      : passingOthers[i]!.filter(({ values }) => values[filter.kind] === null).map(
-          ({ stock }) => stock,
+      : passingOthers[i]!.filter((measured) => valueOf(measured, filter.kind) === null).map(
+          ({ instrument }) => instrument,
         ),
   }))
   const nearMisses =
@@ -198,16 +256,16 @@ export function runScreen(screen: Screen, market: Measured[]): ScreenResult {
           if (filterRules[filter.kind].unit === 'side') return []
           const spread = spreadOf(filter.kind, market)
           return passingOthers[i]!.flatMap((measured) => {
-            const value = measured.values[filter.kind]
+            const value = valueOf(measured, filter.kind)
             if (value === null || spread === null) return []
             const gap = distance(filter, value) / (spread.upper - spread.lower)
             return gap > 0 && gap <= NEAR ? [{ measured, filter, value, gap }] : []
           })
         })
   return {
-    matches: inSector.filter((stock) => filters.every((filter) => passes(filter, stock))),
+    matches: inGroup.filter((measured) => filters.every((filter) => passes(filter, measured))),
     effects,
-    withoutSectors: market.filter((stock) => filters.every((filter) => passes(filter, stock)))
+    withoutGroups: market.filter((measured) => filters.every((filter) => passes(filter, measured)))
       .length,
     nearMisses: nearMisses
       .toSorted((a, b) => a.gap - b.gap)
@@ -215,7 +273,7 @@ export function runScreen(screen: Screen, market: Measured[]): ScreenResult {
   }
 }
 
-/** The filter whose removal adds the most stocks. Null if none adds any on its own. */
+/** The filter whose removal adds the most matches. Null if none adds any on its own. */
 export function tightest({ matches: found, effects }: ScreenResult) {
   const most = Math.max(...effects.map(({ without }) => without))
   if (effects.length === 0 || most <= found.length) return null
@@ -225,7 +283,7 @@ export function tightest({ matches: found, effects }: ScreenResult) {
 /** What is usual in a market. The middle half lies between `lower` and `upper`. */
 export function spreadOf(kind: FilterKind, market: Measured[]) {
   const known = market
-    .map(({ values }) => values[kind])
+    .map((measured) => valueOf(measured, kind))
     .filter((value) => value !== null)
     .sort((a, b) => a - b)
   if (known.length === 0) return null
@@ -239,18 +297,18 @@ export function spreadOf(kind: FilterKind, market: Measured[]) {
 
 export type SortKey = 'name' | FilterKind
 
-/** Sorts by a figure. Stocks without it stay at the end, whichever way round. */
-export function sortStocks(stocks: Measured[], key: SortKey, isDescending: boolean) {
+/** Sorts by a figure. Those without it stay at the end, whichever way round. */
+export function sortMeasured(list: Measured[], key: SortKey, isDescending: boolean) {
   const way = isDescending ? -1 : 1
-  return stocks.toSorted((a, b) => {
-    if (key === 'name') return way * a.stock.name.localeCompare(b.stock.name)
-    const [one, other] = [a.values[key], b.values[key]]
+  return list.toSorted((a, b) => {
+    if (key === 'name') return way * a.instrument.name.localeCompare(b.instrument.name)
+    const [one, other] = [valueOf(a, key), valueOf(b, key)]
     if (one === null || other === null) return Number(one === null) - Number(other === null)
     return way * (one - other)
   })
 }
 
-/** The stocks that joined and left a screen, by symbol. */
+/** What joined and left a screen, by symbol. */
 export function changesSince(before: string[], now: string[]) {
   return {
     joined: now.filter((symbol) => !before.includes(symbol)),

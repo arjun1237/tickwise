@@ -1,6 +1,19 @@
 import type { TermId } from '@/lib/glossary'
-import type { FilterKind } from '@/lib/screener/filters'
+import type { EtfHolding } from '@/lib/schemas/market-data'
+import type { FilterKind, ScreenedType } from '@/lib/screener/filters'
 import type { ScreenIdeaId } from '@/lib/screener/ideas'
+
+/** `noun` is for the middle of a sentence, and gets an s for more than one. */
+export const typeTexts: Record<ScreenedType, { noun: string; groups: string }> = {
+  stock: { noun: 'stock', groups: 'sectors' },
+  etf: { noun: 'ETF', groups: 'kinds' },
+}
+
+export const holdingHelp: Record<EtfHolding, string> = {
+  manySectors: 'Companies of all sorts, such as those of the NIFTY 50 or the S&P 500',
+  oneSector: 'Companies of one sort, such as only banks',
+  gold: 'Gold bars, and no companies',
+}
 
 /** What a filter is good for, for beginners, and the terms behind it. */
 export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> = {
@@ -32,6 +45,18 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
   dividendYield: {
     help: 'The yearly dividend as a part of the price.',
     terms: ['dividendYield'],
+  },
+  yearlyFee: {
+    help: 'The part of your money that the fund takes each year. Lower leaves you more.',
+    terms: ['fundFee'],
+  },
+  companyCount: {
+    help: 'How many companies the fund holds. With more of them, each one matters less.',
+    terms: ['fundContents'],
+  },
+  largestWeight: {
+    help: 'How much of the fund is in its largest company. Lower depends less on that one.',
+    terms: ['fundContents'],
   },
   today: { help: 'How far the price moved since the last close.', terms: ['previousClose'] },
   month: { help: 'How far the price moved in 30 days.', terms: [] },
@@ -96,5 +121,28 @@ export const ideaWords: Record<ScreenIdeaId, { name: string; looksFor: string; c
       name: 'Dip in a rising trend',
       looksFor: 'Prices above their long average that fell lately.',
       canMiss: 'The fall can go on. A dip and the start of a long fall look the same at first.',
+    },
+    lowFee: {
+      name: 'Low fees',
+      looksFor: 'Funds that take 0.1% of your money a year or less.',
+      canMiss:
+        'A low fee says nothing about what is inside. Compare fees between funds that follow the same thing.',
+    },
+    widelySpread: {
+      name: 'Many companies at once',
+      looksFor: 'Funds with 50 companies or more, from many sectors.',
+      canMiss:
+        'In most of them, a few large companies still count for a lot. If the whole market falls, so do they.',
+    },
+    gold: {
+      name: 'Gold',
+      looksFor: 'Funds that hold gold instead of companies.',
+      canMiss: 'Gold pays nothing while you own it, and its price can fall for years.',
+    },
+    risingFunds: {
+      name: 'Rising trend',
+      looksFor: 'Funds above their long average and close to the high of the year.',
+      canMiss:
+        'It looks at prices only, not at the fee or the contents. Trends end without a warning.',
     },
   }

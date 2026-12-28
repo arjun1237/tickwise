@@ -1,13 +1,22 @@
 import {
   formatAmount,
+  formatExactCount,
+  formatFee,
   formatGrowth,
   formatPercent,
   formatRatio,
   formatShare,
 } from '@/lib/format/numbers'
-import type { Market } from '@/lib/schemas/market-data'
+import type { EtfHolding, Market } from '@/lib/schemas/market-data'
 
-import { filterRules, moneyUnits, type Filter, type FilterKind, type Screen } from './filters'
+import {
+  filterRules,
+  moneyUnits,
+  type Filter,
+  type FilterKind,
+  type Group,
+  type Screen,
+} from './filters'
 
 export const filterNames: Record<FilterKind, string> = {
   marketCap: 'Market cap',
@@ -18,6 +27,9 @@ export const filterNames: Record<FilterKind, string> = {
   earningsGrowth: 'EPS growth',
   profitRises: 'Years profit rose',
   dividendYield: 'Dividend yield',
+  yearlyFee: 'Yearly fee',
+  companyCount: 'Companies inside',
+  largestWeight: 'Largest company',
   today: 'Today',
   month: 'Past month',
   year: 'Past year',
@@ -29,6 +41,15 @@ export const filterNames: Record<FilterKind, string> = {
   macd: 'MACD',
 }
 
+const holdingNames: Record<EtfHolding, string> = {
+  manySectors: 'Many sectors',
+  oneSector: 'One sector',
+  gold: 'Gold',
+}
+
+export const groupName = (group: Group) =>
+  group in holdingNames ? holdingNames[group as EtfHolding] : group
+
 /** Why a figure can be missing. */
 export const missingReasons: Partial<Record<FilterKind, string>> = {
   priceToEarnings: 'the company made a loss',
@@ -36,6 +57,8 @@ export const missingReasons: Partial<Record<FilterKind, string>> = {
   returnOnEquity: 'the company owes more than it owns',
   debtToEquity: 'it is a financial company, or owes more than it owns',
   earningsGrowth: 'it made a loss now or three years ago',
+  companyCount: 'it holds something other than companies',
+  largestWeight: 'it holds something other than companies',
   month: 'its history is too short',
   year: 'its history is too short',
   average50: 'its history is too short',
@@ -44,7 +67,7 @@ export const missingReasons: Partial<Record<FilterKind, string>> = {
   macd: 'its history is too short',
 }
 
-/** A figure of a stock: `24.6`, `+11.2%` or `₹18,94,321 Cr`. */
+/** A figure of a stock or an ETF: `24.6`, `+11.2%` or `₹18,94,321 Cr`. */
 export function formatValue(kind: FilterKind, value: number, market: Market): string {
   const { unit, digits, isSigned } = filterRules[kind]
   switch (unit) {
@@ -53,10 +76,12 @@ export function formatValue(kind: FilterKind, value: number, market: Market): st
     case 'side':
       return value < 0 ? 'Below its signal' : 'Above its signal'
     case 'count':
+      if (kind === 'companyCount') return formatExactCount(value, market)
       return `${value} ${value === 1 ? 'year' : 'years'}`
     case 'ratio':
       return formatRatio(value, digits === 2 ? 2 : 1)
     case 'percent':
+      if (digits === 4) return formatFee(value)
       if (digits === 2) return formatPercent(value)
       return isSigned && kind !== 'returnOnEquity' ? formatGrowth(value) : formatShare(value)
   }
@@ -79,9 +104,9 @@ export function describeLimits({ kind, min, max }: Filter, market: Market): stri
 }
 
 /** A whole screen in one line. */
-export const describeScreen = ({ sectors, filters }: Screen, market: Market) =>
+export const describeScreen = ({ groups, filters }: Screen, market: Market) =>
   [
-    ...(sectors.length > 0 ? [sectors.join(' or ')] : []),
+    ...(groups.length > 0 ? [groups.map(groupName).join(' or ')] : []),
     ...filters.map((filter) => `${filterNames[filter.kind]} ${describeLimits(filter, market)}`),
   ].join(', ')
 

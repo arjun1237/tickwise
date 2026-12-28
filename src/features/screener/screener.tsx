@@ -1,77 +1,96 @@
 import type { ReactNode } from 'react'
 
-import { useMeasuredMarket } from '@/data/queries/screener'
+import { useMeasuredEtfs, useMeasuredStocks } from '@/data/queries/screener'
 import { useScreens } from '@/data/storage/screens'
 import { explain } from '@/lib/glossary'
-import type { Market, Sector, Stock } from '@/lib/schemas/market-data'
+import type { Market } from '@/lib/schemas/market-data'
 import {
   emptyScreen,
   filterRules,
   isEmptyScreen,
+  groupsOf,
   runScreen,
+  type Group,
   type Measured,
   type Screen,
+  type ScreenedInstrument,
+  type ScreenedType,
 } from '@/lib/screener/filters'
-import { screenIdeaIds, screenIdeas, type ScreenIdeaId } from '@/lib/screener/ideas'
+import { ideaOf, ideasFor, type ScreenIdeaId } from '@/lib/screener/ideas'
 import { isSameScreen } from '@/lib/screener/link'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Button } from '@/ui-lib/primitives/button'
 
-import { AddFilter, SectorMenu } from './add-filter'
+import { AddFilter, GroupMenu } from './add-filter'
 import { FilterRow } from './filter-row'
-import { columns } from './layout'
+import { columns, ideaColumns } from './layout'
 import { Results } from './results'
 import { SaveForm } from './save-form'
 import { SavedScreens } from './saved-screens'
 import { ScreenerSkeleton } from './screener-skeleton'
-import { ideaWords } from './wording'
+import { ideaWords, typeTexts } from './wording'
 
 interface ScreenerProps {
   market: Market
   screen: Screen
-  /** A control for each stock that matches */
-  action?: (stock: Stock) => ReactNode
+  /** A control for each row */
+  action?: (instrument: ScreenedInstrument) => ReactNode
   /** `isTyping` while a limit changes with each key */
   onChange: (screen: Screen, isTyping?: boolean) => void
 }
 
-/** Filters the stocks of one market by company figures and by price. */
+/** Filters the stocks or the ETFs of one market by what they are and by price. */
 export function Screener(props: ScreenerProps) {
+  const { type } = props.screen
+  const Content = type === 'etf' ? Etfs : Stocks
   return (
     <SectionBoundary
-      errorTitle="Couldn't load the stocks and their figures"
-      skeleton={<ScreenerSkeleton hasIdeas={isEmptyScreen(props.screen)} />}
-      resetKey={props.market}
+      errorTitle={`Couldn't load the ${typeTexts[type].noun}s and their figures`}
+      skeleton={<ScreenerSkeleton type={type} hasIdeas={isEmptyScreen(props.screen)} />}
+      resetKey={`${props.market}|${type}`}
     >
-      <Loaded {...props} />
+      <Content {...props} />
     </SectionBoundary>
   )
 }
 
 const RESULTS = 'results'
 
-const ideaOf = (id: ScreenIdeaId): Screen => ({ sectors: [], filters: [...screenIdeas[id]] })
+const Stocks = (props: ScreenerProps) => <Loaded {...props} all={useMeasuredStocks(props.market)} />
+const Etfs = (props: ScreenerProps) => <Loaded {...props} all={useMeasuredEtfs(props.market)} />
 
-function Loaded({ market, screen, action, onChange }: ScreenerProps) {
-  const stocks = useMeasuredMarket(market)
-  const result = runScreen(screen, stocks)
-  const symbols = result.matches.map(({ stock }) => stock.symbol)
+function Loaded({
+  market,
+  screen,
+  all,
+  action,
+  onChange,
+}: ScreenerProps & {
+  /** Everything of this type in the market */
+  all: Measured[]
+}) {
+  const { type } = screen
+  const { noun, groups } = typeTexts[type]
+  const result = runScreen(screen, all)
+  const symbols = result.matches.map(({ instrument }) => instrument.symbol)
   const isEmpty = isEmptyScreen(screen)
   const storage = useScreens(market)
-  const saved = Array.isArray(storage) ? storage : []
+  const savedInMarket = Array.isArray(storage) ? storage : []
+  const saved = savedInMarket.filter((item) => item.screen.type === type)
   const open = saved.find((item) => isSameScreen(item.screen, screen, market))
   return (
     <div className="grid grid-cols-1 gap-4">
-      {isEmpty && <Ideas onChoose={(id) => onChange(ideaOf(id))} />}
+      {isEmpty && <Ideas type={type} onChoose={(id) => onChange(ideaOf(id))} />}
       {saved.length > 0 && (
-        <SavedScreens {...{ saved, stocks, open }} onOpen={(item) => onChange(item.screen)} />
+        <SavedScreens {...{ saved, all, open }} onOpen={(item) => onChange(item.screen)} />
       )}
       <div className={columns}>
         <Panel title="Filters" help={<HelpTip terms={explain('screener', 'screen')} />}>
           <div className="flex flex-wrap gap-2 border-b px-4 py-3">
             <AddFilter
+              type={type}
               used={screen.filters.map(({ kind }) => kind)}
               onAdd={(kind) =>
                 onChange({
@@ -80,13 +99,14 @@ function Loaded({ market, screen, action, onChange }: ScreenerProps) {
                 })
               }
             />
-            <SectorMenu
-              sectors={countSectors(stocks)}
-              chosen={screen.sectors}
-              onChange={(sectors) => onChange({ ...screen, sectors })}
+            <GroupMenu
+              type={type}
+              groups={countGroups(type, all)}
+              chosen={screen.groups}
+              onChange={(chosen) => onChange({ ...screen, groups: chosen })}
             />
             {!isEmpty && (
-              <Button variant="ghost" onClick={() => onChange(emptyScreen)}>
+              <Button variant="ghost" onClick={() => onChange(emptyScreen(type))}>
                 Clear all
               </Button>
             )}
@@ -96,7 +116,7 @@ function Loaded({ market, screen, action, onChange }: ScreenerProps) {
                 <a href={`#${RESULTS}`}>
                   {symbols.length === 0
                     ? 'See what to change'
-                    : `See ${symbols.length} ${symbols.length === 1 ? 'stock' : 'stocks'}`}
+                    : `See ${symbols.length} ${symbols.length === 1 ? noun : `${noun}s`}`}
                 </a>
               </Button>
             )}
@@ -105,15 +125,15 @@ function Loaded({ market, screen, action, onChange }: ScreenerProps) {
           {screen.filters.length === 0 ? (
             <p className="px-4 py-4 text-sm text-secondary-foreground">
               {isEmpty
-                ? 'No filters yet, so all stocks are listed. Choose an idea above or add your own.'
-                : 'Add filters to narrow down these sectors.'}
+                ? `No filters yet, so all ${noun}s are listed. Choose an idea above or add your own.`
+                : `Add filters to narrow down these ${groups}.`}
             </p>
           ) : (
             <ul className="divide-y text-sm">
               {screen.filters.map((filter, i) => (
                 <FilterRow
                   key={filter.kind}
-                  {...{ filter, stocks, market }}
+                  {...{ filter, type, all, market }}
                   effect={result.effects[i]!}
                   found={result.matches.length}
                   onChange={(next) =>
@@ -142,32 +162,31 @@ function Loaded({ market, screen, action, onChange }: ScreenerProps) {
                   to save it again.
                 </p>
               ) : (
-                <SaveForm {...{ market, screen, symbols, saved }} />
+                <SaveForm {...{ market, screen, symbols }} saved={savedInMarket} />
               )}
             </div>
           )}
         </Panel>
         <div id={RESULTS} className="grid min-w-0 scroll-mt-12 grid-cols-1">
-          <Results {...{ market, screen, stocks, result, open, action, onChange }} />
+          <Results {...{ market, screen, all, result, open, action, onChange }} />
         </div>
       </div>
     </div>
   )
 }
 
-/** The sectors of a market and how many stocks each has, by name. */
-function countSectors(stocks: Measured[]) {
-  const counts = new Map<Sector, number>()
-  for (const { stock } of stocks) counts.set(stock.sector, (counts.get(stock.sector) ?? 0) + 1)
-  return [...counts].sort(([a], [b]) => a.localeCompare(b))
-}
+/** The groups that a market has, and how many are in each. */
+const countGroups = (type: ScreenedType, all: Measured[]) =>
+  groupsOf[type]
+    .map((group): [Group, number] => [group, all.filter((one) => one.group === group).length])
+    .filter(([, count]) => count > 0)
 
-function Ideas({ onChoose }: { onChoose: (id: ScreenIdeaId) => void }) {
+function Ideas({ type, onChoose }: { type: ScreenedType; onChoose: (id: ScreenIdeaId) => void }) {
   return (
     <section aria-label="Ideas to start from" className="grid gap-2">
       <h2 className="text-sm font-semibold">What are you looking for?</h2>
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {screenIdeaIds.map((id) => (
+      <ul className={ideaColumns[type]}>
+        {ideasFor(type).map((id) => (
           <li key={id} className="relative rounded-xl border bg-card p-4 text-sm hover:bg-accent">
             <button
               type="button"
@@ -186,7 +205,7 @@ function Ideas({ onChoose }: { onChoose: (id: ScreenIdeaId) => void }) {
 
 /** What an idea can get wrong, for as long as its limits weren't changed. */
 function IdeaNote({ market, screen }: { market: Market; screen: Screen }) {
-  const id = screenIdeaIds.find((idea) => isSameScreen(ideaOf(idea), screen, market))
+  const id = ideasFor(screen.type).find((idea) => isSameScreen(ideaOf(idea), screen, market))
   if (!id) return null
   const { name, looksFor, canMiss } = ideaWords[id]
   return (
@@ -195,8 +214,9 @@ function IdeaNote({ market, screen }: { market: Market; screen: Screen }) {
         <strong className="font-semibold text-foreground">{name}.</strong> {looksFor}
       </p>
       <p>
-        <strong className="font-semibold text-foreground">Keep in mind:</strong> {canMiss} The
-        limits are common rules of thumb, so change them as you like.
+        <strong className="font-semibold text-foreground">Keep in mind:</strong> {canMiss}
+        {screen.filters.length > 0 &&
+          ' The limits are common rules of thumb, so change them as you like.'}
       </p>
     </div>
   )

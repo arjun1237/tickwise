@@ -11,6 +11,7 @@ export const endpoints = {
   year: '/api/year',
   indexCompanies: '/api/index-companies',
   etf: '/api/etf',
+  etfs: '/api/etfs',
 } as const
 
 export function streamUrl() {

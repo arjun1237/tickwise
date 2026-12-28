@@ -359,6 +359,11 @@ function DataAndMethods() {
                 'The same ratios as on the stock pages, from the latest full financial year. Market cap, P/E and dividend yield follow the live price.',
             },
             {
+              name: 'Figures of an ETF',
+              meaning:
+                'The yearly fee is the real one, as on the page of the ETF. The number of companies and the part of the largest one are those of what it holds, at the previous close. A fund with several sectors counts as “Many sectors”, however large one of them is. Stocks and ETFs are never in the same list.',
+            },
+            {
               name: 'P/E against its sector',
               meaning:
                 'P/E ÷ the middle P/E of its sector in the same market − 1. Needs at least three companies with a P/E.',
@@ -376,12 +381,12 @@ function DataAndMethods() {
             {
               name: 'Passing a filter',
               meaning:
-                'Figures are compared as they are shown, so an ROE of 14.96% passes “at least 15%”. The limits themselves pass. A stock without the figure doesn’t.',
+                'Figures are compared as they are shown, so an ROE of 14.96% passes “at least 15%”. The limits themselves pass. A stock or an ETF without the figure doesn’t.',
             },
             {
               name: 'What holds back the most',
               meaning:
-                'The filter without which the most stocks would match, while all others stay as they are.',
+                'The filter without which the most would match, while all others stay as they are.',
             },
             {
               name: 'Just missed',

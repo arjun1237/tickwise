@@ -105,4 +105,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Weights of an index have their own address, not a field on the index (2026-12-28) | A page that needs them can fail alone. Search and the tiles keep working with a backend that doesn't have them yet |
 | A simulated index is worked out from its companies (2026-12-28) | Otherwise "what moved the index" would be made up, and its parts wouldn't add up |
 | Real fees and fund houses for ETFs, with the date they were looked up (2026-12-28) | An invented fee beside a real fund could mislead, and the fee is what the page is about |
+| One request for the figures of all ETFs, `/api/etfs` (2026-12-28) | The Screener would need one request for each fund otherwise, and a real market has hundreds. `/api/etf` stays for the page, with every company inside |
 | One table for each type in the watchlist (2026-12-28) | Types never mix in a ranking, and sorting a list is one. An index moves less than most stocks and has no buy zone |

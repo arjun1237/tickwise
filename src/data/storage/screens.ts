@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 
 import type { Market } from '@/lib/schemas/market-data'
+import { readScreen } from '@/lib/screener/filters'
 
 import { db, type SavedScreen } from './db'
 
@@ -12,7 +13,9 @@ export function useScreens(market: Market): SavedScreen[] | 'blocked' | undefine
   return useLiveQuery(async () => {
     try {
       const all = await db.screens.orderBy('savedAt').reverse().toArray()
-      return all.filter((screen) => screen.market === market)
+      return all
+        .filter((saved) => saved.market === market)
+        .map((saved) => ({ ...saved, screen: readScreen(saved.screen) }))
     } catch {
       return 'blocked' as const
     }
@@ -24,6 +27,6 @@ export const saveScreen = (screen: SavedScreen) => db.screens.put(screen)
 
 export const deleteScreen = ({ market, name }: SavedScreen) => db.screens.delete([market, name])
 
-/** Remembers which stocks match now, to tell later which ones joined and left. */
+/** Remembers what matches now, to tell later which ones joined and left. */
 export const markScreenSeen = ({ market, name }: SavedScreen, symbols: string[]) =>
   db.screens.update([market, name], { seen: { at: Date.now(), symbols } })

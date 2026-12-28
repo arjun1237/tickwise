@@ -14,6 +14,7 @@ import {
 
 import { simulatedNow } from './clock'
 import {
+  etfs,
   findInstrument,
   instruments,
   listInstruments,
@@ -25,6 +26,7 @@ import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
 import { companyNewsAt, marketNewsAt } from './simulator/news'
 import {
   candlesUntil,
+  etfFactsAt,
   etfProfileAt,
   indexCompaniesAt,
   marketDayAt,
@@ -143,12 +145,18 @@ export const handlers = [
     return HttpResponse.json(marketDayAt(members, market.data, simulatedNow(market.data)))
   }),
 
+  // Stocks, or the ETFs with `type=etf`
   http.get(endpoints.year, async ({ request }) => {
     const failure = await simulateNetwork('year')
     if (failure) return failure
-    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    const search = new URL(request.url).searchParams
+    const market = marketSchema.safeParse(search.get('market'))
     if (!market.success) return problem(400, 'Unknown market')
-    const members = stocks.filter((stock) => stock.market === market.data)
+    const type = z.enum(['stock', 'etf']).safeParse(search.get('type') ?? 'stock')
+    if (!type.success) return problem(400, 'Unknown type')
+    const members = (type.data === 'etf' ? etfs : stocks).filter(
+      (instrument) => instrument.market === market.data,
+    )
     return HttpResponse.json(await marketYearAt(members, market.data, simulatedNow(market.data)))
   }),
 
@@ -168,6 +176,16 @@ export const handlers = [
     const profile = etf && etfProfileAt(etf, simulatedNow(etf.market))
     if (!profile) return problem(404, 'Not an ETF')
     return HttpResponse.json(profile)
+  }),
+
+  http.get(endpoints.etfs, async ({ request }) => {
+    const failure = await simulateNetwork('etfs')
+    if (failure) return failure
+    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    if (!market.success) return problem(400, 'Unknown market')
+    const now = simulatedNow(market.data)
+    const members = etfs.filter((etf) => etf.market === market.data)
+    return HttpResponse.json(members.map((etf) => etfFactsAt(etf, now)))
   }),
 
   stream.addEventListener('connection', ({ client }) => {

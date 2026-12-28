@@ -21,6 +21,7 @@ const settingsSchema = z.object({
       'year',
       'indexCompanies',
       'etf',
+      'etfs',
     ])
     .nullable()
     .catch(null),
