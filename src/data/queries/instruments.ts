@@ -36,6 +36,9 @@ export const instrumentsQuery = <Type extends InstrumentType>(market: Market, ty
     staleTime: Infinity, // The list doesn't change during a visit
   })
 
+/** The ETFs of a market. */
+export const useEtfs = (market: Market) => useSuspenseQuery(instrumentsQuery(market, 'etf')).data
+
 /** The indices of a market, the most important ones first. */
 export const useIndices = (market: Market) =>
   useSuspenseQuery(instrumentsQuery(market, 'index')).data

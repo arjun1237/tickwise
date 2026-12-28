@@ -23,6 +23,7 @@ import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
 import { Route as WatchlistRouteImport } from './routes/watchlist'
+import { Route as EtfsEtfRouteImport } from './routes/etfs.$etf'
 import { Route as IndicesIndexRouteImport } from './routes/indices.$index'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
 
@@ -96,6 +97,11 @@ const WatchlistRoute = WatchlistRouteImport.update({
   path: '/watchlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EtfsEtfRoute = EtfsEtfRouteImport.update({
+  id: '/etfs/$etf',
+  path: '/etfs/$etf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndicesIndexRoute = IndicesIndexRouteImport.update({
   id: '/indices/$index',
   path: '/indices/$index',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
   WatchlistRoute: typeof WatchlistRoute
+  EtfsEtfRoute: typeof EtfsEtfRoute
   IndicesIndexRoute: typeof IndicesIndexRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
 }
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/etfs/$etf': {
+      id: '/etfs/$etf'
+      path: '/etfs/$etf'
+      fullPath: '/etfs/$etf'
+      preLoaderRoute: typeof EtfsEtfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/indices/$index': {
       id: '/indices/$index'
       path: '/indices/$index'
@@ -370,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,
   WatchlistRoute: WatchlistRoute,
+  EtfsEtfRoute: EtfsEtfRoute,
   IndicesIndexRoute: IndicesIndexRoute,
   StocksSymbolRoute: StocksSymbolRoute,
 }
