@@ -275,13 +275,13 @@ const definitions = {
     name: 'Since you added it',
     group: 'market',
     meaning:
-      "How far the price moved since you put the stock on your watchlist. It shows how your idea is doing over time, which one day can't. Dividends are left out.",
+      "How far the price moved since you put it on your watchlist. It shows how your idea is doing over time, which one day can't. Dividends are left out.",
   },
   sinceLastLook: {
     name: 'Since you last looked',
     group: 'market',
     meaning:
-      'What changed since your last visit to the watchlist. A move is mentioned if it is at least twice what is usual for that stock in that time, so a calm day stays quiet. New 52-week highs and lows and buy zones that were reached are mentioned too.',
+      'What changed since your last visit to the watchlist. A move is mentioned if it is at least twice what is usual for it in that time, so a calm day stays quiet. New 52-week highs and lows and buy zones that were reached are mentioned too.',
   },
   sameWay: {
     name: 'Moving the same way',
@@ -784,7 +784,7 @@ const definitions = {
     name: 'Thesis',
     group: 'thesis',
     meaning:
-      'Why you own or want a stock, written down. It helps you later to tell a real reason to think again from a bad day.',
+      'Why you own or want a stock or an ETF, written down. It helps you later to tell a real reason to think again from a bad day.',
   },
   condition: {
     name: 'Condition',
@@ -814,7 +814,7 @@ const definitions = {
     name: 'Alert',
     group: 'thesis',
     meaning:
-      'Tells you once when a price reaches a level you chose, or when a stock moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
+      'Tells you once when a stock, an ETF or an index reaches a level you chose, or moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
   },
   usuallyHigher: {
     name: 'How often it rose before',

@@ -3,6 +3,7 @@ import { ArrowDownIcon, ArrowUpIcon, CrosshairIcon, MinusIcon, SparklesIcon } fr
 import { formatGrowth } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { coveredTypes, typeWords } from '@/lib/market/instruments'
 import { changeSince, type ChangeSince } from '@/lib/market/watching'
 import type { Market } from '@/lib/schemas/market-data'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -11,7 +12,7 @@ import { cn } from '@/ui-lib/utils'
 import { digestHeight } from './layout'
 import { glanceAt, useLastVisit, type WatchedRow } from './use-watched'
 
-/** More than this is no longer a summary. */
+/** More than this of one type is no longer a summary. */
 const MOST = 4
 
 type Change = ChangeSince & { row: WatchedRow }
@@ -21,13 +22,18 @@ export function Digest({ market, rows }: { market: Market; rows: WatchedRow[] })
   const before = useLastVisit(market, rows)
   const changes = before
     ? rows.flatMap((row): Change[] => {
-        const glance = before.stocks[row.stock.symbol]
+        const glance = before.stocks[row.instrument.symbol]
         return glance ? [{ row, ...changeSince(glance, glanceAt(row), row.candles) }] : []
       })
     : []
-  const notable = changes
-    .filter(({ kinds }) => kinds.length > 0)
-    .sort((a, b) => b.strength - a.strength)
+  // The most unusual ones first, but types never mix in a ranking
+  const notable = coveredTypes.map((type) =>
+    changes
+      .filter(({ row, kinds }) => row.instrument.type === type && kinds.length > 0)
+      .sort((a, b) => b.strength - a.strength),
+  )
+  const shown = notable.flatMap((ofType) => ofType.slice(0, MOST))
+  const hidden = notable.flat().length - shown.length
 
   return (
     <div
@@ -45,18 +51,19 @@ export function Digest({ market, rows }: { market: Market; rows: WatchedRow[] })
           </span>
         )}
       </div>
-      {notable.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="text-secondary-foreground">{quietWords(before !== null, changes)}</p>
       ) : (
         <ul className="grid gap-x-6 gap-y-1 lg:grid-cols-2">
-          {notable.slice(0, MOST).map((change) => (
-            <Line key={change.row.stock.symbol} change={change} />
+          {shown.map((change) => (
+            <Line key={change.row.instrument.symbol} change={change} />
           ))}
         </ul>
       )}
-      {notable.length > MOST && (
+      {hidden > 0 && (
         <p className="text-xs text-muted-foreground">
-          {notable.length - MOST} more had something new. These are the most unusual ones.
+          {hidden} more had something new. These are the most unusual ones
+          {shown.length > MOST && ' of each type'}.
         </p>
       )}
     </div>
@@ -65,10 +72,21 @@ export function Digest({ market, rows }: { market: Market; rows: WatchedRow[] })
 
 function quietWords(hasVisit: boolean, changes: Change[]) {
   if (!hasVisit) return 'Come back later, and this shows what changed while you were away.'
-  const biggest = changes.toSorted((a, b) => Math.abs(b.move) - Math.abs(a.move))[0]
-  if (!biggest) return 'All stocks here are new since then.'
-  if (biggest.move === 0) return 'No prices have changed. The market may have been closed.'
-  return `Nothing unusual. The biggest move was ${biggest.row.stock.name} with ${formatGrowth(biggest.move)}, which is normal for it.`
+  if (changes.length === 0) return 'Everything here is new since then.'
+  if (changes.every(({ move }) => move === 0)) {
+    return 'No prices have changed. The market may have been closed.'
+  }
+  // Of one type, as an index moves less than most stocks
+  const types = coveredTypes.filter((type) =>
+    changes.some(({ row }) => row.instrument.type === type),
+  )
+  const type = types[0]!
+  const biggest = changes
+    .filter(({ row }) => row.instrument.type === type)
+    .sort((a, b) => Math.abs(b.move) - Math.abs(a.move))[0]!
+  const whose =
+    types.length > 1 ? ` of the ${typeWords[type].many.replace('Stocks', 'stocks')}` : ''
+  return `Nothing unusual. The biggest move${whose} was ${biggest.row.instrument.name} with ${formatGrowth(biggest.move)}, which is normal for it.`
 }
 
 function Line({ change: { row, move, days, kinds } }: { change: Change }) {
@@ -94,7 +112,7 @@ function Line({ change: { row, move, days, kinds } }: { change: Change }) {
     <li className="flex gap-2">
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <span>
-        <strong className="font-semibold">{row.stock.name}</strong>{' '}
+        <strong className="font-semibold">{row.instrument.name}</strong>{' '}
         <span className={cn('font-mono', move > 0 ? 'text-up' : move < 0 && 'text-down')}>
           {formatGrowth(move)}
         </span>

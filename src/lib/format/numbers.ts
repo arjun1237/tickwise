@@ -1,5 +1,5 @@
 import { markets } from '@/lib/market/markets'
-import type { Market } from '@/lib/schemas/market-data'
+import type { InstrumentType, Market } from '@/lib/schemas/market-data'
 
 // A real minus sign lines up with the plus sign and is read out as "minus"
 const withMinus = (text: string) => text.replace('-', '−')
@@ -64,6 +64,10 @@ export const formatPriceMove = (move: number, market: Market) =>
 /** An index level: like a price, but without a currency. */
 export const formatLevel = (level: number, market: Market) =>
   withMinus(levels[market].format(level))
+
+/** The price of a stock or a fund, or the level of an index. */
+export const formatValue = (value: number, market: Market, type?: InstrumentType) =>
+  (type === 'index' ? formatLevel : formatPrice)(value, market)
 
 /** A move in index points, with its sign: `+1,024.35`. */
 export const formatLevelMove = (points: number, market: Market) =>

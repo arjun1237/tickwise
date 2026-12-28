@@ -11,8 +11,7 @@ const dataOf = (results: UseQueryResult<Candle[]>[]) => results.map(({ data }) =
 
 /**
  * Checks the alerts that still wait, against live quotes and against what happened while Tickwise
- * was closed. For one place that every page has. A stock whose prices don't load is checked again
- * later.
+ * was closed. For one place that every page has. One whose prices don't load is checked again later.
  */
 export function useAlertWatch(alerts: Alert[], onReached: (alert: Alert, hit: Hit) => void) {
   const waiting = useMemo(() => alerts.filter(({ reached }) => !reached), [alerts])

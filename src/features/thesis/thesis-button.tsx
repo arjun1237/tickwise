@@ -4,22 +4,20 @@ import { NotebookPenIcon, NotebookTextIcon } from 'lucide-react'
 
 import { thesisFactsQuery } from '@/data/queries/thesis'
 import { useThesesIfAny } from '@/data/storage/theses'
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Etf, Stock } from '@/lib/schemas/market-data'
 import { judge } from '@/lib/thesis/conditions'
 import { Button } from '@/ui-lib/primitives/button'
 
-/** Opens the form for a thesis over the page of the stock, or says how the one there is doing. */
-export function ThesisButton({ stock: { symbol } }: { stock: Stock }) {
-  const { hasThesis, broken, text } = useThesisState(symbol)
+/**
+ * Opens the form for a thesis over the page of a stock or an ETF, or says how the one there is
+ * doing. The route of that page needs `form` in the address.
+ */
+export function ThesisButton({ instrument }: { instrument: Stock | Etf }) {
+  const { hasThesis, broken, text } = useThesisState(instrument)
   // Both are links, so the focus has a place to return to after saving
   const target = hasThesis
-    ? linkOptions({ to: '/theses', search: { stock: symbol } })
-    : linkOptions({
-        to: '/stocks/$symbol',
-        params: { symbol },
-        search: { form: 'thesis' },
-        ...overlay,
-      })
+    ? linkOptions({ to: '/theses', search: { stock: instrument.symbol } })
+    : linkOptions({ to: '.', search: { form: 'thesis' }, ...overlay })
   return (
     <Button asChild variant="outline" size="lg">
       <Link {...target}>
@@ -31,8 +29,9 @@ export function ThesisButton({ stock: { symbol } }: { stock: Stock }) {
 }
 
 /** The same for a row of the watchlist, over the list. */
-export function ThesisIconButton({ stock: { symbol, name } }: { stock: Stock }) {
-  const { hasThesis, broken, text } = useThesisState(symbol)
+export function ThesisIconButton({ instrument }: { instrument: Stock | Etf }) {
+  const { symbol, name } = instrument
+  const { hasThesis, broken, text } = useThesisState(instrument)
   const target = hasThesis
     ? linkOptions({ to: '/theses', search: { stock: symbol } })
     : linkOptions({ to: '/watchlist', search: { thesis: symbol }, ...overlay })
@@ -49,9 +48,12 @@ export function ThesisIconButton({ stock: { symbol, name } }: { stock: Stock }) 
 
 const overlay = { state: { isModal: true }, resetScroll: false } as const
 
-function useThesisState(symbol: string) {
+function useThesisState({ symbol, type }: Stock | Etf) {
   const thesis = useThesesIfAny().find((item) => item.symbol === symbol)
-  const { data: facts } = useQuery({ ...thesisFactsQuery(symbol), enabled: thesis !== undefined })
+  const { data: facts } = useQuery({
+    ...thesisFactsQuery({ symbol, type }),
+    enabled: thesis !== undefined,
+  })
   const broken =
     thesis && facts
       ? thesis.conditions.filter(

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { editThesis, startThesis } from './thesis'
 
 const thesis = startThesis(
-  'NSE:TCS',
+  { symbol: 'NSE:TCS', type: 'stock' },
   {
     view: 'own',
     reason: 'Steady',

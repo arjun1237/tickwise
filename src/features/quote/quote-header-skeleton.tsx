@@ -6,7 +6,7 @@ import { RangeBarSkeleton } from './range-bar'
 // Text placeholders have heights in rem, because Pro mode shrinks spacing but not text
 
 /** For while the stock itself is still unknown. */
-export function QuoteHeaderSkeleton({ hasActions = true }: { hasActions?: boolean }) {
+export function QuoteHeaderSkeleton({ hasFewActions = false }: { hasFewActions?: boolean }) {
   return (
     <div className={layout.header}>
       <div className={layout.identity}>
@@ -14,8 +14,8 @@ export function QuoteHeaderSkeleton({ hasActions = true }: { hasActions?: boolea
         <Skeleton className="h-[2.25rem] w-72 max-w-full" />
       </div>
       <QuoteSkeleton />
-      {/* The buttons take two lines on phones */}
-      {hasActions && <Skeleton className={`${layout.actions} h-20 w-72 sm:h-9`} />}
+      {/* More than two buttons take two lines on phones */}
+      <Skeleton className={`${layout.actions} w-72 ${hasFewActions ? 'h-9' : 'h-20 sm:h-9'}`} />
     </div>
   )
 }

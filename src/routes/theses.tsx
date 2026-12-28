@@ -1,17 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
-import { StockInfo } from '@/features/quote'
+import { InstrumentInfo } from '@/features/quote'
 import { InstrumentSearch } from '@/features/search'
 import { Theses } from '@/features/thesis'
 import { toSymbol } from '@/lib/market/symbols'
+import type { InstrumentType } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
 interface ThesesSearch {
-  /** Shows the thesis on this stock, or the form to write one */
+  /** Shows the thesis on this symbol, or the form to write one. From when there were only stocks. */
   stock?: string
-  /** Opens the form for this stock, over whatever is shown */
+  /** Opens the form for this symbol, over whatever is shown */
   edit?: string
 }
 
@@ -24,6 +25,8 @@ export const Route = createFileRoute('/theses')({
   head: pageTitle('Thesis Tracker'),
   component: ThesesPage,
 })
+
+const searchedTypes: InstrumentType[] = ['stock', 'etf']
 
 function ThesesPage() {
   const { stock, edit } = Route.useSearch()
@@ -49,12 +52,13 @@ function ThesesPage() {
         onEdit={openForm}
         onCloseForm={closeForm}
         onShowAll={() => void navigate({ search: {} })}
-        stockInfo={(symbol) => <StockInfo symbol={symbol} />}
+        info={(symbol) => <InstrumentInfo symbol={symbol} />}
         search={(exclude) => (
           <InstrumentSearch
             label="Start a thesis on"
             className="w-full text-left sm:w-80"
             market={market}
+            types={searchedTypes}
             exclude={exclude}
             onSelect={openForm}
           />

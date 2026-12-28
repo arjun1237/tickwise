@@ -1,9 +1,8 @@
-import { useQueries } from '@tanstack/react-query'
 import { Link, useLocation } from '@tanstack/react-router'
 import { TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { stocksQuery } from '@/data/queries/stocks'
+import { useNames } from '@/data/queries/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import { describeCondition } from '@/lib/thesis/words'
 import { CountBadge } from '@/ui-lib/common/count-badge'
@@ -35,11 +34,7 @@ export function ThesisNotice() {
   const waiting = useBreaks().filter(
     ({ thesis, unseen }) => unseen.length > 0 && !closed.includes(keyOf(thesis.symbol, unseen)),
   )
-  const lists = useQueries({
-    queries: [...new Set(waiting.map(({ thesis }) => parseSymbol(thesis.symbol).market))].map(
-      stocksQuery,
-    ),
-  })
+  const nameOf = useNames(waiting.map(({ thesis }) => thesis.symbol))
   const first = waiting[0]
   return (
     // Always there, as screen readers only announce what changes inside
@@ -57,11 +52,8 @@ export function ThesisNotice() {
           {waiting.length === 1 ? (
             <>
               <p className="font-semibold">
-                {lists
-                  .flatMap(({ data }) => data ?? [])
-                  .find(({ symbol }) => symbol === first.thesis.symbol)?.name ??
-                  first.thesis.symbol}
-                : {first.unseen.length === 1 ? 'a condition no longer holds' : 'conditions broke'}
+                {nameOf(first.thesis.symbol)}:{' '}
+                {first.unseen.length === 1 ? 'a condition no longer holds' : 'conditions broke'}
               </p>
               <p className="text-secondary-foreground">
                 {first.unseen

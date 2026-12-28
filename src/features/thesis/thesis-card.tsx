@@ -2,12 +2,14 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 
+import { useInstrument } from '@/data/queries/instruments'
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { thesisFactsQuery } from '@/data/queries/thesis'
 import { deleteThesis, markSeen } from '@/data/storage/theses'
 import { direction, formatGrowth, formatPrice } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { pageOf } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import { isNewBreak, judge, judgeToday } from '@/lib/thesis/conditions'
@@ -21,13 +23,12 @@ import { cn } from '@/ui-lib/utils'
 
 import { ConditionRow } from './condition-row'
 import { footerHeight, headerHeight, rowHeight } from './layout'
-import { useStock } from './use-stock'
 import { conditionWords } from './wording'
 
 interface ThesisCardProps {
   thesis: Thesis
-  /** The price and other facts about the stock */
-  stockInfo: ReactNode
+  /** The price and other facts, below the name */
+  info: ReactNode
   onEdit: () => void
   onDeleted: (thesis: Thesis, name: string) => void
 }
@@ -68,11 +69,11 @@ export function ThesisCardSkeleton({ conditions }: { conditions: number }) {
   )
 }
 
-function CheckedThesis({ thesis, stockInfo, onEdit, onDeleted }: ThesisCardProps) {
+function CheckedThesis({ thesis, info, onEdit, onDeleted }: ThesisCardProps) {
   const { symbol, view, reason, conditions, startedAt, price, changes } = thesis
   const { market } = parseSymbol(symbol)
-  const name = useStock(symbol)?.name ?? symbol
-  const { data: facts } = useSuspenseQuery(thesisFactsQuery(symbol))
+  const name = useInstrument(symbol)?.name ?? symbol
+  const { data: facts } = useSuspenseQuery(thesisFactsQuery(thesis))
   const quote = useLiveQuotes([symbol])[0]!
   const [hasFailed, setFailed] = useState(false)
 
@@ -99,8 +100,7 @@ function CheckedThesis({ thesis, stockInfo, onEdit, onDeleted }: ThesisCardProps
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-base font-semibold">
             <Link
-              to="/stocks/$symbol"
-              params={{ symbol }}
+              {...pageOf(thesis)}
               className="rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
               {name}
@@ -117,7 +117,7 @@ function CheckedThesis({ thesis, stockInfo, onEdit, onDeleted }: ThesisCardProps
             )}
           </p>
         </div>
-        {stockInfo}
+        {info}
         <p className="text-xs text-muted-foreground">
           {view === 'own' ? 'You own it' : 'You want it'} · Written{' '}
           {formatCandleTime(startedAt, '1D', market)} at{' '}

@@ -18,7 +18,7 @@ export interface ThesisBreaks {
  */
 export function useBreaks(): ThesisBreaks[] {
   const theses = useThesesIfAny()
-  const facts = useQueries({ queries: theses.map(({ symbol }) => thesisFactsQuery(symbol)) })
+  const facts = useQueries({ queries: theses.map(thesisFactsQuery) })
   return theses.flatMap((thesis, i) => {
     const data = facts[i]?.data
     if (!data) return []

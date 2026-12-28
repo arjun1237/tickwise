@@ -1,3 +1,4 @@
+import type { CoveredInstrument, SavedInstrument } from '@/lib/market/instruments'
 import { latestSession, tradingDaysBetween, marketDate } from '@/lib/market/sessions'
 import { symbolPattern } from '@/lib/market/symbols'
 import type { Candle, Market, Quote, Timeframe } from '@/lib/schemas/market-data'
@@ -12,9 +13,8 @@ export interface Hit {
   price: number
 }
 
-interface AlertBase {
+interface AlertBase extends SavedInstrument {
   id: string
-  symbol: string
   note?: string
   createdAt: number
   /** Only prices from here on count. On the market's clock, like the times of quotes. */
@@ -51,7 +51,7 @@ const idOf = (symbol: string, wish: AlertWish) =>
 export const toAlertId = (value: unknown) =>
   typeof value === 'string' && symbolPattern.test(symbolOfId(value)) ? value : undefined
 
-/** The stock an alert is for, from its id. */
+/** What an alert is for, from its id. */
 export const symbolOfId = (id: string) => id.split('|')[0]!
 
 /** Whether an alert already waits for this, so that only its note can differ. */
@@ -61,13 +61,14 @@ export const isSameWish = (alert: Alert, wish: AlertWish) => alert.id === idOf(a
 export function createAlert(
   wish: AlertWish,
   quote: Quote,
-  market: Market,
+  { market, type }: Pick<CoveredInstrument, 'market' | 'type'>,
   now: number,
   note?: string,
 ): Alert | null {
   const base = {
     id: idOf(quote.symbol, wish),
     symbol: quote.symbol,
+    type,
     createdAt: now,
     from: quote.time,
     price: quote.price,

@@ -37,15 +37,17 @@ const candle = (time: string, open: number, high: number, low: number, close: nu
   close,
   volume: 0,
 })
+const stock = { market: 'IN', type: 'stock' } as const
 const make = (...args: Parameters<typeof createAlert>) => createAlert(...args) as Alert
-const priceAlert = (level: number) => make({ kind: 'price', level }, quote(100), 'IN', 0)
-const moveAlert = (limit: number, from = quote(100)) => make({ kind: 'move', limit }, from, 'IN', 0)
+const priceAlert = (level: number) => make({ kind: 'price', level }, quote(100), stock, 0)
+const moveAlert = (limit: number, from = quote(100)) =>
+  make({ kind: 'move', limit }, from, stock, 0)
 
 describe('createAlert', () => {
   it('knows the way from the price now', () => {
     expect(priceAlert(110)).toMatchObject({ way: 'up', price: 100, from: quote(100).time })
     expect(priceAlert(90)).toMatchObject({ way: 'down' })
-    expect(createAlert({ kind: 'price', level: 100 }, quote(100), 'IN', 0)).toBeNull()
+    expect(createAlert({ kind: 'price', level: 100 }, quote(100), stock, 0)).toBeNull()
   })
 
   it('gives the same alert the same id', () => {

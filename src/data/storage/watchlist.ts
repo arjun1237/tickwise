@@ -1,17 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 
-import { db, type WatchedStock } from './db'
+import { db, type Watched } from './db'
 
-export type { WatchedStock }
+export type { Watched }
 
 /**
- * Watched stocks, oldest first, or undefined while they load. Follows other tabs too.
+ * What is watched, oldest first, or undefined while it loads. Follows other tabs too.
  * Throws if the browser blocks storage.
  */
 export function useWatchlist() {
   const result = useLiveQuery(async () => {
     try {
-      return { stocks: await db.watchlist.orderBy('addedAt').toArray() }
+      return { watched: await db.watchlist.orderBy('addedAt').toArray() }
     } catch (error) {
       // Dexie ignores a database that won't open, which would look like loading forever
       // Forget the failed attempt, so trying again opens it afresh
@@ -22,10 +22,10 @@ export function useWatchlist() {
   if (result && 'error' in result) {
     throw new Error("Couldn't read the watchlist", { cause: result.error })
   }
-  return result?.stocks
+  return result?.watched
 }
 
-/** Whether a stock is watched. False if the browser blocks storage, so pages still work. */
+/** Whether an instrument is watched. False if the browser blocks storage, so pages still work. */
 export function useIsWatched(symbol: string) {
   return useLiveQuery(
     async () => {
@@ -40,14 +40,14 @@ export function useIsWatched(symbol: string) {
   )
 }
 
-/** Adds a stock, or puts back one that was removed with its date, price and note. */
-export const watch = (stock: WatchedStock) => db.watchlist.put(stock)
+/** Adds an instrument, or puts back one that was removed with its date, price and note. */
+export const watch = (item: Watched) => db.watchlist.put(item)
 
-/** Changes nothing if the stock isn't watched any more. */
-export const updateWatched = (symbol: string, change: Pick<WatchedStock, 'price' | 'note'>) =>
+/** Changes nothing if it isn't watched any more. */
+export const updateWatched = (symbol: string, change: Pick<Watched, 'price' | 'note'>) =>
   db.watchlist.update(symbol, change)
 
-/** Removes a stock and returns what was saved, so it can be put back. */
+/** Removes an instrument and returns what was saved, so it can be put back. */
 export async function unwatch(symbol: string) {
   const saved = await db.watchlist.get(symbol)
   await db.watchlist.delete(symbol)

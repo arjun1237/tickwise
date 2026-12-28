@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { instrumentSchema, type Instrument } from '@/lib/schemas/market-data'
 
-import { termsOfIndex, typeLabel } from './instruments'
+import { pageOf, termsOfIndex, typeLabel } from './instruments'
 
 const instruments: Instrument[] = [
   { type: 'index', symbol: 'NSE:NIFTY', name: 'NIFTY 50', market: 'IN' },
@@ -41,4 +41,12 @@ it('names each type', () => {
 it('explains an index by its own term if it has one', () => {
   expect(termsOfIndex('NSE:NIFTY')).toEqual(['nifty', 'index'])
   expect(termsOfIndex('NSE:NEW')).toEqual(['index'])
+})
+
+it('leads what was saved without a type to the page of a stock', () => {
+  expect(pageOf({ symbol: 'NSE:TCS' }).to).toBe('/stocks/$symbol')
+  expect(pageOf({ symbol: 'NSE:NIFTY', type: 'index' })).toEqual({
+    to: '/indices/$index',
+    params: { index: 'NSE:NIFTY' },
+  })
 })

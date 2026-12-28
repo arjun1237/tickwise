@@ -70,7 +70,7 @@ Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with 
 3. **Index pages:** the index tiles on Markets open them. Chart, what moved the index today, and its main companies with their weights. ✅
 4. **ETF pages:** the layout of a stock page, with "What's inside" and "What it costs you" (in money over the years, not only a percentage) instead of the fundamentals. ✅
 5. **ETFs across the app**, one PR each:
-   - a. Watchlist, alerts and theses. Alerts and the watchlist take indices too, theses don't.
+   - a. Watchlist, alerts and theses. Alerts and the watchlist take indices too, theses don't. ✅
    - b. Screener: a switch for the type, each with its own filters.
    - c. Compare: the first pick sets the type and the market. Costs, returns, and how much two ETFs overlap. Index pages list the ETFs that track them.
    - d. News on index and ETF pages (asked for by the user on 2026-12-28), as on a stock page: the stories, the price since each one, and links to real news. An index gets stories about the index and its largest companies. An ETF gets those of what it follows, or of gold, and those about the fund itself. `/api/news?symbol=` stays the address. Sample stories link to lessons, as they do now. No company filings.

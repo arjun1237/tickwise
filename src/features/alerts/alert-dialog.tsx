@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
+import { useInstrument, useNames } from '@/data/queries/instruments'
 import { useAlerts, useAlertsIfAny } from '@/data/storage/alerts'
 import type { Alert } from '@/lib/alerts/alerts'
 import { explain } from '@/lib/glossary'
+import type { CoveredInstrument } from '@/lib/market/instruments'
 import { FormDialog, type CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -10,10 +12,11 @@ import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { AlertForm, AlertFormSkeleton } from './alert-form'
 import { AlertRow } from './alert-row'
 import { Undo } from './undo'
-import { useNames } from './use-names'
 
 interface AlertDialogProps {
   symbol: string
+  /** The price and other facts, above the form */
+  info: ReactNode
   /** Its id. Without one, the modal is for a new alert. */
   editing?: string
   /** Turns the modal into the one for this alert, from the list of those that wait */
@@ -21,8 +24,8 @@ interface AlertDialogProps {
   onClose: CloseModal
 }
 
-/** A modal to set an alert for a stock, with those that already wait, or to edit one of them. */
-export function AlertDialog({ symbol, editing, onEdit, onClose }: AlertDialogProps) {
+/** A modal to set an alert for a stock, an ETF or an index, with those that already wait, or to edit one of them. */
+export function AlertDialog({ symbol, info, editing, onEdit, onClose }: AlertDialogProps) {
   const name = useNames([symbol])(symbol)
   return (
     <FormDialog
@@ -35,30 +38,39 @@ export function AlertDialog({ symbol, editing, onEdit, onClose }: AlertDialogPro
         skeleton={<AlertFormSkeleton />}
         resetKey={editing ?? symbol}
       >
-        {editing ? (
-          <SavedAlertForm key={editing} id={editing} symbol={symbol} onClose={onClose} />
-        ) : (
-          <AlertForm key={symbol} symbol={symbol} onClose={onClose}>
-            <Waiting symbol={symbol} name={name} onEdit={onEdit} />
-          </AlertForm>
-        )}
+        <Editor {...{ symbol, info, editing, onEdit, onClose }} />
       </SectionBoundary>
     </FormDialog>
   )
 }
 
+function Editor({ symbol, info, editing, onEdit, onClose }: AlertDialogProps) {
+  const instrument = useInstrument(symbol)
+  if (!instrument) return <p className="p-4">Tickwise doesn&apos;t cover {symbol}.</p>
+  if (editing) {
+    return <SavedAlertForm key={editing} id={editing} {...{ instrument, info, onClose }} />
+  }
+  return (
+    <AlertForm key={symbol} {...{ instrument, info, onClose }}>
+      <Waiting symbol={symbol} name={instrument.name} onEdit={onEdit} />
+    </AlertForm>
+  )
+}
+
 function SavedAlertForm({
   id,
-  symbol,
+  instrument,
+  info,
   onClose,
 }: {
   id: string
-  symbol: string
+  instrument: CoveredInstrument
+  info: ReactNode
   onClose: CloseModal
 }) {
   // Not a suspense query: this one reads the browser's own storage
   const alerts = useAlerts()
-  const found = alerts?.find((alert) => alert.id === id && alert.symbol === symbol)
+  const found = alerts?.find((alert) => alert.id === id && alert.symbol === instrument.symbol)
   // With a new level it is saved under another id, a moment before the modal closes
   const [known, setKnown] = useState(found)
   if (found && !known) setKnown(found)
@@ -71,7 +83,7 @@ function SavedAlertForm({
       </p>
     )
   }
-  return <AlertForm symbol={symbol} alert={alert} onClose={onClose} />
+  return <AlertForm {...{ instrument, info, alert, onClose }} />
 }
 
 /** So that nobody sets the same alert twice. Nothing without any. */

@@ -3,6 +3,7 @@ import { useDeferredValue } from 'react'
 
 import { pageTitle } from '@/app/page-title'
 import { AlertDialog, AlertIconButton } from '@/features/alerts'
+import { InstrumentInfo } from '@/features/quote'
 import { Screener } from '@/features/screener'
 import { WatchButton } from '@/features/watchlist'
 import { symbolOfId, toAlertId } from '@/lib/alerts/alerts'
@@ -45,8 +46,8 @@ export const Route = createFileRoute('/screener')({
 
 const rowAction = (stock: Stock) => (
   <>
-    <AlertIconButton stock={stock} />
-    <WatchButton stock={stock} />
+    <AlertIconButton instrument={stock} />
+    <WatchButton instrument={stock} />
   </>
 )
 
@@ -77,6 +78,7 @@ function ScreenerPage() {
       {alertStock && (
         <AlertDialog
           symbol={alertStock}
+          info={<InstrumentInfo symbol={alertStock} />}
           editing={edit}
           onEdit={(id) =>
             void navigate({

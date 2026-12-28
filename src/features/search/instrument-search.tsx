@@ -15,9 +15,9 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-const examples: Record<Market, { stock: string; index: string }> = {
-  IN: { stock: 'TCS', index: 'NIFTY 50' },
-  US: { stock: 'AAPL', index: 'S&P 500' },
+const examples: Record<Market, Partial<Record<InstrumentType, string>>> = {
+  IN: { stock: 'TCS', index: 'NIFTY 50', etf: 'ITBEES' },
+  US: { stock: 'AAPL', index: 'S&P 500', etf: 'SPY' },
 }
 const onlyStocks: InstrumentType[] = ['stock']
 
@@ -74,7 +74,11 @@ export function InstrumentSearch({
 
   // With one type there is nothing to tell apart
   const isMixed = types.length > 1
-  const example = examples[onlyMarket ?? market]
+  // Two are enough, and more wouldn't fit
+  const example = types
+    .slice(0, 2)
+    .map((type) => examples[onlyMarket ?? market][type])
+    .join(' or ')
   const isShown = isOpen && text.trim() !== ''
   const results = isShown && !isLoading ? searchInstruments(offered, text, market) : []
 
@@ -136,8 +140,8 @@ export function InstrumentSearch({
           aria-activedescendant={results[active] && `${id}-${active}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder={`${label}, e.g. ${isMixed ? `${example.stock} or ${example.index}` : example.stock}`}
-          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
+          placeholder={`${label}, e.g. ${example}`}
+          className="min-w-0 flex-1 bg-transparent text-base text-ellipsis outline-none placeholder:text-muted-foreground md:text-sm"
           value={text}
           onFocus={() => setOpen(true)}
           onKeyDown={onKeyDown}

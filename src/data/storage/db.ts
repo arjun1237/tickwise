@@ -1,16 +1,17 @@
 import { Dexie, type EntityTable, type Table } from 'dexie'
 
 import type { Alert } from '@/lib/alerts/alerts'
+import type { SavedInstrument } from '@/lib/market/instruments'
 import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
 import type { Screen } from '@/lib/screener/filters'
 import type { Thesis } from '@/lib/thesis/thesis'
 
-export interface WatchedStock {
-  symbol: string
+/** A stock, an ETF or an index */
+export interface Watched extends SavedInstrument {
   addedAt: number
-  /** When it was added. Missing for stocks from before this was saved, or if it didn't load. */
+  /** When it was added. Missing for those from before this was saved, or if it didn't load. */
   price?: number
   /** Why the user watches it */
   note?: string
@@ -40,7 +41,7 @@ export interface SavedScreen {
 
 /** What the user saves in this browser. Changing the tables needs a new version number. */
 export const db = new Dexie('tickwise') as Dexie & {
-  watchlist: EntityTable<WatchedStock, 'symbol'>
+  watchlist: EntityTable<Watched, 'symbol'>
   layouts: EntityTable<SavedLayout, 'name'>
   calls: EntityTable<SavedCall, 'id'>
   theses: EntityTable<Thesis, 'symbol'>

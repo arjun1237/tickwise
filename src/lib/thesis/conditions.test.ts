@@ -5,7 +5,7 @@ import type { Candle } from '@/lib/schemas/market-data'
 import { sessionOn, tradingDaysBetween } from '@/lib/market/sessions'
 
 import { isNewBreak, judge, judgeToday, pastRecord, type Facts } from './conditions'
-import { offeredKinds, suggestLimit } from './suggestions'
+import { offeredIdeas, offeredKinds, suggestLimit } from './suggestions'
 
 const days = tradingDaysBetween('2026-01-01', '2027-06-30', 'IN')
 const candle = (close: number, i: number): Candle => ({
@@ -220,4 +220,15 @@ it('offers only conditions that can be checked, with limits that hold now', () =
     const condition = { kind, limit: suggestLimit(kind, bank), since: closeOf(1) }
     expect(judge(condition, bank, closeOf(1)).status, kind).toMatch(/holds|near/)
   }
+})
+
+it('offers only conditions about the price without yearly accounts, as for an ETF', () => {
+  const offered = offeredKinds(
+    facts(
+      Array.from({ length: 250 }, () => 100),
+      [],
+    ),
+  )
+  expect(offered).toEqual(['priceAbove', 'priceBelow', 'trend', 'fall'])
+  expect(offeredIdeas(offered)).toEqual(['rising'])
 })

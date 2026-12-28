@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 
+import { useNames } from '@/data/queries/instruments'
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { markAlertsSeen, useAlerts } from '@/data/storage/alerts'
 import { expiresAt, symbolOfId, type Alert } from '@/lib/alerts/alerts'
@@ -8,6 +9,7 @@ import { describeHit } from '@/lib/alerts/words'
 import { formatShare } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { pageOf } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import type { CloseModal } from '@/ui-lib/common/form-dialog'
@@ -21,33 +23,40 @@ import { AlertDialog } from './alert-dialog'
 import { AlertRow } from './alert-row'
 import { NotifySwitch } from './notify-switch'
 import { Undo } from './undo'
-import { useNames } from './use-names'
 
 interface AlertsProps {
   /** Its alerts come first */
   market: Market
-  /** Opens the form for this stock */
-  stock?: string
+  /** Opens the form for this symbol */
+  symbol?: string
   /** Opens the form with this alert */
   editing?: string
   onEdit: (id: string) => void
   onClose: CloseModal
-  /** The price and other facts about a stock, below its name */
-  stockInfo: (symbol: string) => ReactNode
-  /** To choose a stock for a new alert */
+  /** The price and other facts, below the name */
+  info: (symbol: string) => ReactNode
+  /** To choose what a new alert is for */
   search: ReactNode
 }
 
 /** Every alert: those that were reached, those that wait, and a modal to set or edit one. */
 export function Alerts(props: AlertsProps) {
   const { editing, onEdit, onClose } = props
-  const stock = editing ? symbolOfId(editing) : props.stock
+  const symbol = editing ? symbolOfId(editing) : props.symbol
   return (
     <>
       <SectionBoundary errorTitle="Couldn't open your alerts" skeleton={<AlertsSkeleton />}>
         <SavedAlerts {...props} />
       </SectionBoundary>
-      {stock && <AlertDialog symbol={stock} editing={editing} onEdit={onEdit} onClose={onClose} />}
+      {symbol && (
+        <AlertDialog
+          symbol={symbol}
+          info={props.info(symbol)}
+          editing={editing}
+          onEdit={onEdit}
+          onClose={onClose}
+        />
+      )}
     </>
   )
 }
@@ -59,7 +68,7 @@ const AlertsSkeleton = () => (
   </div>
 )
 
-function SavedAlerts({ market, search, stockInfo, onEdit }: AlertsProps) {
+function SavedAlerts({ market, search, info, onEdit }: AlertsProps) {
   // Not a suspense query: this one reads the browser's own storage
   const alerts = useAlerts()
   const [now] = useState(() => Date.now())
@@ -85,8 +94,8 @@ function SavedAlerts({ market, search, stockInfo, onEdit }: AlertsProps) {
       alert={alert}
       name={
         <>
-          <StockLink symbol={alert.symbol} name={nameOf(alert.symbol)} />
-          {stockInfo(alert.symbol)}
+          <PageLink alert={alert} name={nameOf(alert.symbol)} />
+          {info(alert.symbol)}
         </>
       }
       onEdit={onEdit}
@@ -137,7 +146,7 @@ function SavedAlerts({ market, search, stockInfo, onEdit }: AlertsProps) {
             {waiting.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-muted-foreground">
                 {alerts.length === 0
-                  ? 'No alerts yet. Choose a stock above and a price that would make you look again, instead of checking it every day.'
+                  ? 'No alerts yet. Choose a stock, an ETF or an index above and a price that would make you look again, instead of checking it every day.'
                   : 'No alert is waiting.'}
               </p>
             ) : (
@@ -171,16 +180,15 @@ function SavedAlerts({ market, search, stockInfo, onEdit }: AlertsProps) {
   )
 }
 
-const StockLink = ({ symbol, name }: { symbol: string; name: string }) => (
+const PageLink = ({ alert, name }: { alert: Alert; name: string }) => (
   <p className="text-xs text-muted-foreground">
     <Link
-      to="/stocks/$symbol"
-      params={{ symbol }}
+      {...pageOf(alert)}
       className="rounded-sm text-sm text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
       {name}
     </Link>{' '}
-    <span className="font-mono">{symbol}</span>
+    <span className="font-mono">{alert.symbol}</span>
   </p>
 )
 
