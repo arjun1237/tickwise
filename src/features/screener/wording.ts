@@ -72,7 +72,7 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
     terms: ['payoutYield', 'trustPayout'],
   },
   earnedYield: {
-    help: 'The same, but only the part that was earned.',
+    help: 'The payout yield, counting only what was earned and not your own money coming back.',
     terms: ['payoutYield', 'ownMoneyBack'],
   },
   ownMoney: {
@@ -81,7 +81,7 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
   },
   today: { help: 'How far the price moved since the last close.', terms: ['previousClose'] },
   month: { help: 'How far the price moved in 30 days.', terms: [] },
-  year: { help: 'How far the price moved in 365 days, without dividends.', terms: [] },
+  year: { help: 'How far the price moved in 365 days, without dividends or payouts.', terms: [] },
   belowHigh: {
     help: 'How far the price is below its highest of the year. 0% is at the high.',
     terms: ['yearRange'],
@@ -168,7 +168,7 @@ export const ideaWords: Record<ScreenIdeaId, { name: string; looksFor: string; c
     },
     earnedPayouts: {
       name: 'Earned payouts',
-      looksFor: 'Payouts of 4% of the price a year or more, without your own money coming back.',
+      looksFor: 'A yield of 4% or more, without your own money coming back.',
       canMiss:
         'A yield also rises when the price falls, and payouts can be cut. Some InvITs pay a lot because their rights end one day.',
     },

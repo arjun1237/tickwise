@@ -387,7 +387,12 @@ function DataAndMethods() {
             {
               name: 'Figures of an ETF',
               meaning:
-                'The yearly fee is the real one, as on the page of the ETF. The number of companies and the part of the largest one are those of what it holds, at the previous close. A fund with several sectors counts as “Many sectors”, however large one of them is. Stocks and ETFs are never in the same list.',
+                'The yearly fee is the real one, as on the page of the ETF. The number of companies and the part of the largest one are those of what it holds, at the previous close. A fund with several sectors counts as “Many sectors”, however large one of them is.',
+            },
+            {
+              name: 'Figures of a REIT or an InvIT',
+              meaning:
+                'Worked out as on its page. The payout yield is what it paid in the last twelve months ÷ the live price. It is left out with less than a full year of payouts, as it would look too low. The part of own money is that of the last twelve months, or of the latest year for which the trust has said it. For US REITs, that is usually the year before. The yield without own money leaves that part out. What it owns is what most of it is. Stocks, ETFs and trusts are never in the same list.',
             },
             {
               name: 'P/E against its sector',
@@ -407,7 +412,7 @@ function DataAndMethods() {
             {
               name: 'Passing a filter',
               meaning:
-                'Figures are compared as they are shown, so an ROE of 14.96% passes “at least 15%”. The limits themselves pass. A stock or an ETF without the figure doesn’t.',
+                'Figures are compared as they are shown, so an ROE of 14.96% passes “at least 15%”. The limits themselves pass. Without the figure, nothing passes.',
             },
             {
               name: 'What holds back the most',
@@ -417,7 +422,7 @@ function DataAndMethods() {
             {
               name: 'Just missed',
               meaning:
-                'Fails a single filter, by at most 15% of the distance between the two quarter marks of the market. Half of all stocks lie between these marks. Only shown with two filters or more.',
+                'Fails a single filter, by at most 15% of the distance between the two quarter marks of the market. Half of all stocks, ETFs or trusts lie between these marks. Only shown with two filters or more.',
             },
             {
               name: 'Ideas to start from',
