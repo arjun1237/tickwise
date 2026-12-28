@@ -26,7 +26,7 @@ export const Route = createFileRoute('/theses')({
   component: ThesesPage,
 })
 
-const searchedTypes: CoveredType[] = ['stock', 'etf']
+const searchedTypes: CoveredType[] = ['stock', 'etf', 'trust']
 
 function ThesesPage() {
   const { stock, edit } = Route.useSearch()

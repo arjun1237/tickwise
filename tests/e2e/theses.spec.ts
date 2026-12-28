@@ -94,3 +94,38 @@ test('asks before a thesis with changes is closed, and Back closes only the moda
   await expect(form).toHaveCount(0)
   await expect(page).toHaveURL(/\/stocks\/NSE:TCS$/)
 })
+
+test('checks the payouts of a REIT, from its page to the watchlist and alerts', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-28T06:00:00Z') })
+  const form = page.getByRole('dialog')
+  await page.goto('/trusts/NSE:EMBASSY')
+  await page.getByRole('button', { name: 'Add to watchlist', exact: true }).click()
+  await page.getByRole('link', { name: 'Start a thesis' }).click()
+  await expect(form.getByRole('button', { name: 'ROE' })).toHaveCount(0)
+  await form.getByRole('button', { name: 'Regular payouts' }).click()
+  await expect(form.getByRole('listitem')).toContainText(
+    /The yearly payout isn't cut.*True now: Raised by \d+\.\d%.*Held at \d+ of the last 20 payouts/,
+  )
+  await form.getByRole('button', { name: 'Save thesis' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Your thesis' })).toBeVisible()
+
+  await page.goto('/watchlist')
+  const row = page
+    .getByRole('table', { name: 'REITs and InvITs' })
+    .getByRole('row', { name: /Embassy/ })
+  await expect(row.getByRole('link', { name: /^Your thesis/ })).toBeVisible()
+  await row.getByRole('link', { name: /^Set alert/ }).click()
+  await form.getByRole('button', { name: '−5%' }).click()
+  await form.getByRole('button', { name: 'Set alert' }).click()
+  await expect(form).toHaveCount(0)
+
+  await page.goto('/alerts')
+  await expect(page.getByRole('region', { name: 'Waiting' })).toContainText('Embassy')
+  await page.goto('/theses')
+  const thesis = page.getByRole('article', { name: 'Thesis on NSE:EMBASSY' })
+  await expect(thesis).toContainText('The condition holds')
+  await expect(thesis).toContainText(/today · REIT/)
+})

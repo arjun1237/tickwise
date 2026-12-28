@@ -28,7 +28,7 @@ interface ThesesProps {
   onShowAll: () => void
   /** The price and other facts, below the name */
   info: (symbol: string) => ReactNode
-  /** To choose a stock or an ETF without a thesis */
+  /** To choose a stock, an ETF or a trust without a thesis */
   search: (exclude: string[]) => ReactNode
 }
 
@@ -99,9 +99,9 @@ function SavedTheses({
       ))}
       {shown.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Prices are checked at the close of each trading day and company figures when they come
-          out. Tickwise checks while it is open, and then looks back at every day it missed. These
-          are facts about your own conditions, not advice.
+          Prices are checked at the close of each trading day, and company figures and payouts of
+          REITs and InvITs when they come out. Tickwise checks while it is open, and then looks back
+          at every day it missed. These are facts about your own conditions, not advice.
         </p>
       )}
       {formFor && (
@@ -167,8 +167,9 @@ function NoTheses({ search }: { search: ReactNode }) {
     <div className="grid justify-items-center gap-3 rounded-xl border bg-card px-4 py-14 text-center">
       <p className="text-lg font-semibold">Write down why, before you forget</p>
       <p className="max-w-prose text-sm text-muted-foreground">
-        Note why you own or want a stock or an ETF, and what has to stay true for that. Tickwise
-        checks it against prices and company results, and tells you when something no longer holds.
+        Note why you own or want a stock, an ETF, a REIT or an InvIT, and what has to stay true for
+        that. Tickwise checks it against prices, payouts and company results, and tells you when
+        something no longer holds.
       </p>
       {search}
     </div>

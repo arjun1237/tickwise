@@ -831,7 +831,7 @@ const definitions = {
     name: 'Thesis',
     group: 'thesis',
     meaning:
-      'Why you own or want a stock or an ETF, written down. It helps you later to tell a real reason to think again from a bad day.',
+      'Why you own or want a stock, an ETF, a REIT or an InvIT, written down. It helps you later to tell a real reason to think again from a bad day.',
   },
   condition: {
     name: 'Condition',
@@ -861,7 +861,7 @@ const definitions = {
     name: 'Alert',
     group: 'thesis',
     meaning:
-      'Tells you once when a stock, an ETF or an index reaches a level you chose, or moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
+      'Tells you once when a stock, an ETF, a REIT, an InvIT or an index reaches a level you chose, or moves far in one day. It saves you from checking all the time. It is a reminder to look again, not a signal to buy or sell, and Tickwise places no orders.',
   },
   usuallyHigher: {
     name: 'How often it rose before',

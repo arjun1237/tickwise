@@ -85,6 +85,13 @@ export const conditionWords: Record<ConditionKind, ConditionWords> = {
     help: 'The dividend per share of a year is at least that of the year before.',
     terms: ['dividend'],
   },
+  payout: {
+    name: 'Payout not cut',
+    before: "The yearly payout isn't cut",
+    after: '',
+    help: 'Compares what it paid in the last twelve months with the twelve before, at every payout. A missed payout counts too.',
+    terms: ['trustPayout'],
+  },
   priceToEarnings: {
     name: 'P/E ratio',
     before: 'P/E ratio stays at',
@@ -98,6 +105,7 @@ export const conditionWords: Record<ConditionKind, ConditionWords> = {
 export const firstExample: Record<ThesisType, string> = {
   stock: 'It earns well year after year and doesn’t need much debt.',
   etf: 'I put a fixed amount into it every month, for at least ten years.',
+  trust: 'Its rents or fees pay me an income several times a year.',
 }
 
 export const ideaWords: Record<IdeaId, { name: string; example: string }> = {
@@ -107,6 +115,7 @@ export const ideaWords: Record<IdeaId, { name: string; example: string }> = {
   },
   growing: { name: 'Growing fast', example: 'It sells more every year and keeps its margins.' },
   dividends: { name: 'Pays dividends', example: 'It pays me a dividend I can count on.' },
+  payouts: { name: 'Regular payouts', example: 'I count on the income it pays me every year.' },
   fairPrice: {
     name: 'Fair price',
     example: 'Its profit grows, and the price isn’t too high for that.',

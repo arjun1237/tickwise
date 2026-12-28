@@ -35,9 +35,9 @@ Every instrument has one of four types:
 | `stock` | A company                                     | Everywhere                                                           |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, watchlist, alerts, "Why did it move?" |
 | `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener, Compare   |
-| `trust` | A REIT or an InvIT. `kind` says which.        | Its own page, search. More comes with Phase 6, step 6.               |
+| `trust` | A REIT or an InvIT. `kind` says which.        | Its own page, search, watchlist, alerts, theses                      |
 
-Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. A trust has quotes, candles and `/api/trust`. Alerts need intraday candles of all three: `5m` and `1h`.
+Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. A trust has quotes, candles and `/api/trust`. Alerts need intraday candles of all three: `5m` and `1h`. A thesis on a trust checks its payouts from `/api/trust`, so a payout has to be in there from its ex-date on.
 
 ## Addresses
 

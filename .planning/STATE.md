@@ -491,14 +491,25 @@ Asked for by the user, merged as PR #40.
 - **`/api/trust?symbol=`** is a new address, documented in `docs/API.md`. `trustSchema` and `/api/dividends` are unchanged. The Python models weren't run.
 - **Looked up on 2026-12-28**, in `src/mocks/fixtures/trusts.json`. Splits for July to September 2026 from the trust's own document or filing: Embassy, Mindspace, Brookfield, Nexus and PowerGrid. From search summaries: IndiGrid, IRB, and Knowledge Realty (April to June 2026, from a data site). US splits are for 2025, from summaries of the companies' releases or 10-Ks. Occupancy is measured differently by each: by value for Embassy, with new buildings for Mindspace, malls only for Nexus and Simon, an average for Public Storage. Descriptions are partly from memory. Check all of it again now and then.
 - Payout amounts are simulated, from a rough yield. Payouts of Indian trusts start after their listing, but prices go back to 2016 for all. The price doesn't fall on an ex-date, as with stocks.
-- `trust` is in `coveredTypes` now, so the watchlist, alerts and names know the type. **Not there yet:** the buttons at the top of the page (6b), the Screener (6c) and Compare (6d). A thesis opened by address says that there are none on trusts yet.
+- `trust` is in `coveredTypes` now, so the watchlist, alerts and names know the type. **Not there yet:** the Screener (6c) and Compare (6d).
 - `FundChartPanel` was `EtfChartPanel` and serves both. The noun in sentences is REIT or InvIT, and US REITs have shares, Indian ones units.
 - Real news: a Google News search, and SEC filings for US REITs. There is no link to NSE's filings of Indian trusts, as NSE refuses automated visits and it couldn't be checked that its page lists them. Try `companies-listing/corporate-filings-announcements` by hand.
 - The skeletons of both trust panels follow the level, with heights measured over all 16 trusts at 360, 768, 1024 and 1280 px. They fit the median, as phones differ by up to 400 px between trusts (number of parts and payouts).
 
+## Phase 6, step 6b: REITs and InvITs in the watchlist, alerts and theses (2026-12-29)
+- 6a is merged (PR #57). Trust pages have the star, thesis and alert buttons and their modals now. The watchlist has a table "REITs and InvITs", and the search boxes on Alerts and Theses find them.
+- **New condition "The yearly payout isn't cut"**, with the common reason "Regular payouts". At every ex-date it compares the payouts of the last twelve months with the twelve before (`payoutChange` in `lib/valuation/payouts.ts`). So it notices a cut within a quarter, and works for monthly payers.
+- **A payout that never comes counts as a cut**, once it is 35 days late (`payoutCheckDays`). Otherwise a trust that stops paying would never break the condition, as nothing new arrives to check.
+- It has no limit to choose, so a fall of 0.1% breaks it. Payouts of Indian trusts vary by nature, so the form shows how often it held at the last 20 payouts. If users find it too strict, give it a limit.
+- It needs two years of payouts, so Knowledge Realty doesn't offer it yet.
+- Trusts have no conditions about accounts, as depreciation makes their profit misleading.
+- "How it works" said that a trust page starts with the payouts, which was wrong after the chart moved to the top. Corrected here.
+- No change to the API. `docs/API.md` says that a payout has to be in `/api/trust` from its ex-date on.
+- The user decided against a panel "Is it sound?" on trust pages (debt, price against NAV or FFO, whether the payouts are affordable) on 2026-12-29, so don't suggest it again.
+
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. Phase 6, step 6b: REITs and InvITs in the watchlist, alerts and theses. Then the Screener (6c), Compare (6d) and ways to invest (step 7).
+2. Phase 6, step 6c: REITs and InvITs in the Screener. Then Compare (6d) and ways to invest (step 7).
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page, and the Google News links on index, ETF and trust pages. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).

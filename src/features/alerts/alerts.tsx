@@ -146,7 +146,7 @@ function SavedAlerts({ market, search, info, onEdit }: AlertsProps) {
             {waiting.length === 0 ? (
               <p className="px-4 py-10 text-center text-sm text-muted-foreground">
                 {alerts.length === 0
-                  ? 'No alerts yet. Choose a stock, an ETF or an index above and a price that would make you look again, instead of checking it every day.'
+                  ? 'No alerts yet. Choose a stock, an ETF, a REIT, an InvIT or an index above and a price that would make you look again, instead of checking it every day.'
                   : 'No alert is waiting.'}
               </p>
             ) : (

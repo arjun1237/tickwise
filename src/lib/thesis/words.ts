@@ -37,6 +37,8 @@ export function describeCondition(kind: ConditionKind, limit: number, market: Ma
       return `Debt / Equity stays at ${shown} or less`
     case 'dividend':
       return "The dividend isn't cut"
+    case 'payout':
+      return "The yearly payout isn't cut"
     case 'priceToEarnings':
       return `P/E ratio stays at ${shown} or less`
   }
@@ -58,6 +60,7 @@ export function describeValue(kind: ConditionKind, value: number | null, market:
     case 'earningsGrowth':
       return `${formatShare(value)} a year`
     case 'dividend':
+    case 'payout':
       if (value === 0) return 'Not cut'
       return `${value > 0 ? 'Raised' : 'Cut'} by ${formatShare(Math.abs(value))}`
     default: {
@@ -69,10 +72,17 @@ export function describeValue(kind: ConditionKind, value: number | null, market:
 }
 
 /** What a check at a time was: `the close on 23 Dec 2026` or `the results of 30 May 2026`. */
-export const describeCheck = (kind: ConditionKind, time: number, market: Market) =>
-  conditionRules[kind].from === 'prices'
-    ? `the close on ${formatCandleTime(time, '1D', market)}`
-    : `the results of ${formatDate(time)}`
+export function describeCheck(kind: ConditionKind, time: number, market: Market) {
+  switch (conditionRules[kind].from) {
+    case 'prices':
+      return `the close on ${formatCandleTime(time, '1D', market)}`
+    case 'accounts':
+      return `the results of ${formatDate(time)}`
+    // Also a day on which a payout was missing
+    case 'payouts':
+      return `the payouts up to ${formatDate(time)}`
+  }
+}
 
 /** A limit as the user types it: 15 for 15%. */
 export function limitToText(kind: ConditionKind, limit: number) {

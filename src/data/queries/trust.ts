@@ -4,7 +4,7 @@ import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
 import { trustProfileSchema } from '@/lib/schemas/market-data'
 
-const trustProfileQuery = (symbol: string) =>
+export const trustProfileQuery = (symbol: string) =>
   queryOptions({
     queryKey: ['trust', symbol],
     queryFn: ({ signal }) => get(endpoints.trust, [['symbol', symbol]], trustProfileSchema, signal),

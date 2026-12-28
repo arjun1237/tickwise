@@ -7,7 +7,8 @@ import { thesisFactsQuery } from '@/data/queries/thesis'
 import { saveThesis } from '@/data/storage/theses'
 import { formatRoundMoney } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
-import type { Etf, Market, Stock } from '@/lib/schemas/market-data'
+import { trustNoun } from '@/lib/market/instruments'
+import type { Market } from '@/lib/schemas/market-data'
 import {
   conditionKinds,
   conditionRules,
@@ -24,7 +25,7 @@ import {
   suggestLimit,
   type IdeaId,
 } from '@/lib/thesis/suggestions'
-import { editThesis, startThesis, type Thesis } from '@/lib/thesis/thesis'
+import { editThesis, startThesis, type Thesis, type ThesisInstrument } from '@/lib/thesis/thesis'
 import { describeValue, limitToText, parseLimit } from '@/lib/thesis/words'
 import { usePreferences } from '@/stores/preferences'
 import { DialogForm, type CloseModal } from '@/ui-lib/common/form-dialog'
@@ -56,14 +57,14 @@ export function ThesisFormSkeleton() {
   )
 }
 
-/** Writes a thesis on a stock or an ETF, or changes the one there is. */
+/** Writes a thesis on a stock, an ETF or a trust, or changes the one there is. */
 export function ThesisForm({
   instrument,
   info,
   thesis,
   onClose,
 }: {
-  instrument: Stock | Etf
+  instrument: ThesisInstrument
   /** The price and other facts */
   info: ReactNode
   thesis: Thesis | undefined
@@ -177,6 +178,12 @@ export function ThesisForm({
           {instrument.type === 'etf' && (
             <p className="text-xs text-secondary-foreground">
               A fund has no sales or profit of its own, so its conditions are about the price.
+            </p>
+          )}
+          {instrument.type === 'trust' && (
+            <p className="text-xs text-secondary-foreground">
+              The profit of {trustNoun(instrument) === 'REIT' ? 'a REIT' : 'an InvIT'} says little
+              about what it can pay, so its conditions are about the payouts and the price.
             </p>
           )}
           <div className="flex flex-wrap items-center gap-2">
@@ -349,6 +356,12 @@ function ConditionField({
   )
 }
 
+const recordWords = {
+  days: { before: 'on', checks: 'trading days' },
+  years: { before: 'in', checks: 'yearly results' },
+  payouts: { before: 'at', checks: 'payouts' },
+}
+
 /** Whether a condition is true now and how often it was before. */
 function NowAndBefore({
   kind,
@@ -375,7 +388,7 @@ function NowAndBefore({
       </strong>
       {value !== null && <>: {describeValue(kind, value, market)}</>}.
       {record &&
-        ` Held ${record.unit === 'days' ? 'on' : 'in'} ${record.held} of the last ${record.checks} ${record.unit === 'days' ? 'trading days' : 'yearly results'}.`}
+        ` Held ${recordWords[record.unit].before} ${record.held} of the last ${record.checks} ${recordWords[record.unit].checks}.`}
       {!holds && isNew && ' You are only told about a break once it has been true.'}
     </p>
   )

@@ -16,7 +16,7 @@ interface ThesisDialogProps {
   onClose: CloseModal
 }
 
-/** A modal to write a thesis on a stock or an ETF, or to change the one there is. */
+/** A modal to write a thesis on a stock, an ETF or a trust, or to change the one there is. */
 export function ThesisDialog({ symbol, info, onClose }: ThesisDialogProps) {
   const name = useNames([symbol])(symbol)
   return (
@@ -49,9 +49,6 @@ function Editor({ symbol, info, onClose }: ThesisDialogProps) {
         follows {instrument.name} instead.
       </p>
     )
-  }
-  if (instrument.type === 'trust') {
-    return <p className="p-4">Tickwise has no theses on REITs and InvITs yet.</p>
   }
   if (!theses) return <ThesisFormSkeleton />
   return (

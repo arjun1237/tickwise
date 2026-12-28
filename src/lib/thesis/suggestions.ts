@@ -6,11 +6,12 @@ import {
   type Facts,
 } from './conditions'
 
-/** Common reasons to own a stock, with the conditions that check them. */
+/** Common reasons to own something, with the conditions that check them. */
 export const ideas = {
   steady: ['returnOnEquity', 'earningsGrowth', 'debtToEquity'],
   growing: ['salesGrowth', 'earningsGrowth', 'netMargin'],
   dividends: ['dividend', 'returnOnEquity', 'debtToEquity'],
+  payouts: ['payout'],
   fairPrice: ['priceToEarnings', 'earningsGrowth'],
   rising: ['trend', 'fall'],
 } as const satisfies Record<string, ConditionKind[]>
@@ -50,7 +51,7 @@ export function suggestLimit(kind: ConditionKind, facts: Facts): number {
   }
 }
 
-/** The conditions that say something here: no debt limit for a bank, and only prices for an ETF. */
+/** The conditions that say something here: no debt limit for a bank, only prices for an ETF. */
 export const offeredKinds = (facts: Facts): ConditionKind[] =>
   conditionKinds.filter((kind) => preview(kind, 0, facts, Date.now()).holds !== null)
 

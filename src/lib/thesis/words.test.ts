@@ -22,6 +22,7 @@ it('says what was checked', () => {
   const time = Date.parse('2026-05-30T00:00:00Z')
   expect(describeCheck('returnOnEquity', time, 'US')).toBe('the results of 30 May 2026')
   expect(describeCheck('fall', time + 14 * 3_600_000, 'US')).toBe('the close on 30 May 2026')
+  expect(describeCheck('payout', time, 'US')).toBe('the payouts up to 30 May 2026')
 })
 
 it('reads limits as people type them', () => {

@@ -4,15 +4,15 @@ import { NotebookPenIcon, NotebookTextIcon } from 'lucide-react'
 
 import { thesisFactsQuery } from '@/data/queries/thesis'
 import { useThesesIfAny } from '@/data/storage/theses'
-import type { Etf, Stock } from '@/lib/schemas/market-data'
 import { judge } from '@/lib/thesis/conditions'
+import type { ThesisInstrument } from '@/lib/thesis/thesis'
 import { Button } from '@/ui-lib/primitives/button'
 
 /**
- * Opens the form for a thesis over the page of a stock or an ETF, or says how the one there is
+ * Opens the form for a thesis over the page of a stock, an ETF or a trust, or says how the one there is
  * doing. The route of that page needs `form` in the address.
  */
-export function ThesisButton({ instrument }: { instrument: Stock | Etf }) {
+export function ThesisButton({ instrument }: { instrument: ThesisInstrument }) {
   const { hasThesis, broken, text } = useThesisState(instrument)
   // Both are links, so the focus has a place to return to after saving
   const target = hasThesis
@@ -29,7 +29,7 @@ export function ThesisButton({ instrument }: { instrument: Stock | Etf }) {
 }
 
 /** The same for a row of the watchlist, over the list. */
-export function ThesisIconButton({ instrument }: { instrument: Stock | Etf }) {
+export function ThesisIconButton({ instrument }: { instrument: ThesisInstrument }) {
   const { symbol, name } = instrument
   const { hasThesis, broken, text } = useThesisState(instrument)
   const target = hasThesis
@@ -48,7 +48,7 @@ export function ThesisIconButton({ instrument }: { instrument: Stock | Etf }) {
 
 const overlay = { state: { isModal: true }, resetScroll: false } as const
 
-function useThesisState({ symbol, type }: Stock | Etf) {
+function useThesisState({ symbol, type }: ThesisInstrument) {
   const thesis = useThesesIfAny().find((item) => item.symbol === symbol)
   const { data: facts } = useQuery({
     ...thesisFactsQuery({ symbol, type }),

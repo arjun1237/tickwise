@@ -26,7 +26,7 @@ export const Route = createFileRoute('/alerts')({
   component: AlertsPage,
 })
 
-const searchedTypes: CoveredType[] = ['stock', 'index', 'etf']
+const searchedTypes: CoveredType[] = ['stock', 'index', 'etf', 'trust']
 
 function AlertsPage() {
   const { stock, edit } = Route.useSearch()

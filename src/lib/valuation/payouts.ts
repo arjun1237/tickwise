@@ -11,7 +11,7 @@ const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amo
 
 /** The payouts of the last twelve months, on a `YYYY-MM-DD` date. Expects them oldest first. */
 export function lastYearOf(payouts: TrustPayout[], perYear: number, today: string) {
-  const from = new Date(Date.parse(today) - ONE_YEAR * DAY).toISOString().slice(0, 10)
+  const from = dayAfter(today, -ONE_YEAR)
   const latest = payouts.filter(({ exDate }) => exDate > from && exDate <= today).slice(-perYear)
   return {
     count: latest.length,
@@ -19,6 +19,34 @@ export function lastYearOf(payouts: TrustPayout[], perYear: number, today: strin
     /** False for a trust that started within the year, or stopped paying */
     isFull: latest.length === perYear,
   }
+}
+
+const dayAfter = (date: string, days: number) =>
+  new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10)
+
+/**
+ * How the payouts of the last twelve months compare with those of the twelve before, on a date.
+ * Null for a trust that hasn't paid for two years yet.
+ */
+export function payoutChange(payouts: TrustPayout[], perYear: number, date: string) {
+  const known = payouts.filter(({ exDate }) => exDate <= date)
+  const { count, total } = lastYearOf(known, perYear, date)
+  const before = known.slice(0, known.length - count).slice(-perYear)
+  if (before.length < perYear) return null
+  return total / sum(before.map(({ amount }) => amount)) - 1
+}
+
+/**
+ * The days on which the yearly payout can change, oldest first: every ex-date, and the days on
+ * which a payout is a year old without a new one in its place.
+ */
+export function payoutCheckDays(payouts: TrustPayout[], perYear: number, today: string) {
+  const days = payouts.flatMap(({ exDate }) => {
+    const over = dayAfter(exDate, ONE_YEAR)
+    const isMissed = over <= today && !lastYearOf(payouts, perYear, over).isFull
+    return isMissed ? [exDate, over] : [exDate]
+  })
+  return [...new Set(days)].sort()
 }
 
 export interface PayoutSplit {

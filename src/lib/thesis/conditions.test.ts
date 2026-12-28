@@ -32,6 +32,7 @@ const facts = (closes: number[], years = [year(2024), year(2025)]): Facts => ({
   market: 'IN',
   candles: closes.map(candle),
   years,
+  trust: null,
 })
 const openOf = (i: number) => sessionOn(days[i]!, 'IN').open
 const closeOf = (i: number) => sessionOn(days[i]!, 'IN').close
@@ -169,6 +170,51 @@ describe('a condition about the company', () => {
     expect(judge(dividend, paying(2, 2, 3), 0).status).toBe('holds')
     expect(judge(dividend, paying(0, 0, 3), 0).status).toBe('holds')
     expect(judge(dividend, paying(0, 0, 0), 0).status).toBe('unknown')
+  })
+})
+
+describe('a condition about the payouts of a trust', () => {
+  const dates = ['2024-05-05', '2024-11-05', '2025-05-05', '2025-11-05', '2026-05-05']
+  const trust = (amounts: number[], candleCount = 200, exDates = dates): Facts => ({
+    ...facts(
+      Array.from({ length: candleCount }, () => 100),
+      [],
+    ),
+    trust: {
+      payoutsPerYear: 2,
+      payouts: amounts.map((amount, i) => ({ exDate: exDates[i]!, amount, parts: null })),
+    },
+  })
+  const payout = { kind: 'payout', limit: 0, since: Date.parse('2026-01-01') } as const
+
+  it('breaks at the payout that makes the year smaller', () => {
+    expect(judge(payout, trust([10, 10, 10, 10, 8]), 0)).toMatchObject({
+      status: 'broken',
+      first: 0,
+      brokeAt: Date.parse('2026-05-05'),
+    })
+    expect(judge(payout, trust([10, 10, 10, 10, 11]), 0).status).toBe('holds')
+  })
+
+  it('breaks when a payout doesn’t come', () => {
+    expect(judge(payout, trust([10, 10, 10, 10], 100), 0).status).toBe('holds')
+    expect(judge(payout, trust([10, 10, 10, 10], 200), 0)).toMatchObject({
+      status: 'broken',
+      value: -0.5,
+      brokeAt: Date.parse('2026-06-09'),
+    })
+  })
+
+  it('is offered once there are two years to compare, and counts how often it held', () => {
+    expect(offeredKinds(trust([10, 10, 10], 95, dates.slice(2)))).not.toContain('payout')
+    const offered = offeredKinds(trust([10, 10, 10, 10, 8]))
+    expect(offered).toEqual(['priceAbove', 'priceBelow', 'trend', 'fall', 'payout'])
+    expect(offeredIdeas(offered)).toEqual(['payouts', 'rising'])
+    expect(pastRecord('payout', 0, trust([10, 10, 10, 10, 8]))).toEqual({
+      held: 1,
+      checks: 2,
+      unit: 'payouts',
+    })
   })
 })
 
