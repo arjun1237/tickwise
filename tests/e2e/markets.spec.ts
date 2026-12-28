@@ -159,6 +159,13 @@ test('goes from an index to what moved it and its companies', async ({ page }) =
   await expect(page.getByRole('region', { name: 'Main companies' })).toContainText(
     'Tickwise covers 29 of the 50 companies',
   )
+  // Three stories about the index itself, two about companies, with their links
+  const news = page.getByRole('region', { name: 'Index news' })
+  await expect(news.getByRole('listitem')).toHaveCount(5)
+  await expect(news.getByText(/^Index since: [+−]?[\d.]+%$/).first()).toBeVisible()
+  await expect(news.locator('a[href^="/stocks/"]')).toHaveCount(2)
+  await expect(news.getByRole('link', { name: /filings/ })).toHaveCount(0)
+
   await companies.getByRole('button', { name: 'Company' }).click()
   await expect(companies.getByRole('row').nth(1)).toContainText('Adani Ports')
   await companies.getByRole('link', { name: /^HDFC Bank/ }).click()
@@ -198,5 +205,11 @@ test('finds an ETF, and shows what is inside and what it costs', async ({ page }
   await page.goto('/etfs/NYSE:GLD')
   await expect(inside).toContainText('One unit stands for about 0.092 troy ounces')
   await expect(companies).toHaveCount(0)
+  const news = page.getByRole('region', { name: 'ETF news' })
+  await expect(news.getByRole('link', { name: /\bgold\b/i })).toHaveCount(4)
+  await expect(news.getByRole('link', { name: /^Google News about gold/ })).toHaveAttribute(
+    'href',
+    /^https:\/\/news\.google\.com\/search\?q=Price\+of\+gold/,
+  )
   await expect(page.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
 })
