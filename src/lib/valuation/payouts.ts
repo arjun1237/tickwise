@@ -1,0 +1,79 @@
+import type { Market, PayoutKind, TrustPayout } from '@/lib/schemas/market-data'
+
+const DAY = 86_400_000
+/** Longer than a year, as the days of a payout move a little from year to year */
+const ONE_YEAR = 400
+
+/** In the order they are shown: what was earned first, the investor's own money last. */
+const kinds: PayoutKind[] = ['income', 'dividend', 'interest', 'capitalGain', 'other', 'ownMoney']
+
+const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0)
+
+/** The payouts of the last twelve months, on a `YYYY-MM-DD` date. Expects them oldest first. */
+export function lastYearOf(payouts: TrustPayout[], perYear: number, today: string) {
+  const from = new Date(Date.parse(today) - ONE_YEAR * DAY).toISOString().slice(0, 10)
+  const latest = payouts.filter(({ exDate }) => exDate > from && exDate <= today).slice(-perYear)
+  return {
+    count: latest.length,
+    total: sum(latest.map(({ amount }) => amount)),
+    /** False for a trust that started within the year, or stopped paying */
+    isFull: latest.length === perYear,
+  }
+}
+
+export interface PayoutSplit {
+  parts: { kind: PayoutKind; amount: number; share: number }[]
+  total: number
+  /** The part that is the investor's own money, from 0 to 1 */
+  ownShare: number
+}
+
+/** What several payouts were made of together. Null if that isn't known for all of them. */
+export function splitOf(payouts: TrustPayout[]): PayoutSplit | null {
+  const parts = payouts.flatMap((payout) => payout.parts ?? [])
+  if (payouts.length === 0 || payouts.some((payout) => !payout.parts)) return null
+  const total = sum(parts.map(({ amount }) => amount))
+  const partOf = (kind: PayoutKind) =>
+    sum(parts.filter((part) => part.kind === kind).map(({ amount }) => amount))
+  return {
+    parts: kinds
+      .map((kind) => ({ kind, amount: partOf(kind), share: partOf(kind) / total }))
+      .filter(({ amount }) => amount > 0),
+    total,
+    ownShare: partOf('ownMoney') / total,
+  }
+}
+
+/** The end of the year that a payout counts for: 31 March in India, 31 December in the US. */
+function yearEnd(exDate: string, market: Market) {
+  const year = Number(exDate.slice(0, 4))
+  if (market === 'US') return `${year}-12-31`
+  return `${exDate.slice(5, 7) <= '03' ? year : year + 1}-03-31`
+}
+
+/** Payouts by financial year, oldest first. */
+export function payoutYears(payouts: TrustPayout[], perYear: number, market: Market) {
+  const byYear = new Map<string, TrustPayout[]>()
+  for (const payout of payouts) {
+    const end = yearEnd(payout.exDate, market)
+    byYear.set(end, [...(byYear.get(end) ?? []), payout])
+  }
+  return [...byYear].map(([endDate, ofYear]) => ({
+    endDate,
+    total: sum(ofYear.map(({ amount }) => amount)),
+    split: splitOf(ofYear),
+    /** False for the year in progress and the one in which a trust started */
+    isFull: ofYear.length >= perYear,
+  }))
+}
+
+/**
+ * The newest split that can be shown for about a year: of the last twelve months, or of the last
+ * year for which it is known, as US trusts publish it once a year. `endDate` is that year then.
+ */
+export function newestSplit(payouts: TrustPayout[], perYear: number, market: Market) {
+  const recent = splitOf(payouts.slice(-perYear))
+  if (recent) return { split: recent, endDate: null }
+  const year = payoutYears(payouts, perYear, market).findLast(({ split }) => split)
+  return year?.split ? { split: year.split, endDate: year.endDate } : null
+}
