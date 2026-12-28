@@ -81,6 +81,15 @@ const fundTopics = (ticker: string): Topic[] => [
   },
 ]
 
+const trustTopics = (name: string): Topic[] => [
+  { title: `${name}: why the ex-date decides who gets a payout`, lesson: 'dividends' },
+  { title: `Why a high yield at ${name} isn’t always good news`, lesson: 'dividend-yield' },
+  { title: `${name}: how to tell a trend from a few good days`, lesson: 'direction' },
+  { title: `What the trading volume of ${name} adds to a price move`, lesson: 'volume' },
+  { title: `How much ${name} has to rise to make up for a fall`, lesson: 'losses' },
+  { title: `Support and resistance on the chart of ${name}`, lesson: 'support' },
+]
+
 /** The latest stories, newest first: one in every `days` days, at any time from early to late. */
 function latestStories(
   seed: string,
@@ -158,12 +167,16 @@ function etfNewsAt(etf: SimulatedInstrument, now: number): NewsStory[] {
   ]
 }
 
-/** The latest stories about a company, an index or an ETF, or undefined for anything else. */
+/** The latest stories about an instrument, or undefined for anything else. */
 export function newsAboutAt(symbol: string, now: number): NewsStory[] | undefined {
   const instrument = findInstrument(symbol)
   switch (instrument?.type) {
     case 'stock':
       return companyNewsAt(instrument, now)
+    case 'trust': {
+      const { name, market } = instrument
+      return latestStories(symbol, trustTopics(name), 4, market, [symbol], COUNT, now)
+    }
     case 'index':
       return newestFirst(indexNewsAt(instrument, COUNT - 2, now))
     case 'etf':

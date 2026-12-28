@@ -12,7 +12,7 @@ beforeAll(() => {
   vi.stubGlobal('location', { origin: 'http://localhost:3000' })
 })
 
-it('gives every company, index and ETF five different sample stories, newest first', () => {
+it('gives every instrument five different sample stories, newest first', () => {
   for (const { symbol } of instruments) {
     const stories = newsAboutAt(symbol, now)!.map((story) => newsStorySchema.parse(story))
     expect(new Set(stories.map(({ title }) => title)).size).toBe(5)

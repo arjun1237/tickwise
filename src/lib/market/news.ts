@@ -56,7 +56,8 @@ function filings(symbol: string, market: Market) {
 }
 
 /**
- * Where to find real news about an instrument, and the official documents of a company. An ETF
+ * Where to find real news about an instrument, and the official documents of a
+ * company or a US REIT. An ETF
  * also gets a search for what it follows, once its `profile` is known.
  */
 export function realNewsLinks(
@@ -67,6 +68,11 @@ export function realNewsLinks(
   switch (type) {
     case 'stock':
       return [search(`${name} stock`), filings(symbol, market)]
+    case 'trust': {
+      const own = search(/\b(REIT|InvIT|Trust)\b/.test(name) ? name : `${name} REIT`)
+      // The page at NSE lists companies
+      return market === 'US' ? [own, filings(symbol, market)] : [own]
+    }
     case 'index':
       return [search(withWord(name, 'index'))]
     case 'etf': {
