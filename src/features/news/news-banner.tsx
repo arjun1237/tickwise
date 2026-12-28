@@ -1,12 +1,12 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { ArrowDownIcon, Building2Icon, NewspaperIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 
+import { useCovered, useInstrument } from '@/data/queries/instruments'
 import { useMarketNews, useNewsAbout } from '@/data/queries/news'
-import { stocksQuery } from '@/data/queries/stocks'
 import { formatStoryTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { pageOf, typeWords, type CoveredType } from '@/lib/market/instruments'
 import type { Market } from '@/lib/schemas/market-data'
 import type { NewsStory } from '@/lib/schemas/news'
 import { goToSection, prefersStill } from '@/ui-lib/common/go-to-section'
@@ -22,21 +22,24 @@ import { useMarquee } from './use-marquee'
 
 interface NewsBannerProps {
   market: Market
-  /** For news about one company instead of the whole market */
+  /** For news about one instrument instead of the whole market */
   symbol?: string
+  /** What the symbol stands for */
+  type?: CoveredType
 }
 
-/** The latest stories about a market or a company, moving along in one line. */
+/** The latest stories about a market or one instrument, moving along in one line. */
 export function NewsBanner(props: NewsBannerProps) {
   // Deferred, so the old stories stay visible until those of a new page have loaded
   const market = useDeferredValue(props.market)
   const symbol = useDeferredValue(props.symbol)
-  const title = symbol ? 'Stock news' : 'Market news'
+  const type = useDeferredValue(props.type) ?? 'stock'
+  const title = symbol ? `${typeWords[type].one} news` : 'Market news'
   const Icon = symbol ? Building2Icon : NewspaperIcon
   const subject = symbol ?? market
   return (
     <section
-      // The section on the stock page is called "Stock news" too
+      // The section at the end of the page has the same title
       aria-label={`${title} headlines`}
       className="border-b border-input bg-highlight text-sm"
     >
@@ -62,7 +65,7 @@ export function NewsBanner(props: NewsBannerProps) {
           >
             {/* Another subject starts with its newest story */}
             {symbol ? (
-              <StockStories key={subject} symbol={symbol} market={market} />
+              <PageStories key={subject} symbol={symbol} type={type} market={market} />
             ) : (
               <MarketStories key={subject} market={market} />
             )}
@@ -79,14 +82,21 @@ function MarketStories({ market }: { market: Market }) {
   return <Ticker stories={stories} market={market} />
 }
 
-function StockStories({ symbol, market }: { symbol: string; market: Market }) {
-  const { data: stocks } = useSuspenseQuery(stocksQuery(market))
-  // Asking for the news of a stock that isn't covered would be an error
-  if (!stocks.some((stock) => stock.symbol === symbol)) return <NoStories />
-  return <CompanyStories symbol={symbol} market={market} />
+function PageStories({
+  symbol,
+  type,
+  market,
+}: {
+  symbol: string
+  type: CoveredType
+  market: Market
+}) {
+  // Asking for the news of something that isn't covered would be an error
+  if (useInstrument(symbol)?.type !== type) return <NoStories />
+  return <InstrumentStories symbol={symbol} market={market} />
 }
 
-function CompanyStories({ symbol, market }: { symbol: string; market: Market }) {
+function InstrumentStories({ symbol, market }: { symbol: string; market: Market }) {
   const stories = useNewsAbout(symbol)
   if (stories.length === 0) return <NoStories />
   return <Ticker stories={stories} market={market} symbol={symbol} />
@@ -102,7 +112,7 @@ function Ticker({
   /** At least one */
   stories: NewsStory[]
   market: Market
-  /** The company of the page, if all stories are about it */
+  /** What the page is about, if the stories belong to it */
   symbol?: string
 }) {
   const [isPaused, setIsPaused] = useState(prefersStill)
@@ -165,7 +175,7 @@ function Stories({
   /** Hidden from screen readers and the Tab key, but still works with a mouse */
   isCopy?: boolean
 }) {
-  const { data: stocks } = useSuspenseQuery(stocksQuery(market))
+  const covered = useCovered(market)
   const tabIndex = isCopy ? -1 : undefined
   return stories.map(({ id, title, url, source, publishedAt, symbols, isSample }) => (
     <li key={id} className="flex items-center gap-2.5 border-r border-input px-5 whitespace-nowrap">
@@ -176,17 +186,16 @@ function Stories({
       <span className="text-xs text-muted-foreground">
         {source}, <time>{formatStoryTime(publishedAt, market)}</time>
       </span>
-      {stocks
+      {covered
         .filter(({ symbol }) => symbols.includes(symbol) && symbol !== pageSymbol)
-        .map(({ symbol, name }) => (
+        .map((item) => (
           <Link
-            key={symbol}
-            to="/stocks/$symbol"
-            params={{ symbol }}
+            key={item.symbol}
+            {...pageOf(item)}
             tabIndex={tabIndex}
             className="rounded-sm text-xs text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {name}
+            {item.name}
           </Link>
         ))}
     </li>

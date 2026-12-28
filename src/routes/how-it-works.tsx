@@ -27,8 +27,8 @@ function HowItWorks() {
         </p>
         <ul>
           <li>
-            The latest stories, moving along the top. On a stock page, they are about that company.
-            They stop while you point at them, and you can pause them.
+            The latest stories, moving along the top. On the page of a stock, an ETF or an index,
+            they are about that one. They stop while you point at them, and you can pause them.
           </li>
           <li>
             The main indices and how far they have moved today. Select one to see its chart, which
