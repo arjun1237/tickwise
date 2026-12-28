@@ -509,7 +509,7 @@ Asked for by the user, merged as PR #40.
 
 ## Phase 6, step 6c: REITs and InvITs in the Screener (2026-12-29)
 - 6b is merged (PR #58). The switch at the top has a third type, REITs and InvITs. Filters: payout yield, yield without own money, own money in payouts, what it mostly owns, and all price filters. Four ideas to start from.
-- **The yield and the part of own money are always both shown**, whatever the filters are, as a yield alone misleads: Embassy pays 6.3%, of which 0.8% is earned. `mainKinds` replaces `mainKind` for this. The first one sorts the list.
+- **The yield and the part of own money are always both shown**, whatever the filters are, as a yield alone misleads: Embassy pays 6.3%, but only 0.8% without own money. `mainKinds` replaces `mainKind` for this. The first one sorts the list.
 - “Yield without own money” wasn't in the plan. Without it, two filters together couldn't ask for a high yield that is earned.
 - **`/api/trusts?market=`** is a new address, documented in `docs/API.md`. It sends the payouts since 1 January of the year before last, not finished yields. So `lib/valuation/payouts.ts` works them out at the live price, as on the page of a trust, and the two can't disagree. `/api/year` takes `type=trust`. The Python models weren't run.
 - **Figures that can't be known are `null`,** shown as “Not known”, and don't pass a filter: the yield with less than a full year of payouts (Knowledge Realty until August 2026) or a missed one, and the part of own money if no split is known or nothing was paid in the past year. US REITs use the split of the latest known year, as on their page.
