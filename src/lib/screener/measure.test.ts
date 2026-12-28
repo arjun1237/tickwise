@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { StockYear } from '@/lib/market/past-year'
 import type { Company } from '@/lib/valuation/peers'
 
-import { measureMarket } from './measure'
+import { measureEtfs, measureMarket } from './measure'
 
 const DAY = 86_400_000
 const DAYS = 400
@@ -98,5 +98,40 @@ describe('measureMarket', () => {
     expect(values.year).toBeNull()
     expect(values.average200).toBeNull()
     expect(values.average50).not.toBeNull()
+  })
+})
+
+describe('measureEtfs', () => {
+  const { row } = listed('FUND', 110, flat)
+  const etf = { type: 'etf', symbol: 'NSE:FUND', name: 'Fund', market: 'IN' } as const
+  const facts = {
+    symbol: etf.symbol,
+    tracks: { name: 'Gold', symbol: null },
+    yearlyFee: 0.005,
+    holds: 'gold',
+    companies: null,
+  } as const
+  const { closes, low, high } = row
+  const year = {
+    today: DAYS * DAY,
+    times: closes.map((_, i) => (DAYS - closes.length + i) * DAY),
+    stocks: [{ symbol: etf.symbol, closes, low, high }],
+  }
+
+  it('has the price figures of a stock, and those of the fund', () => {
+    const [fund] = measureEtfs([{ etf, quote: row.quote }], [facts], year)
+    const [stock] = measure(listed('FUND', 110, flat))
+    expect(fund).toMatchObject({ group: 'gold', about: 'Gold' })
+    expect(fund!.values).toMatchObject({
+      yearlyFee: 0.005,
+      companyCount: null,
+      largestWeight: null,
+    })
+    expect(fund!.values.average200).toBe(stock!.values.average200)
+    expect(fund!.values).not.toHaveProperty('marketCap')
+  })
+
+  it('leaves out a fund without details', () => {
+    expect(measureEtfs([{ etf, quote: row.quote }], [], year)).toEqual([])
   })
 })

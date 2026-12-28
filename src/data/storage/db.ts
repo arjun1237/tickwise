@@ -5,7 +5,7 @@ import type { SavedInstrument } from '@/lib/market/instruments'
 import type { Call } from '@/lib/practice/score'
 import type { ChartSetup } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
-import type { Screen } from '@/lib/screener/filters'
+import type { OldScreen, Screen } from '@/lib/screener/filters'
 import type { Thesis } from '@/lib/thesis/thesis'
 
 /** A stock, an ETF or an index */
@@ -35,9 +35,11 @@ export interface SavedScreen {
   name: string
   screen: Screen
   savedAt: number
-  /** The stocks that matched when the user last looked */
+  /** The stocks or ETFs that matched when the user last looked */
   seen: { at: number; symbols: string[] }
 }
+
+type StoredScreen = Omit<SavedScreen, 'screen'> & { screen: Screen | OldScreen }
 
 /** What the user saves in this browser. Changing the tables needs a new version number. */
 export const db = new Dexie('tickwise') as Dexie & {
@@ -45,7 +47,7 @@ export const db = new Dexie('tickwise') as Dexie & {
   layouts: EntityTable<SavedLayout, 'name'>
   calls: EntityTable<SavedCall, 'id'>
   theses: EntityTable<Thesis, 'symbol'>
-  screens: Table<SavedScreen, [Market, string]>
+  screens: Table<StoredScreen, [Market, string]>
   alerts: EntityTable<Alert, 'id'>
 }
 

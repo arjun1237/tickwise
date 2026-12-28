@@ -3,8 +3,20 @@ import type { ReactNode } from 'react'
 
 import { direction, formatPrice } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
-import type { Market, Stock } from '@/lib/schemas/market-data'
-import type { Filter, FilterKind, Measured, SortKey } from '@/lib/screener/filters'
+import { pageOf, typeWords } from '@/lib/market/instruments'
+import { parseSymbol } from '@/lib/market/symbols'
+import type { Market } from '@/lib/schemas/market-data'
+import {
+  filterRules,
+  mainKind,
+  valueOf,
+  type Filter,
+  type FilterKind,
+  type Measured,
+  type ScreenedInstrument,
+  type ScreenedType,
+  type SortKey,
+} from '@/lib/screener/filters'
 import { filterNames, formatValue } from '@/lib/screener/words'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -26,8 +38,9 @@ const nameCell =
 const colour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
 const isMove = (kind: FilterKind) => kind === 'month' || kind === 'year'
 
-/** The matching stocks, with a column for each filter. A market has too few to need virtual rows. */
+/** The matching stocks or ETFs, with a column for each filter. A market has too few to need virtual rows. */
 export function ResultsTable({
+  type,
   market,
   filters,
   rows,
@@ -36,19 +49,21 @@ export function ResultsTable({
   action,
   onSort,
 }: {
+  type: ScreenedType
   market: Market
   filters: Filter[]
   rows: Measured[]
   /** Symbols that weren't there at the last look */
   joined: string[]
   sorting: Sorting
-  action?: (stock: Stock) => ReactNode
+  action?: (instrument: ScreenedInstrument) => ReactNode
   onSort: (key: SortKey) => void
 }) {
+  const main = mainKind[type]
   // The price column has today's move already
   const kinds = [
-    ...filters.map(({ kind }) => kind).filter((kind) => kind !== 'today' && kind !== 'marketCap'),
-    'marketCap' as const,
+    ...filters.map(({ kind }) => kind).filter((kind) => kind !== 'today' && kind !== main),
+    main,
   ]
   const heading = (key: SortKey, text: string, help?: ReactNode, className = cell) => (
     <SortHeading
@@ -63,10 +78,10 @@ export function ResultsTable({
   return (
     // Relative, or hidden text for screen readers widens the page on phones
     <div className="relative overflow-x-auto">
-      <table aria-label="Matching stocks" className="w-full text-sm">
+      <table aria-label={`Matching ${typeWords[type].noun}s`} className="w-full text-sm">
         <thead className="text-xs text-muted-foreground">
           <tr className={cn('border-b', headingHeight)}>
-            {heading('name', 'Stock', undefined, nameCell)}
+            {heading('name', typeWords[type].one, undefined, nameCell)}
             {heading('today', 'Price and today')}
             {kinds.map((kind) => {
               const { terms } = filterWords[kind]
@@ -84,33 +99,36 @@ export function ResultsTable({
           </tr>
         </thead>
         <tbody className="divide-y">
-          {rows.map(({ stock, price, values }) => (
-            <tr key={stock.symbol} className={cn('group hover:bg-accent', rowHeight)}>
+          {rows.map((measured) => (
+            <tr key={measured.instrument.symbol} className={cn('group hover:bg-accent', rowHeight)}>
               <th scope="row" className={cn(nameCell, 'font-medium group-hover:bg-accent')}>
                 <Link
-                  to="/stocks/$symbol"
-                  params={{ symbol: stock.symbol }}
+                  {...pageOf(measured.instrument)}
                   className="grid grid-cols-1 outline-none hover:underline focus-visible:underline"
                 >
-                  <span className="truncate">{stock.name}</span>
+                  <span className="truncate">{measured.instrument.name}</span>
                   <span className="truncate text-xs font-normal text-muted-foreground">
-                    {joined.includes(stock.symbol) && (
+                    {joined.includes(measured.instrument.symbol) && (
                       <strong className="font-semibold text-primary">Joined · </strong>
                     )}
-                    {stock.sector}
+                    {/* Funds of one house start alike, so the ticker tells them apart */}
+                    {type === 'etf' && `${parseSymbol(measured.instrument.symbol).ticker} · `}
+                    {measured.about}
                   </span>
                 </Link>
               </th>
               <td className={cell}>
-                <span className="block font-mono">{formatPrice(price, market)}</span>
-                <Change ratio={values.today ?? 0} className="text-xs" />
+                <span className="block font-mono">{formatPrice(measured.price, market)}</span>
+                <Change ratio={measured.values.today ?? 0} className="text-xs" />
               </td>
               {kinds.map((kind) => {
-                const value = values[kind]
+                const value = valueOf(measured, kind)
                 return (
                   <td key={kind} className={cell}>
                     {value === null ? (
-                      <span className="text-muted-foreground">Not known</span>
+                      <span className="text-muted-foreground">
+                        {filterRules[kind].group === 'fund' ? 'No companies' : 'Not known'}
+                      </span>
                     ) : (
                       <span
                         className={cn(
@@ -126,7 +144,7 @@ export function ResultsTable({
               })}
               {action && (
                 <td className="pr-2">
-                  <div className="flex justify-end">{action(stock)}</div>
+                  <div className="flex justify-end">{action(measured.instrument)}</div>
                 </td>
               )}
             </tr>

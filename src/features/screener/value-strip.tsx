@@ -1,20 +1,20 @@
 import type { Market } from '@/lib/schemas/market-data'
-import { passes, spreadOf, type Filter, type Measured } from '@/lib/screener/filters'
+import { passes, spreadOf, valueOf, type Filter, type Measured } from '@/lib/screener/filters'
 import { formatValue } from '@/lib/screener/words'
 import { MarkStrip } from '@/ui-lib/charts/mark-strip'
 
-/** Where the stocks of the market stand on one figure, to choose a limit that makes sense. */
+/** Where the stocks or ETFs of the market stand on one figure, to choose a limit that makes sense. */
 export function ValueStrip({
   filter,
-  stocks,
+  all,
   market,
 }: {
   filter: Filter
-  stocks: Measured[]
+  all: Measured[]
   market: Market
 }) {
   const { kind } = filter
-  const spread = spreadOf(kind, stocks)
+  const spread = spreadOf(kind, all)
   if (!spread) return null
   const figures = [
     ['Lowest', spread.lowest],
@@ -24,10 +24,10 @@ export function ValueStrip({
   return (
     <div className="grid gap-1">
       <MarkStrip
-        marks={stocks.flatMap((stock) => {
-          const value = stock.values[kind]
+        marks={all.flatMap((measured) => {
+          const value = valueOf(measured, kind)
           if (value === null) return []
-          return [{ id: stock.stock.symbol, value, isTall: passes(filter, stock) }]
+          return [{ id: measured.instrument.symbol, value, isTall: passes(filter, measured) }]
         })}
       />
       <dl className="flex justify-between gap-2 text-2xs text-muted-foreground">

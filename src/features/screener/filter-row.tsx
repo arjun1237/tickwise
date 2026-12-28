@@ -8,6 +8,7 @@ import {
   type Filter,
   type FilterEffect,
   type Measured,
+  type ScreenedType,
 } from '@/lib/screener/filters'
 import { filterNames, missingReasons } from '@/lib/screener/words'
 import { usePreferences } from '@/stores/preferences'
@@ -17,7 +18,7 @@ import { Button } from '@/ui-lib/primitives/button'
 
 import { LimitInput } from './limit-input'
 import { ValueStrip } from './value-strip'
-import { filterWords } from './wording'
+import { filterWords, typeTexts } from './wording'
 
 const sides = [
   { value: 'above', label: 'Above its signal' },
@@ -29,16 +30,19 @@ export function FilterRow({
   filter,
   effect: { passing, without, missing },
   found,
-  stocks,
+  type,
+  all,
   market,
   onChange,
   onRemove,
 }: {
   filter: Filter
   effect: FilterEffect
-  /** Stocks that pass all filters */
+  /** How many pass all filters */
   found: number
-  stocks: Measured[]
+  type: ScreenedType
+  /** Everything of this type in the market */
+  all: Measured[]
   market: Market
   onChange: (filter: Filter) => void
   onRemove: () => void
@@ -47,6 +51,7 @@ export function FilterRow({
   const level = usePreferences((state) => state.level)
   const { help, terms } = filterWords[kind]
   const name = filterNames[kind]
+  const { noun } = typeTexts[type]
   const change = (limits: { min?: number; max?: number }) => {
     const next = { min, max, ...limits }
     onChange({
@@ -99,26 +104,26 @@ export function FilterRow({
               onChange={(limit) => change({ max: limit })}
             />
           </div>
-          <ValueStrip {...{ filter, stocks, market }} />
+          <ValueStrip {...{ filter, all, market }} />
         </>
       )}
       <p className="text-xs text-secondary-foreground">
         {isReversed ? (
           <span className="text-warning">
-            “At least” is higher than “at most”, so no stock can pass.
+            “At least” is higher than “at most”, so no {noun} can pass.
           </span>
         ) : isOpen(filter) ? (
-          'No limit yet, so every stock passes.'
+          `No limit yet, so every ${noun} passes.`
         ) : (
           <>
-            {passing} of {stocks.length} pass.
+            {passing} of {all.length} pass.
             {without > found && ` Without this filter, ${without} would match instead of ${found}.`}
           </>
         )}
       </p>
       {missing.length > 0 && (
         <p className="text-xs text-muted-foreground">
-          Left out without this figure: {missing.map((stock) => stock.name).join(', ')}
+          Left out without this figure: {missing.map((instrument) => instrument.name).join(', ')}
           {missingReasons[kind] && `. Possible reason: ${missingReasons[kind]}`}.
         </p>
       )}

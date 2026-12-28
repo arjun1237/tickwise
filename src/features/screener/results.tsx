@@ -6,14 +6,17 @@ import { markScreenSeen } from '@/data/storage/screens'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import { pageOf } from '@/lib/market/instruments'
+import type { Market } from '@/lib/schemas/market-data'
 import {
   changesSince,
   filterRules,
-  sortStocks,
+  mainKind,
+  sortMeasured,
   tightest,
   type Measured,
   type Screen,
+  type ScreenedInstrument,
   type ScreenResult,
   type SortKey,
 } from '@/lib/screener/filters'
@@ -23,34 +26,37 @@ import { Panel } from '@/ui-lib/common/panel'
 import { Button } from '@/ui-lib/primitives/button'
 
 import { ResultsTable, type Sorting } from './results-table'
+import { typeTexts } from './wording'
 
 /** With this many matches or fewer, it helps to know what holds the others back. */
-const FEW = 3
+const few = { stock: 3, etf: 1 }
 const NEAR_MISSES = 4
 
 interface ResultsProps {
   market: Market
   screen: Screen
-  stocks: Measured[]
+  /** Everything of this type in the market */
+  all: Measured[]
   result: ScreenResult
   /** The saved screen that is shown, if any */
   open: SavedScreen | undefined
   /** A control for each row */
-  action?: (stock: Stock) => ReactNode
+  action?: (instrument: ScreenedInstrument) => ReactNode
   onChange: (screen: Screen) => void
 }
 
-/** The stocks that match, what changed since the last look, and who only just missed. */
-export function Results({ market, screen, stocks, result, open, action, onChange }: ResultsProps) {
-  const [chosen, setSorting] = useState<Sorting>({ key: 'marketCap', isDescending: true })
-  const { filters } = screen
+/** What matches, what changed since the last look, and who only just missed. */
+export function Results({ market, screen, all, result, open, action, onChange }: ResultsProps) {
+  const { type, filters } = screen
+  const { noun } = typeTexts[type]
+  const main = mainKind[type]
+  const first: Sorting = { key: main, isDescending: startsDescending(main) }
+  const [chosen, setSorting] = useState(first)
   // Its column can be gone, along with the filter
-  const isShown = ['name', 'marketCap', 'today', ...filters.map(({ kind }) => kind)].includes(
-    chosen.key,
-  )
-  const sorting: Sorting = isShown ? chosen : { key: 'marketCap', isDescending: true }
-  const sorted = sortStocks(result.matches, sorting.key, sorting.isDescending)
-  const symbols = sorted.map(({ stock }) => stock.symbol)
+  const isShown = ['name', main, 'today', ...filters.map(({ kind }) => kind)].includes(chosen.key)
+  const sorting: Sorting = isShown ? chosen : first
+  const sorted = sortMeasured(result.matches, sorting.key, sorting.isDescending)
+  const symbols = sorted.map(({ instrument }) => instrument.symbol)
   const { joined, left } = open
     ? changesSince(open.seen.symbols, symbols)
     : { joined: [], left: [] }
@@ -65,22 +71,23 @@ export function Results({ market, screen, stocks, result, open, action, onChange
   return (
     <Panel
       title="Results"
-      help={count > 1 && <CompareLink symbols={symbols} />}
-      note="Prices are live, so stocks can join or leave."
+      // Only stocks can be compared so far
+      help={type === 'stock' && count > 1 && <CompareLink symbols={symbols} />}
+      note={`Prices are live, so ${noun}s can join or leave.`}
     >
       <p role="status" className="border-b px-4 py-2.5 text-sm">
         <strong className="font-semibold">
-          {count} of {stocks.length}
+          {count} of {all.length}
         </strong>{' '}
-        {market === 'IN' ? 'Indian' : 'US'} stocks {count === 1 ? 'matches' : 'match'}
+        {market === 'IN' ? 'Indian' : 'US'} {noun}s {count === 1 ? 'matches' : 'match'}
       </p>
       {open && joined.length + left.length > 0 && (
-        <Changes {...{ open, joined, left, stocks, symbols }} />
+        <Changes {...{ open, joined, left, all, symbols }} />
       )}
-      {count <= FEW && <Loosen {...{ screen, result, onChange }} />}
+      {count <= few[type] && <Loosen {...{ screen, result, onChange }} />}
       {count > 0 && (
         <ResultsTable
-          {...{ market, filters, sorting, action }}
+          {...{ type, market, filters, sorting, action }}
           rows={sorted}
           joined={joined}
           onSort={sortBy}
@@ -95,9 +102,9 @@ export function Results({ market, screen, stocks, result, open, action, onChange
           <ul className="grid gap-1 text-xs text-secondary-foreground">
             {result.nearMisses
               .slice(0, NEAR_MISSES)
-              .map(({ measured: { stock }, filter, value }) => (
-                <li key={stock.symbol}>
-                  <StockLink stock={stock} />: {filterNames[filter.kind]} is{' '}
+              .map(({ measured: { instrument }, filter, value }) => (
+                <li key={instrument.symbol}>
+                  <PageLink instrument={instrument} />: {filterNames[filter.kind]} is{' '}
                   <span className="font-mono">{formatValue(filter.kind, value, market)}</span>. Your
                   filter: {describeLimits(filter, market)}.
                 </li>
@@ -128,13 +135,12 @@ function CompareLink({ symbols }: { symbols: string[] }) {
   )
 }
 
-const StockLink = ({ stock }: { stock: Stock }) => (
+const PageLink = ({ instrument }: { instrument: ScreenedInstrument }) => (
   <Link
-    to="/stocks/$symbol"
-    params={{ symbol: stock.symbol }}
+    {...pageOf(instrument)}
     className="rounded-sm font-medium text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
   >
-    {stock.name}
+    {instrument.name}
   </Link>
 )
 
@@ -142,18 +148,18 @@ function Changes({
   open,
   joined,
   left,
-  stocks,
+  all,
   symbols,
 }: {
   open: SavedScreen
   joined: string[]
   left: string[]
-  stocks: Measured[]
+  all: Measured[]
   symbols: string[]
 }) {
   const [hasFailed, setFailed] = useState(false)
   const nameOf = (symbol: string) =>
-    stocks.find(({ stock }) => stock.symbol === symbol)?.stock.name ?? symbol
+    all.find(({ instrument }) => instrument.symbol === symbol)?.instrument.name ?? symbol
   return (
     <div
       role="group"
@@ -188,7 +194,7 @@ function Changes({
   )
 }
 
-/** Says which filter to loosen when hardly any stock is left. */
+/** Says which filter to loosen when hardly anything is left. */
 function Loosen({
   screen,
   result,
@@ -198,18 +204,19 @@ function Loosen({
   result: ScreenResult
   onChange: (screen: Screen) => void
 }) {
-  const { sectors, filters } = screen
+  const { groups, filters } = screen
+  const { noun, groups: groupsName } = typeTexts[screen.type]
   const found = result.matches.length
   const most = tightest(result)
-  // The sectors count as a filter too
-  const isSectors = sectors.length > 0 && result.withoutSectors > (most?.without ?? found)
+  // The sectors, or kinds, count as a filter too
+  const isGroups = groups.length > 0 && result.withoutGroups > (most?.without ?? found)
   const kind = most && filters[most.index]!.kind
-  const name = isSectors ? 'the choice of sectors' : kind && filterNames[kind]
-  const without = isSectors ? result.withoutSectors : most?.without
+  const name = isGroups ? `the choice of ${groupsName}` : kind && filterNames[kind]
+  const without = isGroups ? result.withoutGroups : most?.without
   return (
     <div className="grid justify-items-start gap-2 border-b px-4 py-3 text-sm">
       {found === 0 && (
-        <p>No stock passes all your filters. That is common with several strict limits.</p>
+        <p>No {noun} passes all your filters. That is common with several strict limits.</p>
       )}
       {name ? (
         <>
@@ -222,20 +229,20 @@ function Loosen({
             size="sm"
             onClick={() =>
               onChange(
-                isSectors
-                  ? { sectors: [], filters }
-                  : { sectors, filters: filters.filter((filter) => filter.kind !== kind) },
+                isGroups
+                  ? { ...screen, groups: [] }
+                  : { ...screen, filters: filters.filter((filter) => filter.kind !== kind) },
               )
             }
           >
-            {isSectors ? 'Look in all sectors' : 'Remove this filter'}
+            {isGroups ? `Look in all ${groupsName}` : 'Remove this filter'}
           </Button>
         </>
       ) : (
         found === 0 && (
           <p className="text-secondary-foreground">
             Removing a single filter isn&apos;t enough. Try easier limits: the marks below each
-            filter show where the stocks of this market are.
+            filter show where the {noun}s of this market are.
           </p>
         )
       )}

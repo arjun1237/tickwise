@@ -6,7 +6,9 @@ import type { Market } from '@/lib/schemas/market-data'
 import type { Screen } from '@/lib/screener/filters'
 import { Button } from '@/ui-lib/primitives/button'
 
-/** Saves the filters under a name, with the stocks that match now. */
+import { typeTexts } from './wording'
+
+/** Saves the filters under a name, with what matches now. */
 export function SaveForm({
   market,
   screen,
@@ -15,15 +17,20 @@ export function SaveForm({
 }: {
   market: Market
   screen: Screen
-  /** The stocks that match now */
+  /** What matches now */
   symbols: string[]
+  /** All of this market, as a name is only used once in it */
   saved: SavedScreen[]
 }) {
   const id = useId()
   const [name, setName] = useState('')
   const [hasFailed, setFailed] = useState(false)
   const trimmed = name.trim()
-  const isReplacing = saved.some((other) => other.name === trimmed)
+  const { noun } = typeTexts[screen.type]
+  const sameName = saved.find((other) => other.name === trimmed)
+  const isReplacing = sameName?.screen.type === screen.type
+  // Otherwise a screen for ETFs would silently replace one for stocks
+  const isTaken = sameName !== undefined && !isReplacing
   const save = async () => {
     const savedAt = Date.now()
     try {
@@ -39,11 +46,11 @@ export function SaveForm({
       className="grid grid-cols-1 gap-2"
       onSubmit={(event) => {
         event.preventDefault()
-        if (trimmed) void save()
+        if (trimmed && !isTaken) void save()
       }}
     >
       <label htmlFor={id} className="text-xs text-secondary-foreground">
-        Save these filters to see later which stocks joined or left.
+        Save these filters to see later which {noun}s joined or left.
       </label>
       <div className="flex gap-2">
         <input
@@ -52,13 +59,20 @@ export function SaveForm({
           maxLength={40}
           placeholder="Name of the screen"
           autoComplete="off"
+          aria-invalid={isTaken}
+          aria-describedby={isTaken ? `${id}-taken` : undefined}
           onChange={({ target }) => setName(target.value)}
           className="h-8 min-w-0 flex-1 rounded-lg border border-input bg-inset px-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
         />
-        <Button type="submit" disabled={!trimmed}>
+        <Button type="submit" disabled={!trimmed || isTaken}>
           {isReplacing ? 'Replace' : 'Save'}
         </Button>
       </div>
+      {isTaken && (
+        <p id={`${id}-taken`} role="alert" className="text-xs text-destructive">
+          Your screen for {typeTexts[sameName.screen.type].noun}s has this name. Choose another one.
+        </p>
+      )}
       {hasFailed && (
         <p role="alert" className="text-xs text-destructive">
           Couldn&apos;t save. Your browser may be blocking storage.

@@ -1,16 +1,22 @@
 import { ChevronDownIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 
-import { filterKinds, filterRules, type FilterKind } from '@/lib/screener/filters'
-import { filterNames } from '@/lib/screener/words'
-import type { Sector } from '@/lib/schemas/market-data'
+import {
+  filterRules,
+  kindsOf,
+  type FilterKind,
+  type Group,
+  type ScreenedType,
+} from '@/lib/screener/filters'
+import { filterNames, groupName } from '@/lib/screener/words'
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
 
-import { filterWords } from './wording'
+import { filterWords, holdingHelp, typeTexts } from './wording'
 
 const groups = [
   { id: 'company', title: 'The company' },
+  { id: 'fund', title: 'The fund' },
   { id: 'price', title: 'The price' },
 ] as const
 
@@ -19,13 +25,17 @@ const menu =
 
 /** Lists the filters that aren't used yet. */
 export function AddFilter({
+  type,
   used,
   onAdd,
 }: {
+  type: ScreenedType
   used: FilterKind[]
   onAdd: (kind: FilterKind) => void
 }) {
   const [isOpen, setOpen] = useState(false)
+  const kinds = kindsOf[type]
+  const shown = groups.filter(({ id }) => kinds.some((kind) => filterRules[kind].group === id))
   return (
     <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -35,10 +45,10 @@ export function AddFilter({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" aria-label="Filters" collisionPadding={8} className={menu}>
-        {groups.map(({ id, title }) => (
+        {shown.map(({ id, title }) => (
           <div key={id} role="group" aria-label={title}>
             <p className="px-2 pb-1 text-xs text-muted-foreground">{title}</p>
-            {filterKinds
+            {kinds
               .filter((kind) => filterRules[kind].group === id && !used.includes(kind))
               .map((kind) => (
                 <button
@@ -62,18 +72,23 @@ export function AddFilter({
   )
 }
 
-/** Chooses one or more sectors. None means all. */
-export function SectorMenu({
-  sectors,
+/** Chooses one or more sectors, or kinds of ETFs. None means all. */
+export function GroupMenu({
+  type,
+  groups: options,
   chosen,
   onChange,
 }: {
-  /** The sectors of the market with their number of stocks */
-  sectors: [sector: Sector, count: number][]
-  chosen: Sector[]
-  onChange: (sectors: Sector[]) => void
+  type: ScreenedType
+  /** The groups of the market and how many are in each */
+  groups: [group: Group, count: number][]
+  chosen: Group[]
+  onChange: (groups: Group[]) => void
 }) {
-  const text = chosen.length > 1 ? `${chosen.length} sectors` : (chosen[0] ?? 'All sectors')
+  const { noun, groups: name } = typeTexts[type]
+  const [first] = chosen
+  const text =
+    chosen.length > 1 ? `${chosen.length} ${name}` : first ? groupName(first) : `All ${name}`
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -82,28 +97,40 @@ export function SectorMenu({
           <ChevronDownIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" aria-label="Sectors" collisionPadding={8} className={menu}>
-        {sectors.map(([sector, count]) => (
-          <label key={sector} className="flex cursor-pointer items-center gap-2 py-0.5">
+      <PopoverContent
+        align="start"
+        aria-label={`Choose ${name}`}
+        collisionPadding={8}
+        className={menu}
+      >
+        {options.map(([group, count]) => (
+          <label key={group} className="flex cursor-pointer items-center gap-2 py-0.5">
             <input
               type="checkbox"
               className="size-4 accent-primary"
-              checked={chosen.includes(sector)}
+              checked={chosen.includes(group)}
               onChange={({ target }) =>
                 onChange(
-                  target.checked ? [...chosen, sector] : chosen.filter((other) => other !== sector),
+                  target.checked ? [...chosen, group] : chosen.filter((other) => other !== group),
                 )
               }
             />
-            <span className="flex-1">{sector}</span>
+            <span className="grid flex-1">
+              {groupName(group)}
+              {group in holdingHelp && (
+                <span className="text-xs text-muted-foreground">
+                  {holdingHelp[group as keyof typeof holdingHelp]}
+                </span>
+              )}
+            </span>
             <span className="text-xs text-muted-foreground">
-              {count} {count === 1 ? 'stock' : 'stocks'}
+              {count} {count === 1 ? noun : `${noun}s`}
             </span>
           </label>
         ))}
         {chosen.length > 0 && (
           <Button variant="ghost" size="sm" onClick={() => onChange([])}>
-            All sectors
+            All {name}
           </Button>
         )}
       </PopoverContent>

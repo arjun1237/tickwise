@@ -12,15 +12,17 @@ import { Panel } from '@/ui-lib/common/panel'
 import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
-/** The saved screens of one market, with what changed since the user last looked. */
+import { typeTexts } from './wording'
+
+/** The saved screens of one type in one market, with what changed since the user last looked. */
 export function SavedScreens({
   saved,
-  stocks,
+  all,
   open,
   onOpen,
 }: {
   saved: SavedScreen[]
-  stocks: Measured[]
+  all: Measured[]
   /** The one that is shown now, if any */
   open: SavedScreen | undefined
   onOpen: (screen: SavedScreen) => void
@@ -31,9 +33,10 @@ export function SavedScreens({
       <ul className="grid gap-2 p-3 sm:grid-cols-2 xl:grid-cols-3">
         {saved.map((item) => {
           const { market, name, screen, seen } = item
-          const now = runScreen(screen, stocks).matches.map(({ stock }) => stock.symbol)
+          const now = runScreen(screen, all).matches.map(({ instrument }) => instrument.symbol)
           const { joined, left } = changesSince(seen.symbols, now)
           const isOpen = item === open
+          const { noun } = typeTexts[screen.type]
           return (
             <li
               key={name}
@@ -56,7 +59,7 @@ export function SavedScreens({
                   {describeScreen(screen, market)}
                 </p>
                 <p className="text-xs">
-                  {now.length} {now.length === 1 ? 'stock matches' : 'stocks match'}.{' '}
+                  {now.length} {now.length === 1 ? `${noun} matches` : `${noun}s match`}.{' '}
                   {joined.length + left.length > 0 ? (
                     <strong className="font-semibold text-primary">
                       {[

@@ -110,8 +110,7 @@ function TopBar() {
       return void navigate({
         to: '/screener',
         // The same filters, as far as they make sense there
-        search: ({ sectors, filters }) =>
-          toSearch(forOtherMarket(fromSearch(sectors, filters, screened)), next),
+        search: (current) => toSearch(forOtherMarket(fromSearch(current, screened)), next),
       })
     }
     if (ofPage) void navigate({ to: compared ? '/compare' : '/' })

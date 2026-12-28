@@ -1,28 +1,44 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Sector } from '@/lib/schemas/market-data'
+import type { EtfHolding, Sector } from '@/lib/schemas/market-data'
 
 import {
   changesSince,
-  filterKinds,
   matches,
+  readScreen,
   runScreen,
-  sortStocks,
+  sortMeasured,
   spreadOf,
   tightest,
   type Filter,
   type Measured,
+  type Screen,
   type Values,
 } from './filters'
 
-const nothing = Object.fromEntries(filterKinds.map((kind) => [kind, null])) as Values
 const stock = (name: string, values: Partial<Values>, sector: Sector = 'Energy'): Measured => ({
-  stock: { type: 'stock', symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
+  instrument: {
+    type: 'stock',
+    symbol: `NSE:${name}`,
+    name,
+    market: 'IN',
+    sector,
+    sharesOutstanding: 1,
+  },
+  group: sector,
+  about: sector,
   price: 100,
-  values: { ...nothing, ...values },
+  values,
 })
-const names = (list: Measured[]) => list.map((measured) => measured.stock.name)
-const screen = (...filters: Filter[]) => ({ sectors: [], filters })
+const etf = (name: string, group: EtfHolding | null, values: Partial<Values> = {}): Measured => ({
+  instrument: { type: 'etf', symbol: `NSE:${name}`, name, market: 'IN' },
+  group,
+  about: 'NIFTY 50',
+  price: 100,
+  values,
+})
+const names = (list: Measured[]) => list.map((measured) => measured.instrument.name)
+const screen = (...filters: Filter[]): Screen => ({ type: 'stock', groups: [], filters })
 
 const passesWith = (filter: Filter, value: number | null) =>
   matches(screen(filter), stock('A', { [filter.kind]: value }))
@@ -60,8 +76,26 @@ describe('matches', () => {
 
   it('takes stocks from any of the sectors', () => {
     const inEnergy = stock('A', {})
-    expect(matches({ sectors: ['Technology', 'Energy'], filters: [] }, inEnergy)).toBe(true)
-    expect(matches({ sectors: ['Technology'], filters: [] }, inEnergy)).toBe(false)
+    expect(matches({ ...screen(), groups: ['Technology', 'Energy'] }, inEnergy)).toBe(true)
+    expect(matches({ ...screen(), groups: ['Technology'] }, inEnergy)).toBe(false)
+  })
+
+  it('finds an ETF that holds something else only without a choice', () => {
+    const bonds = etf('BONDS', null)
+    expect(matches({ type: 'etf', groups: [], filters: [] }, bonds)).toBe(true)
+    expect(matches({ type: 'etf', groups: ['gold', 'manySectors'], filters: [] }, bonds)).toBe(
+      false,
+    )
+  })
+
+  it('compares a fee in full, as it is shown', () => {
+    const spy = etf('SPY', 'manySectors', { yearlyFee: 0.000945 })
+    const upTo = (max: number): Screen => ({
+      type: 'etf',
+      groups: [],
+      filters: [{ kind: 'yearlyFee', max }],
+    })
+    expect([0.0009, 0.001].map((max) => matches(upTo(max), spy))).toEqual([false, true])
   })
 })
 
@@ -77,7 +111,7 @@ describe('runScreen', () => {
     { kind: 'priceToEarnings', max: 20 },
     { kind: 'returnOnEquity', min: 0.15 },
   ]
-  const result = runScreen({ sectors: [], filters }, market)
+  const result = runScreen(screen(...filters), market)
 
   it('tells what each filter does to the result', () => {
     expect(names(result.matches)).toEqual(['BOTH'])
@@ -96,14 +130,14 @@ describe('runScreen', () => {
   })
 
   it('finds stocks that fail a single filter and only just', () => {
-    expect(result.nearMisses.map(({ measured, filter }) => [measured.stock.name, filter.kind]))
+    expect(result.nearMisses.map(({ measured, filter }) => [measured.instrument.name, filter.kind]))
       .toEqual([['CLOSE', 'priceToEarnings']]) // prettier-ignore
-    expect(runScreen({ sectors: [], filters: filters.slice(0, 1) }, market).nearMisses).toEqual([])
+    expect(runScreen(screen(...filters.slice(0, 1)), market).nearMisses).toEqual([])
   })
 
   it('counts what the sectors leave out', () => {
-    const inTechnology = runScreen({ sectors: ['Technology'], filters }, market)
-    expect([inTechnology.matches.length, inTechnology.withoutSectors]).toEqual([0, 1])
+    const inTechnology = runScreen({ ...screen(...filters), groups: ['Technology'] }, market)
+    expect([inTechnology.matches.length, inTechnology.withoutGroups]).toEqual([0, 1])
   })
 
   it('blames no filter if removing one is not enough', () => {
@@ -130,11 +164,18 @@ it('keeps stocks without a figure at the end, whichever way it sorts', () => {
     stock('LOW', { rsi: 20 }),
     stock('HIGH', { rsi: 80 }),
   ]
-  expect(names(sortStocks(market, 'rsi', false))).toEqual(['LOW', 'HIGH', 'NONE'])
-  expect(names(sortStocks(market, 'rsi', true))).toEqual(['HIGH', 'LOW', 'NONE'])
-  expect(names(sortStocks(market, 'name', false))).toEqual(['HIGH', 'LOW', 'NONE'])
+  expect(names(sortMeasured(market, 'rsi', false))).toEqual(['LOW', 'HIGH', 'NONE'])
+  expect(names(sortMeasured(market, 'rsi', true))).toEqual(['HIGH', 'LOW', 'NONE'])
+  expect(names(sortMeasured(market, 'name', false))).toEqual(['HIGH', 'LOW', 'NONE'])
 })
 
 it('knows which stocks joined and left', () => {
   expect(changesSince(['A', 'B'], ['B', 'C'])).toEqual({ joined: ['C'], left: ['A'] })
+})
+
+it('reads a screen that was saved while there were only stocks', () => {
+  const filters: Filter[] = [{ kind: 'rsi', max: 40 }]
+  const now: Screen = { type: 'stock', groups: ['Energy'], filters }
+  expect(readScreen({ sectors: ['Energy'], filters })).toEqual(now)
+  expect(readScreen(now)).toEqual(now)
 })
