@@ -1,15 +1,14 @@
 import { expect, it } from 'vitest'
 
-import { tradingDaysBetween } from '@/lib/market/sessions'
-import { trustProfileSchema } from '@/lib/schemas/market-data'
+import { marketDate, tradingDaysBetween } from '@/lib/market/sessions'
+import { trustFactsSchema, trustProfileSchema } from '@/lib/schemas/market-data'
 import { lastYearOf, newestSplit } from '@/lib/valuation/payouts'
 
-import { findInstrument, findTrust, instruments } from '../fixtures'
+import { findInstrument, findTrust, trusts } from '../fixtures'
 import { quoteAt } from './prices'
-import { trustProfileAt } from './trusts'
+import { trustFactsAt, trustProfileAt } from './trusts'
 
 const now = Date.parse('2026-12-28T06:00:00Z')
-const trusts = instruments.filter(({ type }) => type === 'trust')
 const profileOf = (symbol: string, time = now) => trustProfileAt(findInstrument(symbol)!, time)!
 
 it('pays about its usual yield on trading days, in parts that add up', () => {
@@ -53,4 +52,23 @@ it('never changes a payout that was already made', () => {
 
 it('is for REITs and InvITs only', () => {
   expect(trustProfileAt(findInstrument('NSE:TCS')!, now)).toBeUndefined()
+  expect(trustFactsAt(findInstrument('NSE:TCS')!, now)).toBeUndefined()
+})
+
+it('sends enough payouts for the Screener to agree with the page of a trust', () => {
+  // On the second day, US REITs haven't said yet what they paid in 2026
+  for (const time of [now, Date.parse('2027-01-20T18:00:00Z')]) {
+    for (const trust of trusts) {
+      const { payouts, payoutsPerYear } = trustFactsSchema.parse(trustFactsAt(trust, time))
+      const all = profileOf(trust.symbol, time).payouts
+      expect(payouts.length).toBeLessThanOrEqual(all.length)
+      const today = marketDate(time, trust.market)
+      expect(lastYearOf(payouts, payoutsPerYear, today)).toEqual(
+        lastYearOf(all, payoutsPerYear, today),
+      )
+      expect(newestSplit(payouts, payoutsPerYear, trust.market)).toEqual(
+        newestSplit(all, payoutsPerYear, trust.market),
+      )
+    }
+  }
 })

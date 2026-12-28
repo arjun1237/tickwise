@@ -4,10 +4,11 @@ import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
 import { unusualMoves, withYear, type UnusualMove } from '@/lib/market/past-year'
 import { marketYearSchema, type Market } from '@/lib/schemas/market-data'
+import type { ScreenedType } from '@/lib/screener/filters'
 
 import { useMarketQuotes } from './market-quotes'
 
-export const yearQuery = (market: Market, type: 'stock' | 'etf' = 'stock') =>
+export const yearQuery = (market: Market, type: ScreenedType = 'stock') =>
   queryOptions({
     queryKey: ['year', market, type],
     queryFn: ({ signal }) =>

@@ -98,13 +98,13 @@ export const marketDaySchema = z.object({
   ),
 })
 
-/** The year before the latest session, for every stock of a market or every ETF. */
+/** The year before the latest session, for every stock, ETF or trust of a market. */
 export const marketYearSchema = z.object({
   /** When the latest session opened. It isn't part of the closes. */
   today: z.number(),
   /** When each earlier session opened, oldest first. Goes back a little over a year. */
   times: z.array(z.number()),
-  /** The ETFs, if those were asked for. */
+  /** The ETFs or the trusts, if those were asked for. */
   stocks: z.array(
     z.object({
       symbol: symbolSchema,
@@ -235,6 +235,15 @@ export const trustProfileSchema = z.object({
   payouts: z.array(trustPayoutSchema),
 })
 
+/** The figures to filter a REIT or an InvIT by, in one list for a whole market. */
+export const trustFactsSchema = trustProfileSchema.pick({
+  symbol: true,
+  owns: true,
+  payoutsPerYear: true,
+  /** At least since 1 January of the year before last, for a year whose split is known. */
+  payouts: true,
+})
+
 /** Sent by the browser over the live stream. */
 export const streamRequestSchema = z.object({
   type: z.enum(['subscribe', 'unsubscribe']),
@@ -258,6 +267,7 @@ export type EtfFacts = z.infer<typeof etfFactsSchema>
 export type Trust = z.infer<typeof trustSchema>
 export type TrustHolding = z.infer<typeof trustHoldingSchema>
 export type TrustProfile = z.infer<typeof trustProfileSchema>
+export type TrustFacts = z.infer<typeof trustFactsSchema>
 export type TrustPayout = z.infer<typeof trustPayoutSchema>
 export type PayoutKind = z.infer<typeof payoutKindSchema>
 export type Instrument = z.infer<typeof instrumentSchema>
