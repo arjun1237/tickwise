@@ -6,10 +6,12 @@ import { AlertDialog, AlertIconButton } from '@/features/alerts'
 import { Screener } from '@/features/screener'
 import { WatchButton } from '@/features/watchlist'
 import { symbolOfId, toAlertId } from '@/lib/alerts/alerts'
+import { markets } from '@/lib/market/markets'
 import { toSymbol } from '@/lib/market/symbols'
 import { marketSchema, type Stock } from '@/lib/schemas/market-data'
 import { fromSearch, toSearch, type ScreenSearch } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
+import { ChangingPage } from '@/ui-lib/common/changing-page'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
 /** Beside the filters. Each opens a modal over the results, and the first one counts. */
@@ -61,7 +63,7 @@ function ScreenerPage() {
   )
   const alertStock = edit ? symbolOfId(edit) : alert
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <ChangingPage isChanging={chosen !== market} label={`Loading ${markets[chosen].name}…`}>
       <h1 className="text-2xl font-bold tracking-tight">Screener</h1>
       <Screener
         market={market}
@@ -87,6 +89,6 @@ function ScreenerPage() {
           onClose={closeForm}
         />
       )}
-    </div>
+    </ChangingPage>
   )
 }

@@ -11,9 +11,13 @@ test('shows each market and switches between them', async ({ page }) => {
   const search = page.getByRole('combobox', { name: 'Search' })
   await expect(search).toHaveAttribute('placeholder', 'Search, e.g. TCS or NIFTY 50')
   await page.getByRole('radio', { name: 'US', exact: true }).click()
+  // The old market stays until the new one is there, so the page has to say that it is loading
+  const loading = page.getByText('Loading United States…')
+  await expect(loading).toBeVisible()
   await expect(page.getByRole('heading', { name: 'S&P 500', exact: true })).toBeVisible()
   await expect(search).toHaveAttribute('placeholder', 'Search, e.g. AAPL or S&P 500')
   await expect(page.getByRole('heading', { name: 'NIFTY 50', exact: true })).toHaveCount(0)
+  await expect(loading).toHaveCount(0)
 
   await page.reload()
   await expect(page.getByRole('heading', { name: 'S&P 500', exact: true })).toBeVisible()
