@@ -11,6 +11,7 @@ import {
   SectorPeriods,
   TopMovers,
   UnusualToday,
+  WaysToInvest,
 } from '@/features/overview'
 import { WatchButton } from '@/features/watchlist'
 import { markets } from '@/lib/market/markets'
@@ -44,7 +45,9 @@ function MarketsPage() {
           <TopMovers market={market} list="losers" action={watchButton} />
         </div>
       </div>
+      {/* Right after the lists of movers, as it says what they leave out */}
       <UnusualToday market={market} />
+      <WaysToInvest market={market} />
       <div className="flex flex-col gap-4 xl:flex-row">
         <SectorPeriods market={market} className="min-w-0 flex-1" />
         <NearEdges market={market} action={watchButton} className="xl:w-84" />

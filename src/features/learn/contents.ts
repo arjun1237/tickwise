@@ -62,6 +62,18 @@ export const lessons: (Heading & { topics: Heading[] })[] = [
     ],
   },
   {
+    id: 'ways',
+    title: 'Ways to invest: ETFs, gold and property',
+    topics: [
+      { id: 'etfs', title: 'What is an ETF?' },
+      { id: 'fund-fees', title: 'What does a small fee cost?' },
+      { id: 'overlap', title: 'Do two funds spread your money more?' },
+      { id: 'gold', title: 'What is different about gold?' },
+      { id: 'trusts', title: 'What are REITs and InvITs?' },
+      { id: 'payout-parts', title: 'Is every payout a gain?' },
+    ],
+  },
+  {
     id: 'signals',
     title: 'Buy zones, and when to sell again',
     topics: [

@@ -39,6 +39,11 @@ function HowItWorks() {
             The stocks that rose and fell the most, and which of those moves are rare for that
             stock.
           </li>
+          <li>
+            Ways to invest: a single company, many at once through an ETF, gold, or property through
+            a REIT or an InvIT. Each says what you would own, how it can earn you money and what can
+            go wrong, and leads to all of them.
+          </li>
           <li>How each sector did over a day, a week, a month and a year.</li>
           <li>The stocks close to their highest or lowest price of the year.</li>
           <li>
@@ -298,8 +303,8 @@ function HowItWorks() {
       <InfoSection title="Go further">
         <p>
           Select a question mark to see what the term beside it means.{' '}
-          <Link to="/learn">Learn the basics</Link> explains stocks and charts with drawings, the{' '}
-          <Link to="/glossary">glossary</Link> lists all terms and abbreviations, and{' '}
+          <Link to="/learn">Learn the basics</Link> explains stocks, funds and charts with drawings,
+          the <Link to="/glossary">glossary</Link> lists all terms and abbreviations, and{' '}
           <Link to="/data-and-methods">data and methods</Link> shows how each figure is worked out.
         </p>
       </InfoSection>

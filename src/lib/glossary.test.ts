@@ -16,6 +16,11 @@ it('lists no abbreviation twice', () => {
 it('lists the abbreviations of the terms with what they stand for', () => {
   expect(abbreviations).toContainEqual({ short: 'P/E ratio', full: 'Price-to-earnings ratio' })
   expect(abbreviations).toContainEqual({ short: 'RSI', full: 'Relative strength index' })
+  // Not all in capitals
+  expect(abbreviations).toContainEqual({
+    short: 'InvIT',
+    full: 'Infrastructure investment trust',
+  })
 })
 
 it('explains every indicator', () => {

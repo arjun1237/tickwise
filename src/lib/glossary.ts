@@ -1,5 +1,6 @@
 export const termGroups = [
   'market',
+  'fund',
   'company',
   'chart',
   'indicator',
@@ -40,6 +41,13 @@ export type LessonAnchor =
   | 'debt'
   | 'dividends'
   | 'dividend-yield'
+  | 'ways'
+  | 'etfs'
+  | 'fund-fees'
+  | 'overlap'
+  | 'gold'
+  | 'trusts'
+  | 'payout-parts'
   | 'signals'
   | 'buy-zone'
   | 'stop-and-target'
@@ -137,72 +145,111 @@ const definitions = {
   etf: {
     name: 'ETF',
     full: 'Exchange-traded fund',
-    group: 'market',
+    group: 'fund',
+    lesson: 'etfs',
     meaning:
       'A fund that you buy and sell like a share. Most follow an index: one unit gives you a small part of every company in it. Some hold gold instead. It can fall as far as what it holds.',
   },
+  fundUnit: {
+    name: 'Unit',
+    group: 'fund',
+    lesson: 'etfs',
+    meaning:
+      'One part of a fund or a trust, as a share is one part of a company. In India, you can only buy whole ones. In the US, they are called shares too, and some brokers also sell a fraction of one.',
+  },
+  followingIndex: {
+    name: 'Following an index',
+    full: 'Also called tracking',
+    group: 'fund',
+    lesson: 'etfs',
+    meaning:
+      'The fund buys the companies of an index in about the same weights, so that it rises and falls with it. Nobody picks the companies that look best. It ends up slightly behind the index, mostly because of its fee.',
+  },
+  goldEtf: {
+    name: 'Gold ETF',
+    group: 'fund',
+    lesson: 'gold',
+    meaning:
+      'A fund that keeps gold bars in a vault. One unit stands for a small amount of gold, so its price follows that of gold, minus the fee. Gold earns nothing by itself, so you only gain if its price rises.',
+  },
+  fundHouse: {
+    name: 'Fund house',
+    group: 'fund',
+    lesson: 'fund-fees',
+    meaning:
+      'The company that runs a fund and takes its fee. What the fund holds is kept apart from the money of the fund house. Its website has the current fee and the full list of what is inside.',
+  },
   fundFee: {
     name: 'Expense ratio',
-    group: 'market',
+    group: 'fund',
+    lesson: 'fund-fees',
     meaning:
       'What a fund takes for its work each year, as a part of your money in it. You never get a bill: the fund takes a little every day, so its price grows more slowly than what it follows.',
   },
   fundContents: {
     name: 'Fund contents',
-    group: 'market',
+    group: 'fund',
+    lesson: 'etfs',
     meaning:
       'What a fund has bought with the money of its investors. An index fund holds the companies of its index, each with about the same weight. A gold fund holds gold bars in a vault.',
   },
   fundOverlap: {
     name: 'Overlap of two funds',
-    group: 'market',
+    group: 'fund',
+    lesson: 'overlap',
     meaning:
       'How much of the money in two funds is in the same companies. If a company is 10% of one fund and 6% of the other, 6% is shared. With a high overlap, both rise and fall together, so owning both spreads your money less than it seems.',
   },
   reit: {
     name: 'REIT',
     full: 'Real estate investment trust',
-    group: 'market',
+    group: 'fund',
+    lesson: 'trusts',
     meaning:
       'Owns buildings, such as offices, malls or warehouses, and collects the rent. You buy and sell a part of it like a share. It has to pay out most of what it earns: at least 90%, by rules that differ a little between India and the US.',
   },
   invit: {
     name: 'InvIT',
     full: 'Infrastructure investment trust',
-    group: 'market',
+    group: 'fund',
+    lesson: 'trusts',
     meaning:
       'The Indian kind of trust for infrastructure, such as power lines or toll roads. It has to pay out at least 90% of the cash it can hand out. Some of its rights, such as to collect a toll, end after a fixed number of years.',
   },
   trustPayout: {
     name: 'Payout of a trust',
     full: 'Distribution',
-    group: 'market',
+    group: 'fund',
+    lesson: 'trusts',
     meaning:
       'Cash that a REIT or an InvIT pays for every unit you own, usually every quarter. It can be made of several parts, such as dividends, interest and your own money coming back. It isn’t fixed and can fall.',
   },
   ownMoneyBack: {
     name: 'Your own money coming back',
     full: 'Return of capital',
-    group: 'market',
+    group: 'fund',
+    lesson: 'payout-parts',
     meaning:
       'The part of a payout that doesn’t count as earned. In India, it is mostly a loan that the trust gave to its own companies and gets repaid. In the US, the trust paid out more than its profit for tax. It isn’t a warning by itself, as the cash often comes from rent. But it isn’t a gain either, so a yield with a lot of it looks better than it is.',
   },
   payoutYield: {
     name: 'Payout yield',
-    group: 'market',
-    lesson: 'dividend-yield',
+    group: 'fund',
+    lesson: 'payout-parts',
     meaning:
       'What a trust paid out in a year, compared with its price. It also rises when the price falls. Without the part that is your own money coming back, it shows what you earned.',
   },
   payoutParts: {
     name: 'What a payout is made of',
-    group: 'market',
+    group: 'fund',
+    lesson: 'payout-parts',
     meaning:
       'Income is mostly rent. Dividends and interest come from the companies that the trust owns, which hold the buildings, power lines or roads. Gains come from selling property for more than it cost. The rest can be your own money coming back. Indian trusts say it with each payout, US ones once a year. Each part can be taxed differently.',
   },
   occupancy: {
     name: 'Occupancy',
-    group: 'market',
+    group: 'fund',
+    lesson: 'trusts',
     meaning:
       'How much of the space is let. Empty space brings no rent, so a falling figure can mean smaller payouts later.',
   },
@@ -307,7 +354,8 @@ const definitions = {
   withPayouts: {
     name: 'With payouts',
     full: 'Total return',
-    group: 'market',
+    group: 'fund',
+    lesson: 'trusts',
     meaning:
       'The change in price plus what a REIT or an InvIT paid out on the way, each payout used to buy more of the same trust. As trusts pay out most of what they earn, the price alone shows only a part of the result. Your own money coming back counts too, as you did receive it. Taxes and fees are left out.',
   },
@@ -983,7 +1031,7 @@ export const otherAbbreviations: Abbreviation[] = [
   { short: 'YTD', full: 'Year to date', note: 'Since the start of the year.' },
 ]
 
-const isShort = (name: string) => /^[A-Z/]{2,}\b/.test(name)
+const isShort = (name: string) => /^([A-Z/]{2,}|InvIT)\b/.test(name)
 
 /** Every abbreviation that Tickwise shows, from A to Z. */
 export const abbreviations: Abbreviation[] = [

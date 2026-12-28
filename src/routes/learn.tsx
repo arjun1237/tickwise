@@ -8,6 +8,7 @@ import {
   Trends,
   Indicators,
   JudgingACompany,
+  WaysToInvestLesson,
   Signals,
   Risk,
 } from '@/features/learn'
@@ -22,7 +23,7 @@ function Learn() {
   return (
     <InfoPage
       title="Learn"
-      intro="The basics of stocks and charts, from the beginning. All prices and companies in the examples are made up."
+      intro="The basics of stocks, funds and charts, from the beginning. All prices and companies in the examples are made up."
       wide
     >
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start xl:gap-12">
@@ -34,6 +35,7 @@ function Learn() {
           <Trends />
           <Indicators />
           <JudgingACompany />
+          <WaysToInvestLesson />
           <Signals />
           <Risk />
           <p className="text-sm text-muted-foreground">
