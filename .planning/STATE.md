@@ -505,11 +505,11 @@ Asked for by the user, merged as PR #40.
 - Trusts have no conditions about accounts, as depreciation makes their profit misleading.
 - "How it works" said that a trust page starts with the payouts, which was wrong after the chart moved to the top. Corrected here.
 - No change to the API. `docs/API.md` says that a payout has to be in `/api/trust` from its ex-date on.
-- **Suggested to the user, not decided:** a panel "Is it sound?" on trust pages, with debt, price against NAV or FFO, and whether the payouts are affordable. Best before the Screener (6c), as these would be useful filters.
+- The user decided against a panel "Is it sound?" on trust pages (debt, price against NAV or FFO, whether the payouts are affordable) on 2026-12-29, so don't suggest it again.
 
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. Phase 6, step 6c: REITs and InvITs in the Screener. Ask first whether “Is it sound?” should come before it (see step 6b). Then Compare (6d) and ways to invest (step 7).
+2. Phase 6, step 6c: REITs and InvITs in the Screener. Then Compare (6d) and ways to invest (step 7).
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page, and the Google News links on index, ETF and trust pages. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
