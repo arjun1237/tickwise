@@ -112,7 +112,7 @@ test.describe('on a phone', () => {
       }
       if (path.startsWith('/screener')) {
         await expect(page.getByRole('region', { name: 'Results' })).toContainText(
-          /(stocks|ETFs) match/,
+          /(stocks|ETFs|REITs) match/,
         )
       }
       const extra = await page
