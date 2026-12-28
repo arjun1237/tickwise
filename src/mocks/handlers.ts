@@ -33,6 +33,7 @@ import {
   marketYearAt,
   quoteAt,
 } from './simulator/prices'
+import { trustProfileAt } from './simulator/trusts'
 
 const quote = (stock: SimulatedInstrument) => quoteAt(stock, simulatedNow(stock.market))
 
@@ -120,7 +121,7 @@ export const handlers = [
     return HttpResponse.json(ratiosAt(market.data, simulatedNow(market.data)))
   }),
 
-  // For one company, index or ETF, or for a whole market
+  // For one instrument, or for a whole market
   http.get(endpoints.news, async ({ request }) => {
     const failure = await simulateNetwork('news')
     if (failure) return failure
@@ -186,6 +187,15 @@ export const handlers = [
     const now = simulatedNow(market.data)
     const members = etfs.filter((etf) => etf.market === market.data)
     return HttpResponse.json(members.map((etf) => etfFactsAt(etf, now)))
+  }),
+
+  http.get(endpoints.trust, async ({ request }) => {
+    const failure = await simulateNetwork('trust')
+    if (failure) return failure
+    const trust = findInstrument(new URL(request.url).searchParams.get('symbol') ?? '')
+    const profile = trust && trustProfileAt(trust, simulatedNow(trust.market))
+    if (!profile) return problem(404, 'Not a REIT or an InvIT')
+    return HttpResponse.json(profile)
   }),
 
   stream.addEventListener('connection', ({ client }) => {
