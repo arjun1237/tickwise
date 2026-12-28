@@ -122,6 +122,7 @@ test('keeps ETFs and indices apart from stocks, with alerts and a thesis', async
   const etf = page.getByRole('table', { name: 'ETFs' }).getByRole('row', { name: /GOLDBEES/ })
   await etf.getByRole('link', { name: /^Start a thesis/ }).click()
   await expect(form.getByRole('button', { name: 'Fall from its high' })).toBeVisible()
+  await expect(form).toContainText(/NSE:GOLDBEES₹[\d,.]+ [+−]?[\d.]+% today · ETF/)
   await expect(form.getByRole('button', { name: 'ROE' })).toHaveCount(0)
   await expect(form.getByRole('button', { name: 'Steady business' })).toHaveCount(0)
   await form.getByRole('button', { name: 'Rising price' }).click()

@@ -62,7 +62,13 @@ function WatchlistPage() {
           onClose={closeForm}
         />
       ) : (
-        thesis && <ThesisDialog symbol={thesis} onClose={closeForm} />
+        thesis && (
+          <ThesisDialog
+            symbol={thesis}
+            info={<InstrumentInfo symbol={thesis} />}
+            onClose={closeForm}
+          />
+        )
       )}
     </div>
   )

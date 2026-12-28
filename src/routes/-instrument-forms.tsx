@@ -26,12 +26,13 @@ export function InstrumentForms({ symbol, form, edit }: FormSearch & { symbol: s
     (options) =>
       void navigate({ to: '.', search: {}, replace: true, resetScroll: false, ...options }),
   )
-  if (form === 'thesis') return <ThesisDialog symbol={symbol} onClose={close} />
+  const info = <InstrumentInfo symbol={symbol} />
+  if (form === 'thesis') return <ThesisDialog symbol={symbol} info={info} onClose={close} />
   if (form !== 'alert') return null
   return (
     <AlertDialog
       symbol={symbol}
-      info={<InstrumentInfo symbol={symbol} />}
+      info={info}
       editing={edit}
       onEdit={(id) =>
         void navigate({

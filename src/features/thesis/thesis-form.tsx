@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { PlusIcon, XIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { thesisFactsQuery } from '@/data/queries/thesis'
@@ -59,10 +59,13 @@ export function ThesisFormSkeleton() {
 /** Writes a thesis on a stock or an ETF, or changes the one there is. */
 export function ThesisForm({
   instrument,
+  info,
   thesis,
   onClose,
 }: {
   instrument: Stock | Etf
+  /** The price and other facts */
+  info: ReactNode
   thesis: Thesis | undefined
   onClose: CloseModal
 }) {
@@ -141,6 +144,10 @@ export function ThesisForm({
       }
     >
       <div className="grid grid-cols-1 gap-6">
+        <div>
+          <p className="font-mono text-xs text-muted-foreground">{symbol}</p>
+          {info}
+        </div>
         <Segmented
           label="Do you own it?"
           options={views}

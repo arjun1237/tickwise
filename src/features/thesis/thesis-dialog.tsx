@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { useInstrument, useNames } from '@/data/queries/instruments'
 import { useTheses } from '@/data/storage/theses'
 import { explain } from '@/lib/glossary'
@@ -9,11 +11,13 @@ import { ThesisForm, ThesisFormSkeleton } from './thesis-form'
 
 interface ThesisDialogProps {
   symbol: string
+  /** The price and other facts, above the form */
+  info: ReactNode
   onClose: CloseModal
 }
 
 /** A modal to write a thesis on a stock or an ETF, or to change the one there is. */
-export function ThesisDialog({ symbol, onClose }: ThesisDialogProps) {
+export function ThesisDialog({ symbol, info, onClose }: ThesisDialogProps) {
   const name = useNames([symbol])(symbol)
   return (
     <FormDialog
@@ -27,13 +31,13 @@ export function ThesisDialog({ symbol, onClose }: ThesisDialogProps) {
         skeleton={<ThesisFormSkeleton />}
         resetKey={symbol}
       >
-        <Editor key={symbol} symbol={symbol} onClose={onClose} />
+        <Editor key={symbol} {...{ symbol, info, onClose }} />
       </SectionBoundary>
     </FormDialog>
   )
 }
 
-function Editor({ symbol, onClose }: ThesisDialogProps) {
+function Editor({ symbol, info, onClose }: ThesisDialogProps) {
   const instrument = useInstrument(symbol)
   // Not a suspense query: this one reads the browser's own storage
   const theses = useTheses()
@@ -50,6 +54,7 @@ function Editor({ symbol, onClose }: ThesisDialogProps) {
   return (
     <ThesisForm
       instrument={instrument}
+      info={info}
       thesis={theses.find((thesis) => thesis.symbol === symbol)}
       onClose={onClose}
     />

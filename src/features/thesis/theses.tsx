@@ -104,7 +104,9 @@ function SavedTheses({
           are facts about your own conditions, not advice.
         </p>
       )}
-      {formFor && <ThesisDialog key={formFor} symbol={formFor} onClose={onCloseForm} />}
+      {formFor && (
+        <ThesisDialog key={formFor} symbol={formFor} info={info(formFor)} onClose={onCloseForm} />
+      )}
     </div>
   )
 }
