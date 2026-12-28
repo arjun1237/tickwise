@@ -29,7 +29,7 @@ export function FigureTableSkeleton({ count }: { count: number }) {
   return <Skeleton style={{ height: `${HEADING + count * rowHeight[level]}rem` }} />
 }
 
-/** Figures in rows, with a column for each stock or ETF. */
+/** Figures in rows, with a column for each stock, ETF or trust. */
 export function FigureTable({
   label,
   columns,
@@ -40,8 +40,8 @@ export function FigureTable({
   /** The note goes below the ticker */
   columns: { item: Compared; note: string }[]
   rows: FigureRow[]
-  /** What a mark means, for screen readers */
-  markedAs: string
+  /** What a mark means, for screen readers. Only for tables with marks. */
+  markedAs?: string
 }) {
   const level = usePreferences((state) => state.level)
   return (
@@ -87,7 +87,7 @@ export function FigureTable({
                   key={item.instrument.symbol}
                   className="px-3.5 text-right font-mono whitespace-nowrap"
                 >
-                  <Figure text={figures[i] ?? null} mark={marked?.[i] ? markedAs : null} />
+                  <Figure text={figures[i] ?? null} mark={(marked?.[i] && markedAs) || null} />
                 </td>
               ))}
             </tr>

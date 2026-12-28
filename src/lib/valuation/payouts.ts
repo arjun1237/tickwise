@@ -5,7 +5,14 @@ const DAY = 86_400_000
 const ONE_YEAR = 400
 
 /** In the order they are shown: what was earned first, the investor's own money last. */
-const kinds: PayoutKind[] = ['income', 'dividend', 'interest', 'capitalGain', 'other', 'ownMoney']
+export const payoutKinds: PayoutKind[] = [
+  'income',
+  'dividend',
+  'interest',
+  'capitalGain',
+  'other',
+  'ownMoney',
+]
 
 const sum = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0)
 
@@ -64,7 +71,7 @@ export function splitOf(payouts: TrustPayout[]): PayoutSplit | null {
   const partOf = (kind: PayoutKind) =>
     sum(parts.filter((part) => part.kind === kind).map(({ amount }) => amount))
   return {
-    parts: kinds
+    parts: payoutKinds
       .map((kind) => ({ kind, amount: partOf(kind), share: partOf(kind) / total }))
       .filter(({ amount }) => amount > 0),
     total,

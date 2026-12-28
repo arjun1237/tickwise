@@ -74,7 +74,7 @@ const comparableQueries = marketSchema.options.flatMap((market) =>
 const allComparable = (results: UseSuspenseQueryResult<Comparable[]>[]) =>
   results.flatMap(({ data }) => data)
 
-/** Every stock and ETF of both markets, to find out what an address compares. */
+/** Every stock, ETF and trust of both markets, to find out what an address compares. */
 export const useComparable = (): Comparable[] =>
   useSuspenseQueries({ queries: comparableQueries, combine: allComparable })
 

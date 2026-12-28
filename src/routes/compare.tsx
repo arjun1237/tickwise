@@ -3,29 +3,49 @@ import { createFileRoute } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { Comparison } from '@/features/compare'
 import { InstrumentSearch } from '@/features/search'
-import { choosePair, comparedTypes, formatSelection, parseSelection } from '@/lib/market/comparison'
+import {
+  choosePair,
+  comparedTypes,
+  formatSelection,
+  parseSelection,
+  type ComparedType,
+} from '@/lib/market/comparison'
 import { performanceRanges, type PerformanceRange } from '@/lib/market/performance'
+import type { Market } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 
 const DEFAULT_RANGE: PerformanceRange = '1Y'
-const labels = { stock: 'Add a stock', etf: 'Add an ETF' }
+/** The first one can be anything, and sets the rest. */
+function searchLabel(only?: { market: Market; type: ComparedType }) {
+  switch (only?.type) {
+    case 'stock':
+      return 'Add a stock'
+    case 'etf':
+      return 'Add an ETF'
+    case 'trust':
+      // The US has no InvITs
+      return only.market === 'US' ? 'Add a REIT' : 'Add a REIT or an InvIT'
+    default:
+      return 'Add a stock, an ETF or a REIT'
+  }
+}
 
 interface CompareSearch {
-  /** Such as `NSE:TCS,NSE:INFY`. ETFs too: the name is older than they are, and links use it. */
+  /** Such as `NSE:TCS,NSE:INFY`. ETFs and trusts too: the name is older, and links use it. */
   stocks?: string
   /** Left out for the usual one */
   range?: PerformanceRange
   /** The two of the battle, or of the overlap for ETFs. Left out for the first two. */
   battle?: string
-  /** Only there when dividends count */
-  dividends?: true
+  /** Whether dividends or payouts count. Left out for what is usual for the type. */
+  dividends?: boolean
 }
 
 interface Comparing {
   symbols: string[]
   range: PerformanceRange
   battle: string[]
-  withDividends: boolean
+  withDividends: boolean | undefined
 }
 
 function compareSearch({ symbols, range, battle, withDividends }: Comparing): CompareSearch {
@@ -34,7 +54,7 @@ function compareSearch({ symbols, range, battle, withDividends }: Comparing): Co
     stocks: formatSelection(symbols) || undefined,
     range: range === DEFAULT_RANGE ? undefined : range,
     battle: pair === formatSelection(symbols.slice(0, 2)) ? undefined : pair || undefined,
-    dividends: withDividends || undefined,
+    dividends: withDividends,
   }
 }
 
@@ -45,14 +65,14 @@ export const Route = createFileRoute('/compare')({
       symbols: parseSelection(stocks),
       range: performanceRanges.find((option) => option === range) ?? DEFAULT_RANGE,
       battle: parseSelection(battle),
-      withDividends: dividends === true,
+      withDividends: typeof dividends === 'boolean' ? dividends : undefined,
     }),
   head: pageTitle('Compare'),
   component: ComparePage,
 })
 
 function ComparePage() {
-  const { stocks, range = DEFAULT_RANGE, battle, dividends = false } = Route.useSearch()
+  const { stocks, range = DEFAULT_RANGE, battle, dividends } = Route.useSearch()
   const navigate = Route.useNavigate()
   const market = usePreferences((state) => state.market)
   const shown: Comparing = {
@@ -61,7 +81,7 @@ function ComparePage() {
     battle: parseSelection(battle),
     withDividends: dividends,
   }
-  /** Other stocks or ETFs are a new step for the back button, other settings aren't. */
+  /** Something else to compare is a new step for the back button, other settings aren't. */
   const show = (changes: Partial<Comparing>) =>
     void navigate({
       search: compareSearch({ ...shown, ...changes }),
@@ -83,7 +103,7 @@ function ComparePage() {
         onPairChange={(pair) => show({ battle: pair })}
         search={(exclude, add, only) => (
           <InstrumentSearch
-            label={only ? labels[only.type] : 'Add a stock or an ETF'}
+            label={searchLabel(only)}
             types={only ? [only.type] : [...comparedTypes]}
             className="w-full sm:w-96"
             market={market}

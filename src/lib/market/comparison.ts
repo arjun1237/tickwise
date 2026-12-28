@@ -1,11 +1,11 @@
-import type { Etf, EtfFacts, Stock } from '@/lib/schemas/market-data'
+import type { Etf, EtfFacts, Stock, Trust, TrustFacts } from '@/lib/schemas/market-data'
 
 import { parseSymbol, symbolPattern } from './symbols'
 
 /** The types that can be compared, each with its own kind. */
-export const comparedTypes = ['stock', 'etf'] as const
+export const comparedTypes = ['stock', 'etf', 'trust'] as const
 export type ComparedType = (typeof comparedTypes)[number]
-export type Comparable = Stock | Etf
+export type Comparable = Stock | Etf | Trust
 
 /** More lines than this are hard to tell apart. */
 export const MOST_COMPARED = 5
@@ -25,16 +25,17 @@ export const formatSelection = (symbols: string[]) => symbols.join(',')
 export interface Selection {
   /** What is compared: all of one type and one market */
   kept: string[]
-  /** Not a stock or an ETF that Tickwise covers */
+  /** Not a stock, an ETF or a trust that Tickwise covers */
   unknown: string[]
   otherMarket: string[]
-  /** In the right market, but a stock among ETFs or the other way round */
+  /** In the right market, but a stock among ETFs, for example */
   otherType: string[]
 }
 
 /**
  * The first covered symbol sets the market and the type. Prices in other currencies, and what is
- * usual in another country, don't compare fairly, and a fund has no figures of a company.
+ * usual in another country, don't compare fairly, and a fund has no figures of a company. REITs and InvITs
+ * are one type.
  */
 export function sortSelection(symbols: string[], covered: Comparable[]): Selection {
   const typeOf = new Map(covered.map(({ symbol, type }) => [symbol, type]))
@@ -61,7 +62,7 @@ export function choosePair(wanted: string[], symbols: string[]): [string, string
   return first && second ? [first, second] : null
 }
 
-/** Which stock or ETF has which colour. `null` is a free one. */
+/** Which symbol has which colour. `null` is a free one. */
 export type Slots = readonly (string | null)[]
 
 /**
@@ -112,4 +113,20 @@ export function suggestEtfs(selected: Etf[], etfs: Etf[], facts: EtfFacts[]) {
   return same.length > 0 && follows
     ? { follows, etfs: same.slice(0, SUGGESTED) }
     : { follows: null, etfs: others.slice(0, SUGGESTED) }
+}
+
+/** Trusts to add to the ones that are compared: those that own the same, or else any others. */
+export function suggestTrusts(selected: Trust[], trusts: Trust[], facts: TrustFacts[]) {
+  const [first] = selected
+  if (!first) return { owns: null, trusts: [] }
+  const ownsOf = (symbol: string) => facts.find((fact) => fact.symbol === symbol)?.owns ?? null
+  const owns = ownsOf(first.symbol)
+  const others = trusts.filter(
+    ({ symbol, market }) =>
+      market === first.market && !selected.some((trust) => trust.symbol === symbol),
+  )
+  const same = owns ? others.filter(({ symbol }) => ownsOf(symbol) === owns) : []
+  return same.length > 0
+    ? { owns, trusts: same.slice(0, SUGGESTED) }
+    : { owns: null, trusts: others.slice(0, SUGGESTED) }
 }

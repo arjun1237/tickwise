@@ -2,20 +2,24 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { useDailyHistories } from '@/data/queries/candles'
 import { useDividends } from '@/data/queries/dividends'
+import { useTrustProfiles } from '@/data/queries/trust'
 import { formatGrowth, formatPoints, formatRoundMoney } from '@/lib/format/numbers'
 import { formatAxisTime, formatDate, type AxisUnit } from '@/lib/format/times'
+import { typeWords } from '@/lib/market/instruments'
 import {
   comparePerformance,
   type Performance,
   type PerformanceRange,
 } from '@/lib/market/performance'
 import { parseSymbol } from '@/lib/market/symbols'
+import type { TrustProfile } from '@/lib/schemas/market-data'
+import { lateStart } from '@/lib/valuation/payouts'
 import { usePreferences } from '@/stores/preferences'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { useSize } from '@/ui-lib/common/use-size'
 
-import { areEtfs, type Compared } from './compared'
+import { areEtfs, areTrusts, fullName, kindOf, type Compared } from './compared'
 import { Growth, InstrumentLink } from './compared-link'
 import { CHART_HEIGHT, HEADING, performanceLayout, ROW, summaryHeight } from './performance-layout'
 
@@ -45,11 +49,20 @@ export default function PerformanceChart({
 }) {
   const symbols = compared.map(({ instrument }) => instrument.symbol)
   const histories = useDailyHistories(symbols, range === '5Y' ? FIVE_YEARS : undefined)
-  const dividends = useDividends(withDividends ? symbols : [])
+  const isTrusts = areTrusts(compared)
+  const dividends = useDividends(withDividends && !isTrusts ? symbols : [])
+  const profiles = useTrustProfiles(withDividends && isTrusts ? symbols : [])
   const prices = useMemo(() => comparePerformance(histories, range), [histories, range])
   const performance = useMemo(
-    () => (withDividends ? comparePerformance(histories, range, dividends) : prices),
-    [dividends, histories, prices, range, withDividends],
+    () =>
+      withDividends
+        ? comparePerformance(
+            histories,
+            range,
+            isTrusts ? profiles.map(({ payouts }) => payouts) : dividends,
+          )
+        : prices,
+    [dividends, histories, isTrusts, prices, profiles, range, withDividends],
   )
   if (!performance || !prices) return <p className="text-sm">There are no prices to compare yet.</p>
   return (
@@ -58,6 +71,7 @@ export default function PerformanceChart({
       performance={performance}
       prices={withDividends ? prices : null}
       range={range}
+      profiles={profiles}
     />
   )
 }
@@ -67,12 +81,15 @@ function PerformanceContent({
   performance,
   prices,
   range,
+  profiles,
 }: {
   compared: Compared[]
   performance: Performance
   /** The same without dividends, if they are included */
   prices: Performance | null
   range: PerformanceRange
+  /** Of trusts, if their payouts are included */
+  profiles: TrustProfile[]
 }) {
   const level = usePreferences((state) => state.level)
   const colors = useChartColors()
@@ -81,6 +98,8 @@ function PerformanceContent({
   const hasNames = width >= ROOM_FOR_NAMES
   const { dates, stocks, isShortened } = performance
   const isEtfs = areEtfs(compared)
+  const isTrusts = areTrusts(compared)
+  const { one, noun } = typeWords[compared[0]!.instrument.type]
 
   const series = useMemo(
     () =>
@@ -104,7 +123,11 @@ function PerformanceContent({
   const found = hovered === null ? -1 : dates.indexOf(hovered)
   const index = found === -1 ? last : found
   const start = formatDate(dates[0]!)
-  const names = compared.map(({ instrument }) => instrument.name)
+  const late = profiles.flatMap(({ payouts, payoutsPerYear }, i) => {
+    const missing = lateStart(payouts, payoutsPerYear, dates[0]!)
+    return missing ? [{ name: fullName(compared[i]!.instrument), ...missing }] : []
+  })
+  const names = compared.map(({ instrument }) => fullName(instrument))
 
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -126,13 +149,17 @@ function PerformanceContent({
           <thead className="text-xs text-muted-foreground">
             <tr className="border-b" style={{ height: `${HEADING}rem` }}>
               <th className="text-left font-medium">
-                <span className="sr-only">{isEtfs ? 'ETF' : 'Stock'}</span>
+                <span className="sr-only">{one}</span>
                 <span aria-hidden className="font-normal">
                   {found === -1 ? `Since ${start}` : `Up to ${formatDate(dates[index]!)}`}
                 </span>
               </th>
               <th className="pl-2 text-right font-medium">
-                {prices ? 'With dividends' : 'Change'}
+                {!prices && (isTrusts ? 'Price only' : 'Change')}
+                {prices && (isTrusts ? 'With payouts' : 'With dividends')}
+                {prices && isTrusts && (
+                  <span className="block font-normal whitespace-nowrap">and price only</span>
+                )}
               </th>
               {level === 'beginner' && (
                 <th className="pl-2 text-right font-medium">10,000 became</th>
@@ -148,13 +175,27 @@ function PerformanceContent({
                 <tr key={item.instrument.symbol} style={{ height: `${ROW}rem` }}>
                   <th scope="row" className="text-left">
                     <InstrumentLink compared={item} />
+                    {isTrusts && (
+                      <span className="block text-2xs font-normal text-muted-foreground">
+                        {kindOf(item.instrument)}
+                      </span>
+                    )}
                   </th>
                   <td className="pl-2 text-right font-semibold">
                     <Growth ratio={change} />
                     {prices && (
                       <span className="block font-mono text-xs font-normal whitespace-nowrap text-muted-foreground">
-                        <span className="sr-only">of which dividends </span>
-                        {formatPoints(change - prices.stocks[i]!.changes[index]!)}
+                        {isTrusts ? (
+                          <>
+                            <span className="sr-only">by price only </span>
+                            {formatGrowth(prices.stocks[i]!.changes[index]!)}
+                          </>
+                        ) : (
+                          <>
+                            <span className="sr-only">of which dividends </span>
+                            {formatPoints(change - prices.stocks[i]!.changes[index]!)}
+                          </>
+                        )}
                       </span>
                     )}
                   </td>
@@ -177,10 +218,25 @@ function PerformanceContent({
       )}
       {prices && (
         <p className="text-xs text-muted-foreground">
-          The small figures are what dividends added. Each one is put back into the same stock.
+          {isTrusts
+            ? 'The small figures are the price alone. Each payout is put back into the same trust, also the part that is your own money coming back. '
+            : 'The small figures are what dividends added. Each one is put back into the same stock. '}
           Taxes are left out.
         </p>
       )}
+      {isTrusts && !prices && (
+        <p className="text-xs text-muted-foreground">
+          This is the price alone. Trusts pay out most of what they earn, so it leaves out a large
+          part of what their owners got.
+        </p>
+      )}
+      {late.map(({ name, from }) => (
+        <p key={name} className="text-xs text-muted-foreground">
+          {from
+            ? `${name} has paid out since ${formatDate(Date.parse(from))} only. Before that, just its price counts here.`
+            : `${name} hasn't paid anything out yet, so just its price counts here.`}
+        </p>
+      ))}
       {isEtfs && (
         <p className="text-xs text-muted-foreground">
           The yearly fee is already taken off these prices. What a fund pays out to its owners
@@ -189,7 +245,7 @@ function PerformanceContent({
       )}
       {isShortened && (
         <p className="text-xs text-muted-foreground">
-          Starts on {start}, as not every {isEtfs ? 'ETF' : 'stock'} has older prices.
+          Starts on {start}, as not every {noun} has older prices.
         </p>
       )}
     </div>
@@ -209,11 +265,12 @@ function Summary({
   start: string
 }) {
   const rows = compared.map(({ instrument }, i) => ({
-    name: instrument.name,
+    name: fullName(instrument),
     change: stocks[i]!.changes.at(-1)!,
     worstFall: stocks[i]!.worstFall,
     priceChange: (prices?.stocks ?? stocks)[i]!.changes.at(-1)!,
   }))
+  const included = prices && ` with ${areTrusts(compared) ? 'payouts' : 'dividends'}`
   const best = rows.reduce((a, b) => (b.change > a.change ? b : a))
   const bestPrice = rows.reduce((a, b) => (b.priceChange > a.priceChange ? b : a))
   const calmest = rows.reduce((a, b) => (b.worstFall > a.worstFall ? b : a))
@@ -231,14 +288,13 @@ function Summary({
         {isSameChange ? (
           <>
             all of them did the same ({formatGrowth(best.change)}
-            {prices && ' with dividends'}).{' '}
+            {included}).{' '}
           </>
         ) : (
           <>
             {best.name} {best.change >= 0 ? 'gained the most' : 'lost the least'} (
             {formatGrowth(best.change)}
-            {prices && ' with dividends'}).{' '}
-            {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
+            {included}). {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
           </>
         )}
         {isSameFall

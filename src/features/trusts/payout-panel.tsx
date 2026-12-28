@@ -1,14 +1,14 @@
 import { useLiveQuotes } from '@/data/queries/quotes'
 import { useTrustProfile } from '@/data/queries/trust'
 import { formatPrice, formatRoundMoney, formatRoughShare, formatShare } from '@/lib/format/numbers'
-import { formatDate, formatFinancialYear } from '@/lib/format/times'
+import { formatDate } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { trustNoun } from '@/lib/market/instruments'
 import { markets } from '@/lib/market/markets'
 import { marketDate } from '@/lib/market/sessions'
 import type { Market, Trust, TrustPayout } from '@/lib/schemas/market-data'
 import { parseAmount } from '@/lib/signals/risk'
-import { kindWords, ownMoneyReason, unitOf } from '@/lib/valuation/payout-words'
+import { kindWords, ownMoneyReason, payoutYearName, unitOf } from '@/lib/valuation/payout-words'
 import {
   lastYearOf,
   newestSplit,
@@ -63,9 +63,6 @@ function PayoutSkeleton() {
     </div>
   )
 }
-
-const yearName = (endDate: string, market: Market) =>
-  market === 'IN' ? formatFinancialYear(endDate) : endDate.slice(0, 4)
 
 function Payouts({ trust }: { trust: Trust }) {
   const { symbol, market } = trust
@@ -199,7 +196,7 @@ function Split({
         <h3 className="font-semibold">What it is made of</h3>
         <p className="text-secondary-foreground">
           Of every {formatRoundMoney(100, market)} paid out{' '}
-          {endDate ? `in ${yearName(endDate, market)}` : 'in the last twelve months'},{' '}
+          {endDate ? `in ${payoutYearName(endDate, market)}` : 'in the last twelve months'},{' '}
           {ownShare > 0 ? (
             <>
               <strong className="font-semibold text-foreground">
@@ -241,7 +238,7 @@ function Split({
       )}
       <p className="text-xs text-muted-foreground">
         {endDate
-          ? `US trusts say in January what the payouts of the year before were made of, so this is the split of ${yearName(endDate, market)}. `
+          ? `US trusts say in January what the payouts of the year before were made of, so this is the split of ${payoutYearName(endDate, market)}. `
           : ''}
         Each part can be taxed differently.
       </p>
@@ -279,7 +276,7 @@ function Years({
             return (
               <li key={endDate} className="flex min-w-0 flex-1 flex-col items-center text-xs">
                 <span className="sr-only">
-                  {yearName(endDate, market)}
+                  {payoutYearName(endDate, market)}
                   {part && `, ${part}`}: {formatPrice(total, market)},{' '}
                   {split
                     ? `${formatRoughShare(own)} of it your own money`
@@ -308,7 +305,7 @@ function Years({
                   </div>
                 </div>
                 <div aria-hidden className="w-full border-t pt-1.5 text-center">
-                  <p className="font-medium">{yearName(endDate, market)}</p>
+                  <p className="font-medium">{payoutYearName(endDate, market)}</p>
                   <p className="h-4 text-muted-foreground">{part}</p>
                 </div>
               </li>

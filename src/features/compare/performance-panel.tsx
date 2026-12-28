@@ -10,7 +10,7 @@ import { Segmented } from '@/ui-lib/common/segmented'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { areEtfs, type Compared } from './compared'
+import { areEtfs, areTrusts, type Compared } from './compared'
 import { CHART_HEIGHT, performanceLayout, summaryHeight, tableHeight } from './performance-layout'
 
 // Brings in Lightweight Charts, so it loads after the page
@@ -34,13 +34,15 @@ export function PerformancePanel({
   shownRange: PerformanceRange
   onRangeChange: (range: PerformanceRange) => void
   withDividends: boolean
-  /** Behind `withDividends` while the dividends load */
+  /** Behind `withDividends` while the dividends or payouts load */
   showsDividends: boolean
   onDividendsChange: (withDividends: boolean) => void
 }) {
   const isChanging = range !== shownRange || withDividends !== showsDividends
   // There is no data on what funds pay out
   const isEtfs = areEtfs(compared)
+  const isTrusts = areTrusts(compared)
+  const paid = isTrusts ? 'payouts' : 'dividends'
   return (
     <Panel
       title="Performance"
@@ -49,7 +51,7 @@ export function PerformancePanel({
         <HelpTip
           terms={explain(
             'sinceSameDay',
-            ...(isEtfs ? [] : (['withDividends'] as const)),
+            ...(isEtfs ? [] : ([isTrusts ? 'withPayouts' : 'withDividends'] as const)),
             'worstFall',
           )}
         />
@@ -72,14 +74,17 @@ export function PerformancePanel({
                 checked={withDividends}
                 onChange={({ target }) => onDividendsChange(target.checked)}
               />
-              Include dividends
+              Include {paid}
             </label>
           )}
         </div>
         <SectionBoundary
-          errorTitle={`Couldn't load the prices${showsDividends ? ' and dividends' : ''}`}
+          errorTitle={`Couldn't load the prices${showsDividends ? ` and ${paid}` : ''}`}
           skeleton={
-            <PerformanceSkeleton count={compared.length} hasNote={isEtfs || showsDividends} />
+            <PerformanceSkeleton
+              count={compared.length}
+              hasNote={isEtfs || isTrusts || showsDividends}
+            />
           }
           resetKey={`${compared.map(({ instrument }) => instrument.symbol).join()} ${shownRange} ${showsDividends}`}
         >

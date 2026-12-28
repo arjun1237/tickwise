@@ -194,6 +194,12 @@ const definitions = {
     meaning:
       'What a trust paid out in a year, compared with its price. It also rises when the price falls. Without the part that is your own money coming back, it shows what you earned.',
   },
+  payoutParts: {
+    name: 'What a payout is made of',
+    group: 'market',
+    meaning:
+      'Income is mostly rent. Dividends and interest come from the companies that the trust owns, which hold the buildings, power lines or roads. Gains come from selling property for more than it cost. The rest can be your own money coming back. Indian trusts say it with each payout, US ones once a year. Each part can be taxed differently.',
+  },
   occupancy: {
     name: 'Occupancy',
     group: 'market',
@@ -288,7 +294,7 @@ const definitions = {
     name: 'Change since the same day',
     group: 'market',
     meaning:
-      'Every line starts at 0% on the same day, so a ₹300 stock and a ₹3,000 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends only count if you include them.',
+      'Every line starts at 0% on the same day, so a ₹300 stock and a ₹3,000 stock can be compared. A line at +20% means the price is 20% higher than on that day. Dividends and payouts only count if they are included.',
   },
   withDividends: {
     name: 'With dividends',
@@ -297,6 +303,13 @@ const definitions = {
     lesson: 'dividends',
     meaning:
       'The change in price plus the dividends paid on the way, each used to buy more of the same stock. Without them, a company that pays out much of its profit looks worse than it was for its owners. Taxes and fees are left out.',
+  },
+  withPayouts: {
+    name: 'With payouts',
+    full: 'Total return',
+    group: 'market',
+    meaning:
+      'The change in price plus what a REIT or an InvIT paid out on the way, each payout used to buy more of the same trust. As trusts pay out most of what they earn, the price alone shows only a part of the result. Your own money coming back counts too, as you did receive it. Taxes and fees are left out.',
   },
   worstFall: {
     name: 'Worst fall',
