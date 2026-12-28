@@ -104,3 +104,4 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | A bar at the bottom on phones, not a burger icon | The main pages stay in sight and within reach of the thumb. "More" says what it does, an icon doesn't |
 | Weights of an index have their own address, not a field on the index (2026-12-28) | A page that needs them can fail alone. Search and the tiles keep working with a backend that doesn't have them yet |
 | A simulated index is worked out from its companies (2026-12-28) | Otherwise "what moved the index" would be made up, and its parts wouldn't add up |
+| Real fees and fund houses for ETFs, with the date they were looked up (2026-12-28) | An invented fee beside a real fund could mislead, and the fee is what the page is about |

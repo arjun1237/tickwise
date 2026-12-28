@@ -68,7 +68,7 @@ Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with 
 1. **Phone menu:** a bar at the bottom (Markets, Watchlist, Screener, Alerts, More). "More" is a panel with the other pages in groups (Explore, My space, Practise and learn), Beginner/Pro and the theme, and shows a badge when a thesis breaks. Desktop keeps the top menu and gets a Learn link. Before, Theses and Alerts were out of sight at 390 px. ✅
 2. **Types:** every instrument is a stock, index, ETF or REIT/InvIT in `lib/schemas`, and search shows which. Nothing else changes for the user. Write the API spec for the backend after this step. ✅
 3. **Index pages:** the index tiles on Markets open them. Chart, what moved the index today, and its main companies with their weights. ✅
-4. **ETF pages:** the layout of a stock page, with "What's inside" and "What it costs you" (in money over the years, not only a percentage) instead of the fundamentals.
+4. **ETF pages:** the layout of a stock page, with "What's inside" and "What it costs you" (in money over the years, not only a percentage) instead of the fundamentals. ✅
 5. **ETFs across the app**, one PR each:
    - a. Watchlist, alerts and theses. Alerts and the watchlist take indices too, theses don't.
    - b. Screener: a switch for the type, each with its own filters.
