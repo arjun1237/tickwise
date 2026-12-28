@@ -37,6 +37,11 @@ function DataAndMethods() {
             never claim that something happened at a company.
           </li>
           <li>Share counts are rough figures, so market caps are too.</li>
+          <li>
+            Who is in an index is real, as of December 2026. The weights are rough, and so is the
+            number of companies in the Nasdaq Composite. An index moves as its companies do. Those
+            that Tickwise doesn&apos;t cover are simulated together, as one block.
+          </li>
         </ul>
       </InfoSection>
       <InfoSection title="Market overview">
@@ -50,6 +55,11 @@ function DataAndMethods() {
               name: 'Day and 52-week range',
               meaning:
                 'The change beside the day range is measured from the opening price, and the one beside the 52-week range from the close a year ago.',
+            },
+            {
+              name: 'What moved an index',
+              meaning:
+                'The weight of a company at the previous close × its change today × the previous close of the index. That gives its index points. What the covered companies don’t explain is shown as the part of all the others. Prices arrive a few seconds apart, so that part can jump a little.',
             },
             {
               name: 'Market mood',
