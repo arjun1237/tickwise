@@ -8,11 +8,10 @@ import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
-import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
+import { parseSymbol, symbolPattern, toSymbol } from '@/lib/market/symbols'
 import type { InstrumentType, Market } from '@/lib/schemas/market-data'
 import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
-import { goToSection } from '@/ui-lib/common/go-to-section'
 
 import { Footer } from './footer'
 import { PhoneMenu } from './phone-menu'
@@ -31,13 +30,14 @@ const pages = linkOptions([
 /** The market of the page, and the one the user chose for all other pages. */
 function useMarkets() {
   const saved = usePreferences((state) => state.market)
-  // A stock page or a comparison belongs to its market, whichever one was chosen before
+  // The page of a stock, an index or a comparison belongs to its market, whichever one was chosen before
   const param = useParams({ strict: false, select: (params) => params.symbol })
   const symbol = param && symbolPattern.test(param) ? param : undefined
   const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
   // Filters belong to a market too
   const screened = useSearch({ strict: false, select: ({ market }) => market })
-  const pageSymbol = symbol ?? compared
+  const index = useParams({ strict: false, select: (params) => toSymbol(params.index) })
+  const pageSymbol = symbol ?? index ?? compared
   const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : screened
   return { market: ofPage ?? saved, ofPage, symbol, compared, screened }
 }
@@ -87,18 +87,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
 const searchedTypes: InstrumentType[] = ['stock', 'index']
 
-/** Opens the page of a stock, or the tile of an index on Markets while indices have no page. */
+/** Opens the page of a stock or an index. */
 function useOpenInstrument() {
   const navigate = useNavigate()
-  const setMarket = usePreferences((state) => state.setMarket)
-  return (symbol: string, type: InstrumentType) => {
-    if (type === 'stock') return void navigate({ to: '/stocks/$symbol', params: { symbol } })
-    setMarket(parseSymbol(symbol).market)
-    // The tiles scroll to it themselves, as they may still have to load
-    void navigate({ to: '/', hash: symbol, hashScrollIntoView: false })
-    // The router ignores the same address again, but the user may have scrolled away
-    goToSection(symbol)
-  }
+  return (symbol: string, type: InstrumentType) =>
+    void (type === 'index'
+      ? navigate({ to: '/indices/$index', params: { index: symbol } })
+      : navigate({ to: '/stocks/$symbol', params: { symbol } }))
 }
 
 function TopBar() {

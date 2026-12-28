@@ -43,6 +43,7 @@ test.describe('on a phone', () => {
   for (const path of [
     '/',
     '/stocks/NSE:RELIANCE',
+    '/indices/NASDAQ:IXIC',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/time-machine',
     '/theses?stock=NSE:TCS',
@@ -59,6 +60,12 @@ test.describe('on a phone', () => {
         : page.getByRole('heading', { level: 1 })
       await expect(heading).toBeVisible()
       if (path.startsWith('/stocks')) await expectChart(page, '1D')
+      if (path.startsWith('/indices')) {
+        await expect(page.getByRole('region', { name: 'What moved it today' })).toContainText(
+          'not covered',
+        )
+        await expect(page.getByRole('region', { name: 'Main companies' })).toContainText('Apple')
+      }
       if (path.startsWith('/compare')) {
         await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
         await expect(page.getByRole('region', { name: 'Side by side', exact: true })).toContainText(

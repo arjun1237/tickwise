@@ -102,3 +102,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | New types go into the pages that exist, not into new menu items (2026-12-28) | The menu has seven items already. TradingView's markets page lists nine asset types and is very long, which doesn't suit beginners |
 | One address for all instruments, with a filter for the type (2026-12-28) | A new type needs no new address, and a list never has to be filtered in the browser. The app asks only for types it knows, so the backend can add one first |
 | A bar at the bottom on phones, not a burger icon | The main pages stay in sight and within reach of the thumb. "More" says what it does, an icon doesn't |
+| Weights of an index have their own address, not a field on the index (2026-12-28) | A page that needs them can fail alone. Search and the tiles keep working with a backend that doesn't have them yet |
+| A simulated index is worked out from its companies (2026-12-28) | Otherwise "what moved the index" would be made up, and its parts wouldn't add up |

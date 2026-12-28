@@ -32,6 +32,11 @@ export function Basics() {
         the same business, such as banks or energy. They often move together, because the same news
         affects them all.
       </p>
+      <p>
+        Each company has a weight in the index. If a company with a weight of 10% rises by 2%, the
+        index rises by 0.2%, as long as nothing else moves. So a few very large companies can lift
+        an index on a day when most of its companies fall.
+      </p>
       <IndexFigure />
     </Lesson>
   )

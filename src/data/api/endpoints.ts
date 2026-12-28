@@ -9,6 +9,7 @@ export const endpoints = {
   news: '/api/news',
   day: '/api/day',
   year: '/api/year',
+  indexCompanies: '/api/index-companies',
 } as const
 
 export function streamUrl() {

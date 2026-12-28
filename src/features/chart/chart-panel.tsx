@@ -25,7 +25,8 @@ import { IndicatorMenu } from './indicator-menu'
 import { LayoutMenu } from './layout-menu'
 
 // Brings in Lightweight Charts, so it loads after the page
-const PriceChart = lazy(() => import('./price-chart'))
+const StockChart = lazy(() => import('./stock-chart'))
+const IndexChart = lazy(() => import('./index-chart'))
 
 const timeframes: { value: Timeframe; label: string }[] = [
   { value: '1m', label: '1m' },
@@ -42,17 +43,30 @@ const chartTypes = chartTypeSchema.options.map((value) => ({
   label: chartTypeNames[value],
 }))
 
-/** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
-export function ChartPanel({
-  symbol,
-  day,
-  onDayChange,
-}: {
+interface ChartPanelProps {
   symbol: string
   /** The day that `MovesPanel` explains. Null for the latest one. */
   day: number | null
   onDayChange: (day: number) => void
+}
+
+/** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
+export const ChartPanel = ({ symbol, day, onDayChange }: ChartPanelProps) => (
+  <LiveChart symbol={symbol} explained={{ day, onDayChange }} />
+)
+
+/** The same for an index, which has no volume, buy zone or events of its own. */
+export const IndexChartPanel = ({ symbol }: { symbol: string }) => <LiveChart symbol={symbol} />
+
+function LiveChart({
+  symbol,
+  explained,
+}: {
+  symbol: string
+  /** Only for a stock */
+  explained?: Omit<ChartPanelProps, 'symbol'>
 }) {
+  const isStock = explained !== undefined
   const setup = useChartStore(currentSetup)
   const horizon = useChartStore((state) => state.horizon)
   const changeSetup = useChartStore((state) => state.changeSetup)
@@ -75,8 +89,10 @@ export function ChartPanel({
   const ink = useDrawings((state) => state.ink)
   const setInk = useDrawings((state) => state.setInk)
 
+  const shown = { symbol: shownSymbol, setup: shownSetup, tool, controls }
+
   return (
-    <Panel title="Price chart">
+    <Panel title={isStock ? 'Price chart' : 'Index chart'}>
       <div className="grid grid-cols-1 gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
@@ -104,6 +120,7 @@ export function ChartPanel({
             <IndicatorMenu
               chosen={setup.indicators}
               timeframe={setup.timeframe}
+              hasVolume={isStock}
               onChange={(indicators) => changeSetup({ indicators })}
             />
             <LayoutMenu setup={setup} onApply={changeSetup} />
@@ -122,43 +139,42 @@ export function ChartPanel({
             />
           </div>
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="lg"
-              aria-pressed={showEvents}
-              // Several candles share a day there
-              disabled={isIntraday(setup.timeframe)}
-              onClick={toggleEvents}
-            >
-              {showEvents ? <CheckIcon className="text-primary" /> : <FlagIcon />}
-              Events
-            </Button>
-            <HelpTip terms={explain('eventMarks')} />
+            {isStock && (
+              <>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  aria-pressed={showEvents}
+                  // Several candles share a day there
+                  disabled={isIntraday(setup.timeframe)}
+                  onClick={toggleEvents}
+                >
+                  {showEvents ? <CheckIcon className="text-primary" /> : <FlagIcon />}
+                  Events
+                </Button>
+                <HelpTip terms={explain('eventMarks')} />
+              </>
+            )}
             <ZoomButtons controls={controls} />
           </div>
         </div>
         <SectionBoundary
           errorTitle="Couldn't load the chart"
-          skeleton={<ChartSkeleton setup={shownSetup} />}
+          skeleton={<ChartSkeleton setup={shownSetup} hasVolume={isStock} />}
           resetKey={`${shownSymbol} ${shownSetup.timeframe}`}
         >
           <div
             aria-busy={isChanging}
             className={cn('grid grid-cols-1 gap-2 transition-opacity', isChanging && 'opacity-50')}
           >
-            <PriceChart
-              symbol={shownSymbol}
-              timeframe={shownSetup.timeframe}
-              setup={shownSetup}
-              horizon={shownHorizon}
-              tool={tool}
-              controls={controls}
-              day={day}
-              onDayChange={onDayChange}
-            />
+            {explained ? (
+              <StockChart {...shown} horizon={shownHorizon} {...explained} />
+            ) : (
+              <IndexChart {...shown} />
+            )}
           </div>
         </SectionBoundary>
-        {level === 'beginner' && <ReadingHelp setup={setup} />}
+        {level === 'beginner' && <ReadingHelp setup={setup} isStock={isStock} />}
       </div>
     </Panel>
   )
@@ -174,7 +190,13 @@ const candleLength: Record<Timeframe, string> = {
   '1M': 'one month',
 }
 
-function ReadingHelp({ setup: { type, timeframe } }: { setup: ChartSetup }) {
+function ReadingHelp({
+  setup: { type, timeframe },
+  isStock,
+}: {
+  setup: ChartSetup
+  isStock: boolean
+}) {
   const length = candleLength[timeframe]
   const help = {
     candles: `each candle covers ${length}. The thick part runs from the first to the last price, and the thin lines reach the highest and lowest. Green candles closed higher than they opened, red ones lower.`,
@@ -183,8 +205,8 @@ function ReadingHelp({ setup: { type, timeframe } }: { setup: ChartSetup }) {
   }
   return (
     <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]} When
-      there is a buy zone, it is the shaded band.
+      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]}
+      {isStock && ' When there is a buy zone, it is the shaded band.'}
     </p>
   )
 }

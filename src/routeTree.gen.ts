@@ -23,6 +23,7 @@ import { Route as ScreenerRouteImport } from './routes/screener'
 import { Route as ThesesRouteImport } from './routes/theses'
 import { Route as TimeMachineRouteImport } from './routes/time-machine'
 import { Route as WatchlistRouteImport } from './routes/watchlist'
+import { Route as IndicesIndexRouteImport } from './routes/indices.$index'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const WatchlistRoute = WatchlistRouteImport.update({
   path: '/watchlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IndicesIndexRoute = IndicesIndexRouteImport.update({
+  id: '/indices/$index',
+  path: '/indices/$index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StocksSymbolRoute = StocksSymbolRouteImport.update({
   id: '/stocks/$symbol',
   path: '/stocks/$symbol',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/theses': typeof ThesesRoute
   '/time-machine': typeof TimeMachineRoute
   '/watchlist': typeof WatchlistRoute
+  '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/indices/$index'
     | '/stocks/$symbol'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/indices/$index'
     | '/stocks/$symbol'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/theses'
     | '/time-machine'
     | '/watchlist'
+    | '/indices/$index'
     | '/stocks/$symbol'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   ThesesRoute: typeof ThesesRoute
   TimeMachineRoute: typeof TimeMachineRoute
   WatchlistRoute: typeof WatchlistRoute
+  IndicesIndexRoute: typeof IndicesIndexRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WatchlistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/indices/$index': {
+      id: '/indices/$index'
+      path: '/indices/$index'
+      fullPath: '/indices/$index'
+      preLoaderRoute: typeof IndicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/stocks/$symbol': {
       id: '/stocks/$symbol'
       path: '/stocks/$symbol'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThesesRoute: ThesesRoute,
   TimeMachineRoute: TimeMachineRoute,
   WatchlistRoute: WatchlistRoute,
+  IndicesIndexRoute: IndicesIndexRoute,
   StocksSymbolRoute: StocksSymbolRoute,
 }
 export const routeTree = rootRouteImport

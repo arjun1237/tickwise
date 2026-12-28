@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { instrumentSchema, type Instrument } from '@/lib/schemas/market-data'
 
-import { typeLabel } from './instruments'
+import { termsOfIndex, typeLabel } from './instruments'
 
 const instruments: Instrument[] = [
   { type: 'index', symbol: 'NSE:NIFTY', name: 'NIFTY 50', market: 'IN' },
@@ -36,4 +36,9 @@ describe('instrumentSchema', () => {
 
 it('names each type', () => {
   expect(instruments.map(typeLabel)).toEqual(['Index', 'Stock', 'ETF', 'REIT', 'InvIT'])
+})
+
+it('explains an index by its own term if it has one', () => {
+  expect(termsOfIndex('NSE:NIFTY')).toEqual(['nifty', 'index'])
+  expect(termsOfIndex('NSE:NEW')).toEqual(['index'])
 })

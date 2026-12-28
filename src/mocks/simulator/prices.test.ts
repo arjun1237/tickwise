@@ -4,13 +4,14 @@ import { sessionOn } from '@/lib/market/sessions'
 import { yearRange } from '@/lib/market/ranges'
 import {
   candleSchema,
+  indexCompaniesSchema,
   marketYearSchema,
   quoteSchema,
   timeframeSchema,
 } from '@/lib/schemas/market-data'
 
 import { findInstrument, instruments } from '../fixtures'
-import { candlesUntil, marketYearAt, quoteAt } from './prices'
+import { candlesUntil, indexCompaniesAt, marketYearAt, quoteAt } from './prices'
 
 const reliance = findInstrument('NSE:RELIANCE')!
 const apple = findInstrument('NASDAQ:AAPL')!
@@ -86,6 +87,45 @@ describe('quoteAt', () => {
       const { close } = sessionOn('2026-12-01', stock.market)
       expect(quoteAt(stock, close).price).toBeCloseTo(stock.basePrice, 1)
     }
+  })
+})
+
+describe('indexCompaniesAt', () => {
+  const indices = instruments.filter(({ type }) => type === 'index')
+
+  it.each(indices)('gives valid weights for $name, largest first', (index) => {
+    const { open } = sessionOn('2026-12-23', index.market)
+    const { companies, companyCount, weightsFrom } = indexCompaniesSchema.parse(
+      indexCompaniesAt(index, open),
+    )
+    const weights = companies.map(({ weight }) => weight)
+    expect(weights).toEqual(weights.toSorted((a, b) => b - a))
+    expect(weights.reduce((sum, weight) => sum + weight, 0)).toBeLessThan(1)
+    expect(companies.length).toBeLessThanOrEqual(companyCount)
+    expect(weightsFrom).toBe('2026-12-22')
+  })
+
+  // Otherwise the page would say that companies nobody can see moved the index
+  it.each(indices)('explains the moves of $name by its companies', (index) => {
+    const { open, close } = sessionOn('2026-12-23', index.market)
+    for (let now = open; now <= close; now += 30 * 60_000) {
+      const { companies } = indexCompaniesAt(index, now)!
+      const change = (symbol: string) => {
+        const { price, previousClose } = quoteAt(findInstrument(symbol)!, now)
+        return price / previousClose - 1
+      }
+      const covered = companies.reduce((sum, { weight }) => sum + weight, 0)
+      const explained = companies.reduce(
+        (sum, { symbol, weight }) => sum + weight * change(symbol),
+        0,
+      )
+      const others = (change(index.symbol) - explained) / (1 - covered)
+      expect(Math.abs(others)).toBeLessThan(0.035)
+    }
+  })
+
+  it('has nothing for a stock', () => {
+    expect(indexCompaniesAt(reliance, midSession)).toBeUndefined()
   })
 })
 

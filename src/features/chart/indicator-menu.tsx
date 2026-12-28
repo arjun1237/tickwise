@@ -12,14 +12,20 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/pop
 export function IndicatorMenu({
   chosen,
   timeframe,
+  hasVolume = true,
   onChange,
 }: {
   chosen: IndicatorId[]
   timeframe: Timeframe
+  /** False for an index. Leaves out what can't be worked out without volume. */
+  hasVolume?: boolean
   onChange: (chosen: IndicatorId[]) => void
 }) {
   const id = useId()
-  const shown = chosen.filter((item) => isAvailable(item, timeframe)).length
+  const shown = chosen.filter((item) => isAvailable(item, timeframe, hasVolume)).length
+  const offered = indicatorSchema.options.filter(
+    (item) => hasVolume || !indicators[item].needsVolume,
+  )
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -33,7 +39,7 @@ export function IndicatorMenu({
         aria-label="Indicators"
         className="max-h-(--radix-popover-content-available-height) w-80 gap-0 overflow-y-auto p-1"
       >
-        {indicatorSchema.options.map((item) => {
+        {offered.map((item) => {
           const isUsable = isAvailable(item, timeframe)
           const { name, about, term } = indicators[item]
           const { full } = explain(term)[0]!

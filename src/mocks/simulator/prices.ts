@@ -8,6 +8,7 @@ import {
 } from '@/lib/market/sessions'
 import type {
   Candle,
+  IndexCompanies,
   Market,
   MarketDay,
   MarketYear,
@@ -15,7 +16,7 @@ import type {
   Timeframe,
 } from '@/lib/schemas/market-data'
 
-import type { SimulatedInstrument } from '../fixtures'
+import { findBasket, type SimulatedInstrument } from '../fixtures'
 import { seededRandom } from './random'
 
 // Every price depends only on the stock and the time. Quotes, candles and the live stream
@@ -65,21 +66,25 @@ function marketMove(market: Market, date: string) {
 
 const histories = new Map<string, { until: string; days: Map<string, Day> }>()
 
-/** Open, close and volume of every session up to a date. */
-function history(stock: SimulatedInstrument, date: string) {
+/** Open, close and volume of every session up to a date. For an index, those of its companies. */
+function history(stock: SimulatedInstrument, date: string): Map<string, Day> {
   const known = histories.get(stock.symbol)
   if (known && known.until >= date) return known.days
 
-  const random = seededRandom(stock.symbol)
-  const isIndex = stock.type === 'index'
-  // An index follows its market closely and has no trades of its own
-  const volatility = isIndex ? 0.0015 : 0.007 + random.uniform() * 0.009
-  const beta = isIndex ? 1 : 0.6 + random.uniform() * 0.8
-  const drift = 0.0001 + random.uniform() * 0.0006
-  const typicalVolume = isIndex ? 0 : (2e8 + random.uniform() * 2e9) / stock.basePrice
-
   // Always run to the anchor date at least, as prices are scaled to match it
   const until = date > ANCHOR_DATE ? date : ANCHOR_DATE
+  const days = stock.type === 'index' ? indexDays(stock, until) : tradedDays(stock, until)
+  histories.set(stock.symbol, { until, days })
+  return days
+}
+
+function tradedDays(stock: SimulatedInstrument, until: string) {
+  const random = seededRandom(stock.symbol)
+  const volatility = 0.007 + random.uniform() * 0.009
+  const beta = 0.6 + random.uniform() * 0.8
+  const drift = 0.0001 + random.uniform() * 0.0006
+  const typicalVolume = (2e8 + random.uniform() * 2e9) / stock.basePrice
+
   let level = 0
   let anchorLevel = 0
   const levels = datesUntil(until, stock.market).map((day) => {
@@ -93,14 +98,64 @@ function history(stock: SimulatedInstrument, date: string) {
 
   const toPrice = (value: number) =>
     round(stock.basePrice * Math.exp(value - anchorLevel), stock.market)
-  const days = new Map(
+  return new Map(
     levels.map(({ day, previous, open, close, volume }) => [
       day,
       { previousClose: toPrice(previous), open: toPrice(open), close: toPrice(close), volume },
     ]),
   )
-  histories.set(stock.symbol, { until, days })
-  return days
+}
+
+/**
+ * An index is worth what its companies are worth, so its moves can be traced back to them. The
+ * companies that aren't covered are simulated as one block that follows the market closely.
+ */
+function indexDays(index: SimulatedInstrument, until: string) {
+  const { members } = basketOf(index)
+  const parts = members.map(({ stock, weight }) => ({
+    days: history(stock, until),
+    // How many index points one unit of the share price is worth. Never changes.
+    points: (index.basePrice * weight) / stock.basePrice,
+  }))
+  const others = index.basePrice * (1 - members.reduce((sum, { weight }) => sum + weight, 0))
+
+  const random = seededRandom(`${index.symbol}|others`)
+  const drift = 0.0001 + random.uniform() * 0.0006
+  let level = 0
+  let anchorLevel = 0
+  const levels = datesUntil(until, index.market).map((day) => {
+    const previous = level
+    const open = previous + random.normal() * 0.0006
+    level = previous + drift + marketMove(index.market, day) + random.normal() * 0.002
+    if (day === ANCHOR_DATE) anchorLevel = level
+    return { day, previous, open, close: level }
+  })
+
+  const levelAt = (day: string, at: 'previousClose' | 'open' | 'close', other: number) =>
+    round(
+      parts.reduce(
+        (sum, { days, points }) => sum + points * days.get(day)![at],
+        others * Math.exp(other - anchorLevel),
+      ),
+      index.market,
+    )
+  return new Map(
+    levels.map(({ day, previous, open, close }) => [
+      day,
+      {
+        previousClose: levelAt(day, 'previousClose', previous),
+        open: levelAt(day, 'open', open),
+        close: levelAt(day, 'close', close),
+        volume: 0, // Nobody trades an index itself
+      },
+    ]),
+  )
+}
+
+function basketOf(index: SimulatedInstrument) {
+  const basket = findBasket(index.symbol)
+  if (!basket) throw new Error(`No companies for ${index.symbol}`)
+  return basket
 }
 
 interface Path {
@@ -115,10 +170,12 @@ function minutePath(stock: SimulatedInstrument, session: Session, day: Day): Pat
   const random = seededRandom(`${stock.symbol}|${session.date}`)
   const minutes = Math.round((session.close - session.open) / MINUTE)
 
+  // The ups and downs of many companies partly cancel out
+  const restlessness = stock.type === 'index' ? 0.00015 : 0.0006
   const wander = [0]
   const traded = [0]
   for (let i = 1; i <= minutes; i++) {
-    wander.push(wander[i - 1]! + random.normal() * 0.0006)
+    wander.push(wander[i - 1]! + random.normal() * restlessness)
     // Trading is busiest near the open and the close
     const distance = Math.abs(i / minutes - 0.5) * 2
     traded.push(traded[i - 1]! + (0.4 + distance ** 2) * (0.5 + random.uniform()))
@@ -221,6 +278,29 @@ export function quoteAt(stock: SimulatedInstrument, now: number): Quote {
     low: candle.low,
     volume: candle.volume,
     time: session.open + Math.floor(elapsed / STEP) * STEP,
+  }
+}
+
+/** The covered companies of an index, weighted at the last close before the latest session. */
+export function indexCompaniesAt(
+  index: SimulatedInstrument,
+  now: number,
+): IndexCompanies | undefined {
+  if (index.type !== 'index') return undefined
+  const session = latestSession(now, index.market)
+  const { companyCount, members } = basketOf(index)
+  const growth = (item: SimulatedInstrument) => dayOf(item, session).previousClose / item.basePrice
+  return {
+    symbol: index.symbol,
+    companyCount,
+    weightsFrom: datesUntil(session.date, index.market).at(-2)!,
+    companies: members
+      .map(({ stock, weight }) => ({
+        symbol: stock.symbol,
+        // A company that rose more than the index counts for more now
+        weight: Math.round((weight * growth(stock) * 10_000) / growth(index)) / 10_000,
+      }))
+      .sort((a, b) => b.weight - a.weight),
   }
 }
 

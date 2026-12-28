@@ -23,7 +23,13 @@ import {
 import { getSimulation, type Endpoint } from './settings'
 import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
 import { companyNewsAt, marketNewsAt } from './simulator/news'
-import { candlesUntil, marketDayAt, marketYearAt, quoteAt } from './simulator/prices'
+import {
+  candlesUntil,
+  indexCompaniesAt,
+  marketDayAt,
+  marketYearAt,
+  quoteAt,
+} from './simulator/prices'
 
 const quote = (stock: SimulatedInstrument) => quoteAt(stock, simulatedNow(stock.market))
 
@@ -143,6 +149,15 @@ export const handlers = [
     if (!market.success) return problem(400, 'Unknown market')
     const members = stocks.filter((stock) => stock.market === market.data)
     return HttpResponse.json(await marketYearAt(members, market.data, simulatedNow(market.data)))
+  }),
+
+  http.get(endpoints.indexCompanies, async ({ request }) => {
+    const failure = await simulateNetwork('indexCompanies')
+    if (failure) return failure
+    const index = findInstrument(new URL(request.url).searchParams.get('symbol') ?? '')
+    const companies = index && indexCompaniesAt(index, simulatedNow(index.market))
+    if (!companies) return problem(404, 'Not an index')
+    return HttpResponse.json(companies)
   }),
 
   stream.addEventListener('connection', ({ client }) => {

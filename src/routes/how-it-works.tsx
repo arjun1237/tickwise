@@ -30,7 +30,10 @@ function HowItWorks() {
             The latest stories, moving along the top. On a stock page, they are about that company.
             They stop while you point at them, and you can pause them.
           </li>
-          <li>The main indices and how far they have moved today.</li>
+          <li>
+            The main indices and how far they have moved today. Select one to see its chart, which
+            companies pushed it up or pulled it down, and how much each of them counts.
+          </li>
           <li>Market mood, a score from 0 to 100 for how strong the day is.</li>
           <li>
             The stocks that rose and fell the most, and which of those moves are rare for that

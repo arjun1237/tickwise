@@ -115,6 +115,23 @@ export const marketYearSchema = z.object({
   ),
 })
 
+/** The companies of an index that Tickwise covers, and how much each counts. */
+export const indexCompaniesSchema = z.object({
+  symbol: symbolSchema,
+  /** All companies in the index, covered or not. Can be a rough figure for very large ones. */
+  companyCount: z.number().int().positive(),
+  /** The trading day whose close the weights are from. */
+  weightsFrom: z.iso.date(),
+  /** Stocks from the list of instruments only, the largest weight first. */
+  companies: z.array(
+    z.object({
+      symbol: symbolSchema,
+      /** Part of the whole index, from 0 to 1. Adds up to less than 1 if some aren't covered. */
+      weight: z.number().min(0).max(1),
+    }),
+  ),
+})
+
 /** Sent by the browser over the live stream. */
 export const streamRequestSchema = z.object({
   type: z.enum(['subscribe', 'unsubscribe']),
@@ -130,6 +147,7 @@ export const streamMessageSchema = z.object({
 export type Market = z.infer<typeof marketSchema>
 export type Sector = z.infer<typeof sectorSchema>
 export type Stock = z.infer<typeof stockSchema>
+export type MarketIndex = z.infer<typeof indexSchema>
 export type Instrument = z.infer<typeof instrumentSchema>
 export type InstrumentType = z.infer<typeof instrumentTypeSchema>
 export type Quote = z.infer<typeof quoteSchema>
@@ -137,5 +155,6 @@ export type Timeframe = z.infer<typeof timeframeSchema>
 export type Candle = z.infer<typeof candleSchema>
 export type MarketDay = z.infer<typeof marketDaySchema>
 export type MarketYear = z.infer<typeof marketYearSchema>
+export type IndexCompanies = z.infer<typeof indexCompaniesSchema>
 export type StreamRequest = z.infer<typeof streamRequestSchema>
 export type StreamMessage = z.infer<typeof streamMessageSchema>
