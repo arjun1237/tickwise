@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { ChevronRightIcon } from 'lucide-react'
 
 import { useIndices } from '@/data/queries/instruments'
 import { useLiveQuotes } from '@/data/queries/quotes'
@@ -55,6 +56,7 @@ function IndexTiles({ market }: { market: Market }) {
               </h2>
               {/* Above the link */}
               <HelpTip className="z-10" terms={explain(...termsOfIndex(symbol), 'previousClose')} />
+              <ChevronRightIcon aria-hidden className="ml-auto size-4 text-muted-foreground" />
             </div>
             <p className="font-mono text-xl font-semibold lg:text-2xl">
               {formatLevel(quote.price, market)}
