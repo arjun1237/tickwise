@@ -65,3 +65,39 @@ test('leaves out stocks of another market and follows the market switch', async 
   await page.getByRole('button', { name: 'IT services' }).click()
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(3)
 })
+
+test('goes from an index to its ETFs and compares them', async ({ page }) => {
+  await page.goto('/indices/SP:SPX')
+  const etfs = page.getByRole('region', { name: 'ETFs that follow it' })
+  await expect(etfs.getByRole('rowheader')).toHaveText([/^Vanguard/, /^State Street/])
+  await etfs.getByRole('link', { name: 'Compare these ETFs' }).click()
+  await expect(page).toHaveURL(/\/compare\?stocks=NYSE:VOO,NYSE:SPY$/)
+
+  const costs = page.getByRole('region', { name: 'Costs and contents', exact: true })
+  await expect(costs.getByRole('row', { name: /^Yearly fee/ })).toContainText('Lowest: 0.03%')
+  const overlap = page.getByRole('region', { name: 'Overlap', exact: true })
+  await expect(overlap).toContainText('Practically the same')
+  // What only makes sense for a company
+  await expect(page.getByRole('region', { name: 'Battle' })).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Include dividends' })).toHaveCount(0)
+
+  // Only ETFs of this market can join
+  const add = page.getByRole('combobox', { name: 'Add an ETF' })
+  await add.fill('apple')
+  await expect(page.getByText('No ETF matches')).toBeVisible()
+  await add.fill('qqq')
+  await expect(page.getByRole('option', { name: /QQQ/ })).toBeVisible()
+  await add.press('Enter')
+  await overlap.getByRole('button', { name: /^SPY and QQQ/ }).click()
+  await expect(page).toHaveURL(/battle=NYSE:SPY,NASDAQ:QQQ$/)
+  await expect(overlap).toContainText(/At least [\d.]+% is the same/)
+  await expect(overlap.getByRole('row', { name: /^Microsoft/ })).toBeVisible()
+})
+
+test('never mixes stocks and ETFs', async ({ page }) => {
+  await page.goto('/compare?stocks=NSE:GOLDBEES,NSE:TCS,NSE:NIFTYBEES')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('so NSE:TCS is left out')
+  await expect(page.getByRole('region', { name: 'Overlap', exact: true })).toContainText(
+    'Nothing in common',
+  )
+})
