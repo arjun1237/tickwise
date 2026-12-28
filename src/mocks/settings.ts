@@ -19,6 +19,7 @@ const settingsSchema = z.object({
       'news',
       'day',
       'year',
+      'indexCompanies',
     ])
     .nullable()
     .catch(null),

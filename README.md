@@ -35,7 +35,7 @@ The app answers its own API requests in the browser: real company names, invente
 
 ```js
 simulation.set({ delay: [3000, 5000] }) // Slow responses, in milliseconds
-simulation.set({ failureRate: 1, only: 'quotes' }) // Fail one endpoint: instruments, quotes, candles, fundamentals, dividends, ratios, news, day or year
+simulation.set({ failureRate: 1, only: 'quotes' }) // Fail one endpoint: instruments, quotes, candles, fundamentals, dividends, ratios, news, day, year or indexCompanies
 simulation.set({ clock: 'replay' }) // Keep prices moving while the markets are closed
 simulation.reset()
 ```
