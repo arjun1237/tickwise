@@ -8,7 +8,7 @@ import {
   MOST_COMPARED,
   type ComparedType,
 } from '@/lib/market/comparison'
-import { coveredTypes, type CoveredType } from '@/lib/market/instruments'
+import { coveredTypes, typeWords, type CoveredType } from '@/lib/market/instruments'
 import { markets } from '@/lib/market/markets'
 import { parseSymbol } from '@/lib/market/symbols'
 import { marketSchema, type Market } from '@/lib/schemas/market-data'
@@ -150,7 +150,7 @@ function CompareLink({
   isMixed: boolean
 }) {
   if (watched.length < 2) return null
-  const noun = type === 'stock' ? 'stocks' : 'ETFs'
+  const noun = type === 'stock' ? 'stocks' : typeWords[type].many
   const symbols = watched.slice(0, MOST_COMPARED).map(({ symbol }) => symbol)
   return (
     <Link
