@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is merged (PR #45). Step 2, types, is built.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is merged (PR #45). Step 2, types, is merged (PR #46), and so are the API spec for the backend (PR #47) and steady bubbles with stock facts on Theses and Alerts (PR #48). Step 3, index pages, is built.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -407,16 +407,25 @@ Asked for by the user, merged as PR #40.
 - `stocksQuery` still gives stocks only, and everything that ranks or compares uses it.
 - Indices moved from `markets.ts` to the fixtures. Their order counts: the first one stands for the market in "Why did it move?", and the first three are the tiles.
 - Search is `InstrumentSearch`. It offers stocks only unless `types` says more, so a new type never shows up without a place to go. Only the search at the top has `types`, with stocks and indices, and shows labels.
-- **Temporary:** choosing an index opens Markets at its tile (`useOpenInstrument` in `app-shell.tsx`, `useShowChosen` in `market-indices.tsx`), as the user chose. Step 3 replaces both with the index page.
 - Search also finds "nifty50" and "sp500".
 
 ## Stock facts on Theses and Alerts (2026-12-28)
 - Asked for by the user: `StockInfo` in `features/quote` shows the live price, today's change and the sector below each name. The routes pass it in as `stockInfo`. It is there for reached and expired alerts too.
 - The lines below no longer repeat the price: a thesis says how far it moved since it was written, a waiting alert how far away it is.
 
+## Phase 6, step 3: index pages (2026-12-28)
+- `/indices/$index`, opened from the tiles on Markets and from search. Its parameter isn't called `symbol`, because the frame treats that one as a stock, for example for the news.
+- `features/indices`: "What moved it today" in index points, and "Main companies" with their weights and how much of the index Tickwise covers. The logic is in `lib/market/index-moves.ts`.
+- **`/api/index-companies?symbol=`** is a new address instead of a field on the index, so neither the previous frontend nor a backend without it breaks search or the tiles.
+- **The simulator now works out an index from its companies**, plus one invented block for those not covered. Before, an index moved by itself and couldn't be explained. Index levels of the past changed with this, stock prices didn't.
+- Who is in an index was looked up on 2026-12-28 and is in `src/mocks/fixtures/index-companies.json`: BSE replaced Wipro in the NIFTY 50 (September 2026), Alphabet replaced Verizon in the Dow (June 2026). The weights are rough. Indices change about twice a year, so check them again now and then.
+- The chart is split: `price-chart.tsx` draws anything with a price, `stock-chart.tsx` adds buy zone, alerts and events, `index-chart.tsx` leaves out volume and currency. `needsVolume` in the indicator catalogue hides VWAP for an index.
+- `QuoteHeader` takes a stock or an index as `instrument`.
+- There is no Horizon Lens, as it is about how long to hold. The chart still uses the setup of the horizon chosen on a stock page, and changes it.
+
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. Phase 6, step 3: index pages (see `ROADMAP.md`).
+2. Phase 6, step 4: ETF pages (see `ROADMAP.md`). Index pages get alerts and the watchlist in step 5a, and a list of their ETFs in step 5c.
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
