@@ -5,10 +5,9 @@ import { useLiveQuotes } from '@/data/queries/quotes'
 import { markAlertsSeen, useAlerts } from '@/data/storage/alerts'
 import { expiresAt, symbolOfId, type Alert } from '@/lib/alerts/alerts'
 import { describeHit } from '@/lib/alerts/words'
-import { formatPercent, formatPrice, formatShare } from '@/lib/format/numbers'
+import { formatShare } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
-import { dayChange } from '@/lib/market/overview'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import type { CloseModal } from '@/ui-lib/common/form-dialog'
@@ -33,6 +32,8 @@ interface AlertsProps {
   editing?: string
   onEdit: (id: string) => void
   onClose: CloseModal
+  /** The price and other facts about a stock, below its name */
+  stockInfo: (symbol: string) => ReactNode
   /** To choose a stock for a new alert */
   search: ReactNode
 }
@@ -58,7 +59,7 @@ const AlertsSkeleton = () => (
   </div>
 )
 
-function SavedAlerts({ market, search, onEdit }: AlertsProps) {
+function SavedAlerts({ market, search, stockInfo, onEdit }: AlertsProps) {
   // Not a suspense query: this one reads the browser's own storage
   const alerts = useAlerts()
   const [now] = useState(() => Date.now())
@@ -82,7 +83,12 @@ function SavedAlerts({ market, search, onEdit }: AlertsProps) {
     <AlertRow
       key={alert.id}
       alert={alert}
-      name={<StockLink symbol={alert.symbol} name={nameOf(alert.symbol)} />}
+      name={
+        <>
+          <StockLink symbol={alert.symbol} name={nameOf(alert.symbol)} />
+          {stockInfo(alert.symbol)}
+        </>
+      }
       onEdit={onEdit}
       onDeleted={setDeleted}
     >
@@ -139,12 +145,15 @@ function SavedAlerts({ market, search, onEdit }: AlertsProps) {
                 {waiting.map((alert) =>
                   row(
                     alert,
-                    <SectionBoundary
-                      errorTitle="Couldn't load the price"
-                      skeleton={<Skeleton className="h-4 w-60" />}
-                    >
-                      <Distance alert={alert} />
-                    </SectionBoundary>,
+                    <p className="text-xs text-muted-foreground">
+                      {alert.kind === 'price' && (
+                        <SectionBoundary errorTitle="Couldn't load the price" skeleton={null}>
+                          <Distance alert={alert} />
+                        </SectionBoundary>
+                      )}
+                      Set on{' '}
+                      {formatCandleTime(alert.createdAt, '1D', parseSymbol(alert.symbol).market)}
+                    </p>,
                   ),
                 )}
               </ul>
@@ -175,26 +184,12 @@ const StockLink = ({ symbol, name }: { symbol: string; name: string }) => (
   </p>
 )
 
-/** Where the price is now, compared with what the alert waits for. */
-function Distance({ alert }: { alert: Alert }) {
-  const { market } = parseSymbol(alert.symbol)
+/** How far the price is from what the alert waits for. */
+function Distance({ alert }: { alert: Extract<Alert, { kind: 'price' }> }) {
   const quote = useLiveQuotes([alert.symbol])[0]!
   return (
-    <p className="text-xs text-secondary-foreground">
-      {alert.kind === 'price' ? (
-        <>
-          Now <span className="font-mono">{formatPrice(quote.price, market)}</span>,{' '}
-          {formatShare(Math.abs(alert.level / quote.price - 1))} away
-        </>
-      ) : (
-        <>
-          Today <span className="font-mono">{formatPercent(dayChange(quote))}</span>
-        </>
-      )}
-      <span className="text-muted-foreground">
-        {' '}
-        · Set on {formatCandleTime(alert.createdAt, '1D', market)}
-      </span>
-    </p>
+    <span className="text-secondary-foreground">
+      {formatShare(Math.abs(alert.level / quote.price - 1))} away ·{' '}
+    </span>
   )
 }

@@ -211,7 +211,7 @@
 - The line is the average of our 30 stocks by value, not the index, so the two can differ. The label says "All 30 stocks together".
 - Every bubble shows its ticker, with an ellipsis when it doesn't fit (user request, 2026-12-25). The smallest radius is 18 px for that, and 12 px when it is crowded.
 - Pointing at a bubble, or focusing it, opens a card with the stock at the moment shown. The card is dark in both themes, as a white one didn't stand out. The rest of its sector stays bright, which the card and the line below explain, as the user wondered why.
-- `lib/bubbles.ts` packs the bubbles. The horizontal position is exact, the height only makes room. Narrow screens show the 15 most valuable companies.
+- `lib/bubbles.ts` places the bubbles. The horizontal position is exact, the height only makes room. **Each keeps its height and size while prices change** (user request, 2026-12-28), so bubbles only move sideways and can pass over each other, small ones in front. `planLanes` picks heights that suit the whole day so far. `freeHidden` moves a single bubble if a bigger one nearly covers it at the latest prices: a few dozen times a trading day in the simulation. Before, nearly every bubble moved at every price change. Narrow screens show the 15 most valuable companies.
 - At the user's request, the top gainers and losers are beside it from 1280 px, and the heatmap has the full width below. On narrower screens they are under it, as the story would lose its names.
 - New endpoint `/api/day` with a market's session in five-minute steps, so that it takes one request instead of 30.
 - The heatmap now reaches its strongest colour at 2% instead of 3%, as most moves are below 1%.
@@ -409,6 +409,10 @@ Asked for by the user, merged as PR #40.
 - Search is `InstrumentSearch`. It offers stocks only unless `types` says more, so a new type never shows up without a place to go. Only the search at the top has `types`, with stocks and indices, and shows labels.
 - **Temporary:** choosing an index opens Markets at its tile (`useOpenInstrument` in `app-shell.tsx`, `useShowChosen` in `market-indices.tsx`), as the user chose. Step 3 replaces both with the index page.
 - Search also finds "nifty50" and "sp500".
+
+## Stock facts on Theses and Alerts (2026-12-28)
+- Asked for by the user: `StockInfo` in `features/quote` shows the live price, today's change and the sector below each name. The routes pass it in as `stockInfo`. It is there for reached and expired alerts too.
+- The lines below no longer repeat the price: a thesis says how far it moved since it was written, a waiting alert how far away it is.
 
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**

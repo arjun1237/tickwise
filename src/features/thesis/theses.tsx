@@ -26,6 +26,8 @@ interface ThesesProps {
   onEdit: (stock: string) => void
   onCloseForm: CloseModal
   onShowAll: () => void
+  /** The price and other facts about a stock, below its name */
+  stockInfo: (symbol: string) => ReactNode
   /** To choose a stock without a thesis */
   search: (exclude: string[]) => ReactNode
 }
@@ -52,6 +54,7 @@ function SavedTheses({
   onEdit,
   onCloseForm,
   onShowAll,
+  stockInfo,
   search,
 }: ThesesProps) {
   // Not a suspense query: this one reads the browser's own storage
@@ -86,6 +89,7 @@ function SavedTheses({
         <ThesisCard
           key={thesis.symbol}
           thesis={thesis}
+          stockInfo={stockInfo(thesis.symbol)}
           onEdit={() => onEdit(thesis.symbol)}
           onDeleted={(removed, name) => {
             setDeleted({ thesis: removed, name })

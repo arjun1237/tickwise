@@ -77,9 +77,20 @@ test('plays the story of the day', async ({ page }) => {
   const time = story.getByRole('slider', { name: 'Time of day' })
   const latest = await time.inputValue()
 
+  /** Transform of each bubble, as "translate(x, y)" */
+  const heights = () =>
+    story
+      .getByRole('listitem')
+      .filter({ has: page.locator('a') })
+      .evaluateAll((all) => all.map((item) => /, (.*)px\)/.exec(item.style.transform)?.[1]))
+  const before = await heights()
+  expect(before).toHaveLength(30)
+
   await story.getByRole('button', { name: 'Play the day' }).click()
   await expect(time).not.toHaveValue(latest)
   await expect(time).not.toHaveValue('0')
+  // Only sideways
+  expect(await heights()).toEqual(before)
   await story.getByRole('button', { name: 'Pause' }).click()
 
   await story.getByRole('button', { name: 'Back to latest' }).click()

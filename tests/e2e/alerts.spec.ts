@@ -32,6 +32,7 @@ test('tells when a price was reached while Tickwise was closed', async ({ page }
   const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Alerts/ })
   await expect(menu).toHaveAccessibleName(/1 reached/)
   const reached = page.getByRole('region', { name: 'Reached' })
+  await expect(reached).toContainText(/₹[\d,.]+ [+−]?[\d.]+% today · Technology/)
   await reached.getByRole('button', { name: 'Mark as seen' }).click()
   await expect(menu).toHaveAccessibleName('Alerts')
 
