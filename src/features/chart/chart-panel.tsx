@@ -26,6 +26,7 @@ import { LayoutMenu } from './layout-menu'
 
 // Brings in Lightweight Charts, so it loads after the page
 const StockChart = lazy(() => import('./stock-chart'))
+const EtfChart = lazy(() => import('./etf-chart'))
 const IndexChart = lazy(() => import('./index-chart'))
 
 const timeframes: { value: Timeframe; label: string }[] = [
@@ -52,21 +53,31 @@ interface ChartPanelProps {
 
 /** A stock's live price chart, with its timeframe, type, indicators and saved layouts. */
 export const ChartPanel = ({ symbol, day, onDayChange }: ChartPanelProps) => (
-  <LiveChart symbol={symbol} explained={{ day, onDayChange }} />
+  <LiveChart symbol={symbol} type="stock" explained={{ day, onDayChange }} />
+)
+
+/** The same for an ETF, which has a buy zone but no events of its own. */
+export const EtfChartPanel = ({ symbol }: { symbol: string }) => (
+  <LiveChart symbol={symbol} type="etf" />
 )
 
 /** The same for an index, which has no volume, buy zone or events of its own. */
-export const IndexChartPanel = ({ symbol }: { symbol: string }) => <LiveChart symbol={symbol} />
+export const IndexChartPanel = ({ symbol }: { symbol: string }) => (
+  <LiveChart symbol={symbol} type="index" />
+)
 
 function LiveChart({
   symbol,
+  type,
   explained,
 }: {
   symbol: string
+  type: 'stock' | 'etf' | 'index'
   /** Only for a stock */
   explained?: Omit<ChartPanelProps, 'symbol'>
 }) {
-  const isStock = explained !== undefined
+  // Nobody trades an index itself, so it has no volume and no buy zone
+  const isTraded = type !== 'index'
   const setup = useChartStore(currentSetup)
   const horizon = useChartStore((state) => state.horizon)
   const changeSetup = useChartStore((state) => state.changeSetup)
@@ -92,7 +103,7 @@ function LiveChart({
   const shown = { symbol: shownSymbol, setup: shownSetup, tool, controls }
 
   return (
-    <Panel title={isStock ? 'Price chart' : 'Index chart'}>
+    <Panel title={isTraded ? 'Price chart' : 'Index chart'}>
       <div className="grid grid-cols-1 gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5">
@@ -120,7 +131,7 @@ function LiveChart({
             <IndicatorMenu
               chosen={setup.indicators}
               timeframe={setup.timeframe}
-              hasVolume={isStock}
+              hasVolume={isTraded}
               onChange={(indicators) => changeSetup({ indicators })}
             />
             <LayoutMenu setup={setup} onApply={changeSetup} />
@@ -139,7 +150,7 @@ function LiveChart({
             />
           </div>
           <div className="flex items-center gap-2">
-            {isStock && (
+            {explained && (
               <>
                 <Button
                   variant="outline"
@@ -160,7 +171,7 @@ function LiveChart({
         </div>
         <SectionBoundary
           errorTitle="Couldn't load the chart"
-          skeleton={<ChartSkeleton setup={shownSetup} hasVolume={isStock} />}
+          skeleton={<ChartSkeleton setup={shownSetup} hasVolume={isTraded} />}
           resetKey={`${shownSymbol} ${shownSetup.timeframe}`}
         >
           <div
@@ -169,12 +180,14 @@ function LiveChart({
           >
             {explained ? (
               <StockChart {...shown} horizon={shownHorizon} {...explained} />
+            ) : type === 'etf' ? (
+              <EtfChart {...shown} horizon={shownHorizon} />
             ) : (
               <IndexChart {...shown} />
             )}
           </div>
         </SectionBoundary>
-        {level === 'beginner' && <ReadingHelp setup={setup} isStock={isStock} />}
+        {level === 'beginner' && <ReadingHelp setup={setup} hasZone={isTraded} />}
       </div>
     </Panel>
   )
@@ -192,10 +205,10 @@ const candleLength: Record<Timeframe, string> = {
 
 function ReadingHelp({
   setup: { type, timeframe },
-  isStock,
+  hasZone,
 }: {
   setup: ChartSetup
-  isStock: boolean
+  hasZone: boolean
 }) {
   const length = candleLength[timeframe]
   const help = {
@@ -206,7 +219,7 @@ function ReadingHelp({
   return (
     <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
       <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]}
-      {isStock && ' When there is a buy zone, it is the shaded band.'}
+      {hasZone && ' When there is a buy zone, it is the shaded band.'}
     </p>
   )
 }

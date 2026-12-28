@@ -289,5 +289,54 @@
     "sector": "Materials",
     "basePrice": 2800,
     "sharesOutstanding": 959000000
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:NIFTYBEES",
+    "name": "Nippon India ETF Nifty 50 BeES",
+    "market": "IN",
+    "basePrice": 290
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:SBINIFTY50",
+    "name": "SBI Nifty 50 ETF",
+    "market": "IN",
+    "basePrice": 273
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:HDFCSENSEX",
+    "name": "HDFC BSE Sensex ETF",
+    "market": "IN",
+    "basePrice": 95
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:BANKBEES",
+    "name": "Nippon India ETF Nifty Bank BeES",
+    "market": "IN",
+    "basePrice": 655
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:ITBEES",
+    "name": "Nippon India ETF Nifty IT",
+    "market": "IN",
+    "basePrice": 35
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:GOLDBEES",
+    "name": "Nippon India ETF Gold BeES",
+    "market": "IN",
+    "basePrice": 103
+  },
+  {
+    "type": "etf",
+    "symbol": "NSE:HDFCGOLD",
+    "name": "HDFC Gold ETF",
+    "market": "IN",
+    "basePrice": 104
   }
 ]

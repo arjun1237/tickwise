@@ -10,6 +10,9 @@ interface Wording {
   terms: TermId[]
 }
 
+/** What a page is about, for sentences such as "on this stock". */
+export type Noun = 'stock' | 'ETF'
+
 /** In step with `signalRules` in `lib/signals/rules.ts`. */
 export const wording: Record<Horizon, Wording> = {
   day: {

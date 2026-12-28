@@ -1,0 +1,129 @@
+{
+  "NSE:NIFTYBEES": {
+    "fundHouse": "Nippon India",
+    "tracks": {
+      "name": "NIFTY 50",
+      "basket": "NSE:NIFTY"
+    },
+    "yearlyFee": 0.0004,
+    "feeFrom": "2026-12-28"
+  },
+  "NSE:SBINIFTY50": {
+    "fundHouse": "SBI",
+    "tracks": {
+      "name": "NIFTY 50",
+      "basket": "NSE:NIFTY"
+    },
+    "yearlyFee": 0.0005,
+    "feeFrom": "2026-12-28"
+  },
+  "NSE:HDFCSENSEX": {
+    "fundHouse": "HDFC",
+    "tracks": {
+      "name": "SENSEX",
+      "basket": "BSE:SENSEX"
+    },
+    "yearlyFee": 0.0005,
+    "feeFrom": "2026-12-28"
+  },
+  "NSE:BANKBEES": {
+    "fundHouse": "Nippon India",
+    "tracks": {
+      "name": "NIFTY Bank",
+      "basket": "NSE:BANKNIFTY"
+    },
+    "yearlyFee": 0.002,
+    "feeFrom": "2026-12-28"
+  },
+  "NSE:ITBEES": {
+    "fundHouse": "Nippon India",
+    "tracks": {
+      "name": "NIFTY IT",
+      "basket": "NSE:NIFTYIT"
+    },
+    "yearlyFee": 0.0019,
+    "feeFrom": "2026-12-28"
+  },
+  "NSE:GOLDBEES": {
+    "fundHouse": "Nippon India",
+    "tracks": {
+      "name": "Price of gold in India"
+    },
+    "yearlyFee": 0.0081,
+    "feeFrom": "2026-12-28",
+    "gramsPerUnit": 0.01
+  },
+  "NSE:HDFCGOLD": {
+    "fundHouse": "HDFC",
+    "tracks": {
+      "name": "Price of gold in India"
+    },
+    "yearlyFee": 0.0059,
+    "feeFrom": "2026-12-28",
+    "gramsPerUnit": 0.01
+  },
+  "NYSE:SPY": {
+    "fundHouse": "State Street",
+    "tracks": {
+      "name": "S&P 500",
+      "basket": "SP:SPX"
+    },
+    "yearlyFee": 0.000945,
+    "feeFrom": "2026-12-28"
+  },
+  "NYSE:VOO": {
+    "fundHouse": "Vanguard",
+    "tracks": {
+      "name": "S&P 500",
+      "basket": "SP:SPX"
+    },
+    "yearlyFee": 0.0003,
+    "feeFrom": "2026-12-28"
+  },
+  "NYSE:DIA": {
+    "fundHouse": "State Street",
+    "tracks": {
+      "name": "Dow Jones",
+      "basket": "DJ:DJI"
+    },
+    "yearlyFee": 0.0016,
+    "feeFrom": "2026-12-28"
+  },
+  "NASDAQ:QQQ": {
+    "fundHouse": "Invesco",
+    "tracks": {
+      "name": "Nasdaq-100",
+      "basket": "NASDAQ:NDX"
+    },
+    "yearlyFee": 0.0018,
+    "feeFrom": "2026-12-28"
+  },
+  "NASDAQ:ONEQ": {
+    "fundHouse": "Fidelity",
+    "tracks": {
+      "name": "Nasdaq Composite",
+      "basket": "NASDAQ:IXIC"
+    },
+    "yearlyFee": 0.0021,
+    "feeFrom": "2026-12-28",
+    "companyCount": 1010
+  },
+  "NYSE:GLD": {
+    "fundHouse": "State Street",
+    "tracks": {
+      "name": "Price of gold in London"
+    },
+    "yearlyFee": 0.004,
+    "feeFrom": "2026-12-28",
+    "gramsPerUnit": 2.852
+  },
+  "NYSE:GLDM": {
+    "fundHouse": "State Street",
+    "tracks": {
+      "name": "Price of gold in London"
+    },
+    "yearlyFee": 0.001,
+    "feeFrom": "2026-12-28",
+    "gramsPerUnit": 0.615
+  }
+}

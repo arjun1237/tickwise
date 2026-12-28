@@ -8,6 +8,7 @@ import {
 } from '@/lib/market/sessions'
 import type {
   Candle,
+  EtfProfile,
   IndexCompanies,
   Market,
   MarketDay,
@@ -16,7 +17,13 @@ import type {
   Timeframe,
 } from '@/lib/schemas/market-data'
 
-import { findBasket, type SimulatedInstrument } from '../fixtures'
+import {
+  findBasket,
+  findFund,
+  findInstrument,
+  followedIndex,
+  type SimulatedInstrument,
+} from '../fixtures'
 import { seededRandom } from './random'
 
 // Every price depends only on the stock and the time. Quotes, candles and the live stream
@@ -26,6 +33,7 @@ const HISTORY_START = '2016-01-01'
 /** The day each stock closes at its `basePrice`. Fixed, so history never shifts. */
 const ANCHOR_DATE = '2026-12-01'
 const MINUTE = 60_000
+const YEAR = 365 * 86_400_000
 /** A stock's price can change once per step. */
 const STEP = 5_000
 
@@ -66,24 +74,36 @@ function marketMove(market: Market, date: string) {
 
 const histories = new Map<string, { until: string; days: Map<string, Day> }>()
 
-/** Open, close and volume of every session up to a date. For an index, those of its companies. */
+/**
+ * Open, close and volume of every session up to a date. An index gets its prices from its
+ * companies, and an ETF from what it follows.
+ */
 function history(stock: SimulatedInstrument, date: string): Map<string, Day> {
   const known = histories.get(stock.symbol)
   if (known && known.until >= date) return known.days
 
   // Always run to the anchor date at least, as prices are scaled to match it
   const until = date > ANCHOR_DATE ? date : ANCHOR_DATE
-  const days = stock.type === 'index' ? indexDays(stock, until) : tradedDays(stock, until)
+  const days =
+    stock.type === 'index'
+      ? indexDays(stock, until)
+      : stock.type === 'etf'
+        ? etfDays(stock, until)
+        : tradedDays(stock, until)
   histories.set(stock.symbol, { until, days })
   return days
 }
+
+/** Shares that change hands on an ordinary day. */
+const typicalVolumeOf = (stock: SimulatedInstrument, chance: number) =>
+  (2e8 + chance * 2e9) / stock.basePrice
 
 function tradedDays(stock: SimulatedInstrument, until: string) {
   const random = seededRandom(stock.symbol)
   const volatility = 0.007 + random.uniform() * 0.009
   const beta = 0.6 + random.uniform() * 0.8
   const drift = 0.0001 + random.uniform() * 0.0006
-  const typicalVolume = (2e8 + random.uniform() * 2e9) / stock.basePrice
+  const typicalVolume = typicalVolumeOf(stock, random.uniform())
 
   let level = 0
   let anchorLevel = 0
@@ -152,6 +172,53 @@ function indexDays(index: SimulatedInstrument, until: string) {
   )
 }
 
+/** The price of gold, which goes its own way. The same for every gold ETF. */
+function goldDays(market: Market, until: string) {
+  let level = 0
+  return new Map(
+    datesUntil(until, market).map((day) => {
+      const random = seededRandom(`gold|${day}`)
+      const previous = level
+      const open = previous + random.normal() * 0.003
+      level = previous + 0.0003 + random.normal() * 0.008
+      return [
+        day,
+        { previousClose: Math.exp(previous), open: Math.exp(open), close: Math.exp(level) },
+      ]
+    }),
+  )
+}
+
+/** An ETF moves like what it follows, and falls behind by its fee, a little every day. */
+function etfDays(etf: SimulatedInstrument, until: string) {
+  const index = followedIndex(etf)
+  const source = index ? history(index, until) : goldDays(etf.market, until)
+  const { yearlyFee } = findFund(etf.symbol)
+  const perLevel = etf.basePrice / source.get(ANCHOR_DATE)!.close
+  const afterFee = (date: string) =>
+    (1 - yearlyFee) ** ((Date.parse(date) - Date.parse(ANCHOR_DATE)) / YEAR)
+
+  const random = seededRandom(etf.symbol)
+  const typicalVolume = typicalVolumeOf(etf, random.uniform())
+  const dates = datesUntil(until, etf.market)
+  return new Map(
+    dates.map((day, i): [string, Day] => {
+      const levels = source.get(day)!
+      const toPrice = (level: number, date: string) =>
+        round(level * perLevel * afterFee(date), etf.market)
+      return [
+        day,
+        {
+          previousClose: toPrice(levels.previousClose, dates[i - 1] ?? day),
+          open: toPrice(levels.open, day),
+          close: toPrice(levels.close, day),
+          volume: Math.round(typicalVolume * Math.exp(random.normal() * 0.35)),
+        },
+      ]
+    }),
+  )
+}
+
 function basketOf(index: SimulatedInstrument) {
   const basket = findBasket(index.symbol)
   if (!basket) throw new Error(`No companies for ${index.symbol}`)
@@ -165,13 +232,17 @@ interface Path {
   volumes: number[]
 }
 
+/** What decides the ups and downs within a day, so that funds on the same index move together. */
+const pathSeed = (stock: SimulatedInstrument) =>
+  stock.type === 'etf' ? (followedIndex(stock)?.symbol ?? 'gold') : stock.symbol
+
 /** The session minute by minute, starting at the day's open and ending at its close. */
 function minutePath(stock: SimulatedInstrument, session: Session, day: Day): Path {
-  const random = seededRandom(`${stock.symbol}|${session.date}`)
+  const random = seededRandom(`${pathSeed(stock)}|${session.date}`)
   const minutes = Math.round((session.close - session.open) / MINUTE)
 
   // The ups and downs of many companies partly cancel out
-  const restlessness = stock.type === 'index' ? 0.00015 : 0.0006
+  const restlessness = stock.type === 'index' || stock.type === 'etf' ? 0.00015 : 0.0006
   const wander = [0]
   const traded = [0]
   for (let i = 1; i <= minutes; i++) {
@@ -232,7 +303,7 @@ function sessionCandles(
       const from = prices[minute]!
       const to = prices[minute + 1]!
       const steps = Math.floor((elapsed - minute * MINUTE) / STEP)
-      const random = seededRandom(`${stock.symbol}|${session.open + minute * MINUTE}`)
+      const random = seededRandom(`${pathSeed(stock)}|${session.open + minute * MINUTE}`)
       for (let i = 0; i < steps; i++) {
         seen.push(round(from + (to - from) * random.uniform(), stock.market))
       }
@@ -286,12 +357,14 @@ export function indexCompaniesAt(
   index: SimulatedInstrument,
   now: number,
 ): IndexCompanies | undefined {
-  if (index.type !== 'index') return undefined
+  return index.type === 'index' ? { symbol: index.symbol, ...weightsAt(index, now) } : undefined
+}
+
+function weightsAt(index: SimulatedInstrument, now: number) {
   const session = latestSession(now, index.market)
   const { companyCount, members } = basketOf(index)
   const growth = (item: SimulatedInstrument) => dayOf(item, session).previousClose / item.basePrice
   return {
-    symbol: index.symbol,
     companyCount,
     weightsFrom: datesUntil(session.date, index.market).at(-2)!,
     companies: members
@@ -301,6 +374,25 @@ export function indexCompaniesAt(
         weight: Math.round((weight * growth(stock) * 10_000) / growth(index)) / 10_000,
       }))
       .sort((a, b) => b.weight - a.weight),
+  }
+}
+
+/** What an ETF follows, holds and charges. It holds each company at its weight in the index. */
+export function etfProfileAt(etf: SimulatedInstrument, now: number): EtfProfile | undefined {
+  if (etf.type !== 'etf') return undefined
+  const { fundHouse, tracks, yearlyFee, feeFrom, companyCount, gramsPerUnit } = findFund(etf.symbol)
+  const index = followedIndex(etf)
+  return {
+    symbol: etf.symbol,
+    fundHouse,
+    tracks: {
+      name: tracks.name,
+      symbol: index && findInstrument(index.symbol) ? index.symbol : null,
+    },
+    yearlyFee,
+    feeFrom,
+    companies: index ? { ...weightsAt(index, now), ...(companyCount && { companyCount }) } : null,
+    gold: gramsPerUnit === undefined ? null : { gramsPerUnit },
   }
 }
 
@@ -326,7 +418,6 @@ export function marketDayAt(stocks: SimulatedInstrument[], market: Market, now: 
   }
 }
 
-const YEAR = 365 * 86_400_000
 /** Trading days that always reach back further than a year. */
 const YEAR_DAYS = 265
 

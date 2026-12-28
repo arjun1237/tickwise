@@ -15,7 +15,7 @@ import { explain } from '@/lib/glossary'
 import { termsOfIndex, typeLabel } from '@/lib/market/instruments'
 import { dayChange } from '@/lib/market/overview'
 import { yearRange } from '@/lib/market/ranges'
-import type { MarketIndex, Stock } from '@/lib/schemas/market-data'
+import type { Etf, MarketIndex, Stock } from '@/lib/schemas/market-data'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
@@ -33,11 +33,12 @@ interface QuoteHeaderProps<Shown> {
 /** An index has no currency: its level is a plain number. */
 const formats = {
   stock: { price: formatPrice, move: formatPriceMove },
+  etf: { price: formatPrice, move: formatPriceMove },
   index: { price: formatLevel, move: formatLevelMove },
 }
 
-/** The top of a stock or index page: what it is, its live price, and its day and year ranges. */
-export function QuoteHeader<Shown extends Stock | MarketIndex>({
+/** The top of the page of a stock, an index or an ETF: what it is, its live price, and its day and year ranges. */
+export function QuoteHeader<Shown extends Stock | MarketIndex | Etf>({
   instrument,
   action,
 }: QuoteHeaderProps<Shown>) {
@@ -60,7 +61,11 @@ export function QuoteHeader<Shown extends Stock | MarketIndex>({
           ) : (
             <span className="flex items-center gap-1.5">
               {typeLabel(shown)}
-              <HelpTip terms={explain(...termsOfIndex(shown.symbol))} />
+              <HelpTip
+                terms={explain(
+                  ...(shown.type === 'etf' ? (['etf'] as const) : termsOfIndex(shown.symbol)),
+                )}
+              />
             </span>
           )}
         </p>
@@ -78,7 +83,11 @@ export function QuoteHeader<Shown extends Stock | MarketIndex>({
   )
 }
 
-function LiveQuote({ instrument: { symbol, market, type } }: { instrument: Stock | MarketIndex }) {
+function LiveQuote({
+  instrument: { symbol, market, type },
+}: {
+  instrument: Stock | MarketIndex | Etf
+}) {
   const format = (value: number) => formats[type].price(value, market)
   const quote = useLiveQuotes([symbol])[0]!
   const { price, previousClose, open, low, high, time } = quote

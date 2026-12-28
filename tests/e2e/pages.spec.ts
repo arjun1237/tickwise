@@ -44,6 +44,7 @@ test.describe('on a phone', () => {
     '/',
     '/stocks/NSE:RELIANCE',
     '/indices/NASDAQ:IXIC',
+    '/etfs/NYSE:DIA',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/time-machine',
     '/theses?stock=NSE:TCS',
@@ -65,6 +66,13 @@ test.describe('on a phone', () => {
           'not covered',
         )
         await expect(page.getByRole('region', { name: 'Main companies' })).toContainText('Apple')
+      }
+      if (path.startsWith('/etfs')) {
+        await expectChart(page, '1D')
+        await expect(page.getByRole('region', { name: "What's inside" })).toContainText(
+          'Caterpillar',
+        )
+        await expect(page.getByRole('region', { name: 'What it costs you' })).toContainText('0.16%')
       }
       if (path.startsWith('/compare')) {
         await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')

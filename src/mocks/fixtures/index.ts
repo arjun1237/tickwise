@@ -8,6 +8,7 @@ import {
 } from '@/lib/schemas/market-data'
 
 import indian from './in.json'
+import etfData from './etfs.json'
 import basketData from './index-companies.json'
 import american from './us.json'
 
@@ -21,7 +22,7 @@ const fixtureSchema = instrumentSchema.and(
 /** Anything the simulator can price. */
 export type SimulatedInstrument = z.infer<typeof fixtureSchema>
 
-/** Real companies and indices. Everything the simulator produces for them is invented. */
+/** Real companies, indices and funds. Everything the simulator produces for them is invented. */
 export const instruments = z.array(fixtureSchema).parse([...indian, ...american])
 
 export const stocks = instruments.filter((instrument) => instrument.type === 'stock')
@@ -55,6 +56,44 @@ export function findBasket(symbol: string) {
     return { stock, weight }
   })
   return { companyCount: basket.companyCount, members }
+}
+
+/**
+ * Who runs each ETF, what it follows and what it charges, looked up on `feeFrom`. An index as
+ * `basket` says what is inside. Without one, the fund holds gold.
+ */
+const funds = z
+  .record(
+    z.string(),
+    z.object({
+      fundHouse: z.string(),
+      tracks: z.object({ name: z.string(), basket: z.string().optional() }),
+      yearlyFee: z.number(),
+      feeFrom: z.string(),
+      /** Only if the fund holds fewer companies than its index has */
+      companyCount: z.number().optional(),
+      gramsPerUnit: z.number().optional(),
+    }),
+  )
+  .parse(etfData)
+
+export function findFund(symbol: string) {
+  const fund = funds[symbol]
+  if (!fund) throw new Error(`No fund details for ${symbol}`)
+  return fund
+}
+
+/**
+ * The index that an ETF follows, or undefined for gold. Tickwise has no page for some of them,
+ * so those exist only here, at a level that nobody sees.
+ */
+export function followedIndex({ symbol, market }: SimulatedInstrument) {
+  const { name, basket } = findFund(symbol).tracks
+  if (!basket) return undefined
+  return (
+    findInstrument(basket) ??
+    ({ type: 'index', symbol: basket, name, market, basePrice: 10_000 } as const)
+  )
 }
 
 /** What the API lists for a market: the given types, or every type without any. */

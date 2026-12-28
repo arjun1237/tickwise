@@ -28,7 +28,8 @@ describe('listInstruments', () => {
   })
 
   it('gives every type if none is asked for', () => {
-    expect(listInstruments('IN', [])).toHaveLength(33)
+    const types = new Set(listInstruments('IN', []).map(({ type }) => type))
+    expect(types).toEqual(new Set(['index', 'stock', 'etf']))
   })
 
   it("leaves out the simulator's price levels", () => {

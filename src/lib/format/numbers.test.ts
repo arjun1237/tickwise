@@ -4,7 +4,9 @@ import {
   formatLevelMove,
   direction,
   formatAmount,
+  formatCost,
   formatCount,
+  formatFee,
   formatGrowth,
   formatLevel,
   formatPercent,
@@ -13,6 +15,7 @@ import {
   formatPriceMove,
   formatRatio,
   formatShare,
+  formatWeight,
 } from './numbers'
 
 it('formats prices and index levels the way each market writes them', () => {
@@ -20,6 +23,22 @@ it('formats prices and index levels the way each market writes them', () => {
   expect(formatPrice(123456.7, 'US')).toBe('$123,456.70')
   expect(formatPrice(-58.1, 'IN')).toBe('−₹58.10')
   expect(formatLevel(26000, 'IN')).toBe('26,000.00')
+})
+
+it('shows small costs with cents and larger ones without', () => {
+  expect(formatCost(0.3, 'US')).toBe('$0.30')
+  expect(formatCost(12345.6, 'IN')).toBe('₹12,346')
+})
+
+it('shows as much of a fee as there is', () => {
+  expect(formatFee(0.0004)).toBe('0.04%')
+  expect(formatFee(0.000945)).toBe('0.0945%')
+  expect(formatFee(0.01)).toBe('1.00%')
+})
+
+it('rounds small weights to what is known', () => {
+  expect(formatWeight(0.01)).toBe('0.01')
+  expect(formatWeight(0.09169)).toBe('0.092')
 })
 
 it('always signs a move in money, unless it rounds to zero', () => {

@@ -8,7 +8,7 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { HorizonPanel } from './horizon-panel'
-import { fomoHeight } from './layout'
+import { fomoHeight, type Noun } from './layout'
 
 /** In step with `runUpRules` in `lib/signals/run-up.ts`. */
 const spans: Record<Horizon, { back: string; ahead: string }> = {
@@ -18,7 +18,7 @@ const spans: Record<Horizon, { back: string; ahead: string }> = {
 }
 
 /** Whether the price has just run up or dropped so fast that it tempts people to hurry. */
-export function FomoCheck({ symbol }: { symbol: string }) {
+export function FomoCheck({ symbol, noun = 'stock' }: { symbol: string; noun?: Noun }) {
   return (
     <HorizonPanel
       title="FOMO check"
@@ -27,7 +27,7 @@ export function FomoCheck({ symbol }: { symbol: string }) {
       skeleton={<FomoSkeleton />}
       symbol={symbol}
     >
-      {(shownSymbol, horizon) => <Result symbol={shownSymbol} horizon={horizon} />}
+      {(shownSymbol, horizon) => <Result symbol={shownSymbol} horizon={horizon} noun={noun} />}
     </HorizonPanel>
   )
 }
@@ -43,33 +43,33 @@ function FomoSkeleton() {
   )
 }
 
-const verdicts = {
+const verdictsOn = (noun: Noun) => ({
   jump: {
     title: 'It has just jumped',
     text: 'This is when the fear of missing out is strongest. The rise you see has already happened, and you would pay the price after it.',
   },
   ordinary: {
     title: 'No rush in the price',
-    text: 'The latest move is an ordinary one for this stock. Nothing here says you have to decide today.',
+    text: `The latest move is an ordinary one for this ${noun}. Nothing here says you have to decide today.`,
   },
   drop: {
     title: 'It has just dropped',
     text: 'A lower price can look like a bargain that won’t last. It doesn’t tell you whether the fall is over.',
   },
-}
+})
 
-function Result({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
+function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; noun: Noun }) {
   const runUp = useRunUp(symbol, horizon)
   const level = usePreferences((state) => state.level)
   const { back, ahead } = spans[horizon]
   if (!runUp) {
     return (
       <p className={cn('p-4 text-sm text-secondary-foreground', fomoHeight[level])}>
-        There are too few past prices to say which moves are usual for this stock.
+        There are too few past prices to say which moves are usual for this {noun}.
       </p>
     )
   }
-  const { title, text } = verdicts[runUp.kind]
+  const { title, text } = verdictsOn(noun)[runUp.kind]
   return (
     <div className={cn('flex grow flex-col gap-4 p-4 text-sm', fomoHeight[level])}>
       <div className="grid gap-1.5">
@@ -87,7 +87,7 @@ function Result({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
       {level === 'beginner' && (
         <p className="text-secondary-foreground">
           <strong className="font-semibold text-primary">Ask yourself:</strong> would I still want
-          this stock if the price hadn&apos;t moved and nobody was talking about it?
+          this {noun} if the price hadn&apos;t moved and nobody was talking about it?
         </p>
       )}
       <p className="mt-auto text-xs text-muted-foreground">

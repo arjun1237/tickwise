@@ -23,7 +23,10 @@ function DataAndMethods() {
           runs in your browser. Don&apos;t use them for any decision about money.
         </p>
         <ul>
-          <li>It covers 30 Indian and 30 US stocks, and three main indices for each market.</li>
+          <li>
+            It covers 30 Indian and 30 US stocks, three main indices for each market, and seven ETFs
+            for each.
+          </li>
           <li>
             Prices start from a rough level for each stock and then move at random, during the real
             trading hours of NSE and NYSE. Price history starts in 2016.
@@ -41,6 +44,12 @@ function DataAndMethods() {
             Who is in an index is real, as of December 2026. The weights are rough, and so is the
             number of companies in the Nasdaq Composite. An index moves as its companies do. Those
             that Tickwise doesn&apos;t cover are simulated together, as one block.
+          </li>
+          <li>
+            What an ETF follows, who runs it and its yearly fee are real, as of the date beside the
+            fee. Its price moves like its index or like a simulated price of gold, minus the fee.
+            Real funds can also differ a little from what they follow, and US funds pay out
+            dividends. Tickwise doesn&apos;t simulate either.
           </li>
         </ul>
       </InfoSection>
@@ -60,6 +69,16 @@ function DataAndMethods() {
               name: 'What moved an index',
               meaning:
                 'The weight of a company at the previous close × its change today × the previous close of the index. That gives its index points. What the covered companies don’t explain is shown as the part of all the others. Prices arrive a few seconds apart, so that part can jump a little.',
+            },
+            {
+              name: 'What an ETF costs',
+              meaning:
+                'The amount × (1 + growth) ^ years, minus the same with the fee taken off each year. So it counts the fee and the growth that this money would have had. The growth is your own assumption, and the fee stays the same. Broker charges and taxes aren’t included.',
+            },
+            {
+              name: 'What is inside an ETF',
+              meaning:
+                'The weights of its index at the previous close. Sectors add up the companies that Tickwise covers, and the rest is shown as not covered. The price of gold beside a gold ETF is the price of a unit ÷ the gold it stands for, which is a rounded figure.',
             },
             {
               name: 'Market mood',
