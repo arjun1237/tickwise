@@ -1,4 +1,4 @@
-import { expect, test } from './app.ts'
+import { expect, expectChart, test } from './app.ts'
 
 test('shows each market and switches between them', async ({ page }) => {
   await page.goto('/')
@@ -157,4 +157,40 @@ test('goes from an index to what moved it and its companies', async ({ page }) =
   await expect(companies.getByRole('row').nth(1)).toContainText('Adani Ports')
   await companies.getByRole('link', { name: /^HDFC Bank/ }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'HDFC Bank' })).toBeVisible()
+})
+
+test('finds an ETF, and shows what is inside and what it costs', async ({ page }) => {
+  await page.goto('/')
+  const search = page.getByRole('combobox', { name: 'Search' })
+  await search.fill('niftybees')
+  await expect(
+    page.getByRole('option', { name: 'Nippon India ETF Nifty 50 BeES ETF NSE:NIFTYBEES' }),
+  ).toBeVisible()
+  await search.press('Enter')
+  await expect(page).toHaveURL(/\/etfs\/NSE:NIFTYBEES$/)
+  await expectChart(page, '1D')
+  await expect(page.getByRole('region', { name: 'Buy zone · Month' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Fundamentals' })).toHaveCount(0)
+
+  // The fee in money, for the amount and the growth that the user chooses
+  const cost = page.getByRole('region', { name: 'What it costs you' })
+  await expect(cost).toContainText('0.04% of your money a year')
+  await expect(cost.getByRole('row', { name: /^20 years/ })).toHaveText('20 years₹1,857₹42,436')
+  await cost.getByRole('textbox', { name: 'Amount to invest once' }).fill('100000')
+  await cost.getByRole('slider', { name: 'Growth before the fee' }).fill('0')
+  await expect(cost.getByRole('row', { name: /^1 year/ })).toHaveText('1 year₹40.00₹1,000')
+
+  const inside = page.getByRole('region', { name: "What's inside" })
+  const companies = inside.getByRole('region', { name: 'Largest companies' })
+  await expect(companies.getByRole('listitem')).toHaveCount(8)
+  await companies.getByRole('button', { name: 'Show all 29' }).click()
+  await expect(companies.getByRole('listitem')).toHaveCount(29)
+  await inside.getByRole('link', { name: 'NIFTY 50' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'NIFTY 50' })).toBeVisible()
+
+  // Gold isn't a company
+  await page.goto('/etfs/NYSE:GLD')
+  await expect(inside).toContainText('One unit stands for about 0.092 troy ounces')
+  await expect(companies).toHaveCount(0)
+  await expect(page.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
 })
