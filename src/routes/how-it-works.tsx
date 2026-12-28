@@ -122,23 +122,24 @@ function HowItWorks() {
           shows what moved it and its main companies.
         </p>
       </InfoSection>
-      <InfoSection title="4. Find stocks that fit">
+      <InfoSection title="4. Find stocks and ETFs that fit">
         <p>
           The <Link to="/screener">Screener</Link> goes through all stocks of one market and keeps
-          those that pass your filters, such as “ROE at least 15%”:
+          those that pass your filters, such as “ROE at least 15%”. Switch to ETFs at the top to
+          filter funds instead, by their fee and what they hold. The two never share a list:
         </p>
         <ul>
           <li>
             Start from an idea, such as “Steady earners”, which also says what it can miss. Or add
-            your own filters for the company and its price.
+            your own filters for the company or the fund, and for the price.
           </li>
           <li>
-            The marks below a filter show where the stocks of the market stand. Tall marks pass, so
-            you can see whether a limit is strict or easy.
+            The marks below a filter show where the stocks or ETFs of the market stand. Tall marks
+            pass, so you can see whether a limit is strict or easy.
           </li>
           <li>
-            If few stocks are left, it says which filter holds back the most and who just missed.
-            Companies without a figure are named, not silently dropped.
+            If few are left, it says which filter holds back the most and who just missed. Companies
+            without a figure are named, not silently dropped.
           </li>
           <li>
             Save your filters under a name to see later which stocks joined or left. The address of
