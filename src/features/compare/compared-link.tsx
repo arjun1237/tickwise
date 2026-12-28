@@ -7,7 +7,7 @@ import { cn } from '@/ui-lib/utils'
 
 import { slotColour, type Compared } from './compared'
 
-/** The line that stands for a stock or an ETF in the chart. */
+/** The line that stands for one of them in the chart. */
 export function LineKey({ slot }: { slot: number }) {
   return (
     <span
@@ -18,7 +18,7 @@ export function LineKey({ slot }: { slot: number }) {
   )
 }
 
-/** A ticker with its line, linked to the page of the stock or ETF. */
+/** A ticker with its line, linked to its page. */
 export function InstrumentLink({ compared: { instrument, slot } }: { compared: Compared }) {
   return (
     <Link

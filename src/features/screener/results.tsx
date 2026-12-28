@@ -5,7 +5,7 @@ import type { SavedScreen } from '@/data/storage/db'
 import { markScreenSeen } from '@/data/storage/screens'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
-import { comparedTypes, formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
+import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
 import { pageOf } from '@/lib/market/instruments'
 import type { Market } from '@/lib/schemas/market-data'
 import {
@@ -17,7 +17,6 @@ import {
   type Measured,
   type Screen,
   type ScreenedInstrument,
-  type ScreenedType,
   type ScreenResult,
   type SortKey,
 } from '@/lib/screener/filters'
@@ -74,7 +73,7 @@ export function Results({ market, screen, all, result, open, action, onChange }:
   return (
     <Panel
       title="Results"
-      help={count > 1 && isComparable(type) && <CompareLink symbols={symbols} />}
+      help={count > 1 && <CompareLink symbols={symbols} />}
       note={`Prices are live, so ${noun}s can join or leave.`}
     >
       <p role="status" className="border-b px-4 py-2.5 text-sm">
@@ -124,8 +123,6 @@ export function Results({ market, screen, all, result, open, action, onChange }:
 /** Lower is what people look for first where the usual limit is a highest one. */
 const startsDescending = (key: SortKey) =>
   key !== 'name' && filterRules[key].start.max === undefined
-
-const isComparable = (type: ScreenedType) => comparedTypes.some((compared) => compared === type)
 
 function CompareLink({ symbols }: { symbols: string[] }) {
   return (

@@ -177,12 +177,14 @@ function HowItWorks() {
       <InfoSection title="6. Compare before you choose">
         <p>
           <Link to="/compare">Compare</Link> puts up to five stocks of one market side by side, or
-          up to five ETFs. Your first choice decides which of the two it is, and the market:
+          up to five ETFs, or up to five REITs and InvITs. Your first choice decides which of the
+          three it is, and the market:
         </p>
         <ul>
           <li>
             <strong>Performance</strong>: how much each rose or fell since the same day, and its
-            worst fall on the way. For stocks, you can include dividends.
+            worst fall on the way. For stocks, you can include dividends. For REITs and InvITs,
+            payouts are included from the start, with the change in price alone beside them.
           </li>
           <li>
             <strong>Battle</strong>, for stocks: two of them in six rounds, such as value, growth
@@ -203,6 +205,10 @@ function HowItWorks() {
           <li>
             <strong>Overlap</strong>, for ETFs: how much of two funds is in the same companies. Two
             funds with a high overlap spread your money less than it seems.
+          </li>
+          <li>
+            <strong>Payouts</strong>, for REITs and InvITs: what each pays in a year for its price,
+            with and without your own money coming back, and what the payouts are made of.
           </li>
         </ul>
         <p>The address of the page holds your choice, so you can share it with Copy link.</p>

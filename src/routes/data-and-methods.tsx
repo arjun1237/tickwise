@@ -320,7 +320,7 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
-      <InfoSection title="Comparing stocks or ETFs">
+      <InfoSection title="Comparing stocks, ETFs or trusts">
         <Definitions
           items={[
             {
@@ -336,7 +336,7 @@ function DataAndMethods() {
             {
               name: 'One market and one type',
               meaning:
-                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries. The same goes for ETFs, and the two never mix, as a fund has no profit or sales of its own.',
+                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries. The same goes for ETFs, and for REITs and InvITs. The three never mix, as a fund has no profit or sales of its own, for example. REITs and InvITs can be compared with each other, and it always says which is which.',
             },
             {
               name: 'Worst fall',
@@ -367,6 +367,16 @@ function DataAndMethods() {
               name: 'Returns and costs of ETFs',
               meaning:
                 'The yearly fee is already taken off the price, so it is part of the change. What a fund pays out is not included. The costs in money are worked out as on the page of an ETF, with a growth of 8% a year before the fee as an example.',
+            },
+            {
+              name: 'Returns of REITs and InvITs',
+              meaning:
+                'Payouts are included unless you turn that off, and work like dividends: each one buys more of the same trust at the close of its ex-date. Your own money coming back counts too, as you did receive it. The small figure is the change in price alone. If a trust began to pay after the start of the range, only its price counts before that, and the page says so.',
+            },
+            {
+              name: 'Payouts side by side',
+              meaning:
+                'Worked out as on the page of a REIT or an InvIT, and in the Screener. There is no yield with less than a full year of payouts. What they are made of is taken from the last payouts of a usual year, or from all of them for a newer trust. If the trust has not said it for those, the latest year for which it has is used, which is usual for US REITs. Without any, it says “Not known”.',
             },
             {
               name: 'Overlap of two ETFs',

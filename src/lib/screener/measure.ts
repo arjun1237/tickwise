@@ -5,7 +5,7 @@ import { dayChange } from '@/lib/market/overview'
 import { startOf, type StockYear } from '@/lib/market/past-year'
 import { marketDate } from '@/lib/market/sessions'
 import type { Etf, EtfFacts, MarketYear, Quote, Trust, TrustFacts } from '@/lib/schemas/market-data'
-import { lastYearOf, newestSplit } from '@/lib/valuation/payouts'
+import { payoutFigures } from '@/lib/valuation/payouts'
 import { valueAgainstSector, type Company } from '@/lib/valuation/peers'
 
 import type { Measured, Values } from './filters'
@@ -130,23 +130,18 @@ export function measureEtfs(
   })
 }
 
-/**
- * What a trust pays, as on its page. There is no yield without a full year of payouts, as it would
- * look too low. The split can be that of an earlier year, but not of a trust that stopped paying.
- */
-function payoutValues(
-  { payouts, payoutsPerYear }: TrustFacts,
-  { price, time }: Quote,
-  { market }: Trust,
-) {
-  const { count, total, isFull } = lastYearOf(payouts, payoutsPerYear, marketDate(time, market))
-  const newest = count > 0 ? newestSplit(payouts, payoutsPerYear, market) : null
-  const ownMoney = newest?.split.ownShare ?? null
-  const payoutYield = isFull ? total / price : null
+/** What a trust pays, as on its page. */
+function payoutValues(facts: TrustFacts, { price, time }: Quote, { market }: Trust) {
+  const { payoutYield, earnedYield, newest } = payoutFigures(
+    facts,
+    market,
+    price,
+    marketDate(time, market),
+  )
   return {
     payoutYield,
-    earnedYield: payoutYield === null || ownMoney === null ? null : payoutYield * (1 - ownMoney),
-    ownMoney,
+    earnedYield,
+    ownMoney: newest?.split.ownShare ?? null,
   } satisfies Values
 }
 

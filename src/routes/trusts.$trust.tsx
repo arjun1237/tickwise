@@ -4,6 +4,7 @@ import { pageTitle } from '@/app/page-title'
 import { useTrusts } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { FundChartPanel, ReadingsPanel } from '@/features/chart'
+import { CompareButton } from '@/features/compare'
 import { HorizonLens } from '@/features/horizon'
 import { InstrumentNews } from '@/features/news'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
@@ -33,6 +34,7 @@ export const Route = createFileRoute('/trusts/$trust')({
 const actions = (trust: Trust) => (
   <>
     <WatchButton instrument={trust} showText />
+    <CompareButton instrument={trust} />
     <ThesisButton instrument={trust} />
     <AlertButton instrument={trust} />
   </>

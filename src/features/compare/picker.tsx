@@ -3,21 +3,32 @@ import { CheckIcon, LinkIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { etfFactsQuery } from '@/data/queries/etf'
+import { trustFactsQuery } from '@/data/queries/trust'
 import {
   MOST_COMPARED,
   suggestCompanies,
   suggestEtfs,
+  suggestTrusts,
   type Comparable,
   type ComparedType,
   type Selection,
 } from '@/lib/market/comparison'
-import { typeWords } from '@/lib/market/instruments'
+import { holdingWords, typeWords } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
-import type { Etf, Market } from '@/lib/schemas/market-data'
+import type { Etf, Market, Trust } from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
-import { areEtfs, areStocks, type Compared, type ComparedEtf } from './compared'
+import {
+  areEtfs,
+  areStocks,
+  areTrusts,
+  fullName,
+  kindOf,
+  type Compared,
+  type ComparedEtf,
+  type ComparedTrust,
+} from './compared'
 import { LineKey } from './compared-link'
 
 type Examples = Record<Market, { title: string; symbols: string[] }[]>
@@ -46,12 +57,24 @@ const etfExamples: Examples = {
     { title: 'Gold', symbols: ['NYSE:GLD', 'NYSE:GLDM'] },
   ],
 }
+const trustExamples: Examples = {
+  IN: [
+    { title: 'Offices', symbols: ['NSE:EMBASSY', 'NSE:MINDSPACE', 'NSE:BIRET'] },
+    { title: 'Power lines', symbols: ['NSE:INDIGRID', 'NSE:PGINVIT'] },
+    { title: 'Malls or toll roads', symbols: ['NSE:NXST', 'NSE:IRBINVIT'] },
+  ],
+  US: [
+    { title: 'Shops', symbols: ['NYSE:O', 'NYSE:SPG'] },
+    { title: 'Warehouses or storage', symbols: ['NYSE:PLD', 'NYSE:PSA'] },
+    { title: 'Towers or data centres', symbols: ['NYSE:AMT', 'NASDAQ:EQIX'] },
+  ],
+}
 
 export function PickerSkeleton() {
   return <Skeleton className="h-32 rounded-xl" />
 }
 
-/** The chosen stocks or ETFs, with ways to add, remove and share them. */
+/** What is compared, with ways to add, remove and share them. */
 export function Picker({
   compared,
   leftOut: { unknown, otherMarket, otherType },
@@ -88,6 +111,11 @@ export function Picker({
             >
               <LineKey slot={slot} />
               <span className="truncate font-medium">{instrument.name}</span>
+              {kindOf(instrument) && (
+                <span className="rounded border border-muted-foreground/40 px-1.5 py-0.5 text-2xs text-muted-foreground">
+                  {kindOf(instrument)}
+                </span>
+              )}
               <span className="font-mono text-xs text-muted-foreground">
                 {parseSymbol(instrument.symbol).prefix}
               </span>
@@ -106,8 +134,7 @@ export function Picker({
       <div className="flex flex-wrap items-center gap-3">
         {isFull ? (
           <p className="text-muted-foreground">
-            {MOST_COMPARED} {many === 'Stocks' ? 'stocks' : many} is the most. Remove one to add
-            another.
+            You can compare up to {MOST_COMPARED}. Remove one to add another.
           </p>
         ) : (
           search
@@ -116,7 +143,8 @@ export function Picker({
       </div>
       {unknown.length > 0 && (
         <p role="status" className="text-warning">
-          Tickwise covers no stock or ETF called {unknown.join(', ')}, so it is left out.
+          Tickwise covers no stock, ETF, REIT or InvIT called {unknown.join(', ')}, so it is left
+          out.
         </p>
       )}
       {otherMarket.length > 0 && (
@@ -126,8 +154,7 @@ export function Picker({
       )}
       {otherType.length > 0 && (
         <p role="status" className="text-warning">
-          Stocks and ETFs aren&apos;t compared with each other, so {otherType.join(', ')} is left
-          out.
+          {many} are only compared with each other, so {otherType.join(', ')} is left out.
         </p>
       )}
       {!isFull && areStocks(compared) && (
@@ -147,14 +174,26 @@ export function Picker({
           onAdd={add}
         />
       )}
+      {!isFull && areTrusts(compared) && (
+        <TrustSuggestions
+          compared={compared}
+          trusts={all.filter((instrument) => instrument.type === 'trust')}
+          onAdd={add}
+        />
+      )}
       {compared.length === 0 && (
         <div className="grid gap-2">
           <p className="text-secondary-foreground">
-            Add 2 to {MOST_COMPARED} stocks from the same market, or 2 to {MOST_COMPARED} ETFs. The
-            first one decides which. Or start with an example:
+            Add 2 to {MOST_COMPARED} stocks from the same market, or as many ETFs, or REITs and
+            InvITs. The first one decides which. Or start with an example:
           </p>
           <Examples title="Stocks" examples={stockExamples[market]} onChoose={onChange} />
           <Examples title="ETFs" examples={etfExamples[market]} onChoose={onChange} />
+          <Examples
+            title={market === 'US' ? 'REITs' : typeWords.trust.many}
+            examples={trustExamples[market]}
+            onChoose={onChange}
+          />
         </div>
       )}
     </section>
@@ -171,7 +210,7 @@ const Examples = ({
   onChoose: (symbols: string[]) => void
 }) => (
   <div role="group" aria-label={title} className="flex flex-wrap items-center gap-2">
-    <p className="w-12 text-xs text-muted-foreground max-sm:w-full">{title}</p>
+    <p className="w-28 text-xs text-muted-foreground max-sm:w-full">{title}</p>
     {examples.map((example) => (
       <Button key={example.title} variant="outline" onClick={() => onChoose(example.symbols)}>
         {example.title}
@@ -193,18 +232,18 @@ function Suggestions({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p className="text-xs text-muted-foreground">{title}</p>
-      {instruments.map(({ symbol, name }) => (
+      {instruments.map((instrument) => (
         <Button
-          key={symbol}
+          key={instrument.symbol}
           variant="outline"
           size="sm"
-          aria-label={`Add ${name}`}
-          onClick={() => onAdd(symbol)}
+          aria-label={`Add ${fullName(instrument)}`}
+          onClick={() => onAdd(instrument.symbol)}
           // Names of funds can be longer than a phone is wide
           className="max-w-full min-w-0"
         >
           <PlusIcon />
-          <span className="truncate">{name}</span>
+          <span className="truncate">{fullName(instrument)}</span>
         </Button>
       ))}
     </div>
@@ -231,6 +270,37 @@ function EtfSuggestions({
   return (
     <Suggestions
       title={follows ? `Also follows ${follows}:` : 'Other ETFs:'}
+      instruments={suggested}
+      onAdd={onAdd}
+    />
+  )
+}
+
+/** The same for REITs and InvITs, which can be suggested together. */
+function TrustSuggestions({
+  compared,
+  trusts,
+  onAdd,
+}: {
+  compared: ComparedTrust[]
+  trusts: Trust[]
+  onAdd: (symbol: string) => void
+}) {
+  const { market } = compared[0]!.instrument
+  const { data: facts, isPending } = useQuery(trustFactsQuery(market))
+  if (isPending) return <Skeleton className="h-7" />
+  const { owns, trusts: suggested } = suggestTrusts(
+    compared.map(({ instrument }) => instrument),
+    trusts,
+    facts ?? [],
+  )
+  return (
+    <Suggestions
+      title={
+        owns
+          ? `Also mostly ${holdingWords[owns].toLowerCase()}:`
+          : `Other ${market === 'US' ? 'REITs' : typeWords.trust.many}:`
+      }
       instruments={suggested}
       onAdd={onAdd}
     />

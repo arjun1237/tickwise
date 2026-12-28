@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Etf, EtfFacts, Market, Sector, Stock } from '@/lib/schemas/market-data'
+import type {
+  Etf,
+  EtfFacts,
+  Market,
+  Sector,
+  Stock,
+  Trust,
+  TrustFacts,
+  TrustHolding,
+} from '@/lib/schemas/market-data'
 
 import {
   assignSlots,
@@ -10,6 +19,7 @@ import {
   sortSelection,
   suggestCompanies,
   suggestEtfs,
+  suggestTrusts,
 } from './comparison'
 
 const stock = (symbol: string, market: Market, sector: Sector = 'Technology'): Stock => ({
@@ -21,6 +31,13 @@ const stock = (symbol: string, market: Market, sector: Sector = 'Technology'): S
   sharesOutstanding: 1,
 })
 const etf = (symbol: string, market: Market): Etf => ({ type: 'etf', symbol, name: symbol, market })
+const trust = (symbol: string, market: Market, kind: Trust['kind'] = 'reit'): Trust => ({
+  type: 'trust',
+  symbol,
+  name: symbol,
+  market,
+  kind,
+})
 
 describe('parseSelection', () => {
   it('reads the address it was shared as', () => {
@@ -44,6 +61,9 @@ describe('sortSelection', () => {
     etf('NYSE:SPY', 'US'),
     etf('NYSE:VOO', 'US'),
     etf('NSE:ITBEES', 'IN'),
+    trust('NSE:EMBASSY', 'IN'),
+    trust('NSE:INDIGRID', 'IN', 'invit'),
+    trust('NYSE:PLD', 'US'),
   ]
 
   it('keeps the market and the type of the first one', () => {
@@ -58,6 +78,17 @@ describe('sortSelection', () => {
     expect(sortSelection(['NYSE:VOO', 'NYSE:V', 'NYSE:SPY'], covered)).toMatchObject({
       kept: ['NYSE:VOO', 'NYSE:SPY'],
       otherType: ['NYSE:V'],
+    })
+  })
+
+  it('compares REITs with InvITs of one market, but with nothing else', () => {
+    expect(
+      sortSelection(['NSE:EMBASSY', 'NSE:INDIGRID', 'NYSE:PLD', 'NSE:TCS', 'NSE:ITBEES'], covered),
+    ).toEqual({
+      kept: ['NSE:EMBASSY', 'NSE:INDIGRID'],
+      unknown: [],
+      otherMarket: ['NYSE:PLD'],
+      otherType: ['NSE:TCS', 'NSE:ITBEES'],
     })
   })
 
@@ -152,5 +183,39 @@ describe('suggestEtfs', () => {
     // Two funds without figures don't follow the same thing
     expect(suggestEtfs([spy], all, [])).toEqual({ follows: null, etfs: [voo, qqq] })
     expect(suggestEtfs([], all, facts)).toEqual({ follows: null, etfs: [] })
+  })
+})
+
+describe('suggestTrusts', () => {
+  const [embassy, mindspace, indigrid, prologis] = [
+    trust('NSE:EMBASSY', 'IN'),
+    trust('NSE:MINDSPACE', 'IN'),
+    trust('NSE:INDIGRID', 'IN', 'invit'),
+    trust('NYSE:PLD', 'US'),
+  ]
+  const all = [embassy, mindspace, indigrid, prologis]
+  const fact = (symbol: string, owns: TrustHolding | null): TrustFacts => ({
+    symbol,
+    owns,
+    payoutsPerYear: 4,
+    payouts: [],
+  })
+  const facts = [
+    fact('NSE:EMBASSY', 'offices'),
+    fact('NSE:MINDSPACE', 'offices'),
+    fact('NSE:INDIGRID', 'powerLines'),
+  ]
+
+  it('takes the ones that own the same first', () => {
+    expect(suggestTrusts([embassy], all, facts)).toEqual({ owns: 'offices', trusts: [mindspace] })
+  })
+
+  it('then takes others of the same market, REITs or InvITs', () => {
+    expect(suggestTrusts([embassy, mindspace], all, facts)).toEqual({
+      owns: null,
+      trusts: [indigrid],
+    })
+    expect(suggestTrusts([indigrid], all, [])).toEqual({ owns: null, trusts: [embassy, mindspace] })
+    expect(suggestTrusts([], all, facts)).toEqual({ owns: null, trusts: [] })
   })
 })

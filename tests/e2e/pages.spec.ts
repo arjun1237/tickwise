@@ -48,6 +48,7 @@ test.describe('on a phone', () => {
     '/trusts/NSE:BIRET',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/compare?stocks=NYSE:VOO,NASDAQ:QQQ,NYSE:GLD',
+    '/compare?stocks=NSE:EMBASSY,NSE:PGINVIT,NSE:KRT',
     '/time-machine',
     '/theses?stock=NSE:TCS',
     '/alerts?stock=NSE:TCS',
@@ -98,6 +99,11 @@ test.describe('on a phone', () => {
         ).toContainText('0.03%')
         // A suggestion with a name longer than the screen
         await expect(page.getByRole('button', { name: /^Add State Street/ }).first()).toBeVisible()
+      } else if (path.includes('NSE:PGINVIT')) {
+        await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
+        await expect(page.getByRole('region', { name: 'Payouts', exact: true })).toContainText(
+          'own money',
+        )
       } else if (path.startsWith('/compare')) {
         await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
         await expect(page.getByRole('region', { name: 'Side by side', exact: true })).toContainText(

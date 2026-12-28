@@ -152,7 +152,10 @@ test('filters REITs and InvITs by what they pay and own', async ({ page }) => {
   await expect(results).not.toContainText('Embassy')
 
   await page.getByRole('button', { name: 'All kinds' }).click()
-  await page.getByRole('checkbox', { name: /^Power lines/ }).check()
+  // Not `check()`, which wants the change at once: the choice goes through the address
+  const powerLines = page.getByRole('checkbox', { name: /^Power lines/ })
+  await powerLines.click()
+  await expect(powerLines).toBeChecked()
   await page.keyboard.press('Escape')
   await expect(count).toHaveText('2 of 8 Indian trusts match')
   await expect(page).toHaveURL(/type=trust&owns=powerLines&filters=earnedYield:4\.\.$/)
