@@ -52,7 +52,7 @@ export const conditionRules: Record<ConditionKind, Rule> = {
   priceToEarnings: { from: 'prices', side: 'max', unit: 'ratio', digits: 1 },
 }
 
-/** What the user expects to stay true about a stock. */
+/** What the user expects to stay true about a stock or an ETF. */
 export interface Condition {
   kind: ConditionKind
   /** Percentages are ratios: 0.15 for 15%. */
@@ -68,7 +68,7 @@ export interface Facts {
   market: Market
   /** Finished trading days, oldest first */
   candles: Candle[]
-  /** Published years, oldest first */
+  /** Published years, oldest first. None for an ETF. */
   years: FinancialYear[]
 }
 

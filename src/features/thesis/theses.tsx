@@ -19,20 +19,20 @@ import { useBreaks } from './use-breaks'
 interface ThesesProps {
   /** Its theses come first */
   market: Market
-  /** Shows only the thesis on this stock, or opens the form if there is none */
+  /** Shows only the thesis on this symbol, or opens the form if there is none */
   stock?: string
-  /** Opens the form for this stock */
+  /** Opens the form for this symbol */
   editing?: string
   onEdit: (stock: string) => void
   onCloseForm: CloseModal
   onShowAll: () => void
-  /** The price and other facts about a stock, below its name */
-  stockInfo: (symbol: string) => ReactNode
-  /** To choose a stock without a thesis */
+  /** The price and other facts, below the name */
+  info: (symbol: string) => ReactNode
+  /** To choose a stock or an ETF without a thesis */
   search: (exclude: string[]) => ReactNode
 }
 
-/** Every thesis, or the one on a single stock. */
+/** Every thesis, or a single one. */
 export function Theses(props: ThesesProps) {
   return (
     <SectionBoundary errorTitle="Couldn't open your theses" skeleton={<ThesesSkeleton />}>
@@ -54,7 +54,7 @@ function SavedTheses({
   onEdit,
   onCloseForm,
   onShowAll,
-  stockInfo,
+  info,
   search,
 }: ThesesProps) {
   // Not a suspense query: this one reads the browser's own storage
@@ -89,7 +89,7 @@ function SavedTheses({
         <ThesisCard
           key={thesis.symbol}
           thesis={thesis}
-          stockInfo={stockInfo(thesis.symbol)}
+          info={info(thesis.symbol)}
           onEdit={() => onEdit(thesis.symbol)}
           onDeleted={(removed, name) => {
             setDeleted({ thesis: removed, name })
@@ -165,8 +165,8 @@ function NoTheses({ search }: { search: ReactNode }) {
     <div className="grid justify-items-center gap-3 rounded-xl border bg-card px-4 py-14 text-center">
       <p className="text-lg font-semibold">Write down why, before you forget</p>
       <p className="max-w-prose text-sm text-muted-foreground">
-        Note why you own or want a stock and what has to stay true for that. Tickwise checks it
-        against prices and company results, and tells you when something no longer holds.
+        Note why you own or want a stock or an ETF, and what has to stay true for that. Tickwise
+        checks it against prices and company results, and tells you when something no longer holds.
       </p>
       {search}
     </div>

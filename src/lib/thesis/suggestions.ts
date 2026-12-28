@@ -50,6 +50,10 @@ export function suggestLimit(kind: ConditionKind, facts: Facts): number {
   }
 }
 
-/** The conditions that say something about this company: no debt limit for a bank, for example. */
+/** The conditions that say something here: no debt limit for a bank, and only prices for an ETF. */
 export const offeredKinds = (facts: Facts): ConditionKind[] =>
   conditionKinds.filter((kind) => preview(kind, 0, facts, Date.now()).holds !== null)
+
+/** The common reasons with at least one of these conditions. */
+export const offeredIdeas = (offered: ConditionKind[]) =>
+  (Object.keys(ideas) as IdeaId[]).filter((id) => ideas[id].some((kind) => offered.includes(kind)))

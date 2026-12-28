@@ -1,3 +1,5 @@
+import type { SavedInstrument } from '@/lib/market/instruments'
+
 import type { Condition, ConditionKind } from './conditions'
 
 /** Something the user changed after writing the thesis. */
@@ -14,9 +16,9 @@ export type Change = { at: number } & (
   | { kind: 'reason'; before: string }
 )
 
-/** Why the user owns or wants a stock, with what has to stay true for that. */
-export interface Thesis {
-  symbol: string
+/** Why the user owns or wants a stock or an ETF, with what has to stay true for that. */
+export interface Thesis extends SavedInstrument {
+  type?: ThesisType
   view: 'own' | 'want'
   /** In the user's own words. Can be empty. */
   reason: string
@@ -28,6 +30,9 @@ export interface Thesis {
   changes: Change[]
 }
 
+/** Nobody can own an index. */
+export type ThesisType = 'stock' | 'etf'
+
 /** What the user fills in. */
 export interface Draft {
   view: Thesis['view']
@@ -36,12 +41,13 @@ export interface Draft {
 }
 
 export const startThesis = (
-  symbol: string,
+  { symbol, type }: { symbol: string; type: ThesisType },
   draft: Draft,
   price: number,
   now = Date.now(),
 ): Thesis => ({
   symbol,
+  type,
   ...draft,
   conditions: draft.conditions.map((condition) => ({ ...condition, since: now })),
   startedAt: now,

@@ -1,6 +1,7 @@
 import type { TermId } from '@/lib/glossary'
 import type { ConditionKind } from '@/lib/thesis/conditions'
 import type { IdeaId } from '@/lib/thesis/suggestions'
+import type { ThesisType } from '@/lib/thesis/thesis'
 
 interface ConditionWords {
   /** For the list to add one from */
@@ -25,7 +26,7 @@ export const conditionWords: Record<ConditionKind, ConditionWords> = {
     name: 'Price ceiling',
     before: 'Price stays at or below',
     after: '',
-    help: 'For a stock you only want while it costs less than this.',
+    help: 'For something you only want while it costs less than this.',
     terms: ['brokenCondition'],
   },
   trend: {
@@ -91,6 +92,12 @@ export const conditionWords: Record<ConditionKind, ConditionWords> = {
     help: 'Rises when the price runs ahead of the profit.',
     terms: ['pe'],
   },
+}
+
+/** Until the user chooses an idea. */
+export const firstExample: Record<ThesisType, string> = {
+  stock: 'It earns well year after year and doesn’t need much debt.',
+  etf: 'I put a fixed amount into it every month, for at least ten years.',
 }
 
 export const ideaWords: Record<IdeaId, { name: string; example: string }> = {

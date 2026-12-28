@@ -1,26 +1,20 @@
-import { useQuery } from '@tanstack/react-query'
-
-import { stocksQuery } from '@/data/queries/stocks'
+import { useInstrument, useNames } from '@/data/queries/instruments'
 import { useTheses } from '@/data/storage/theses'
 import { explain } from '@/lib/glossary'
-import { parseSymbol } from '@/lib/market/symbols'
 import { FormDialog, type CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 
 import { ThesisForm, ThesisFormSkeleton } from './thesis-form'
-import { useStock } from './use-stock'
 
 interface ThesisDialogProps {
   symbol: string
   onClose: CloseModal
 }
 
-/** A modal to write a thesis on a stock, or to change the one there is. */
+/** A modal to write a thesis on a stock or an ETF, or to change the one there is. */
 export function ThesisDialog({ symbol, onClose }: ThesisDialogProps) {
-  // Not a suspense query: the title shows the symbol until the name is there
-  const { data: stocks } = useQuery(stocksQuery(parseSymbol(symbol).market))
-  const name = stocks?.find((stock) => stock.symbol === symbol)?.name ?? symbol
+  const name = useNames([symbol])(symbol)
   return (
     <FormDialog
       title={`Your thesis on ${name}`}
@@ -40,14 +34,22 @@ export function ThesisDialog({ symbol, onClose }: ThesisDialogProps) {
 }
 
 function Editor({ symbol, onClose }: ThesisDialogProps) {
-  const stock = useStock(symbol)
+  const instrument = useInstrument(symbol)
   // Not a suspense query: this one reads the browser's own storage
   const theses = useTheses()
-  if (!stock) return <p className="p-4">Tickwise doesn&apos;t cover {symbol}.</p>
+  if (!instrument) return <p className="p-4">Tickwise doesn&apos;t cover {symbol}.</p>
+  if (instrument.type === 'index') {
+    return (
+      <p className="p-4">
+        Nobody can buy an index directly, so there is no thesis on one. Write it on an ETF that
+        follows {instrument.name} instead.
+      </p>
+    )
+  }
   if (!theses) return <ThesisFormSkeleton />
   return (
     <ThesisForm
-      stock={stock}
+      instrument={instrument}
       thesis={theses.find((thesis) => thesis.symbol === symbol)}
       onClose={onClose}
     />

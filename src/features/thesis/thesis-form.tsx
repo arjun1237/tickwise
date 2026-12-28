@@ -7,7 +7,7 @@ import { thesisFactsQuery } from '@/data/queries/thesis'
 import { saveThesis } from '@/data/storage/theses'
 import { formatRoundMoney } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import type { Etf, Market, Stock } from '@/lib/schemas/market-data'
 import {
   conditionKinds,
   conditionRules,
@@ -17,7 +17,13 @@ import {
   type ConditionKind,
   type Facts,
 } from '@/lib/thesis/conditions'
-import { ideas, offeredKinds, suggestLimit, type IdeaId } from '@/lib/thesis/suggestions'
+import {
+  ideas,
+  offeredIdeas,
+  offeredKinds,
+  suggestLimit,
+  type IdeaId,
+} from '@/lib/thesis/suggestions'
 import { editThesis, startThesis, type Thesis } from '@/lib/thesis/thesis'
 import { describeValue, limitToText, parseLimit } from '@/lib/thesis/words'
 import { usePreferences } from '@/stores/preferences'
@@ -28,14 +34,13 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { conditionWords, ideaWords } from './wording'
+import { conditionWords, firstExample, ideaWords } from './wording'
 
 const LONGEST = 500
 const views = [
   { value: 'own', label: 'I own it' },
   { value: 'want', label: 'I want it' },
 ] as const
-const ideaIds = Object.keys(ideas) as IdeaId[]
 
 interface Row {
   kind: ConditionKind
@@ -51,19 +56,19 @@ export function ThesisFormSkeleton() {
   )
 }
 
-/** Writes a thesis on a stock, or changes the one there is. */
+/** Writes a thesis on a stock or an ETF, or changes the one there is. */
 export function ThesisForm({
-  stock,
+  instrument,
   thesis,
   onClose,
 }: {
-  stock: Stock
+  instrument: Stock | Etf
   thesis: Thesis | undefined
   onClose: CloseModal
 }) {
-  const { symbol, market } = stock
+  const { symbol, market } = instrument
   const reasonId = useId()
-  const { data: facts } = useSuspenseQuery(thesisFactsQuery(symbol))
+  const { data: facts } = useSuspenseQuery(thesisFactsQuery(instrument))
   const { price } = useLiveQuotes([symbol])[0]!
   // The highest close counts from here for a new thesis
   const [startedAt] = useState(() => thesis?.startedAt ?? Date.now())
@@ -73,7 +78,7 @@ export function ThesisForm({
     () =>
       thesis?.conditions.map(({ kind, limit }) => ({ kind, text: limitToText(kind, limit) })) ?? [],
   )
-  const [example, setExample] = useState<IdeaId>('steady')
+  const [example, setExample] = useState<IdeaId | null>(null)
   const [state, setState] = useState<'editing' | 'saving' | 'failed'>('editing')
 
   // A condition that is removed and added again doesn't count as a change
@@ -107,7 +112,7 @@ export function ThesisForm({
     setState('saving')
     try {
       await saveThesis(
-        thesis ? editThesis(thesis, draft, broken) : startThesis(symbol, draft, price),
+        thesis ? editThesis(thesis, draft, broken) : startThesis(instrument, draft, price),
       )
       onClose(true)
     } catch {
@@ -155,22 +160,26 @@ export function ThesisForm({
             maxLength={LONGEST}
             value={reason}
             onChange={({ target }) => setReason(target.value)}
-            placeholder={`In your own words, such as: ${ideaWords[example].example}`}
+            placeholder={`In your own words, such as: ${example ? ideaWords[example].example : firstExample[instrument.type]}`}
             className="w-full rounded-lg border border-input bg-inset px-3 py-2 text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
           />
         </div>
 
         <div className="grid gap-3">
           <h3 className="font-semibold">2. What has to stay true for that?</h3>
+          {instrument.type === 'etf' && (
+            <p className="text-xs text-secondary-foreground">
+              A fund has no sales or profit of its own, so its conditions are about the price.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs text-muted-foreground">Start from a common reason:</p>
-            {ideaIds.map((id) => (
+            {offeredIdeas(offered).map((id) => (
               <Button
                 key={id}
                 variant="outline"
                 size="sm"
                 type="button"
-                disabled={!ideas[id].some((kind) => offered.includes(kind))}
                 onClick={() => {
                   setExample(id)
                   add(ideas[id])
