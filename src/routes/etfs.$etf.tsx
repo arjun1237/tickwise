@@ -7,6 +7,7 @@ import { EtfChartPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { EtfContentsPanel, EtfCostPanel } from '@/features/etfs'
 import { HorizonLens } from '@/features/horizon'
+import { InstrumentNews } from '@/features/news'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
@@ -74,6 +75,7 @@ function EtfIntro({ symbol }: { symbol: string }) {
         <RiskCheck symbol={symbol} noun="ETF" />
         <FomoCheck symbol={symbol} noun="ETF" />
       </div>
+      <InstrumentNews instrument={etf} />
     </div>
   )
 }
