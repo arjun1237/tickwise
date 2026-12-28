@@ -414,7 +414,7 @@ Asked for by the user, merged as PR #40.
 - The lines below no longer repeat the price: a thesis says how far it moved since it was written, a waiting alert how far away it is.
 
 ## Phase 6, step 3: index pages (2026-12-28)
-- `/indices/$index`, opened from the tiles on Markets and from search. Its parameter isn't called `symbol`, because the frame treats that one as a stock, for example for the news.
+- `/indices/$index`, opened from the tiles on Markets and from search. Its parameter isn't called `symbol`, because the frame treats that one as a stock.
 - `features/indices`: "What moved it today" in index points, and "Main companies" with their weights and how much of the index Tickwise covers. The logic is in `lib/market/index-moves.ts`.
 - **`/api/index-companies?symbol=`** is a new address instead of a field on the index, so neither the previous frontend nor a backend without it breaks search or the tiles.
 - **The simulator now works out an index from its companies**, plus one invented block for those not covered. Before, an index moved by itself and couldn't be explained. Index levels of the past changed with this, stock prices didn't.
@@ -478,7 +478,7 @@ Asked for by the user, merged as PR #40.
 - **The move is always that of the page**, also for a story about a company. So it says “Index since” or “ETF since”, not “Price since”.
 - Sample stories link to lessons that existed before. There is no lesson about ETFs, fees or gold yet, so no headline promises one. Add some to `simulator/news.ts` when step 7 adds the lessons.
 - Real news: a Google News search for the index or fund, and for an ETF also one for what it follows. No filings.
-- The moving line at the top still shows “Market news” on these pages, as the user asked on 2026-12-27 for every page except those of stocks.
+- **The moving line** shows the stories of the page there too, as “Index news” or “ETF news” in the colour of “Stock news” (asked for by the user on 2026-12-28). All other pages keep “Market news”.
 - **API:** the address and `NewsStory` are unchanged. `/api/news?symbol=` answers for indices and ETFs too, and `symbols` can hold them. It is in `docs/API.md`. The previous frontend ignores symbols that aren't stocks.
 - For REITs and InvITs in step 6, add a case to `newsAboutAt()` and `realNewsLinks()`.
 
