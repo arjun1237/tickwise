@@ -78,7 +78,7 @@ Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with 
    - a. Pages: payouts, what the trust owns, chart, buy zone, checks and news. Found by search. ✅
    - b. Watchlist, alerts and theses, with "the yearly payout isn't cut" as a condition. ✅
    - c. Screener: a third type, with payout yield, the part of own money and what it owns as filters. ✅
-   - d. Compare: returns with and without payouts, and what the payouts are made of. REITs and InvITs of one market can be compared with each other, always labelled.
+   - d. Compare: returns with and without payouts, and what the payouts are made of. REITs and InvITs of one market can be compared with each other, always labelled. ✅
 7. **Ways to invest:** a section on Markets below Day Story, and entries for all new terms on Learn and in the glossary.
 
 Rules for all steps:
