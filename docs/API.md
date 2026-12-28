@@ -1,6 +1,6 @@
 # Tickwise API
 
-What the frontend expects from the backend: 9 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
+What the frontend expects from the backend: 10 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
 
 Until it exists, a simulator in the browser answers the same requests. The examples below come from it: **the company names are real, the numbers are simulated**. They show Wednesday 23 December 2026, 12:06 in India.
 
@@ -30,28 +30,29 @@ The source of truth in the frontend repo is `src/lib/schemas`. The frontend chec
 
 Every instrument has one of four types:
 
-| `type`  | What it is                                    | In use                              |
-| ------- | --------------------------------------------- | ----------------------------------- |
-| `stock` | A company                                     | Everywhere                          |
-| `index` | Such as NIFTY 50. Nobody can buy it directly. | Markets, search, "Why did it move?" |
-| `etf`   | A fund that trades like a stock               | From Phase 6, step 4                |
-| `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                |
+| `type`  | What it is                                    | In use                                            |
+| ------- | --------------------------------------------- | ------------------------------------------------- |
+| `stock` | A company                                     | Everywhere                                        |
+| `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, "Why did it move?" |
+| `etf`   | A fund that trades like a stock               | From Phase 6, step 4                              |
+| `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                              |
 
 Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `/api/year` hold stocks only**, and so do fundamentals and dividends for now.
 
 ## Addresses
 
-| Address             | Parameters                              | Answer            | Asked again                  |
-| ------------------- | --------------------------------------- | ----------------- | ---------------------------- |
-| `/api/instruments`  | `market`, `type` (optional, repeatable) | `Instrument[]`    | Once per visit               |
-| `/api/quotes`       | `symbol` (repeatable)                   | `Quote[]`         | On opening a page, then live |
-| `/api/candles`      | `symbol`, `timeframe`, `limit`          | `Candle[]`        | 1 min, or 5 min from `1D` up |
-| `/api/fundamentals` | `symbol`                                | `Fundamentals`    | After 1 hour                 |
-| `/api/dividends`    | `symbol`                                | `Dividend[]`      | After 1 hour                 |
-| `/api/ratios`       | `market`                                | `CompanyRatios[]` | After 5 min                  |
-| `/api/news`         | `market` or `symbol`                    | `NewsStory[]`     | 5 min                        |
-| `/api/day`          | `market`                                | `MarketDay`       | 1 min                        |
-| `/api/year`         | `market`                                | `MarketYear`      | 5 min                        |
+| Address                | Parameters                              | Answer            | Asked again                  |
+| ---------------------- | --------------------------------------- | ----------------- | ---------------------------- |
+| `/api/instruments`     | `market`, `type` (optional, repeatable) | `Instrument[]`    | Once per visit               |
+| `/api/quotes`          | `symbol` (repeatable)                   | `Quote[]`         | On opening a page, then live |
+| `/api/candles`         | `symbol`, `timeframe`, `limit`          | `Candle[]`        | 1 min, or 5 min from `1D` up |
+| `/api/fundamentals`    | `symbol`                                | `Fundamentals`    | After 1 hour                 |
+| `/api/dividends`       | `symbol`                                | `Dividend[]`      | After 1 hour                 |
+| `/api/ratios`          | `market`                                | `CompanyRatios[]` | After 5 min                  |
+| `/api/news`            | `market` or `symbol`                    | `NewsStory[]`     | 5 min                        |
+| `/api/day`             | `market`                                | `MarketDay`       | 1 min                        |
+| `/api/year`            | `market`                                | `MarketYear`      | 5 min                        |
+| `/api/index-companies` | `symbol`                                | `IndexCompanies`  | 5 min                        |
 
 `market` is `IN` or `US`. The last column says how often one open browser tab asks, which helps to choose caching times.
 
@@ -278,6 +279,30 @@ The year before the latest session, for every stock of a market. It only changes
 }
 ```
 
+### `/api/index-companies`
+
+The companies of an index and how much each counts in it. 404 for anything but an index.
+
+- `companyCount`: **all** companies in the index, also those Tickwise doesn't cover. The page shows it beside the number of covered ones. A rough figure is fine for an index with thousands.
+- `companies`: only stocks that `/api/instruments` lists, the largest weight first. The frontend skips any others, as it has no name or price for them.
+- `weight`: the part of the **whole** index, so the weights add up to less than 1 if some companies aren't covered. Don't scale them up to 1: the page calls the sum "how much of the index is covered".
+- `weightsFrom`: the trading day whose close the weights are from. Best is the last close before the latest session. If the provider publishes weights less often, send the newest ones with their date, which the page shows.
+- If a company has several classes of shares in the index, add their weights up under the one that is listed.
+
+The frontend works out what moved the index: a company's weight × its change today × the previous close of the index gives its points. What is left of the index's own change is shown as "companies not covered".
+
+```json
+{
+  "symbol": "NSE:NIFTY",
+  "companyCount": 50,
+  "weightsFrom": "2026-12-22",
+  "companies": [
+    { "symbol": "NSE:HDFCBANK", "weight": 0.112 },
+    { "symbol": "NSE:ICICIBANK", "weight": 0.0838 }
+  ]
+}
+```
+
 ## Live prices
 
 A WebSocket at `/api/stream`, with JSON as text. Each browser tab has one connection, open only while something on screen needs live prices.
@@ -449,6 +474,18 @@ class MarketYear(ApiModel):
     stocks: list[StockYear]
 
 
+class IndexCompany(ApiModel):
+    symbol: Symbol
+    weight: Annotated[float, Field(ge=0, le=1)]
+
+
+class IndexCompanies(ApiModel):
+    symbol: Symbol
+    company_count: Annotated[int, Field(gt=0)]
+    weights_from: date
+    companies: list[IndexCompany]
+
+
 # Companies
 
 
@@ -559,7 +596,7 @@ The two apps don't go live at the same moment, so **every change has to work wit
 
 FastAPI describes the API by itself at `/openapi.json`. The frontend repo will check its schemas against that once the backend exists.
 
-Coming with Phase 6, and not designed yet: the companies in an index with their weights, the costs and contents of ETFs, and the payouts of REITs and InvITs. They will be added here with the pages that need them.
+Coming with Phase 6, and not designed yet: the costs and contents of ETFs, and the payouts of REITs and InvITs. They will be added here with the pages that need them.
 
 ## Still open
 
