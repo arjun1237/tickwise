@@ -304,7 +304,7 @@ function DataAndMethods() {
           ]}
         />
       </InfoSection>
-      <InfoSection title="Comparing stocks">
+      <InfoSection title="Comparing stocks or ETFs">
         <Definitions
           items={[
             {
@@ -318,9 +318,9 @@ function DataAndMethods() {
                 'Each dividend buys more of the same stock at the close of its ex-dividend date, or at the next close if it did not trade then. The small figure is the difference to the change in price alone. The worst fall then includes dividends too. Taxes and fees are left out. Real prices tend to drop on the ex-dividend date, but the simulated ones do not.',
             },
             {
-              name: 'One market',
+              name: 'One market and one type',
               meaning:
-                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries.',
+                'Only stocks of the same market are compared, as currencies and usual ratios differ between countries. The same goes for ETFs, and the two never mix, as a fund has no profit or sales of its own.',
             },
             {
               name: 'Worst fall',
@@ -346,6 +346,16 @@ function DataAndMethods() {
               name: 'Price against the sector',
               meaning:
                 'P/E ÷ the sector figure. ROE is compared with its sector figure in the same way. Differences within 3% count as about the same.',
+            },
+            {
+              name: 'Returns and costs of ETFs',
+              meaning:
+                'The yearly fee is already taken off the price, so it is part of the change. What a fund pays out is not included. The costs in money are worked out as on the page of an ETF, with a growth of 8% a year before the fee as an example.',
+            },
+            {
+              name: 'Overlap of two ETFs',
+              meaning:
+                'For each company in both funds, the smaller of its two weights, added up. That counts the companies that Tickwise covers, so it is the least that the funds share. The most is that figure plus the smaller of the two parts that aren’t covered. Two funds that follow the same index, or both hold gold, count as practically the same.',
             },
           ]}
         />

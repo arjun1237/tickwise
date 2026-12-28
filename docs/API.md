@@ -34,7 +34,7 @@ Every instrument has one of four types:
 | ------- | --------------------------------------------- | -------------------------------------------------------------------- |
 | `stock` | A company                                     | Everywhere                                                           |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, watchlist, alerts, "Why did it move?" |
-| `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener            |
+| `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener, Compare   |
 | `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                                                 |
 
 Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends for now. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. Alerts need intraday candles of all three: `5m` and `1h`.
@@ -320,6 +320,7 @@ What an ETF follows, holds and charges. 404 for anything but an ETF.
 - `yearlyFee`: the total expense ratio, with taxes and levies on the fee.
 - `feeFrom`: the day that fee was valid on. The page shows it.
 - `companies`: like `/api/index-companies`, but for the fund itself. A fund can hold fewer companies than its index has. `null` if it holds something else.
+- **List every company in the fund that `/api/instruments` lists,** however small. Compare works out from this how much two funds overlap, and takes a company that is missing here as one the fund doesn't hold.
 - `gold`: `null` unless it holds gold. `gramsPerUnit` is how much gold one unit stands for, in grams in both markets. It shrinks slowly, as the fund sells gold to pay its fee.
 - **If both are `null`,** the page says that Tickwise doesn't know what is inside. So a fund with bonds or silver can be added before the frontend knows about it.
 
@@ -353,9 +354,9 @@ What an ETF follows, holds and charges. 404 for anything but an ETF.
 
 ### `/api/etfs`
 
-A few figures of every ETF in a market, so the Screener needs one request and not one for each fund. They have to agree with `/api/etf`.
+A few figures of every ETF in a market, so the Screener needs one request and not one for each fund. Compare shows its fees and contents, and the page of an index lists the funds whose `tracks.symbol` it is. They have to agree with `/api/etf`.
 
-- `tracks` and `yearlyFee`: the same as in `/api/etf`.
+- `tracks` and `yearlyFee`: the same as in `/api/etf`. Funds that follow the same thing need the same `name`, also without a `symbol`, as that is how Compare recognises them.
 - `holds`: `manySectors` or `oneSector` for companies, counting every company in the fund and using the sectors of `Sector`. `gold` for gold. `null` for anything else, such as bonds or silver: the fund is then listed, but in none of these groups. A mix is `null` too.
 - `companies`: `null` if it holds something else.
 - `companyCount`: the same as in `/api/etf`.
