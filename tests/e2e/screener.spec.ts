@@ -89,3 +89,38 @@ test('sets an alert over the results, and keeps the filters', async ({ page }) =
   await expect(page).toHaveURL(/\/screener\?market=IN&filters=returnOnEquity:15\.\.$/)
   await expect(count).toHaveText(before)
 })
+
+test('filters ETFs on their own, and keeps the filters of each type', async ({ page }) => {
+  // A link from before there was a choice still means stocks
+  await page.goto('/screener?market=IN&filters=returnOnEquity:15..')
+  const results = page.getByRole('region', { name: 'Results' })
+  const count = results.getByRole('status')
+  await expect(count).toHaveText(/^\d+ of 30 Indian stocks match$/)
+  const name = page.getByRole('textbox', { name: /^Save these filters/ })
+  await name.fill('Mine')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByText('Saved as Mine')).toBeVisible()
+
+  await page.getByRole('radio', { name: 'ETFs' }).click()
+  await expect(count).toHaveText('7 of 7 Indian ETFs match')
+  await expect(page.getByRole('region', { name: 'Your screens' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Low fees', exact: true }).click()
+  await expect(page).toHaveURL(/market=IN&type=etf&filters=yearlyFee:\.\.0\.1$/)
+  await expect(count).toHaveText('3 of 7 Indian ETFs match')
+  await expect(results).toContainText('0.04%')
+
+  // Names are shared by both types, so one never replaces the other
+  await name.fill('Mine')
+  await expect(page.getByText('Your screen for stocks has this name.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
+
+  await page.getByRole('radio', { name: 'US', exact: true }).click()
+  await expect(count).toHaveText('3 of 7 US ETFs match')
+  await page.getByRole('radio', { name: 'Stocks' }).click()
+  await expect(count).toHaveText(/^\d+ of 30 US stocks match$/)
+  await expect(page).toHaveURL(/market=US&filters=returnOnEquity:15\.\.$/)
+
+  await page.getByRole('radio', { name: 'ETFs' }).click()
+  await results.getByRole('link', { name: /^Vanguard S&P 500 ETF/ }).click()
+  await expect(page).toHaveURL(/\/etfs\/NYSE:VOO$/)
+})

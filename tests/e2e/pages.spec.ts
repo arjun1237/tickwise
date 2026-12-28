@@ -50,6 +50,7 @@ test.describe('on a phone', () => {
     '/theses?stock=NSE:TCS',
     '/alerts?stock=NSE:TCS',
     '/screener?market=IN&filters=returnOnEquity:15..,marketCap:100000..',
+    '/screener?market=US&type=etf&filters=largestWeight:..15,companyCount:50..',
     '/learn',
   ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {
@@ -87,7 +88,9 @@ test.describe('on a phone', () => {
         await expect(page.getByRole('textbox', { name: /^1. Why do you own it/ })).toBeVisible()
       }
       if (path.startsWith('/screener')) {
-        await expect(page.getByRole('region', { name: 'Results' })).toContainText('stocks match')
+        await expect(page.getByRole('region', { name: 'Results' })).toContainText(
+          /(stocks|ETFs) match/,
+        )
       }
       const extra = await page
         .locator('html')
