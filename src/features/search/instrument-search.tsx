@@ -3,7 +3,7 @@ import { SearchIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import { instrumentsQuery } from '@/data/queries/instruments'
-import { typeLabel } from '@/lib/market/instruments'
+import { typeLabel, typeWords, type CoveredType } from '@/lib/market/instruments'
 import { searchInstruments } from '@/lib/market/search'
 import {
   marketSchema,
@@ -15,11 +15,11 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-const examples: Record<Market, Partial<Record<InstrumentType, string>>> = {
+const examples: Record<Market, Record<CoveredType, string>> = {
   IN: { stock: 'TCS', index: 'NIFTY 50', etf: 'ITBEES' },
   US: { stock: 'AAPL', index: 'S&P 500', etf: 'SPY' },
 }
-const onlyStocks: InstrumentType[] = ['stock']
+const onlyStocks: CoveredType[] = ['stock']
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -42,7 +42,7 @@ export function InstrumentSearch({
   /** Listed first when two results match equally well */
   market: Market
   /** Only list types that `onSelect` has a place for. Equal matches are in this order. */
-  types?: InstrumentType[]
+  types?: CoveredType[]
   onSelect: (symbol: string, type: InstrumentType) => void
   label?: string
   /** Symbols to leave out, such as those already chosen */
@@ -74,6 +74,7 @@ export function InstrumentSearch({
 
   // With one type there is nothing to tell apart
   const isMixed = types.length > 1
+  const words = typeWords[types[0]!]
   // Two are enough, and more wouldn't fit
   const example = types
     .slice(0, 2)
@@ -165,7 +166,7 @@ export function InstrumentSearch({
         hidden={!isShown}
         className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border floating p-1 shadow-xl"
       >
-        <ul id={`${id}-list`} role="listbox" aria-label={isMixed ? 'Results' : 'Stocks'}>
+        <ul id={`${id}-list`} role="listbox" aria-label={isMixed ? 'Results' : words.many}>
           {results.map((instrument, i) => (
             <li
               key={instrument.symbol}
@@ -191,7 +192,10 @@ export function InstrumentSearch({
           ))}
         </ul>
         {isLoading && (
-          <div className="grid gap-1" aria-label={isMixed ? 'Loading the list' : 'Loading stocks'}>
+          <div
+            className="grid gap-1"
+            aria-label={isMixed ? 'Loading the list' : `Loading ${words.noun}s`}
+          >
             {[0, 1, 2].map((row) => (
               <Skeleton key={row} className="h-10" />
             ))}
@@ -202,8 +206,8 @@ export function InstrumentSearch({
             {isMixed
               ? "Couldn't load the whole list"
               : loaded.length > 0
-                ? "Couldn't load every stock"
-                : "Couldn't load the stocks"}
+                ? `Couldn't load every ${words.noun}`
+                : `Couldn't load the ${words.noun}s`}
             <Button
               variant="outline"
               onClick={() => {
@@ -217,7 +221,7 @@ export function InstrumentSearch({
         )}
         {isShown && !isLoading && !hasFailed && results.length === 0 && (
           <p role="status" className="px-2.5 py-2 text-sm text-muted-foreground">
-            {isMixed ? 'Nothing' : 'No stock'} matches “{text.trim()}”
+            {isMixed ? 'Nothing' : `No ${words.noun}`} matches “{text.trim()}”
           </p>
         )}
       </div>

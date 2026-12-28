@@ -6,7 +6,7 @@ import { InstrumentInfo } from '@/features/quote'
 import { InstrumentSearch } from '@/features/search'
 import { toAlertId } from '@/lib/alerts/alerts'
 import { toSymbol } from '@/lib/market/symbols'
-import type { InstrumentType } from '@/lib/schemas/market-data'
+import type { CoveredType } from '@/lib/market/instruments'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/alerts')({
   component: AlertsPage,
 })
 
-const searchedTypes: InstrumentType[] = ['stock', 'index', 'etf']
+const searchedTypes: CoveredType[] = ['stock', 'index', 'etf']
 
 function AlertsPage() {
   const { stock, edit } = Route.useSearch()
