@@ -21,7 +21,8 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   await expect(performance.getByRole('row', { name: /^WIPRO [+−][\d.]+% ₹/ })).toBeVisible()
 
   // Dividends only ever add to the change in price
-  await performance.getByRole('checkbox', { name: 'Include dividends' }).check()
+  // Not `check()`, which wants the change at once: the choice goes through the address
+  await performance.getByRole('checkbox', { name: 'Include dividends' }).click()
   await expect(
     performance.getByRole('row', { name: /^WIPRO .* of which dividends \+[\d.]+ pts/ }),
   ).toBeVisible()
@@ -100,4 +101,61 @@ test('never mixes stocks and ETFs', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Overlap', exact: true })).toContainText(
     'Nothing in common',
   )
+})
+
+test('goes from the Screener to REITs and InvITs, with and without payouts', async ({ page }) => {
+  // Knowledge Realty has made only three payouts by then
+  await page.clock.install({ time: '2026-06-15T20:00:00+05:30' })
+  await page.goto('/screener?market=IN&type=trust&owns=powerLines')
+  await page.getByRole('link', { name: 'Compare these' }).click()
+  await expect(page).toHaveURL(/\/compare\?stocks=NSE:(PGINVIT,NSE:INDIGRID|INDIGRID,NSE:PGINVIT)$/)
+
+  // A REIT can join InvITs, but a stock can't
+  const add = page.getByRole('combobox', { name: 'Add a REIT or an InvIT' })
+  await add.fill('infosys')
+  await expect(page.getByText('No trust matches')).toBeVisible()
+  await add.fill('knowledge')
+  await expect(page.getByRole('option', { name: /Knowledge Realty/ })).toBeVisible()
+  await add.press('Enter')
+
+  // Payouts count from the start, with the price alone beside them
+  const performance = page.getByRole('region', { name: 'Performance' })
+  const payouts = performance.getByRole('checkbox', { name: 'Include payouts' })
+  await expect(payouts).toBeChecked()
+  await performance.getByRole('radio', { name: '3Y' }).click()
+  await expect(
+    performance.getByRole('row', { name: /^KRT REIT [+−][\d.]+% by price only [+−][\d.]+%/ }),
+  ).toBeVisible()
+  await expect(performance.getByRole('row', { name: /^PGINVIT InvIT/ })).toBeVisible()
+  await expect(performance).toContainText('Knowledge Realty Trust (REIT) has paid out since')
+  await payouts.click()
+  await expect(page).toHaveURL(/&range=3Y&dividends=false$/)
+  await expect(performance.getByRole('columnheader', { name: 'Price only' })).toBeVisible()
+  await payouts.click()
+  await expect(page).toHaveURL(/&range=3Y$/)
+
+  // No yield with less than a year of payouts, but what they were made of is known
+  const figures = page.getByRole('region', { name: 'Payouts side by side' })
+  await expect(figures.getByRole('row', { name: /^Payout yield/ })).toContainText('Not a full year')
+  await expect(figures.getByRole('row', { name: /^Payouts in a year/ })).toContainText('3 of 4')
+  await expect(figures.getByRole('row', { name: /^Your own money/ }).getByRole('cell')).toHaveText([
+    /%$/,
+    /%$/,
+    /%$/,
+  ])
+  // What only makes sense for a company or an ETF
+  await expect(page.getByRole('region', { name: /^(Battle|Overlap)$/ })).toHaveCount(0)
+})
+
+test('compares US REITs by the year whose split is known, and leaves out an ETF', async ({
+  page,
+}) => {
+  await page.clock.install({ time: '2026-06-15T20:00:00+05:30' })
+  await page.goto('/compare?stocks=NYSE:O,NYSE:VOO,NYSE:PLD')
+  await expect(page.getByRole('main').getByRole('status')).toContainText('so NYSE:VOO is left out')
+  const figures = page.getByRole('region', { name: 'Payouts side by side' })
+  await expect(figures.getByRole('row', { name: /^Split is from/ }).getByRole('cell')).toHaveText([
+    '2025',
+    '2025',
+  ])
 })
