@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react'
 
 import { useDailyCandlesIfAny, useLiveCandles } from '@/data/queries/candles'
 import { useEventSources } from '@/data/queries/events'
-import { useAlertsIfAny } from '@/data/storage/alerts'
 import { isIntraday } from '@/lib/market/candles'
 import { dayMoves, eventsByDay, marksByCandle } from '@/lib/market/day-events'
 import { parseSymbol } from '@/lib/market/symbols'
@@ -14,6 +13,7 @@ import type { ChartSeries, Mark } from '@/ui-lib/charts/time-chart'
 
 import { eventMarks } from './event-marks'
 import { PriceChart, type PriceChartProps } from './price-chart'
+import { useAlertLevels } from './use-alert-levels'
 import { useZone } from './use-zone'
 
 /** The chart of a stock, with its buy zone, alerts and events. */
@@ -33,28 +33,15 @@ export default function StockChart({
     symbol,
     setup: { timeframe },
   } = props
-  const alerts = useAlertsIfAny()
+  const addAlerts = useAlertLevels(symbol)
   const { addZone, note } = useZone(symbol, horizon, timeframe)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
   const { marks, dayAt } = useMarks(symbol, timeframe, candles, day, colors)
 
   const decorate = useCallback(
-    (plain: ChartSeries): ChartSeries => {
-      const price: ChartSeries = {
-        ...plain,
-        levels: [
-          ...(plain.levels ?? []),
-          ...alerts.flatMap((alert) =>
-            alert.symbol === symbol && alert.kind === 'price' && !alert.reached
-              ? [{ value: alert.level, colour: colors.text, title: 'Alert', showOnAxis: true }]
-              : [],
-          ),
-        ],
-      }
-      return { ...addZone(price), marks }
-    },
-    [addZone, alerts, colors, marks, symbol],
+    (price: ChartSeries): ChartSeries => ({ ...addZone(addAlerts(price)), marks }),
+    [addAlerts, addZone, marks],
   )
 
   return (
