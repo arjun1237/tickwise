@@ -15,7 +15,7 @@ import {
   splitOf,
   type PayoutSplit,
 } from '@/lib/valuation/payouts'
-import { usePreferences } from '@/stores/preferences'
+import { usePreferences, type Level } from '@/stores/preferences'
 import { useRiskStore } from '@/stores/risk'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -43,16 +43,27 @@ export const PayoutPanel = ({ trust }: { trust: Trust }) => (
     title="What it pays you"
     help={<HelpTip terms={explain('trustPayout', 'ownMoneyBack', 'payoutYield')} />}
     errorTitle="Couldn't load the payouts"
-    skeleton={
-      <div className={columns}>
-        <Skeleton className="h-200 lg:h-142" />
-        <Skeleton className="h-148 lg:h-142" />
-      </div>
-    }
+    skeleton={<PayoutSkeleton />}
   >
     {(shown) => <Payouts trust={shown} />}
   </ChangingPanel>
 )
+
+/** The usual heights. They differ a little between trusts, by the number of parts and payouts. */
+const skeletonHeights: Record<Level, { split: string; years: string }> = {
+  beginner: { split: 'h-[50.25rem] sm:h-[28.5rem] lg:h-[35.375rem]', years: 'h-[35.375rem]' },
+  pro: { split: 'h-[34.5rem] sm:h-[20.5rem] lg:h-[31.625rem]', years: 'h-[31.625rem]' },
+}
+
+function PayoutSkeleton() {
+  const level = usePreferences((state) => state.level)
+  return (
+    <div className={columns}>
+      <Skeleton className={skeletonHeights[level].split} />
+      <Skeleton className={skeletonHeights[level].years} />
+    </div>
+  )
+}
 
 const yearName = (endDate: string, market: Market) =>
   market === 'IN' ? formatFinancialYear(endDate) : endDate.slice(0, 4)
