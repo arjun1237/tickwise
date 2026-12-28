@@ -106,6 +106,7 @@ test('keeps ETFs and indices apart from stocks, with alerts and a thesis', async
   await expect(page.getByRole('link', { name: 'Start a thesis' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Set alert' }).click()
   await expect(form.getByRole('textbox', { name: /^When the level reaches/ })).toBeVisible()
+  await expect(form).toContainText(/NSE:NIFTY[\d,.]+ [+−]?[\d.]+% today · Index/)
   await form.getByRole('button', { name: '−5%' }).click()
   await form.getByRole('button', { name: 'Set alert' }).click()
   await expect(form).toHaveCount(0)

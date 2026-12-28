@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 
 import { AlertDialog } from '@/features/alerts'
+import { InstrumentInfo } from '@/features/quote'
 import { ThesisDialog } from '@/features/thesis'
 import { toAlertId } from '@/lib/alerts/alerts'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
@@ -30,6 +31,7 @@ export function InstrumentForms({ symbol, form, edit }: FormSearch & { symbol: s
   return (
     <AlertDialog
       symbol={symbol}
+      info={<InstrumentInfo symbol={symbol} />}
       editing={edit}
       onEdit={(id) =>
         void navigate({

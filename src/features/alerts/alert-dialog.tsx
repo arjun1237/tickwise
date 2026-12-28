@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useInstrument, useNames } from '@/data/queries/instruments'
 import { useAlerts, useAlertsIfAny } from '@/data/storage/alerts'
@@ -15,6 +15,8 @@ import { Undo } from './undo'
 
 interface AlertDialogProps {
   symbol: string
+  /** The price and other facts, above the form */
+  info: ReactNode
   /** Its id. Without one, the modal is for a new alert. */
   editing?: string
   /** Turns the modal into the one for this alert, from the list of those that wait */
@@ -23,7 +25,7 @@ interface AlertDialogProps {
 }
 
 /** A modal to set an alert for a stock, an ETF or an index, with those that already wait, or to edit one of them. */
-export function AlertDialog({ symbol, editing, onEdit, onClose }: AlertDialogProps) {
+export function AlertDialog({ symbol, info, editing, onEdit, onClose }: AlertDialogProps) {
   const name = useNames([symbol])(symbol)
   return (
     <FormDialog
@@ -36,20 +38,20 @@ export function AlertDialog({ symbol, editing, onEdit, onClose }: AlertDialogPro
         skeleton={<AlertFormSkeleton />}
         resetKey={editing ?? symbol}
       >
-        <Editor {...{ symbol, editing, onEdit, onClose }} />
+        <Editor {...{ symbol, info, editing, onEdit, onClose }} />
       </SectionBoundary>
     </FormDialog>
   )
 }
 
-function Editor({ symbol, editing, onEdit, onClose }: AlertDialogProps) {
+function Editor({ symbol, info, editing, onEdit, onClose }: AlertDialogProps) {
   const instrument = useInstrument(symbol)
   if (!instrument) return <p className="p-4">Tickwise doesn&apos;t cover {symbol}.</p>
   if (editing) {
-    return <SavedAlertForm key={editing} id={editing} instrument={instrument} onClose={onClose} />
+    return <SavedAlertForm key={editing} id={editing} {...{ instrument, info, onClose }} />
   }
   return (
-    <AlertForm key={symbol} instrument={instrument} onClose={onClose}>
+    <AlertForm key={symbol} {...{ instrument, info, onClose }}>
       <Waiting symbol={symbol} name={instrument.name} onEdit={onEdit} />
     </AlertForm>
   )
@@ -58,10 +60,12 @@ function Editor({ symbol, editing, onEdit, onClose }: AlertDialogProps) {
 function SavedAlertForm({
   id,
   instrument,
+  info,
   onClose,
 }: {
   id: string
   instrument: CoveredInstrument
+  info: ReactNode
   onClose: CloseModal
 }) {
   // Not a suspense query: this one reads the browser's own storage
@@ -79,7 +83,7 @@ function SavedAlertForm({
       </p>
     )
   }
-  return <AlertForm instrument={instrument} alert={alert} onClose={onClose} />
+  return <AlertForm {...{ instrument, info, alert, onClose }} />
 }
 
 /** So that nobody sets the same alert twice. Nothing without any. */

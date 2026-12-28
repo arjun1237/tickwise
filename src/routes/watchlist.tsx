@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { AlertDialog, AlertIconButton } from '@/features/alerts'
+import { InstrumentInfo } from '@/features/quote'
 import { ThesisDialog, ThesisIconButton } from '@/features/thesis'
 import { Watchlist } from '@/features/watchlist'
 import { symbolOfId, toAlertId } from '@/lib/alerts/alerts'
@@ -53,6 +54,7 @@ function WatchlistPage() {
       {alertSymbol ? (
         <AlertDialog
           symbol={alertSymbol}
+          info={<InstrumentInfo symbol={alertSymbol} />}
           editing={edit}
           onEdit={(id) =>
             void navigate({ search: { edit: id }, replace: true, state: true, resetScroll: false })

@@ -14,7 +14,7 @@ import {
   type AlertWish,
 } from '@/lib/alerts/alerts'
 import { parseWish } from '@/lib/alerts/words'
-import { formatRatio, formatShare, formatValue } from '@/lib/format/numbers'
+import { formatRatio, formatShare } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { dayMoves } from '@/lib/market/day-events'
 import { typeWords, type CoveredInstrument } from '@/lib/market/instruments'
@@ -48,6 +48,7 @@ const currentTime = () => Date.now()
 
 export const AlertFormSkeleton = () => (
   <div className="grid gap-3 p-4">
+    <Skeleton className="h-[2.25rem]" />
     <Skeleton className="h-10" />
     <Skeleton className="h-15" />
     <Skeleton className="h-8" />
@@ -61,11 +62,14 @@ export const AlertFormSkeleton = () => (
 /** Sets an alert, or changes the one given. Says beforehand whether it would ring on an ordinary day. */
 export function AlertForm({
   instrument,
+  info,
   alert,
   onClose,
   children,
 }: {
   instrument: CoveredInstrument
+  /** The price and other facts */
+  info: ReactNode
   /** The one to edit */
   alert?: Alert
   onClose: CloseModal
@@ -151,6 +155,10 @@ export function AlertForm({
       }
     >
       <div className="grid grid-cols-1 justify-items-start gap-3">
+        <div>
+          <p className="font-mono text-xs text-muted-foreground">{symbol}</p>
+          {info}
+        </div>
         {children}
         <Segmented
           label="Tell me"
@@ -161,14 +169,9 @@ export function AlertForm({
         />
         <div className="grid w-full gap-1">
           <label htmlFor={`${id}-value`} className="text-xs text-secondary-foreground">
-            {kind === 'price' ? (
-              <>
-                When the {measure} reaches (now{' '}
-                <span className="font-mono">{formatValue(quote.price, market, type)}</span>)
-              </>
-            ) : (
-              'When it is this far above or below the previous close'
-            )}
+            {kind === 'price'
+              ? `When the ${measure} reaches`
+              : 'When it is this far above or below the previous close'}
           </label>
           <span className={cn(box, (isWrong || isHere) && 'border-destructive')}>
             {kind === 'price' && type !== 'index' && (

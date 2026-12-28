@@ -49,7 +49,13 @@ export function Alerts(props: AlertsProps) {
         <SavedAlerts {...props} />
       </SectionBoundary>
       {symbol && (
-        <AlertDialog symbol={symbol} editing={editing} onEdit={onEdit} onClose={onClose} />
+        <AlertDialog
+          symbol={symbol}
+          info={props.info(symbol)}
+          editing={editing}
+          onEdit={onEdit}
+          onClose={onClose}
+        />
       )}
     </>
   )

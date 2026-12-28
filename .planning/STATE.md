@@ -443,7 +443,7 @@ Asked for by the user, merged as PR #40.
 - `coveredTypes` are the types with a page. `pageOf()` gives the address of a page, `formatValue()` a price or a level. `useInstrument()` and `useNames()` in `data/queries/instruments.ts` look something up in all of them. Add REITs and InvITs to `coveredTypes` in step 6, and TypeScript shows most of the places that need them.
 - **Watchlist:** each type has its own table in a market, so sorting never ranks an index against stocks. The table of indices has no buy zone, but keeps the space on wide screens so that the columns line up. “Since you last looked” names four of each type at most. “How varied are these stocks?” and Compare are for stocks only.
 - **Thesis on an ETF:** four conditions, all about the price, as a fund has no accounts. So “Rising price” is the only common reason. A limit on the yearly fee would fit a fund well, but needs the dates on which fees changed, which `/api/etf` doesn't have. Ideas that offer nothing are left out now, not greyed out.
-- An alert on an index waits for a level, without a currency.
+- An alert on an index waits for a level, without a currency. The modal shows the symbol, live price, today's change and sector or type at the top (asked for by the user). Routes pass that in as `info`.
 - The address still says `stock=` on `/alerts` and `/theses`, so that older links work.
 - On phones, an ETF shows its ticker without the exchange, as the names of one fund house start alike.
 - No change to the API. `docs/API.md` says that alerts need intraday candles of indices and ETFs too.
