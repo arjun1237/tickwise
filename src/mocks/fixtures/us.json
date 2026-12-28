@@ -338,5 +338,69 @@
     "name": "SPDR Gold MiniShares",
     "market": "US",
     "basePrice": 71
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:O",
+    "name": "Realty Income",
+    "market": "US",
+    "basePrice": 60
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:PLD",
+    "name": "Prologis",
+    "market": "US",
+    "basePrice": 128
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:AMT",
+    "name": "American Tower",
+    "market": "US",
+    "basePrice": 185
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NASDAQ:EQIX",
+    "name": "Equinix",
+    "market": "US",
+    "basePrice": 850
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:SPG",
+    "name": "Simon Property Group",
+    "market": "US",
+    "basePrice": 190
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:WELL",
+    "name": "Welltower",
+    "market": "US",
+    "basePrice": 200
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:PSA",
+    "name": "Public Storage",
+    "market": "US",
+    "basePrice": 280
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NYSE:VICI",
+    "name": "VICI Properties",
+    "market": "US",
+    "basePrice": 29
   }
 ]

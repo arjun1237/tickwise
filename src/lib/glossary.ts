@@ -159,6 +159,47 @@ const definitions = {
     meaning:
       'How much of the money in two funds is in the same companies. If a company is 10% of one fund and 6% of the other, 6% is shared. With a high overlap, both rise and fall together, so owning both spreads your money less than it seems.',
   },
+  reit: {
+    name: 'REIT',
+    full: 'Real estate investment trust',
+    group: 'market',
+    meaning:
+      'Owns buildings, such as offices, malls or warehouses, and collects the rent. You buy and sell a part of it like a share. It has to pay out most of what it earns: at least 90%, by rules that differ a little between India and the US.',
+  },
+  invit: {
+    name: 'InvIT',
+    full: 'Infrastructure investment trust',
+    group: 'market',
+    meaning:
+      'The Indian kind of trust for infrastructure, such as power lines or toll roads. It has to pay out at least 90% of the cash it can hand out. Some of its rights, such as to collect a toll, end after a fixed number of years.',
+  },
+  trustPayout: {
+    name: 'Payout of a trust',
+    full: 'Distribution',
+    group: 'market',
+    meaning:
+      'Cash that a REIT or an InvIT pays for every unit you own, usually every quarter. It can be made of several parts, such as dividends, interest and your own money coming back. It isn’t fixed and can fall.',
+  },
+  ownMoneyBack: {
+    name: 'Your own money coming back',
+    full: 'Return of capital',
+    group: 'market',
+    meaning:
+      'The part of a payout that doesn’t count as earned. In India, it is mostly a loan that the trust gave to its own companies and gets repaid. In the US, the trust paid out more than its profit for tax. It isn’t a warning by itself, as the cash often comes from rent. But it isn’t a gain either, so a yield with a lot of it looks better than it is.',
+  },
+  payoutYield: {
+    name: 'Payout yield',
+    group: 'market',
+    lesson: 'dividend-yield',
+    meaning:
+      'What a trust paid out in a year, compared with its price. It also rises when the price falls. Without the part that is your own money coming back, it shows what you earned.',
+  },
+  occupancy: {
+    name: 'Occupancy',
+    group: 'market',
+    meaning:
+      'How much of the space is let. Empty space brings no rent, so a falling figure can mean smaller payouts later.',
+  },
   sector: {
     name: 'Sector',
     group: 'market',
@@ -275,7 +316,7 @@ const definitions = {
     name: 'Price since a story',
     group: 'market',
     meaning:
-      'How far the price moved from the last close before a story came out until now. It shows what happened after the story, not because of it. News is often in the price within minutes, so a move you read about has usually happened already. On the page of an index or an ETF, it is the move of that index or ETF, even if the story is about one of its companies.',
+      'How far the price moved from the last close before a story came out until now. It shows what happened after the story, not because of it. News is often in the price within minutes, so a move you read about has usually happened already. On the page of an index, an ETF or a trust, it is the move of that one, even if the story is about one of its companies.',
   },
   sinceAdded: {
     name: 'Since you added it',

@@ -51,7 +51,7 @@ const PER_UNIT = 100
 const roundMoney = (amount: number) => Math.round(amount * PER_UNIT) / PER_UNIT
 
 /** The first trading day on or after a date. No market is closed for more than ten days. */
-function tradingDayFrom(date: string, market: Market) {
+export function tradingDayFrom(date: string, market: Market) {
   const end = new Date(Date.parse(date) + 10 * 86_400_000).toISOString().slice(0, 10)
   return tradingDaysBetween(date, end, market)[0]!
 }

@@ -1,0 +1,241 @@
+{
+  "NSE:EMBASSY": {
+    "owns": "offices",
+    "description": "Office parks in Bengaluru, Mumbai, Pune, Noida and Chennai",
+    "occupancy": {
+      "share": 0.93,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2019-08-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.062,
+    "mix": {
+      "dividend": 0.12,
+      "interest": 0.02,
+      "ownMoney": 0.86
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:MINDSPACE": {
+    "owns": "offices",
+    "description": "Office parks in Mumbai, Hyderabad, Pune and Chennai",
+    "occupancy": {
+      "share": 0.938,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2020-11-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.051,
+    "mix": {
+      "dividend": 0.625,
+      "ownMoney": 0.375
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:BIRET": {
+    "owns": "offices",
+    "description": "Office parks in Mumbai, Delhi, Gurugram, Noida, Bengaluru and Kolkata",
+    "occupancy": {
+      "share": 0.93,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2021-05-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.07,
+    "mix": {
+      "dividend": 0.302,
+      "interest": 0.27,
+      "other": 0.035,
+      "ownMoney": 0.393
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:NXST": {
+    "owns": "malls",
+    "description": "Shopping malls in 15 Indian cities, with a few offices and hotels",
+    "occupancy": {
+      "share": 0.97,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2023-08-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.058,
+    "mix": {
+      "dividend": 0.444,
+      "interest": 0.416,
+      "other": 0.003,
+      "ownMoney": 0.137
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:KRT": {
+    "owns": "offices",
+    "description": "Offices in Hyderabad, Mumbai, Bengaluru, Chennai, Gurugram and GIFT City",
+    "occupancy": {
+      "share": 0.93,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2025-11-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.059,
+    "mix": {
+      "dividend": 0.545,
+      "interest": 0.165,
+      "ownMoney": 0.29
+    },
+    "mixFrom": "2026-06-30"
+  },
+  "NSE:INDIGRID": {
+    "owns": "powerLines",
+    "description": "Power lines and substations across India, with some solar parks and batteries",
+    "occupancy": null,
+    "firstPayout": "2017-08-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.099,
+    "mix": {
+      "interest": 0.774,
+      "ownMoney": 0.226
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:PGINVIT": {
+    "owns": "powerLines",
+    "description": "Power lines and substations in several Indian states, built by Power Grid",
+    "occupancy": null,
+    "firstPayout": "2021-08-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.13,
+    "mix": {
+      "interest": 0.563,
+      "dividend": 0.207,
+      "other": 0.003,
+      "ownMoney": 0.227
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NSE:IRBINVIT": {
+    "owns": "roads",
+    "description": "Toll roads that it may run for a fixed number of years",
+    "occupancy": null,
+    "firstPayout": "2017-08-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.106,
+    "mix": {
+      "interest": 0.908,
+      "ownMoney": 0.092
+    },
+    "mixFrom": "2026-09-30"
+  },
+  "NYSE:O": {
+    "owns": "shops",
+    "description": "More than 15,000 shops and other buildings in the US and Europe, most of them let to a single tenant",
+    "occupancy": {
+      "share": 0.988,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2016-01-01",
+    "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "payoutYield": 0.054,
+    "mix": {
+      "income": 0.6637,
+      "ownMoney": 0.3363
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:PLD": {
+    "owns": "warehouses",
+    "description": "Warehouses near large cities in the US and many other countries",
+    "occupancy": {
+      "share": 0.956,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2016-01-01",
+    "months": [3, 6, 9, 12],
+    "payoutYield": 0.032,
+    "mix": {
+      "income": 0.901,
+      "capitalGain": 0.099
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:AMT": {
+    "owns": "towers",
+    "description": "Towers around the world that carry the antennas of mobile networks, and data centres in the US",
+    "occupancy": null,
+    "firstPayout": "2016-01-01",
+    "months": [4, 6, 9, 12],
+    "payoutYield": 0.037,
+    "mix": {
+      "income": 1
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NASDAQ:EQIX": {
+    "owns": "dataCentres",
+    "description": "Data centres around the world, where companies keep and connect their computers",
+    "occupancy": null,
+    "firstPayout": "2016-01-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.022,
+    "mix": {
+      "income": 1
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:SPG": {
+    "owns": "malls",
+    "description": "Shopping malls and outlet centres, most of them in the US",
+    "occupancy": {
+      "share": 0.965,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2016-01-01",
+    "months": [3, 6, 9, 12],
+    "payoutYield": 0.046,
+    "mix": {
+      "income": 1
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:WELL": {
+    "owns": "healthCare",
+    "description": "Homes for older people and buildings for doctors, in the US, Canada and the UK",
+    "occupancy": null,
+    "firstPayout": "2016-01-01",
+    "months": [2, 5, 8, 11],
+    "payoutYield": 0.015,
+    "mix": {
+      "income": 0.5155,
+      "capitalGain": 0.4845
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:PSA": {
+    "owns": "storage",
+    "description": "Storage rooms across the US that people and companies rent by the month",
+    "occupancy": {
+      "share": 0.922,
+      "from": "2026-09-30"
+    },
+    "firstPayout": "2016-01-01",
+    "months": [3, 6, 9, 12],
+    "payoutYield": 0.043,
+    "mix": {
+      "income": 1
+    },
+    "mixFrom": "2025-12-31"
+  },
+  "NYSE:VICI": {
+    "owns": "leisure",
+    "description": "Casinos and hotels, such as Caesars Palace in Las Vegas, let to the companies that run them",
+    "occupancy": null,
+    "firstPayout": "2016-01-01",
+    "months": [3, 6, 9, 12],
+    "payoutYield": 0.062,
+    "mix": {
+      "income": 0.974,
+      "ownMoney": 0.026
+    },
+    "mixFrom": "2025-12-31"
+  }
+}

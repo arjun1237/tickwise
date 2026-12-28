@@ -63,6 +63,16 @@ describe('searchInstruments', () => {
     expect(found.map(({ symbol }) => symbol)).toEqual(expected)
   })
 
+  it.each(['REIT', 'reits'])('finds a type by its name, such as "%s"', (text) => {
+    const trusts: Instrument[] = [
+      { type: 'trust', kind: 'reit', symbol: 'NYSE:PLD', name: 'Prologis', market: 'US' },
+      { type: 'trust', kind: 'reit', symbol: 'NSE:EMBASSY', name: 'Embassy REIT', market: 'IN' },
+      { type: 'trust', kind: 'invit', symbol: 'NSE:PGINVIT', name: 'PowerGrid', market: 'IN' },
+    ]
+    const found = searchInstruments([...stocks, ...trusts], text, 'IN')
+    expect(found.map(({ symbol }) => symbol).sort()).toEqual(['NSE:EMBASSY', 'NYSE:PLD'])
+  })
+
   it('stops at the limit', () => {
     expect(search('a', 'IN', 2)).toHaveLength(2)
   })

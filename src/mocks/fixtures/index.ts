@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import {
   instrumentSchema,
+  payoutKindSchema,
+  trustHoldingSchema,
   type Instrument,
   type InstrumentType,
   type Market,
@@ -10,6 +12,7 @@ import {
 import indian from './in.json'
 import etfData from './etfs.json'
 import basketData from './index-companies.json'
+import trustData from './trusts.json'
 import american from './us.json'
 
 const fixtureSchema = instrumentSchema.and(
@@ -96,6 +99,34 @@ export function followedIndex({ symbol, market }: SimulatedInstrument) {
     findInstrument(basket) ??
     ({ type: 'index', symbol: basket, name, market, basePrice: 10_000 } as const)
   )
+}
+
+/**
+ * What each REIT and InvIT owns, looked up on 2026-12-28. How its payouts are split starts from
+ * the last split it had published, for the quarter or year until `mixFrom`. What it pays is made
+ * up, from a rough yield on the `basePrice`.
+ */
+const trusts = z
+  .record(
+    z.string(),
+    z.object({
+      owns: trustHoldingSchema,
+      description: z.string(),
+      occupancy: z.object({ share: z.number(), from: z.string() }).nullable(),
+      /** The month of its first payout, or of the first simulated one */
+      firstPayout: z.string(),
+      months: z.array(z.number().int().min(1).max(12)),
+      payoutYield: z.number().positive(),
+      mix: z.partialRecord(payoutKindSchema, z.number().positive()),
+      mixFrom: z.string(),
+    }),
+  )
+  .parse(trustData)
+
+export function findTrust(symbol: string) {
+  const trust = trusts[symbol]
+  if (!trust) throw new Error(`No trust details for ${symbol}`)
+  return trust
 }
 
 /** What the API lists for a market: the given types, or every type without any. */

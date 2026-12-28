@@ -95,6 +95,15 @@ it('links to news about an index, and about an ETF and what it follows', () => {
   expect(gold!.label).toBe('Google News about gold')
 })
 
+it('links to news about a trust, and to the filings of a US one', () => {
+  const indian = { symbol: 'NSE:NXST', name: 'Nexus Select Trust', market: 'IN' } as const
+  expect(realNewsLinks({ type: 'trust', ...indian }).map(query)).toEqual(['Nexus Select Trust'])
+  const american = { symbol: 'NYSE:PLD', name: 'Prologis', market: 'US' } as const
+  const [news, filings] = realNewsLinks({ type: 'trust', ...american })
+  expect(query(news!)).toBe('Prologis REIT')
+  expect(filings!.url).toContain('CIK=PLD')
+})
+
 it('accepts only web addresses for a story', () => {
   const story = {
     id: '1',

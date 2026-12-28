@@ -50,6 +50,9 @@ function Editor({ symbol, info, onClose }: ThesisDialogProps) {
       </p>
     )
   }
+  if (instrument.type === 'trust') {
+    return <p className="p-4">Tickwise has no theses on REITs and InvITs yet.</p>
+  }
   if (!theses) return <ThesisFormSkeleton />
   return (
     <ThesisForm

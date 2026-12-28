@@ -24,8 +24,8 @@ function DataAndMethods() {
         </p>
         <ul>
           <li>
-            It covers 30 Indian and 30 US stocks, three main indices for each market, and seven ETFs
-            for each.
+            It covers 30 Indian and 30 US stocks, three main indices for each market, seven ETFs for
+            each, five Indian REITs, three InvITs and eight US REITs.
           </li>
           <li>
             Prices start from a rough level for each stock and then move at random, during the real
@@ -50,6 +50,12 @@ function DataAndMethods() {
             fee. Its price moves like its index or like a simulated price of gold, minus the fee.
             Real funds can also differ a little from what they follow, and US funds pay out
             dividends. Tickwise doesn&apos;t simulate either.
+          </li>
+          <li>
+            What a REIT or an InvIT owns and how much of it is let are real, looked up in December
+            2026. The amounts it pays out are invented. How they are split starts from the last
+            split that the trust had published by then, and changes a little from there. Prices go
+            back to 2016 even for trusts that were listed later, but payouts don&apos;t.
           </li>
         </ul>
       </InfoSection>
@@ -79,6 +85,11 @@ function DataAndMethods() {
               name: 'What is inside an ETF',
               meaning:
                 'The weights of its index at the previous close. Sectors add up the companies that Tickwise covers, and the rest is shown as not covered. The price of gold beside a gold ETF is the price of a unit ÷ the gold it stands for, which is a rounded figure.',
+            },
+            {
+              name: 'What a trust pays',
+              meaning:
+                'The payouts of the last twelve months ÷ the latest price. The figure without your own money leaves out the part of the newest known split that counts as a return of capital: that of the last twelve months in India, and of the last year with a published split in the US. Before tax. Years end in March in India and in December in the US, and a payout counts for the year of its ex-date.',
             },
             {
               name: 'Market mood',
@@ -273,12 +284,12 @@ function DataAndMethods() {
             {
               name: 'Price since',
               meaning:
-                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out. On the page of an index or an ETF, it is the move of that index or ETF.',
+                'The latest price compared with the last close before the story came out. For a story during trading, that is the close of the day before, so the move includes what happened earlier that day. Dividends are left out. On the page of an index, an ETF or a trust, it is the move of that one.',
             },
             {
               name: 'Stories about an index or an ETF',
               meaning:
-                'An index has stories about itself and its five largest companies that Tickwise covers. An ETF has stories about the fund and about what it follows: an index with those companies, or gold.',
+                'An index has stories about itself and its five largest companies that Tickwise covers. An ETF has stories about the fund and about what it follows: an index with those companies, or gold. A REIT or an InvIT has stories about itself only.',
             },
           ]}
         />

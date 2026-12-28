@@ -74,7 +74,11 @@ Indices, ETFs (gold ETFs too), REITs and InvITs, on simulated data. Agreed with 
    - b. Screener: a switch for the type, each with its own filters. ✅
    - c. Compare: the first pick sets the type and the market. Costs, returns, and how much two ETFs overlap. Index pages list the ETFs that track them. ✅
    - d. News on index and ETF pages (asked for by the user on 2026-12-28), as on a stock page: the stories, the price since each one, and links to real news. An index gets stories about the index and its largest companies. An ETF gets those of what it follows, or of gold, and those about the fund itself. `/api/news?symbol=` stays the address. Sample stories link to lessons, as they do now. No company filings. ✅
-6. **REITs and InvITs:** payouts first, split into what they are made of, as a part can be the investor's own money coming back. They join the watchlist, alerts, theses, Screener and Compare, and have news from the start.
+6. **REITs and InvITs:** the chart first, as on every page, then the payouts, split into what they are made of, as a part can be the investor's own money coming back. One PR each, agreed with the user on 2026-12-28:
+   - a. Pages: payouts, what the trust owns, chart, buy zone, checks and news. Found by search. ✅
+   - b. Watchlist, alerts and theses, with "the yearly payout isn't cut" as a condition.
+   - c. Screener: a third type, with payout yield, the part of own money and what it owns as filters.
+   - d. Compare: returns with and without payouts, and what the payouts are made of. REITs and InvITs of one market can be compared with each other, always labelled.
 7. **Ways to invest:** a section on Markets below Day Story, and entries for all new terms on Learn and in the glossary.
 
 Rules for all steps:

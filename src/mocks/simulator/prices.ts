@@ -101,9 +101,11 @@ const typicalVolumeOf = (stock: SimulatedInstrument, chance: number) =>
 
 function tradedDays(stock: SimulatedInstrument, until: string) {
   const random = seededRandom(stock.symbol)
-  const volatility = 0.007 + random.uniform() * 0.009
-  const beta = 0.6 + random.uniform() * 0.8
-  const drift = 0.0001 + random.uniform() * 0.0006
+  // Rents and tolls change little, and most of what a trust earns is paid out, not added to its price
+  const isTrust = stock.type === 'trust'
+  const volatility = (0.007 + random.uniform() * 0.009) * (isTrust ? 0.7 : 1)
+  const beta = (0.6 + random.uniform() * 0.8) * (isTrust ? 0.6 : 1)
+  const drift = (0.0001 + random.uniform() * 0.0006) * (isTrust ? 0.4 : 1)
   const typicalVolume = typicalVolumeOf(stock, random.uniform())
 
   let level = 0

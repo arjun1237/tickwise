@@ -338,5 +338,69 @@
     "name": "HDFC Gold ETF",
     "market": "IN",
     "basePrice": 104
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NSE:EMBASSY",
+    "name": "Embassy Office Parks REIT",
+    "market": "IN",
+    "basePrice": 427
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NSE:MINDSPACE",
+    "name": "Mindspace Business Parks REIT",
+    "market": "IN",
+    "basePrice": 509
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NSE:BIRET",
+    "name": "Brookfield India Real Estate Trust",
+    "market": "IN",
+    "basePrice": 317
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NSE:NXST",
+    "name": "Nexus Select Trust",
+    "market": "IN",
+    "basePrice": 164
+  },
+  {
+    "type": "trust",
+    "kind": "reit",
+    "symbol": "NSE:KRT",
+    "name": "Knowledge Realty Trust",
+    "market": "IN",
+    "basePrice": 112
+  },
+  {
+    "type": "trust",
+    "kind": "invit",
+    "symbol": "NSE:INDIGRID",
+    "name": "IndiGrid Infrastructure Trust",
+    "market": "IN",
+    "basePrice": 164
+  },
+  {
+    "type": "trust",
+    "kind": "invit",
+    "symbol": "NSE:PGINVIT",
+    "name": "PowerGrid Infrastructure Investment Trust",
+    "market": "IN",
+    "basePrice": 92
+  },
+  {
+    "type": "trust",
+    "kind": "invit",
+    "symbol": "NSE:IRBINVIT",
+    "name": "IRB InvIT Fund",
+    "market": "IN",
+    "basePrice": 60
   }
 ]

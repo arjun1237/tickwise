@@ -16,8 +16,8 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 const examples: Record<Market, Record<CoveredType, string>> = {
-  IN: { stock: 'TCS', index: 'NIFTY 50', etf: 'ITBEES' },
-  US: { stock: 'AAPL', index: 'S&P 500', etf: 'SPY' },
+  IN: { stock: 'TCS', index: 'NIFTY 50', etf: 'ITBEES', trust: 'EMBASSY' },
+  US: { stock: 'AAPL', index: 'S&P 500', etf: 'SPY', trust: 'PLD' },
 }
 const onlyStocks: CoveredType[] = ['stock']
 

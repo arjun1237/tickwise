@@ -11,7 +11,7 @@ interface Wording {
 }
 
 /** What a page is about, for sentences such as "on this stock". */
-export type Noun = 'stock' | 'ETF'
+export type Noun = 'stock' | 'ETF' | 'REIT' | 'InvIT'
 
 /** In step with `signalRules` in `lib/signals/rules.ts`. */
 export const wording: Record<Horizon, Wording> = {

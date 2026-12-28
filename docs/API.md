@@ -35,9 +35,9 @@ Every instrument has one of four types:
 | `stock` | A company                                     | Everywhere                                                           |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, watchlist, alerts, "Why did it move?" |
 | `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener, Compare   |
-| `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                                                 |
+| `trust` | A REIT or an InvIT. `kind` says which.        | Its own page, search. More comes with Phase 6, step 6.               |
 
-Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends for now. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. Alerts need intraday candles of all three: `5m` and `1h`.
+Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. A trust has quotes, candles and `/api/trust`. Alerts need intraday candles of all three: `5m` and `1h`.
 
 ## Addresses
 
@@ -55,6 +55,7 @@ Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` ho
 | `/api/index-companies` | `symbol`                                | `IndexCompanies`  | 5 min                        |
 | `/api/etf`             | `symbol`                                | `EtfProfile`      | 5 min                        |
 | `/api/etfs`            | `market`                                | `EtfFacts[]`      | 5 min                        |
+| `/api/trust`           | `symbol`                                | `TrustProfile`    | After 1 hour                 |
 
 `market` is `IN` or `US`. The last column says how often one open browser tab asks, which helps to choose caching times.
 
@@ -229,13 +230,13 @@ If there was no trading on that day a year ago, use the last close before it. `p
 
 ### `/api/news`
 
-The latest headlines about a market, or about one company, index or ETF, newest first. The simulator sends five.
+The latest headlines about a market, or about one company, index, ETF or trust, newest first. The simulator sends five.
 
 - An index has stories about itself and about its largest companies. The simulator mixes three and two.
 - An ETF has stories about the fund itself and about what it follows: its index and the largest companies in it, or gold. The simulator sends two about the fund and three about the rest.
 
 - `url` has to start with `http://` or `https://`.
-- `symbols` lists what it is about: companies, indices or ETFs from the list of instruments. It is empty for the whole market, and for something without a symbol, such as gold. The page links to each of them, except to itself.
+- `symbols` lists what it is about: companies, indices, ETFs or trusts from the list of instruments. It is empty for the whole market, and for something without a symbol, such as gold. The page links to each of them, except to itself.
 - `isSample` is `false` for real news. `true` shows a "Sample" label.
 
 ```json
@@ -385,6 +386,48 @@ A few figures of every ETF in a market, so the Screener needs one request and no
 ]
 ```
 
+### `/api/trust`
+
+What a REIT or an InvIT owns and has paid out. 404 for anything else.
+
+- `owns`: what most of it is. `null` for anything not in `TrustHolding`, or a mix without a main part.
+- `description`: a few words more, without a full stop at the end. The page adds one.
+- `occupancy`: how much of its space is let, from 0 to 1, and the day that was valid on. `null` where it says nothing, as for power lines and roads, or if the trust doesn't publish it.
+- `payoutsPerYear`: how many payouts a usual year has, such as 4 or 12. The page takes that many as one year.
+- `payouts`: every payout whose ex-date has come, **at least the last five years**, oldest first. Per unit, or per share in the US, before tax, and adjusted for later splits like the prices. An empty list for a trust that hasn't paid yet.
+- `parts`: what a payout is made of, adding up to `amount`. **`null` as long as the trust hasn't said it.** Indian trusts say it with each payout. US ones say it for the whole year in the January after it, on Form 1099-DIV: then fill in all payouts of that year. A payout has only the kinds that are more than zero.
+
+| `kind`        | India                                                      | US (box of Form 1099-DIV)                          |
+| ------------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| `income`      | Not used                                                   | Ordinary dividends (1a)                            |
+| `dividend`    | Dividends                                                  | Not used                                           |
+| `interest`    | Interest                                                   | Not used                                           |
+| `capitalGain` | Gains from selling assets                                  | Capital gain distributions (2a)                    |
+| `other`       | Treasury and other income                                  | Not used                                           |
+| `ownMoney`    | Repayment, amortisation or return of debt or capital (SPV) | Nondividend distributions, "return of capital" (3) |
+
+```json
+{
+  "symbol": "NSE:PGINVIT",
+  "owns": "powerLines",
+  "description": "Power lines and substations in several Indian states, built by Power Grid",
+  "occupancy": null,
+  "payoutsPerYear": 4,
+  "payouts": [
+    {
+      "exDate": "2026-11-17",
+      "amount": 3.0,
+      "parts": [
+        { "kind": "interest", "amount": 1.69 },
+        { "kind": "dividend", "amount": 0.62 },
+        { "kind": "other", "amount": 0.01 },
+        { "kind": "ownMoney", "amount": 0.68 }
+      ]
+    }
+  ]
+}
+```
+
 ## Live prices
 
 A WebSocket at `/api/stream`, with JSON as text. Each browser tab has one connection, open only while something on screen needs live prices.
@@ -454,6 +497,11 @@ Sector = Literal[
     "Utilities",
 ]
 EtfHolding = Literal["manySectors", "oneSector", "gold"]
+TrustHolding = Literal[
+    "offices", "malls", "shops", "warehouses", "storage", "healthCare", "leisure",
+    "dataCentres", "towers", "powerLines", "roads",
+]
+PayoutKind = Literal["income", "dividend", "interest", "capitalGain", "other", "ownMoney"]
 Holder = Literal[
     "promoters",
     "foreignInstitutions",
@@ -604,6 +652,31 @@ class EtfFacts(ApiModel):
     companies: EtfCompanies | None
 
 
+class Occupancy(ApiModel):
+    share: Annotated[float, Field(ge=0, le=1)]
+    from_: Annotated[date, Field(alias="from")]
+
+
+class PayoutPart(ApiModel):
+    kind: PayoutKind
+    amount: Annotated[float, Field(gt=0)]
+
+
+class TrustPayout(ApiModel):
+    ex_date: date
+    amount: Annotated[float, Field(gt=0)]
+    parts: Annotated[list[PayoutPart], Field(min_length=1)] | None
+
+
+class TrustProfile(ApiModel):
+    symbol: Symbol
+    owns: TrustHolding | None
+    description: Text
+    occupancy: Occupancy | None
+    payouts_per_year: Annotated[int, Field(gt=0)]
+    payouts: list[TrustPayout]
+
+
 # Companies
 
 
@@ -714,7 +787,7 @@ The two apps don't go live at the same moment, so **every change has to work wit
 
 FastAPI describes the API by itself at `/openapi.json`. The frontend repo will check its schemas against that once the backend exists.
 
-Coming with Phase 6, and not designed yet: the payouts of REITs and InvITs, and what ETFs pay out. They will be added here with the pages that need them.
+Not designed yet: the figures of all REITs and InvITs of a market, for the Screener (Phase 6, step 6c), and what ETFs pay out. They will be added here with the pages that need them.
 
 ## Still open
 

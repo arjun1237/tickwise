@@ -219,3 +219,35 @@ test('finds an ETF, and shows what is inside and what it costs', async ({ page }
   )
   await expect(page.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
 })
+
+test('finds a REIT, and shows how much of its payouts is own money', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-28T06:00:00Z') })
+  await page.goto('/')
+  const search = page.getByRole('combobox', { name: 'Search' })
+  await search.fill('reit')
+  await page.getByRole('option', { name: 'Embassy Office Parks REIT REIT NSE:EMBASSY' }).click()
+  await expect(page).toHaveURL(/\/trusts\/NSE:EMBASSY$/)
+  await expectChart(page, '1D')
+
+  const payouts = page.getByRole('region', { name: 'What it pays you' })
+  await expect(payouts).toContainText(/of its price in a year, \d\.\d% without your own money/)
+  const parts = payouts.getByRole('region', { name: 'What it is made of' })
+  await expect(parts).toContainText(/₹\d\d\.\d\d was your own money coming back/)
+  await expect(parts.getByRole('listitem')).toHaveCount(3)
+  await payouts.getByRole('textbox', { name: 'If you had put in' }).fill('100000')
+  await expect(payouts).toContainText(/pays about ₹\d,\d{3} before tax/)
+  await expect(page.getByRole('region', { name: 'What it owns' })).toContainText('93.0%')
+  await expect(page.getByRole('region', { name: 'Trust news', exact: true })).toContainText(
+    'Sample stories',
+  )
+
+  // US trusts publish the split once a year, so that of the year in progress isn't known
+  await page.goto('/trusts/NYSE:O')
+  await expect(parts).toContainText('paid out in 2025')
+  await expect(payouts.getByRole('row', { name: /2026.*Not known yet/ })).toHaveCount(5)
+  await expect(page.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
+
+  // All of it is earned
+  await page.goto('/trusts/NYSE:SPG')
+  await expect(parts).toContainText('all of it was earned')
+})
