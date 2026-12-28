@@ -125,5 +125,12 @@ const shortCounts = perMarket(
 /** Large amounts in the units each market uses: `₹18,94,321 Cr` or `$2.95T`. */
 export const formatAmount = (amount: number, market: Market) => shorten(amount, market, shortMoney)
 
+const exactCounts = perMarket(
+  (market) => new Intl.NumberFormat(markets[market].locale, { maximumFractionDigits: 0 }),
+)
+
+/** A count in full, where the exact number matters: `3,350`. */
+export const formatExactCount = (count: number, market: Market) => exactCounts[market].format(count)
+
 /** Large counts, such as traded shares: `1.25 Cr` or `12.5M`. */
 export const formatCount = (count: number, market: Market) => shorten(count, market, shortCounts)

@@ -19,13 +19,20 @@ import { cn } from '@/ui-lib/utils'
 import { putInWords } from './reading-words'
 
 /** What the indicators on the chart say right now, in plain words. */
-export function ReadingsPanel({ symbol }: { symbol: string }) {
+export function ReadingsPanel({
+  symbol,
+  hasVolume = true,
+}: {
+  symbol: string
+  /** False for an index */
+  hasVolume?: boolean
+}) {
   const setup = useChartStore(currentSetup)
   // Deferred, so the old readings stay visible until the new candles have loaded
   const shownSymbol = useDeferredValue(symbol)
   const { timeframe, indicators: chosen } = useDeferredValue(setup)
   const isChanging = shownSymbol !== symbol || timeframe !== setup.timeframe
-  const shown = chosen.filter((id) => isAvailable(id, timeframe))
+  const shown = chosen.filter((id) => isAvailable(id, timeframe, hasVolume))
   return (
     <Panel
       title="In plain words"
