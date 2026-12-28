@@ -124,3 +124,54 @@ test('filters ETFs on their own, and keeps the filters of each type', async ({ p
   await results.getByRole('link', { name: /^Vanguard S&P 500 ETF/ }).click()
   await expect(page).toHaveURL(/\/etfs\/NYSE:VOO$/)
 })
+
+test('filters REITs and InvITs by what they pay and own', async ({ page }) => {
+  // Knowledge Realty has made only three payouts by then
+  await page.clock.install({ time: '2026-06-15T20:00:00+05:30' })
+  await page.goto('/screener?market=IN&type=etf&filters=yearlyFee:..0.1')
+  const results = page.getByRole('region', { name: 'Results' })
+  const count = results.getByRole('status')
+  await expect(count).toHaveText('3 of 7 Indian ETFs match')
+  await page.getByRole('radio', { name: 'REITs and InvITs' }).click()
+  await expect(count).toHaveText('8 of 8 Indian trusts match')
+  await expect(results.getByRole('columnheader', { name: /^Payout yield/ })).toHaveAttribute(
+    'aria-sort',
+    'descending',
+  )
+  const newest = results.getByRole('row', { name: /^Knowledge Realty Trust/ })
+  await expect(newest).toContainText('Not known')
+  await expect(results.getByRole('row').last()).toContainText('Knowledge Realty Trust')
+
+  await page.getByRole('button', { name: 'Earned payouts', exact: true }).click()
+  await expect(page).toHaveURL(/market=IN&type=trust&filters=earnedYield:4\.\.$/)
+  await expect(count).toHaveText('5 of 8 Indian trusts match')
+  await expect(
+    page.getByText(/^Left out without this figure: Knowledge Realty Trust/),
+  ).toBeVisible()
+  // Most of what it pays is the investor's own money
+  await expect(results).not.toContainText('Embassy')
+
+  await page.getByRole('button', { name: 'All kinds' }).click()
+  await page.getByRole('checkbox', { name: /^Power lines/ }).check()
+  await page.keyboard.press('Escape')
+  await expect(count).toHaveText('2 of 8 Indian trusts match')
+  await expect(page).toHaveURL(/type=trust&owns=powerLines&filters=earnedYield:4\.\.$/)
+
+  // The filters of each type are still there
+  await page.getByRole('radio', { name: 'ETFs' }).click()
+  await expect(count).toHaveText('3 of 7 Indian ETFs match')
+  await page.getByRole('radio', { name: 'Stocks' }).click()
+  await expect(count).toHaveText('30 of 30 Indian stocks match')
+  await page.getByRole('radio', { name: 'REITs and InvITs' }).click()
+  await expect(count).toHaveText('2 of 8 Indian trusts match')
+
+  // No REIT owns power lines in the US, and the choice can still be taken back
+  await page.getByRole('radio', { name: 'US', exact: true }).click()
+  await expect(count).toHaveText('0 of 8 US REITs match')
+  await page.getByRole('button', { name: 'Power lines', exact: true }).click()
+  await page.getByRole('checkbox', { name: /^Power lines/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(count).toHaveText('4 of 8 US REITs match')
+  await results.getByRole('link', { name: /^Simon Property Group/ }).click()
+  await expect(page).toHaveURL(/\/trusts\/NYSE:SPG$/)
+})

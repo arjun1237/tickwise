@@ -53,6 +53,7 @@ test.describe('on a phone', () => {
     '/alerts?stock=NSE:TCS',
     '/screener?market=IN&filters=returnOnEquity:15..,marketCap:100000..',
     '/screener?market=US&type=etf&filters=largestWeight:..15,companyCount:50..',
+    '/screener?market=US&type=trust&owns=healthCare&filters=earnedYield:1..,ownMoney:..25',
     '/learn',
   ]) {
     test(`${path} doesn't scroll sideways`, async ({ page }) => {
