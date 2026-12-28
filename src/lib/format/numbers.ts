@@ -39,6 +39,8 @@ const percents = decimals(2, { style: 'percent', signDisplay: 'exceptZero' })
 const growths = decimals(1, { style: 'percent', signDisplay: 'exceptZero' })
 const shares = decimals(1, { style: 'percent' })
 const roughShares = decimals(0, { style: 'percent' })
+const fees = decimals(2, { style: 'percent', maximumFractionDigits: 4 })
+const weights = new Intl.NumberFormat('en', { maximumSignificantDigits: 2 })
 const points = decimals(1, { signDisplay: 'exceptZero' })
 const scores = decimals(0, { signDisplay: 'exceptZero' })
 const ratios = { 1: decimals(1), 2: decimals(2) }
@@ -50,6 +52,10 @@ export const formatPrice = (price: number, market: Market) =>
 /** Money without decimals, for amounts that are only a rough guide: `₹47,500`. */
 export const formatRoundMoney = (amount: number, market: Market) =>
   withMinus(roundMoney[market].format(amount))
+
+/** Money that can be small: cents count below 100, and only make it harder to read above. */
+export const formatCost = (amount: number, market: Market) =>
+  (Math.abs(amount) < 100 ? formatPrice : formatRoundMoney)(amount, market)
 
 /** A move in money, with its sign: `+₹36.20`. */
 export const formatPriceMove = (move: number, market: Market) =>
@@ -71,6 +77,12 @@ export const formatGrowth = (ratio: number) => withMinus(growths.format(ratio))
 
 /** A part of a whole, without a plus sign: `16.8%` from 0.168. */
 export const formatShare = (ratio: number) => withMinus(shares.format(ratio))
+
+/** The yearly fee of a fund, where hundredths matter: `0.04%` or `0.0945%`. */
+export const formatFee = (ratio: number) => fees.format(ratio)
+
+/** A small weight that is only known roughly: `0.092` from 0.09169. */
+export const formatWeight = (weight: number) => weights.format(weight)
 
 /** A share that is only known roughly, such as a win rate: `46%` from 0.4562. */
 export const formatRoughShare = (ratio: number) => withMinus(roughShares.format(ratio))
