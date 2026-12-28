@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router'
 
 import { direction, formatGrowth } from '@/lib/format/numbers'
+import { pageOf } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import { cn } from '@/ui-lib/utils'
 
-import { slotColour, type ComparedStock } from './compared'
+import { slotColour, type Compared } from './compared'
 
-/** The line that stands for a stock in the chart. */
+/** The line that stands for a stock or an ETF in the chart. */
 export function LineKey({ slot }: { slot: number }) {
   return (
     <span
@@ -17,17 +18,16 @@ export function LineKey({ slot }: { slot: number }) {
   )
 }
 
-/** A stock's ticker with its line, linked to its page. */
-export function StockLink({ compared: { stock, slot } }: { compared: ComparedStock }) {
+/** A ticker with its line, linked to the page of the stock or ETF. */
+export function InstrumentLink({ compared: { instrument, slot } }: { compared: Compared }) {
   return (
     <Link
-      to="/stocks/$symbol"
-      params={{ symbol: stock.symbol }}
-      title={stock.name}
+      {...pageOf(instrument)}
+      title={instrument.name}
       className="inline-flex items-center gap-1.5 rounded-sm font-semibold text-foreground outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
     >
       <LineKey slot={slot} />
-      {parseSymbol(stock.symbol).ticker}
+      {parseSymbol(instrument.symbol).ticker}
     </Link>
   )
 }

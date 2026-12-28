@@ -1,20 +1,25 @@
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 
-import { useAllStocks } from '@/data/queries/stocks'
+import { useComparable } from '@/data/queries/instruments'
 import {
   assignSlots,
   formatSelection,
-  keepOneMarket,
   parseSelection,
+  sortSelection,
+  type Comparable,
+  type ComparedType,
+  type Selection,
   type Slots,
 } from '@/lib/market/comparison'
 import type { PerformanceRange } from '@/lib/market/performance'
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import type { Market } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
 import { BattlePanel } from './battle-panel'
-import type { ComparedStock } from './compared'
+import { areEtfs, areStocks, type Compared } from './compared'
+import { EtfFiguresPanel } from './etf-figures'
+import { OverlapPanel } from './overlap-panel'
 import { PerformancePanel } from './performance-panel'
 import { Picker, PickerSkeleton } from './picker'
 import { SectorValuationPanel } from './sector-valuation'
@@ -26,44 +31,46 @@ interface ComparisonProps {
   range: PerformanceRange
   /** Whether the performance includes dividends */
   withDividends: boolean
-  /** The two symbols of the battle. Empty for the first two stocks. */
-  battle: string[]
+  /** The two symbols of the battle, or of the overlap for ETFs. Empty for the first two. */
+  pair: string[]
   onSymbolsChange: (symbols: string[]) => void
   onRangeChange: (range: PerformanceRange) => void
   onDividendsChange: (withDividends: boolean) => void
-  onBattleChange: (pair: string[]) => void
-  /** For the examples, before there is a stock */
+  onPairChange: (pair: string[]) => void
+  /** For the examples, before there is a stock or an ETF */
   market: Market
-  /** The search box that adds a stock. Any market will do for the first one. */
-  search: (exclude: string[], add: (symbol: string) => void, onlyMarket?: Market) => ReactNode
+  /** The search box that adds one. Anything will do for the first, which then sets the rest. */
+  search: (
+    exclude: string[],
+    add: (symbol: string) => void,
+    only?: { market: Market; type: ComparedType },
+  ) => ReactNode
 }
 
-/** Up to five stocks of one market: how they did, their figures and what they cost. */
+/** Up to five stocks or ETFs of one market: how they did, their figures and what they cost. */
 export function Comparison(props: ComparisonProps) {
   return (
-    <SectionBoundary errorTitle="Couldn't load the stocks" skeleton={<PickerSkeleton />}>
+    <SectionBoundary errorTitle="Couldn't load the list" skeleton={<PickerSkeleton />}>
       <ComparisonContent {...props} />
     </SectionBoundary>
   )
 }
 
 function ComparisonContent({ symbols, ...props }: ComparisonProps) {
-  const stocks = useAllStocks()
-  const isCovered = (symbol: string) => stocks.some((stock) => stock.symbol === symbol)
-  const { kept: covered, others } = keepOneMarket(symbols.filter(isCovered))
+  const all = useComparable()
+  const { kept, ...leftOut } = sortSelection(symbols, all)
 
-  // Kept outside the address, as they only have to last while stocks come and go
+  // Kept outside the address, as they only have to last while others come and go
   const [savedSlots, setSlots] = useState<Slots>([])
-  const slots = assignSlots(savedSlots, covered)
+  const slots = assignSlots(savedSlots, kept)
   if (slots !== savedSlots) setSlots(slots)
 
   return (
     <ComparisonSections
       {...props}
-      selection={formatSelection(covered)}
-      unknown={symbols.filter((symbol) => !isCovered(symbol))}
-      otherMarket={others}
-      stocks={stocks}
+      selection={formatSelection(kept)}
+      leftOut={leftOut}
+      all={all}
       slots={slots}
     />
   )
@@ -71,57 +78,51 @@ function ComparisonContent({ symbols, ...props }: ComparisonProps) {
 
 function ComparisonSections({
   selection,
-  unknown,
-  otherMarket,
-  stocks,
+  leftOut,
+  all,
   slots,
   range,
   withDividends,
-  battle,
+  pair,
   market,
   onSymbolsChange,
   onRangeChange,
   onDividendsChange,
-  onBattleChange,
+  onPairChange,
   search,
 }: Omit<ComparisonProps, 'symbols'> & {
   /** Covered symbols as one text, which stays the same between renders */
   selection: string
-  unknown: string[]
-  otherMarket: string[]
-  stocks: Stock[]
+  leftOut: Omit<Selection, 'kept'>
+  all: Comparable[]
   slots: Slots
 }) {
   const chosen = parseSelection(selection)
   const compared = useMemo(
     () =>
-      parseSelection(selection).map((symbol): ComparedStock => ({
-        stock: stocks.find((stock) => stock.symbol === symbol)!,
+      parseSelection(selection).map((symbol): Compared => ({
+        instrument: all.find((instrument) => instrument.symbol === symbol)!,
         slot: slots.indexOf(symbol),
       })),
-    [selection, slots, stocks],
+    [all, selection, slots],
   )
 
-  // Deferred, so the old comparison stays visible until the figures of a new stock have loaded
+  // Deferred, so the old comparison stays visible until the figures of a new one have loaded
   const shown = useDeferredValue(compared)
   const shownRange = useDeferredValue(range)
   const showsDividends = useDeferredValue(withDividends)
   const isChanging = shown !== compared
+  const first = compared[0]?.instrument
 
   return (
     <div className="grid grid-cols-1 gap-4">
       <Picker
         compared={compared}
-        unknown={unknown}
-        otherMarket={otherMarket}
+        leftOut={leftOut}
         market={market}
-        stocks={stocks}
+        all={all}
         onChange={onSymbolsChange}
-        search={search(
-          chosen,
-          (symbol) => onSymbolsChange([...chosen, symbol]),
-          compared[0]?.stock.market,
-        )}
+        search={search(chosen, (symbol) => onSymbolsChange([...chosen, symbol]), first)}
       />
       {compared.length > 0 && shown.length > 0 && (
         <div
@@ -133,13 +134,24 @@ function ComparisonSections({
             range={range}
             shownRange={shownRange}
             onRangeChange={onRangeChange}
-            withDividends={withDividends}
-            showsDividends={showsDividends}
+            withDividends={withDividends && !areEtfs(compared)}
+            // An address can ask for them, but there are none for ETFs
+            showsDividends={showsDividends && !areEtfs(shown)}
             onDividendsChange={onDividendsChange}
           />
-          <BattlePanel compared={shown} wanted={battle} onPairChange={onBattleChange} />
-          <SideBySide compared={shown} />
-          <SectorValuationPanel compared={shown} />
+          {areStocks(shown) && (
+            <>
+              <BattlePanel compared={shown} wanted={pair} onPairChange={onPairChange} />
+              <SideBySide compared={shown} />
+              <SectorValuationPanel compared={shown} />
+            </>
+          )}
+          {areEtfs(shown) && (
+            <>
+              <EtfFiguresPanel compared={shown} />
+              <OverlapPanel compared={shown} wanted={pair} onPairChange={onPairChange} />
+            </>
+          )}
         </div>
       )}
     </div>

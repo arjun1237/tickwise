@@ -3,18 +3,19 @@ import { createFileRoute } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { Comparison } from '@/features/compare'
 import { InstrumentSearch } from '@/features/search'
-import { choosePair, formatSelection, parseSelection } from '@/lib/market/comparison'
+import { choosePair, comparedTypes, formatSelection, parseSelection } from '@/lib/market/comparison'
 import { performanceRanges, type PerformanceRange } from '@/lib/market/performance'
 import { usePreferences } from '@/stores/preferences'
 
 const DEFAULT_RANGE: PerformanceRange = '1Y'
+const labels = { stock: 'Add a stock', etf: 'Add an ETF' }
 
 interface CompareSearch {
-  /** Such as `NSE:TCS,NSE:INFY` */
+  /** Such as `NSE:TCS,NSE:INFY`. ETFs too: the name is older than they are, and links use it. */
   stocks?: string
   /** Left out for the usual one */
   range?: PerformanceRange
-  /** The two stocks of the battle. Left out for the first two. */
+  /** The two of the battle, or of the overlap for ETFs. Left out for the first two. */
   battle?: string
   /** Only there when dividends count */
   dividends?: true
@@ -60,7 +61,7 @@ function ComparePage() {
     battle: parseSelection(battle),
     withDividends: dividends,
   }
-  /** Other stocks are a new step for the back button, other settings aren't. */
+  /** Other stocks or ETFs are a new step for the back button, other settings aren't. */
   const show = (changes: Partial<Comparing>) =>
     void navigate({
       search: compareSearch({ ...shown, ...changes }),
@@ -69,21 +70,25 @@ function ComparePage() {
     })
   return (
     <div className="grid grid-cols-1 gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">Compare stocks</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Compare</h1>
       <Comparison
-        {...shown}
+        symbols={shown.symbols}
+        range={shown.range}
+        withDividends={shown.withDividends}
+        pair={shown.battle}
         market={market}
         onSymbolsChange={(symbols) => show({ symbols })}
         onRangeChange={(next) => show({ range: next })}
         onDividendsChange={(withDividends) => show({ withDividends })}
-        onBattleChange={(pair) => show({ battle: pair })}
-        search={(exclude, add, onlyMarket) => (
+        onPairChange={(pair) => show({ battle: pair })}
+        search={(exclude, add, only) => (
           <InstrumentSearch
-            label="Add a stock"
-            className="w-full sm:w-80"
+            label={only ? labels[only.type] : 'Add a stock or an ETF'}
+            types={only ? [only.type] : [...comparedTypes]}
+            className="w-full sm:w-96"
             market={market}
             exclude={exclude}
-            onlyMarket={onlyMarket}
+            onlyMarket={only?.market}
             onSelect={add}
           />
         )}

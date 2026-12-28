@@ -9,11 +9,13 @@ import { z } from 'zod'
 
 import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
+import { comparedTypes, type Comparable } from '@/lib/market/comparison'
 import { coveredTypes, type CoveredInstrument } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import {
   etfSchema,
   indexSchema,
+  marketSchema,
   stockSchema,
   trustSchema,
   type InstrumentType,
@@ -60,6 +62,17 @@ const allOf = (results: UseSuspenseQueryResult<CoveredInstrument[]>[]) =>
 /** Everything in a market that has a page. Only to look something up, as types never mix in lists. */
 export const useCovered = (market: Market): CoveredInstrument[] =>
   useSuspenseQueries({ queries: coveredQueries(market), combine: allOf })
+
+const comparableQueries = marketSchema.options.flatMap((market) =>
+  comparedTypes.map((type) => instrumentsQuery(market, type)),
+)
+
+const allComparable = (results: UseSuspenseQueryResult<Comparable[]>[]) =>
+  results.flatMap(({ data }) => data)
+
+/** Every stock and ETF of both markets, to find out what an address compares. */
+export const useComparable = (): Comparable[] =>
+  useSuspenseQueries({ queries: comparableQueries, combine: allComparable })
 
 /** A stock, an ETF or an index by its symbol, or undefined if Tickwise doesn't cover it. */
 export const useInstrument = (symbol: string) =>

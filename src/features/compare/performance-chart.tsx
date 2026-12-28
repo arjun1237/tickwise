@@ -15,8 +15,8 @@ import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { useSize } from '@/ui-lib/common/use-size'
 
-import type { ComparedStock } from './compared'
-import { Growth, StockLink } from './compared-stock'
+import { areEtfs, type Compared } from './compared'
+import { Growth, InstrumentLink } from './compared-link'
 import { CHART_HEIGHT, HEADING, performanceLayout, ROW, summaryHeight } from './performance-layout'
 
 /** Enough trading days for five years. Shorter ranges share their request with the stock page. */
@@ -39,11 +39,11 @@ export default function PerformanceChart({
   range,
   withDividends,
 }: {
-  compared: ComparedStock[]
+  compared: Compared[]
   range: PerformanceRange
   withDividends: boolean
 }) {
-  const symbols = compared.map(({ stock }) => stock.symbol)
+  const symbols = compared.map(({ instrument }) => instrument.symbol)
   const histories = useDailyHistories(symbols, range === '5Y' ? FIVE_YEARS : undefined)
   const dividends = useDividends(withDividends ? symbols : [])
   const prices = useMemo(() => comparePerformance(histories, range), [histories, range])
@@ -68,7 +68,7 @@ function PerformanceContent({
   prices,
   range,
 }: {
-  compared: ComparedStock[]
+  compared: Compared[]
   performance: Performance
   /** The same without dividends, if they are included */
   prices: Performance | null
@@ -80,14 +80,15 @@ function PerformanceContent({
   const { ref, width } = useSize<HTMLDivElement>()
   const hasNames = width >= ROOM_FOR_NAMES
   const { dates, stocks, isShortened } = performance
+  const isEtfs = areEtfs(compared)
 
   const series = useMemo(
     () =>
-      compared.map(({ stock, slot }, i): ChartSeries => ({
-        id: stock.symbol,
+      compared.map(({ instrument, slot }, i): ChartSeries => ({
+        id: instrument.symbol,
         kind: 'line',
         pane: 0,
-        title: hasNames ? parseSymbol(stock.symbol).ticker : '',
+        title: hasNames ? parseSymbol(instrument.symbol).ticker : '',
         showLast: true,
         format: formatLevel,
         colour: colourOf(slot, colors),
@@ -103,7 +104,7 @@ function PerformanceContent({
   const found = hovered === null ? -1 : dates.indexOf(hovered)
   const index = found === -1 ? last : found
   const start = formatDate(dates[0]!)
-  const names = compared.map(({ stock }) => stock.name)
+  const names = compared.map(({ instrument }) => instrument.name)
 
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -125,7 +126,7 @@ function PerformanceContent({
           <thead className="text-xs text-muted-foreground">
             <tr className="border-b" style={{ height: `${HEADING}rem` }}>
               <th className="text-left font-medium">
-                <span className="sr-only">Stock</span>
+                <span className="sr-only">{isEtfs ? 'ETF' : 'Stock'}</span>
                 <span aria-hidden className="font-normal">
                   {found === -1 ? `Since ${start}` : `Up to ${formatDate(dates[index]!)}`}
                 </span>
@@ -144,9 +145,9 @@ function PerformanceContent({
               const { changes, worstFall } = stocks[i]!
               const change = changes[index]!
               return (
-                <tr key={item.stock.symbol} style={{ height: `${ROW}rem` }}>
+                <tr key={item.instrument.symbol} style={{ height: `${ROW}rem` }}>
                   <th scope="row" className="text-left">
-                    <StockLink compared={item} />
+                    <InstrumentLink compared={item} />
                   </th>
                   <td className="pl-2 text-right font-semibold">
                     <Growth ratio={change} />
@@ -159,7 +160,7 @@ function PerformanceContent({
                   </td>
                   {level === 'beginner' && (
                     <td className="pl-2 text-right font-mono">
-                      {formatRoundMoney(AMOUNT * (1 + change), item.stock.market)}
+                      {formatRoundMoney(AMOUNT * (1 + change), item.instrument.market)}
                     </td>
                   )}
                   <td className="pl-2 text-right font-mono text-muted-foreground">
@@ -180,9 +181,15 @@ function PerformanceContent({
           Taxes are left out.
         </p>
       )}
+      {isEtfs && (
+        <p className="text-xs text-muted-foreground">
+          The yearly fee is already taken off these prices. What a fund pays out to its owners
+          isn&apos;t included.
+        </p>
+      )}
       {isShortened && (
         <p className="text-xs text-muted-foreground">
-          Starts on {start}, as not every stock has older prices.
+          Starts on {start}, as not every {isEtfs ? 'ETF' : 'stock'} has older prices.
         </p>
       )}
     </div>
@@ -196,13 +203,13 @@ function Summary({
   prices,
   start,
 }: {
-  compared: ComparedStock[]
+  compared: Compared[]
   performance: Performance
   prices: Performance | null
   start: string
 }) {
-  const rows = compared.map(({ stock }, i) => ({
-    name: stock.name,
+  const rows = compared.map(({ instrument }, i) => ({
+    name: instrument.name,
     change: stocks[i]!.changes.at(-1)!,
     worstFall: stocks[i]!.worstFall,
     priceChange: (prices?.stocks ?? stocks)[i]!.changes.at(-1)!,
@@ -210,19 +217,34 @@ function Summary({
   const best = rows.reduce((a, b) => (b.change > a.change ? b : a))
   const bestPrice = rows.reduce((a, b) => (b.priceChange > a.priceChange ? b : a))
   const calmest = rows.reduce((a, b) => (b.worstFall > a.worstFall ? b : a))
+  // Funds of one index differ by less than what is shown, so none of them did better
+  const isSame = (values: number[]) => new Set(values.map(formatGrowth)).size === 1
+  const isSameChange = isSame(rows.map(({ change }) => change))
+  const isSameFall = isSame(rows.map(({ worstFall }) => worstFall))
+  const fall = formatGrowth(calmest.worstFall).replace('−', '')
   return (
     <div
       className={`flex items-center rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground ${summaryHeight}`}
     >
       <p>
         <strong className="font-semibold text-primary">In plain words:</strong> since {start},{' '}
-        {best.name} {best.change >= 0 ? 'gained the most' : 'lost the least'} (
-        {formatGrowth(best.change)}
-        {prices && ' with dividends'}).{' '}
-        {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
-        {calmest === best ? 'It also' : calmest.name} had the calmest ride: at worst it was{' '}
-        {formatGrowth(calmest.worstFall).replace('−', '')} below an earlier high. A strong past
-        doesn&apos;t mean a strong future.
+        {isSameChange ? (
+          <>
+            all of them did the same ({formatGrowth(best.change)}
+            {prices && ' with dividends'}).{' '}
+          </>
+        ) : (
+          <>
+            {best.name} {best.change >= 0 ? 'gained the most' : 'lost the least'} (
+            {formatGrowth(best.change)}
+            {prices && ' with dividends'}).{' '}
+            {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
+          </>
+        )}
+        {isSameFall
+          ? `At worst, each was ${fall} below an earlier high.`
+          : `${calmest === best && !isSameChange ? 'It also' : calmest.name} had the calmest ride: at worst it was ${fall} below an earlier high.`}{' '}
+        A strong past doesn&apos;t mean a strong future.
       </p>
     </div>
   )

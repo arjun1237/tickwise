@@ -10,7 +10,7 @@ import { Segmented } from '@/ui-lib/common/segmented'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import type { ComparedStock } from './compared'
+import { areEtfs, type Compared } from './compared'
 import { CHART_HEIGHT, performanceLayout, summaryHeight, tableHeight } from './performance-layout'
 
 // Brings in Lightweight Charts, so it loads after the page
@@ -18,7 +18,7 @@ const PerformanceChart = lazy(() => import('./performance-chart'))
 
 const ranges = performanceRanges.map((value) => ({ value, label: value }))
 
-/** How much each stock rose or fell since the same day. */
+/** How much each one rose or fell since the same day. */
 export function PerformancePanel({
   compared,
   range,
@@ -28,7 +28,7 @@ export function PerformancePanel({
   showsDividends,
   onDividendsChange,
 }: {
-  compared: ComparedStock[]
+  compared: Compared[]
   range: PerformanceRange
   /** Behind `range` while the prices for a longer one load */
   shownRange: PerformanceRange
@@ -39,11 +39,21 @@ export function PerformancePanel({
   onDividendsChange: (withDividends: boolean) => void
 }) {
   const isChanging = range !== shownRange || withDividends !== showsDividends
+  // There is no data on what funds pay out
+  const isEtfs = areEtfs(compared)
   return (
     <Panel
       title="Performance"
       note="Change since the same day"
-      help={<HelpTip terms={explain('sinceSameDay', 'withDividends', 'worstFall')} />}
+      help={
+        <HelpTip
+          terms={explain(
+            'sinceSameDay',
+            ...(isEtfs ? [] : (['withDividends'] as const)),
+            'worstFall',
+          )}
+        />
+      }
     >
       <div className="grid grid-cols-1 gap-3 p-4">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -54,20 +64,24 @@ export function PerformancePanel({
             value={range}
             onChange={onRangeChange}
           />
-          <label className="flex min-h-8 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={withDividends}
-              onChange={({ target }) => onDividendsChange(target.checked)}
-            />
-            Include dividends
-          </label>
+          {!isEtfs && (
+            <label className="flex min-h-8 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={withDividends}
+                onChange={({ target }) => onDividendsChange(target.checked)}
+              />
+              Include dividends
+            </label>
+          )}
         </div>
         <SectionBoundary
           errorTitle={`Couldn't load the prices${showsDividends ? ' and dividends' : ''}`}
-          skeleton={<PerformanceSkeleton count={compared.length} withDividends={showsDividends} />}
-          resetKey={`${compared.map(({ stock }) => stock.symbol).join()} ${shownRange} ${showsDividends}`}
+          skeleton={
+            <PerformanceSkeleton count={compared.length} hasNote={isEtfs || showsDividends} />
+          }
+          resetKey={`${compared.map(({ instrument }) => instrument.symbol).join()} ${shownRange} ${showsDividends}`}
         >
           <div
             aria-busy={isChanging}
@@ -85,7 +99,7 @@ export function PerformancePanel({
   )
 }
 
-function PerformanceSkeleton({ count, withDividends }: { count: number; withDividends: boolean }) {
+function PerformanceSkeleton({ count, hasNote }: { count: number; hasNote: boolean }) {
   const level = usePreferences((state) => state.level)
   return (
     <div className="grid grid-cols-1 gap-3">
@@ -94,7 +108,7 @@ function PerformanceSkeleton({ count, withDividends }: { count: number; withDivi
         <Skeleton style={{ height: tableHeight(count) }} />
       </div>
       {level === 'beginner' && count > 1 && <Skeleton className={summaryHeight} />}
-      {withDividends && <Skeleton className="h-[3rem] sm:h-[1rem]" />}
+      {hasNote && <Skeleton className="h-[3rem] sm:h-[1rem]" />}
     </div>
   )
 }

@@ -23,7 +23,7 @@ import { cn } from '@/ui-lib/utils'
 
 import { factorTexts } from './battle-factors'
 import { slotColour, type ComparedStock } from './compared'
-import { LineKey, StockLink } from './compared-stock'
+import { LineKey, InstrumentLink } from './compared-link'
 
 // Shared with the skeleton, so both take up the same space
 const layout = 'grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_24rem]'
@@ -37,7 +37,7 @@ const rowHeight: Record<Level, string> = {
 const verdictHeight = 'min-h-[9.5rem] sm:min-h-[4rem]'
 const radarHeight = 'min-h-[23rem]'
 
-const tickerOf = ({ stock }: ComparedStock) => parseSymbol(stock.symbol).ticker
+const tickerOf = ({ instrument }: ComparedStock) => parseSymbol(instrument.symbol).ticker
 
 interface BattlePanelProps {
   compared: ComparedStock[]
@@ -50,11 +50,11 @@ interface BattlePanelProps {
 export function BattlePanel({ compared, wanted, onPairChange }: BattlePanelProps) {
   const chosen = choosePair(
     wanted,
-    compared.map(({ stock }) => stock.symbol),
+    compared.map(({ instrument }) => instrument.symbol),
   )
   if (!chosen) return null
   const [first, second] = chosen.map((symbol) =>
-    compared.find(({ stock }) => stock.symbol === symbol)!,
+    compared.find(({ instrument }) => instrument.symbol === symbol)!,
   ) as Pair<ComparedStock>
 
   return (
@@ -66,7 +66,7 @@ export function BattlePanel({ compared, wanted, onPairChange }: BattlePanelProps
       <SectionBoundary
         errorTitle="Couldn't load the battle"
         skeleton={<BattleSkeleton canChoose={compared.length > 2} />}
-        resetKey={first.stock.market}
+        resetKey={first.instrument.market}
       >
         <BattleContent pair={[first, second]} compared={compared} onPairChange={onPairChange} />
       </SectionBoundary>
@@ -102,9 +102,9 @@ interface PairProps {
 }
 
 function BattleContent({ pair, ...choice }: PairProps) {
-  const market = useCompanies(pair[0].stock.market)
-  const [first, second] = pair.map(({ stock }) =>
-    market.find(({ symbol }) => symbol === stock.symbol),
+  const market = useCompanies(pair[0].instrument.market)
+  const [first, second] = pair.map(({ instrument }) =>
+    market.find(({ symbol }) => symbol === instrument.symbol),
   )
   if (!first || !second) return <p className="p-4 text-sm">There are no figures to compare.</p>
 
@@ -197,12 +197,12 @@ function Score({
 function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 | 1 }) {
   const [mine, other] = [pair[side], pair[side === 0 ? 1 : 0]]
   const name = (
-    <span className="block truncate text-xs text-muted-foreground">{mine.stock.name}</span>
+    <span className="block truncate text-xs text-muted-foreground">{mine.instrument.name}</span>
   )
   if (compared.length <= 2) {
     return (
       <div className={cn('min-w-0', side === 0 && 'text-right')}>
-        <StockLink compared={mine} />
+        <InstrumentLink compared={mine} />
         {name}
       </div>
     )
@@ -210,11 +210,12 @@ function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 |
 
   /** Choosing the stock on the other side swaps the two. */
   const choose = (symbol: string) => {
-    const opponent = symbol === other.stock.symbol ? mine.stock.symbol : other.stock.symbol
+    const opponent =
+      symbol === other.instrument.symbol ? mine.instrument.symbol : other.instrument.symbol
     onPairChange(side === 0 ? [symbol, opponent] : [opponent, symbol])
   }
   return (
-    <Select value={mine.stock.symbol} onValueChange={choose}>
+    <Select value={mine.instrument.symbol} onValueChange={choose}>
       <SelectTrigger
         aria-label={`${side === 0 ? 'First' : 'Second'} stock of the battle: ${tickerOf(mine)}`}
         className={cn(
@@ -240,8 +241,8 @@ function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 |
         <SelectGroup>
           {compared.map((item) => (
             <SelectItem
-              key={item.stock.symbol}
-              value={item.stock.symbol}
+              key={item.instrument.symbol}
+              value={item.instrument.symbol}
               className={cn(item === other && 'pr-2.5')}
             >
               <span className="flex w-full min-w-0 items-center gap-3">
@@ -249,7 +250,7 @@ function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 |
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold tracking-tight">{tickerOf(item)}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {item.stock.name}
+                    {item.instrument.name}
                   </span>
                 </span>
                 {item === other && (
@@ -374,7 +375,7 @@ function Verdict({ pair, battle: { rounds } }: { pair: Pair<ComparedStock>; batt
   } else if (first.length > 0 || second.length > 0) {
     text = `${first.length > 0 ? ahead(0, first) : ahead(1, second)}, and the other one on nothing. Check whether its price already reflects that.`
   }
-  const isAcrossSectors = pair[0].stock.sector !== pair[1].stock.sector
+  const isAcrossSectors = pair[0].instrument.sector !== pair[1].instrument.sector
   return (
     <div className={cn('grid content-start gap-1 text-sm', verdictHeight)}>
       <p>{text}</p>
@@ -391,7 +392,7 @@ function Verdict({ pair, battle: { rounds } }: { pair: Pair<ComparedStock>; batt
 const FEWEST_AXES = 3
 
 function FactorRadar({ pair, rounds }: { pair: Pair<ComparedStock>; rounds: Round[] }) {
-  const market = pair[0].stock.market === 'IN' ? 'Indian' : 'US'
+  const market = pair[0].instrument.market === 'IN' ? 'Indian' : 'US'
   // A missing figure would look like the worst one, so its axis is left out
   const axes = rounds.flatMap(({ factor, standings: [first, second] }) =>
     first === null || second === null
@@ -418,7 +419,7 @@ function FactorRadar({ pair, rounds }: { pair: Pair<ComparedStock>; rounds: Roun
             label={`Share of the other ${market} stocks on Tickwise that each one beats. ${inWords.join('. ')}`}
             axes={axes.map(({ name }) => name)}
             series={pair.map((item, side) => ({
-              id: item.stock.symbol,
+              id: item.instrument.symbol,
               colour: slotColour(item.slot),
               isDashed: side === 1,
               values: axes.map(({ values }) => values[side]!),
@@ -426,7 +427,7 @@ function FactorRadar({ pair, rounds }: { pair: Pair<ComparedStock>; rounds: Roun
           />
           <ul aria-hidden className="flex flex-wrap justify-center gap-x-4 text-xs font-semibold">
             {pair.map((item, side) => (
-              <li key={item.stock.symbol} className="flex items-center gap-1.5">
+              <li key={item.instrument.symbol} className="flex items-center gap-1.5">
                 <span
                   className={cn('w-5 border-t-2', side === 1 && 'border-dashed')}
                   style={{ borderColor: slotColour(item.slot) }}
