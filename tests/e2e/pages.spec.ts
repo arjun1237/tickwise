@@ -45,6 +45,7 @@ test.describe('on a phone', () => {
     '/stocks/NSE:RELIANCE',
     '/indices/NASDAQ:IXIC',
     '/etfs/NYSE:DIA',
+    '/trusts/NSE:BIRET',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
     '/compare?stocks=NYSE:VOO,NASDAQ:QQQ,NYSE:GLD',
     '/time-machine',
@@ -81,6 +82,13 @@ test.describe('on a phone', () => {
         await expect(page.getByRole('region', { name: 'ETF news', exact: true })).toContainText(
           'Sample stories',
         )
+      }
+      if (path.startsWith('/trusts')) {
+        await expectChart(page, '1D')
+        await expect(page.getByRole('region', { name: 'What it pays you' })).toContainText(
+          'Latest payouts',
+        )
+        await expect(page.getByRole('region', { name: 'What it owns' })).toContainText('Offices')
       }
       if (path.includes('NYSE:VOO')) {
         await expect(page.getByRole('region', { name: 'Overlap' })).toContainText('Microsoft')
