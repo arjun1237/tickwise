@@ -1,21 +1,7 @@
-import type { Market, PayoutKind, TrustHolding } from '@/lib/schemas/market-data'
+import type { Market, PayoutKind } from '@/lib/schemas/market-data'
 
 /** What one part of a trust is called: units in India, shares in the US. */
 export const unitOf = (market: Market) => (market === 'IN' ? 'unit' : 'share')
-
-export const holdingWords: Record<TrustHolding, string> = {
-  offices: 'Offices',
-  malls: 'Shopping malls',
-  shops: 'Shops',
-  warehouses: 'Warehouses',
-  storage: 'Self-storage',
-  healthCare: 'Homes for older people and medical buildings',
-  leisure: 'Casinos and hotels',
-  dataCentres: 'Data centres',
-  towers: 'Mobile phone towers',
-  powerLines: 'Power lines',
-  roads: 'Toll roads',
-}
 
 export const kindWords: Record<PayoutKind, { name: string; meaning: string }> = {
   income: { name: 'Income', meaning: 'Mostly rent, after all costs.' },

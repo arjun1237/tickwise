@@ -4,13 +4,12 @@ import { useTrustProfile } from '@/data/queries/trust'
 import { formatShare } from '@/lib/format/numbers'
 import { formatDate } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
+import { holdingWords } from '@/lib/market/instruments'
 import type { Trust } from '@/lib/schemas/market-data'
 import { usePreferences, type Level } from '@/stores/preferences'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
-
-import { holdingWords } from './wording'
 
 /** What a REIT or an InvIT earns its money with. */
 export const HoldingsPanel = ({ trust }: { trust: Trust }) => (

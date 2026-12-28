@@ -1,5 +1,5 @@
 import type { TermId } from '@/lib/glossary'
-import type { Instrument, InstrumentType, Trust } from '@/lib/schemas/market-data'
+import type { Instrument, InstrumentType, Trust, TrustHolding } from '@/lib/schemas/market-data'
 
 /** The types that have a page, and that a user can follow. In the order they are listed. */
 export const coveredTypes = ['stock', 'etf', 'trust', 'index'] as const satisfies InstrumentType[]
@@ -52,6 +52,21 @@ export function termsOfIndex(symbol: string): TermId[] {
 
 /** What a trust is called, on its own or in the middle of a sentence. */
 export const trustNoun = ({ kind }: Pick<Trust, 'kind'>) => (kind === 'reit' ? 'REIT' : 'InvIT')
+
+/** What a trust mostly owns. */
+export const holdingWords: Record<TrustHolding, string> = {
+  offices: 'Offices',
+  malls: 'Shopping malls',
+  shops: 'Shops',
+  warehouses: 'Warehouses',
+  storage: 'Self-storage',
+  healthCare: 'Homes for older people and medical buildings',
+  leisure: 'Casinos and hotels',
+  dataCentres: 'Data centres',
+  towers: 'Mobile phone towers',
+  powerLines: 'Power lines',
+  roads: 'Toll roads',
+}
 
 /** The type in words, as shown beside a name. */
 export function typeLabel(instrument: Instrument) {
