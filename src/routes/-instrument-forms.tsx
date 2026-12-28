@@ -6,7 +6,7 @@ import { ThesisDialog } from '@/features/thesis'
 import { toAlertId } from '@/lib/alerts/alerts'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
-/** For the address of the page of a stock, an ETF or an index. */
+/** For the address of the page of a stock, an ETF, a trust or an index. */
 export interface FormSearch {
   /** Opens a modal over the page */
   form?: 'thesis' | 'alert'

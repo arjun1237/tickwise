@@ -35,9 +35,7 @@ const rowAction = (instrument: CoveredInstrument) => (
   <>
     <AlertIconButton instrument={instrument} />
     {/* Nobody can own an index */}
-    {(instrument.type === 'stock' || instrument.type === 'etf') && (
-      <ThesisIconButton instrument={instrument} />
-    )}
+    {instrument.type !== 'index' && <ThesisIconButton instrument={instrument} />}
   </>
 )
 
