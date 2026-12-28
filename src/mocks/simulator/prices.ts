@@ -15,7 +15,7 @@ import type {
   Timeframe,
 } from '@/lib/schemas/market-data'
 
-import type { Instrument } from '../fixtures'
+import type { SimulatedInstrument } from '../fixtures'
 import { seededRandom } from './random'
 
 // Every price depends only on the stock and the time. Quotes, candles and the live stream
@@ -66,16 +66,17 @@ function marketMove(market: Market, date: string) {
 const histories = new Map<string, { until: string; days: Map<string, Day> }>()
 
 /** Open, close and volume of every session up to a date. */
-function history(stock: Instrument, date: string) {
+function history(stock: SimulatedInstrument, date: string) {
   const known = histories.get(stock.symbol)
   if (known && known.until >= date) return known.days
 
   const random = seededRandom(stock.symbol)
+  const isIndex = stock.type === 'index'
   // An index follows its market closely and has no trades of its own
-  const volatility = stock.isIndex ? 0.0015 : 0.007 + random.uniform() * 0.009
-  const beta = stock.isIndex ? 1 : 0.6 + random.uniform() * 0.8
+  const volatility = isIndex ? 0.0015 : 0.007 + random.uniform() * 0.009
+  const beta = isIndex ? 1 : 0.6 + random.uniform() * 0.8
   const drift = 0.0001 + random.uniform() * 0.0006
-  const typicalVolume = stock.isIndex ? 0 : (2e8 + random.uniform() * 2e9) / stock.basePrice
+  const typicalVolume = isIndex ? 0 : (2e8 + random.uniform() * 2e9) / stock.basePrice
 
   // Always run to the anchor date at least, as prices are scaled to match it
   const until = date > ANCHOR_DATE ? date : ANCHOR_DATE
@@ -110,7 +111,7 @@ interface Path {
 }
 
 /** The session minute by minute, starting at the day's open and ending at its close. */
-function minutePath(stock: Instrument, session: Session, day: Day): Path {
+function minutePath(stock: SimulatedInstrument, session: Session, day: Day): Path {
   const random = seededRandom(`${stock.symbol}|${session.date}`)
   const minutes = Math.round((session.close - session.open) / MINUTE)
 
@@ -134,7 +135,7 @@ function minutePath(stock: Instrument, session: Session, day: Day): Path {
 
 // The live stream asks for the same session every second, so keep the last one per stock
 const latestPaths = new Map<string, { date: string; path: Path }>()
-function livePath(stock: Instrument, session: Session, day: Day) {
+function livePath(stock: SimulatedInstrument, session: Session, day: Day) {
   const known = latestPaths.get(stock.symbol)
   if (known?.date === session.date) return known.path
   const path = minutePath(stock, session, day)
@@ -142,7 +143,7 @@ function livePath(stock: Instrument, session: Session, day: Day) {
   return path
 }
 
-function dayOf(stock: Instrument, session: Session) {
+function dayOf(stock: SimulatedInstrument, session: Session) {
   const day = history(stock, session.date).get(session.date)
   if (!day) throw new Error(`No simulated session on ${session.date}`)
   return day
@@ -150,7 +151,7 @@ function dayOf(stock: Instrument, session: Session) {
 
 /** Candles of `size` minutes for one session, stopping at `now`. */
 function sessionCandles(
-  stock: Instrument,
+  stock: SimulatedInstrument,
   session: Session,
   path: Path,
   size: number,
@@ -195,18 +196,18 @@ function sessionCandles(
 }
 
 /** The whole session as one candle. */
-function dayCandle(stock: Instrument, session: Session, path: Path, now: number) {
+function dayCandle(stock: SimulatedInstrument, session: Session, path: Path, now: number) {
   return sessionCandles(stock, session, path, path.prices.length, now)[0]
 }
 
 /** The closing price on a date, or on the last trading day before it. */
-export function closeOn(stock: Instrument, date: string) {
+export function closeOn(stock: SimulatedInstrument, date: string) {
   const day = datesUntil(date, stock.market).at(-1)
   if (!day) throw new Error(`No simulated prices before ${date}`)
   return dayOf(stock, sessionOn(day, stock.market)).close
 }
 
-export function quoteAt(stock: Instrument, now: number): Quote {
+export function quoteAt(stock: SimulatedInstrument, now: number): Quote {
   const session = latestSession(now, stock.market)
   const day = dayOf(stock, session)
   const elapsed = Math.min(now, session.close) - session.open
@@ -226,7 +227,7 @@ export function quoteAt(stock: Instrument, now: number): Quote {
 const DAY_STEP = 5
 
 /** The latest session of all stocks of a market, every five minutes up to `now`. */
-export function marketDayAt(stocks: Instrument[], market: Market, now: number): MarketDay {
+export function marketDayAt(stocks: SimulatedInstrument[], market: Market, now: number): MarketDay {
   const session = latestSession(now, market)
   const end = Math.min(now, session.close)
   const times: number[] = []
@@ -254,7 +255,11 @@ const WANDER = 0.04
 
 const pause = () => new Promise((resolve) => setTimeout(resolve))
 
-async function calculateYear(stocks: Instrument[], market: Market, { date, open: today }: Session) {
+async function calculateYear(
+  stocks: SimulatedInstrument[],
+  market: Market,
+  { date, open: today }: Session,
+) {
   const sessions = datesUntil(date, market)
     .slice(-YEAR_DAYS - 1, -1)
     .map((day) => sessionOn(day, market))
@@ -288,7 +293,7 @@ async function calculateYear(stocks: Instrument[], market: Market, { date, open:
 const latestYears = new Map<Market, { today: number; year: Promise<MarketYear> }>()
 
 /** The year before the latest session, for all stocks of a market. */
-export function marketYearAt(stocks: Instrument[], market: Market, now: number) {
+export function marketYearAt(stocks: SimulatedInstrument[], market: Market, now: number) {
   const session = latestSession(now, market)
   const known = latestYears.get(market)
   if (known?.today === session.open) return known.year
@@ -299,7 +304,7 @@ export function marketYearAt(stocks: Instrument[], market: Market, now: number) 
 
 /** The last `limit` candles up to `now`, oldest first. The last one can still be forming. */
 export function candlesUntil(
-  stock: Instrument,
+  stock: SimulatedInstrument,
   timeframe: Timeframe,
   limit: number,
   now: number,

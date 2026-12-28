@@ -1,9 +1,12 @@
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import type { Instrument, Market } from '@/lib/schemas/market-data'
 
 import { parseSymbol } from './symbols'
 
-/** How well a stock matches, 0 being best, or undefined if it doesn't. */
-function rank({ symbol, name }: Stock, query: string) {
+/** Without spaces and signs, as in "nifty50" for NIFTY 50 or "sp500" for S&P 500. */
+const squeeze = (text: string) => text.replace(/[^a-z0-9]/g, '')
+
+/** How well an instrument matches, 0 being best, or undefined if it doesn't. */
+function rank({ symbol, name }: Instrument, query: string) {
   const ticker = parseSymbol(symbol).ticker.toLowerCase()
   const lowerName = name.toLowerCase()
   if (ticker === query || symbol.toLowerCase() === query) return 0
@@ -11,21 +14,31 @@ function rank({ symbol, name }: Stock, query: string) {
   if (lowerName.startsWith(query)) return 2
   if (lowerName.includes(` ${query}`)) return 3
   if (ticker.includes(query) || lowerName.includes(query)) return 4
+  const squeezed = squeeze(query)
+  if (squeezed && squeeze(lowerName).startsWith(squeezed)) return 5
   return undefined
 }
 
-/** Stocks that match by ticker or name, best first. Equal matches put `market` first. */
-export function searchStocks(stocks: Stock[], text: string, market: Market, limit = 8) {
+/**
+ * Instruments that match by ticker or name, best first. Equal matches put `market` first, and
+ * then keep their order.
+ */
+export function searchInstruments(
+  instruments: Instrument[],
+  text: string,
+  market: Market,
+  limit = 8,
+) {
   const query = text.trim().toLowerCase().replace(/\s+/g, ' ')
   if (!query) return []
-  return stocks
-    .flatMap((stock) => {
-      const score = rank(stock, query)
+  return instruments
+    .flatMap((instrument) => {
+      const score = rank(instrument, query)
       return score === undefined
         ? []
-        : [{ stock, score: score + (stock.market === market ? 0 : 0.5) }]
+        : [{ instrument, score: score + (instrument.market === market ? 0 : 0.5) }]
     })
     .sort((a, b) => a.score - b.score)
     .slice(0, limit)
-    .map(({ stock }) => stock)
+    .map(({ instrument }) => instrument)
 }

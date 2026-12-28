@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { Alerts } from '@/features/alerts'
-import { StockSearch } from '@/features/search'
+import { InstrumentSearch } from '@/features/search'
 import { toAlertId } from '@/lib/alerts/alerts'
 import { toSymbol } from '@/lib/market/symbols'
 import { usePreferences } from '@/stores/preferences'
@@ -51,7 +51,7 @@ function AlertsPage() {
         onEdit={openAlert}
         onClose={closeForm}
         search={
-          <StockSearch
+          <InstrumentSearch
             label="Set an alert for"
             className="w-full text-left sm:w-80"
             market={market}

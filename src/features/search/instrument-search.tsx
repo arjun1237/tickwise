@@ -2,22 +2,36 @@ import { useQueries } from '@tanstack/react-query'
 import { SearchIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
-import { stocksQuery } from '@/data/queries/stocks'
-import { searchStocks } from '@/lib/market/search'
-import { marketSchema, type Market } from '@/lib/schemas/market-data'
+import { instrumentsQuery } from '@/data/queries/instruments'
+import { typeLabel } from '@/lib/market/instruments'
+import { searchInstruments } from '@/lib/market/search'
+import {
+  marketSchema,
+  type Instrument,
+  type InstrumentType,
+  type Market,
+} from '@/lib/schemas/market-data'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-const examples: Record<Market, string> = { IN: 'TCS', US: 'AAPL' }
+const examples: Record<Market, { stock: string; index: string }> = {
+  IN: { stock: 'TCS', index: 'NIFTY 50' },
+  US: { stock: 'AAPL', index: 'S&P 500' },
+}
+const onlyStocks: InstrumentType[] = ['stock']
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 
-/** Finds stocks from both markets, or from one with `onlyMarket`. */
-export function StockSearch({
+/**
+ * Finds instruments from both markets, or from one with `onlyMarket`. Stocks only, unless
+ * `types` says more.
+ */
+export function InstrumentSearch({
   market,
+  types = onlyStocks,
   onSelect,
   label = 'Search stocks',
   exclude,
@@ -25,9 +39,11 @@ export function StockSearch({
   hasShortcut = false,
   className,
 }: {
-  /** Listed first when two stocks match equally well */
+  /** Listed first when two results match equally well */
   market: Market
-  onSelect: (symbol: string) => void
+  /** Only list types that `onSelect` has a place for. Equal matches are in this order. */
+  types?: InstrumentType[]
+  onSelect: (symbol: string, type: InstrumentType) => void
   label?: string
   /** Symbols to leave out, such as those already chosen */
   exclude?: string[]
@@ -44,18 +60,23 @@ export function StockSearch({
 
   // Not a suspense query: the input has to stay usable while the list loads
   const queries = useQueries({
-    queries: (onlyMarket ? [onlyMarket] : marketSchema.options).map((option) => ({
-      ...stocksQuery(option),
-      enabled: isOpen,
-    })),
+    queries: types.flatMap((type) =>
+      (onlyMarket ? [onlyMarket] : marketSchema.options).map((option) => ({
+        ...instrumentsQuery(option, type),
+        enabled: isOpen,
+      })),
+    ),
   })
-  const stocks = queries.flatMap(({ data }) => data ?? [])
-  const offered = exclude ? stocks.filter(({ symbol }) => !exclude.includes(symbol)) : stocks
+  const loaded = queries.flatMap(({ data }): Instrument[] => data ?? [])
+  const offered = exclude ? loaded.filter(({ symbol }) => !exclude.includes(symbol)) : loaded
   const hasFailed = queries.some(({ isError }) => isError)
   const isLoading = queries.some(({ isPending }) => isPending) && !hasFailed
 
+  // With one type there is nothing to tell apart
+  const isMixed = types.length > 1
+  const example = examples[onlyMarket ?? market]
   const isShown = isOpen && text.trim() !== ''
-  const results = isShown && !isLoading ? searchStocks(offered, text, market) : []
+  const results = isShown && !isLoading ? searchInstruments(offered, text, market) : []
 
   useEffect(() => {
     if (!hasShortcut) return
@@ -69,11 +90,11 @@ export function StockSearch({
     return () => window.removeEventListener('keydown', focusOnSlash)
   }, [hasShortcut])
 
-  const select = (symbol: string) => {
+  const select = ({ symbol, type }: Instrument) => {
     setText('')
     setOpen(false)
     input.current?.blur()
-    onSelect(symbol)
+    onSelect(symbol, type)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -83,8 +104,8 @@ export function StockSearch({
       if (isShown) setOpen(false)
       else input.current?.blur()
     } else if (event.key === 'Enter') {
-      const stock = results[active]
-      if (stock) select(stock.symbol)
+      const instrument = results[active]
+      if (instrument) select(instrument)
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       setOpen(true)
@@ -115,7 +136,7 @@ export function StockSearch({
           aria-activedescendant={results[active] && `${id}-${active}`}
           autoComplete="off"
           spellCheck={false}
-          placeholder={`${label}, e.g. ${onlyMarket ? examples[onlyMarket] : 'TCS or AAPL'}`}
+          placeholder={`${label}, e.g. ${isMixed ? `${example.stock} or ${example.index}` : example.stock}`}
           className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
           value={text}
           onFocus={() => setOpen(true)}
@@ -140,10 +161,10 @@ export function StockSearch({
         hidden={!isShown}
         className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border floating p-1 shadow-xl"
       >
-        <ul id={`${id}-list`} role="listbox" aria-label="Stocks">
-          {results.map((stock, i) => (
+        <ul id={`${id}-list`} role="listbox" aria-label={isMixed ? 'Results' : 'Stocks'}>
+          {results.map((instrument, i) => (
             <li
-              key={stock.symbol}
+              key={instrument.symbol}
               id={`${id}-${i}`}
               role="option"
               aria-selected={i === active}
@@ -151,17 +172,22 @@ export function StockSearch({
               onPointerMove={() => setActive(i)}
               // Keeps the focus in the input, so the list doesn't close before the click
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => select(stock.symbol)}
+              onClick={() => select(instrument)}
             >
-              <span className="truncate">{stock.name}</span>
-              <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                {stock.symbol}
+              <span className="truncate">{instrument.name}</span>
+              <span className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground">
+                {isMixed && (
+                  <span className="rounded border border-muted-foreground/40 px-1.5 py-0.5 text-2xs">
+                    {typeLabel(instrument)}
+                  </span>
+                )}
+                <span className="font-mono">{instrument.symbol}</span>
               </span>
             </li>
           ))}
         </ul>
         {isLoading && (
-          <div className="grid gap-1" aria-label="Loading stocks">
+          <div className="grid gap-1" aria-label={isMixed ? 'Loading the list' : 'Loading stocks'}>
             {[0, 1, 2].map((row) => (
               <Skeleton key={row} className="h-10" />
             ))}
@@ -169,7 +195,11 @@ export function StockSearch({
         )}
         {hasFailed && (
           <div role="alert" className="flex items-center justify-between gap-3 px-2.5 py-1 text-sm">
-            {stocks.length > 0 ? "Couldn't load every stock" : "Couldn't load the stocks"}
+            {isMixed
+              ? "Couldn't load the whole list"
+              : loaded.length > 0
+                ? "Couldn't load every stock"
+                : "Couldn't load the stocks"}
             <Button
               variant="outline"
               onClick={() => {
@@ -183,7 +213,7 @@ export function StockSearch({
         )}
         {isShown && !isLoading && !hasFailed && results.length === 0 && (
           <p role="status" className="px-2.5 py-2 text-sm text-muted-foreground">
-            No stock matches “{text.trim()}”
+            {isMixed ? 'Nothing' : 'No stock'} matches “{text.trim()}”
           </p>
         )}
       </div>

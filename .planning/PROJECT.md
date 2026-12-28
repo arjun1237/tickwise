@@ -100,4 +100,5 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Vercel's free Hobby plan first, Pro ($20/month plus usage) before any commercial use | Vercel's terms limit Hobby to personal or non-commercial use |
 | Comparisons stay within one market, and no Cross-Border Twins | The user doesn't want Indian stocks compared with US ones. Currencies, usual ratios and interest rates differ, so it isn't a fair comparison |
 | New types go into the pages that exist, not into new menu items (2026-12-28) | The menu has seven items already. TradingView's markets page lists nine asset types and is very long, which doesn't suit beginners |
+| One address for all instruments, with a filter for the type (2026-12-28) | A new type needs no new address, and a list never has to be filtered in the browser. The app asks only for types it knows, so the backend can add one first |
 | A bar at the bottom on phones, not a burger icon | The main pages stay in sight and within reach of the thumb. "More" says what it does, an icon doesn't |

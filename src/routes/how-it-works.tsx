@@ -48,7 +48,8 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. Its page has thirteen parts:
+          the search box. It finds the main indices too, and a label says which is which. The page
+          of a stock has thirteen parts:
         </p>
         <ul>
           <li>

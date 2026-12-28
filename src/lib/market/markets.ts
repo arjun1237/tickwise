@@ -13,8 +13,6 @@ interface MarketConfig {
   /** Regular trading hours in local time. */
   open: string
   close: string
-  /** Main indices, most important first. */
-  indices: { symbol: string; name: string }[]
 }
 
 export const markets: Record<Market, MarketConfig> = {
@@ -28,11 +26,6 @@ export const markets: Record<Market, MarketConfig> = {
     open: '09:15',
     // Continuous trading. The closing auction that follows until 15:40 is left out.
     close: '15:30',
-    indices: [
-      { symbol: 'NSE:NIFTY', name: 'NIFTY 50' },
-      { symbol: 'BSE:SENSEX', name: 'SENSEX' },
-      { symbol: 'NSE:BANKNIFTY', name: 'NIFTY Bank' },
-    ],
   },
   US: {
     name: 'United States',
@@ -44,10 +37,5 @@ export const markets: Record<Market, MarketConfig> = {
     exchange: 'NYSE',
     open: '09:30',
     close: '16:00',
-    indices: [
-      { symbol: 'SP:SPX', name: 'S&P 500' },
-      { symbol: 'NASDAQ:IXIC', name: 'Nasdaq Composite' },
-      { symbol: 'DJ:DJI', name: 'Dow Jones' },
-    ],
   },
 }

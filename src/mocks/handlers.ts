@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { endpoints, streamUrl } from '@/data/api/endpoints'
 import {
+  instrumentTypeSchema,
   marketSchema,
   streamRequestSchema,
   timeframeSchema,
@@ -12,13 +13,19 @@ import {
 } from '@/lib/schemas/market-data'
 
 import { simulatedNow } from './clock'
-import { findInstrument, instruments, stocks, type Instrument } from './fixtures'
+import {
+  findInstrument,
+  instruments,
+  listInstruments,
+  stocks,
+  type SimulatedInstrument,
+} from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
 import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
 import { companyNewsAt, marketNewsAt } from './simulator/news'
 import { candlesUntil, marketDayAt, marketYearAt, quoteAt } from './simulator/prices'
 
-const quote = (stock: Instrument) => quoteAt(stock, simulatedNow(stock.market))
+const quote = (stock: SimulatedInstrument) => quoteAt(stock, simulatedNow(stock.market))
 
 const problem = (status: number, message: string) => HttpResponse.json({ message }, { status })
 
@@ -43,22 +50,16 @@ const SPREAD = 5
 const stream = ws.link(streamUrl())
 
 export const handlers = [
-  http.get(endpoints.stocks, async ({ request }) => {
-    const failure = await simulateNetwork('stocks')
+  // Every type, or only the ones asked for
+  http.get(endpoints.instruments, async ({ request }) => {
+    const failure = await simulateNetwork('instruments')
     if (failure) return failure
-    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    const search = new URL(request.url).searchParams
+    const market = marketSchema.safeParse(search.get('market'))
     if (!market.success) return problem(400, 'Unknown market')
-    return HttpResponse.json(
-      stocks
-        .filter((stock) => stock.market === market.data)
-        .map(({ symbol, name, market, sector, sharesOutstanding }) => ({
-          symbol,
-          name,
-          market,
-          sector,
-          sharesOutstanding,
-        })),
-    )
+    const types = z.array(instrumentTypeSchema).safeParse(search.getAll('type'))
+    if (!types.success) return problem(400, 'Unknown type')
+    return HttpResponse.json(listInstruments(market.data, types.data))
   }),
 
   http.get(endpoints.quotes, async ({ request }) => {
@@ -146,10 +147,10 @@ export const handlers = [
 
   stream.addEventListener('connection', ({ client }) => {
     /** Subscribed stocks, with the time of the last quote sent for each. */
-    const lastSent = new Map<Instrument, number>()
+    const lastSent = new Map<SimulatedInstrument, number>()
     let turn = 0
 
-    const send = (due: Instrument[]) => {
+    const send = (due: SimulatedInstrument[]) => {
       const quotes = due.map(quote).filter((next, i) => next.time !== lastSent.get(due[i]!))
       if (quotes.length === 0) return
       quotes.forEach((next) => lastSent.set(findInstrument(next.symbol)!, next.time))

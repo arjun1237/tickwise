@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { IndicatorMenu } from '@/features/chart'
-import { StockSearch } from '@/features/search'
+import { InstrumentSearch } from '@/features/search'
 import { ScorePanel, TimeMachine } from '@/features/time-machine'
 import { usePreferences } from '@/stores/preferences'
 
@@ -27,7 +27,7 @@ function TimeMachinePage() {
         key={market}
         market={market}
         search={(onSelect) => (
-          <StockSearch
+          <InstrumentSearch
             label="Choose a stock"
             className="w-full sm:w-80"
             market={market}

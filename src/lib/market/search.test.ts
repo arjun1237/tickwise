@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Stock } from '@/lib/schemas/market-data'
+import type { Instrument, Stock } from '@/lib/schemas/market-data'
 
-import { searchStocks } from './search'
+import { searchInstruments } from './search'
 
 const stock = (symbol: string, name: string, market: Stock['market']): Stock => ({
+  type: 'stock',
   symbol,
   name,
   market,
@@ -19,10 +20,15 @@ const stocks = [
   stock('NYSE:BAC', 'Bank of America', 'US'),
   stock('NYSE:T', 'AT&T', 'US'),
 ]
+const indices: Instrument[] = [
+  { type: 'index', symbol: 'NSE:NIFTY', name: 'NIFTY 50', market: 'IN' },
+  { type: 'index', symbol: 'NSE:BANKNIFTY', name: 'NIFTY Bank', market: 'IN' },
+  { type: 'index', symbol: 'SP:SPX', name: 'S&P 500', market: 'US' },
+]
 const search = (text: string, market: Stock['market'] = 'IN', limit?: number) =>
-  searchStocks(stocks, text, market, limit).map(({ symbol }) => symbol)
+  searchInstruments(stocks, text, market, limit).map(({ symbol }) => symbol)
 
-describe('searchStocks', () => {
+describe('searchInstruments', () => {
   it.each([
     ['a ticker', 'tcs', ['NSE:TCS']],
     ['a full symbol', 'nse:m&m', ['NSE:M&M']],
@@ -44,7 +50,17 @@ describe('searchStocks', () => {
 
   it('breaks ties with the selected market', () => {
     const twins = [stock('NSE:ABC', 'Abc', 'IN'), stock('NYSE:ABC', 'Abc', 'US')]
-    expect(searchStocks(twins, 'abc', 'US')[0]?.market).toBe('US')
+    expect(searchInstruments(twins, 'abc', 'US')[0]?.market).toBe('US')
+  })
+
+  it.each([
+    ['nifty', ['NSE:NIFTY', 'NSE:BANKNIFTY']],
+    ['nifty50', ['NSE:NIFTY']],
+    ['sp500', ['SP:SPX']],
+    ['&', ['NSE:M&M', 'NYSE:T', 'SP:SPX']],
+  ])('finds indices by "%s"', (text, expected) => {
+    const found = searchInstruments([...stocks, ...indices], text, 'IN')
+    expect(found.map(({ symbol }) => symbol)).toEqual(expected)
   })
 
   it('stops at the limit', () => {

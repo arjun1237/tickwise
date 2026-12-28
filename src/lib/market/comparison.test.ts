@@ -70,6 +70,7 @@ describe('assignSlots', () => {
 
 describe('suggestCompanies', () => {
   const stock = (symbol: string, market: Market, sector: Sector): Stock => ({
+    type: 'stock',
     symbol,
     name: symbol,
     market,

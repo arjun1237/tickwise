@@ -10,7 +10,7 @@ const settingsSchema = z.object({
   /** Limit the delay and failures to one endpoint, to test a single section. */
   only: z
     .enum([
-      'stocks',
+      'instruments',
       'quotes',
       'candles',
       'fundamentals',

@@ -1,5 +1,27 @@
 [
   {
+    "type": "index",
+    "symbol": "NSE:NIFTY",
+    "name": "NIFTY 50",
+    "market": "IN",
+    "basePrice": 26000
+  },
+  {
+    "type": "index",
+    "symbol": "BSE:SENSEX",
+    "name": "SENSEX",
+    "market": "IN",
+    "basePrice": 85000
+  },
+  {
+    "type": "index",
+    "symbol": "NSE:BANKNIFTY",
+    "name": "NIFTY Bank",
+    "market": "IN",
+    "basePrice": 59000
+  },
+  {
+    "type": "stock",
     "symbol": "NSE:TCS",
     "name": "Tata Consultancy Services",
     "market": "IN",
@@ -8,6 +30,7 @@
     "sharesOutstanding": 3620000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:INFY",
     "name": "Infosys",
     "market": "IN",
@@ -16,6 +39,7 @@
     "sharesOutstanding": 4150000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:HCLTECH",
     "name": "HCL Technologies",
     "market": "IN",
@@ -24,6 +48,7 @@
     "sharesOutstanding": 2710000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:WIPRO",
     "name": "Wipro",
     "market": "IN",
@@ -32,6 +57,7 @@
     "sharesOutstanding": 10480000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:HDFCBANK",
     "name": "HDFC Bank",
     "market": "IN",
@@ -40,6 +66,7 @@
     "sharesOutstanding": 15360000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ICICIBANK",
     "name": "ICICI Bank",
     "market": "IN",
@@ -48,6 +75,7 @@
     "sharesOutstanding": 7140000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:SBIN",
     "name": "State Bank of India",
     "market": "IN",
@@ -56,6 +84,7 @@
     "sharesOutstanding": 9230000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:AXISBANK",
     "name": "Axis Bank",
     "market": "IN",
@@ -64,6 +93,7 @@
     "sharesOutstanding": 3100000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:BAJFINANCE",
     "name": "Bajaj Finance",
     "market": "IN",
@@ -72,6 +102,7 @@
     "sharesOutstanding": 6220000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:RELIANCE",
     "name": "Reliance Industries",
     "market": "IN",
@@ -80,6 +111,7 @@
     "sharesOutstanding": 13530000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ONGC",
     "name": "Oil & Natural Gas Corporation",
     "market": "IN",
@@ -88,6 +120,7 @@
     "sharesOutstanding": 12580000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:NTPC",
     "name": "NTPC",
     "market": "IN",
@@ -96,6 +129,7 @@
     "sharesOutstanding": 9700000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:POWERGRID",
     "name": "Power Grid Corporation of India",
     "market": "IN",
@@ -104,6 +138,7 @@
     "sharesOutstanding": 9300000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:HINDUNILVR",
     "name": "Hindustan Unilever",
     "market": "IN",
@@ -112,6 +147,7 @@
     "sharesOutstanding": 2350000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ITC",
     "name": "ITC",
     "market": "IN",
@@ -120,6 +156,7 @@
     "sharesOutstanding": 12520000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:NESTLEIND",
     "name": "Nestlé India",
     "market": "IN",
@@ -128,6 +165,7 @@
     "sharesOutstanding": 1930000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:TITAN",
     "name": "Titan Company",
     "market": "IN",
@@ -136,6 +174,7 @@
     "sharesOutstanding": 888000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:MARUTI",
     "name": "Maruti Suzuki India",
     "market": "IN",
@@ -144,6 +183,7 @@
     "sharesOutstanding": 314000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:M&M",
     "name": "Mahindra & Mahindra",
     "market": "IN",
@@ -152,6 +192,7 @@
     "sharesOutstanding": 1240000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ETERNAL",
     "name": "Eternal (Zomato)",
     "market": "IN",
@@ -160,6 +201,7 @@
     "sharesOutstanding": 9650000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:SUNPHARMA",
     "name": "Sun Pharmaceutical Industries",
     "market": "IN",
@@ -168,6 +210,7 @@
     "sharesOutstanding": 2400000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:DRREDDY",
     "name": "Dr. Reddy's Laboratories",
     "market": "IN",
@@ -176,6 +219,7 @@
     "sharesOutstanding": 834000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:CIPLA",
     "name": "Cipla",
     "market": "IN",
@@ -184,6 +228,7 @@
     "sharesOutstanding": 808000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:APOLLOHOSP",
     "name": "Apollo Hospitals Enterprise",
     "market": "IN",
@@ -192,6 +237,7 @@
     "sharesOutstanding": 144000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:BHARTIARTL",
     "name": "Bharti Airtel",
     "market": "IN",
@@ -200,6 +246,7 @@
     "sharesOutstanding": 6000000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:LT",
     "name": "Larsen & Toubro",
     "market": "IN",
@@ -208,6 +255,7 @@
     "sharesOutstanding": 1375000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ADANIPORTS",
     "name": "Adani Ports and SEZ",
     "market": "IN",
@@ -216,6 +264,7 @@
     "sharesOutstanding": 2200000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:TATASTEEL",
     "name": "Tata Steel",
     "market": "IN",
@@ -224,6 +273,7 @@
     "sharesOutstanding": 12480000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ULTRACEMCO",
     "name": "UltraTech Cement",
     "market": "IN",
@@ -232,6 +282,7 @@
     "sharesOutstanding": 295000000
   },
   {
+    "type": "stock",
     "symbol": "NSE:ASIANPAINT",
     "name": "Asian Paints",
     "market": "IN",

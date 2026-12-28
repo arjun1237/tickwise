@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is built.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is merged (PR #45). Step 2, types, is built.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -401,9 +401,18 @@ Asked for by the user, merged as PR #40.
 - The clock moved to the first row and the Beginner/Pro and theme switches into "More" on phones, so the header is 34 px shorter there.
 - Not tried on a real phone, only at phone sizes in Chrome.
 
+## Phase 6, step 2: types (2026-12-28)
+- `instrumentSchema` in `lib/schemas/market-data.ts`: `stock`, `index`, `etf` or `trust`. A trust has a `kind`, `reit` or `invit`. ETFs and trusts have only a name, symbol and market so far. Add their own fields with their pages, in steps 4 and 6.
+- **`/api/instruments?market=IN&type=stock` replaces `/api/stocks`** (agreed with the user). `type` can be left out or repeated. The app always asks for one type at a time (`instrumentsQuery`), so a type it doesn't know can't break a list.
+- `stocksQuery` still gives stocks only, and everything that ranks or compares uses it.
+- Indices moved from `markets.ts` to the fixtures. Their order counts: the first one stands for the market in "Why did it move?", and the first three are the tiles.
+- Search is `InstrumentSearch`. It offers stocks only unless `types` says more, so a new type never shows up without a place to go. Only the search at the top has `types`, with stocks and indices, and shows labels.
+- **Temporary:** choosing an index opens Markets at its tile (`useOpenInstrument` in `app-shell.tsx`, `useShowChosen` in `market-indices.tsx`), as the user chose. Step 3 replaces both with the index page.
+- Search also finds "nifty50" and "sp500".
+
 ## Next steps
-1. Phase 6, step 2: types (see `ROADMAP.md`).
-2. After step 2 of Phase 6, write the API spec for the backend, with the types in it. The user creates its repo and Vercel project. It can start on simulated data, with the data source as a part that can be replaced.
+1. Write the API spec for the backend, with the types in it. The user creates its repo and Vercel project. It can start on simulated data, with the data source as a part that can be replaced.
+2. Phase 6, step 3: index pages (see `ROADMAP.md`).
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).

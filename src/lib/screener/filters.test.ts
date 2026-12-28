@@ -17,7 +17,7 @@ import {
 
 const nothing = Object.fromEntries(filterKinds.map((kind) => [kind, null])) as Values
 const stock = (name: string, values: Partial<Values>, sector: Sector = 'Energy'): Measured => ({
-  stock: { symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
+  stock: { type: 'stock', symbol: `NSE:${name}`, name, market: 'IN', sector, sharesOutstanding: 1 },
   price: 100,
   values: { ...nothing, ...values },
 })
