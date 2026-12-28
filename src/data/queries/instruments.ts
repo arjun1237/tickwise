@@ -49,6 +49,10 @@ export const instrumentsQuery = <Type extends InstrumentType>(market: Market, ty
 /** The ETFs of a market. */
 export const useEtfs = (market: Market) => useSuspenseQuery(instrumentsQuery(market, 'etf')).data
 
+/** The REITs and InvITs of a market. */
+export const useTrusts = (market: Market) =>
+  useSuspenseQuery(instrumentsQuery(market, 'trust')).data
+
 /** The indices of a market, the most important ones first. */
 export const useIndices = (market: Market) =>
   useSuspenseQuery(instrumentsQuery(market, 'index')).data

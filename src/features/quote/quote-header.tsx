@@ -11,11 +11,11 @@ import {
   formatPriceMove,
 } from '@/lib/format/numbers'
 import { formatQuoteTime } from '@/lib/format/times'
-import { explain } from '@/lib/glossary'
-import { termsOfIndex, typeLabel } from '@/lib/market/instruments'
+import { explain, type TermId } from '@/lib/glossary'
+import { termsOfIndex, typeLabel, type CoveredInstrument } from '@/lib/market/instruments'
 import { dayChange } from '@/lib/market/overview'
 import { yearRange } from '@/lib/market/ranges'
-import type { Etf, MarketIndex, Stock } from '@/lib/schemas/market-data'
+import type { Stock } from '@/lib/schemas/market-data'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
@@ -34,11 +34,18 @@ interface QuoteHeaderProps<Shown> {
 const formats = {
   stock: { price: formatPrice, move: formatPriceMove },
   etf: { price: formatPrice, move: formatPriceMove },
+  trust: { price: formatPrice, move: formatPriceMove },
   index: { price: formatLevel, move: formatLevelMove },
 }
 
-/** The top of the page of a stock, an index or an ETF: what it is, its live price, and its day and year ranges. */
-export function QuoteHeader<Shown extends Stock | MarketIndex | Etf>({
+/** What explains the type of anything but a stock. */
+function termsOf(instrument: Exclude<CoveredInstrument, Stock>): TermId[] {
+  if (instrument.type === 'index') return termsOfIndex(instrument.symbol)
+  return [instrument.type === 'etf' ? 'etf' : instrument.kind]
+}
+
+/** The top of the page of an instrument: what it is, its live price, and its day and year ranges. */
+export function QuoteHeader<Shown extends CoveredInstrument>({
   instrument,
   action,
 }: QuoteHeaderProps<Shown>) {
@@ -61,11 +68,7 @@ export function QuoteHeader<Shown extends Stock | MarketIndex | Etf>({
           ) : (
             <span className="flex items-center gap-1.5">
               {typeLabel(shown)}
-              <HelpTip
-                terms={explain(
-                  ...(shown.type === 'etf' ? (['etf'] as const) : termsOfIndex(shown.symbol)),
-                )}
-              />
+              <HelpTip terms={explain(...termsOf(shown))} />
             </span>
           )}
         </p>
@@ -83,11 +86,7 @@ export function QuoteHeader<Shown extends Stock | MarketIndex | Etf>({
   )
 }
 
-function LiveQuote({
-  instrument: { symbol, market, type },
-}: {
-  instrument: Stock | MarketIndex | Etf
-}) {
+function LiveQuote({ instrument: { symbol, market, type } }: { instrument: CoveredInstrument }) {
   const format = (value: number) => formats[type].price(value, market)
   const quote = useLiveQuotes([symbol])[0]!
   const { price, previousClose, open, low, high, time } = quote

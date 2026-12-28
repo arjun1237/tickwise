@@ -27,7 +27,7 @@ function HowItWorks() {
         </p>
         <ul>
           <li>
-            The latest stories, moving along the top. On the page of a stock, an ETF or an index,
+            The latest stories, moving along the top. On the page of a stock, a fund or an index,
             they are about that one. They stop while you point at them, and you can pause them.
           </li>
           <li>
@@ -51,8 +51,8 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. It finds the main indices and some ETFs too, and a label says which is
-          which. The page of a stock has thirteen parts:
+          the search box. It finds the main indices, some ETFs, REITs and InvITs too, and a label
+          says which is which. The page of a stock has thirteen parts:
         </p>
         <ul>
           <li>
@@ -120,8 +120,13 @@ function HowItWorks() {
           The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
           inside the fund, and what its fee costs you in money over the years. The page of an index
           shows what moved it, the ETFs that follow it and its main companies. Both end with news,
-          about the fund or index and about what it holds. Links to official filings are on stock
-          pages only.
+          about the fund or index and about what it holds. Links to official filings are on the
+          pages of stocks and US REITs only.
+        </p>
+        <p>
+          REITs own buildings, and InvITs own things like power lines and toll roads. Their page
+          starts with what they pay you, and how much of that is only your own money coming back.
+          Below that, it shows what they own. The rest is like the page of an ETF.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks and ETFs that fit">

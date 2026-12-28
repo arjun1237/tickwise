@@ -102,7 +102,7 @@ function Privacy() {
             sent.
           </li>
           <li>
-            The links to real news and official filings on the page of a stock, an ETF or an index
+            The links to real news and official filings on the page of a stock, a fund or an index
             lead to Google News, NSE or the SEC. If you follow one, that site learns what you looked
             up, and its own privacy policy applies. Nothing is sent before that.
           </li>

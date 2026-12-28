@@ -12,4 +12,4 @@ export const riskHeight: Record<Level, string> = {
 }
 
 /** What a page is about, for sentences such as "on this stock". */
-export type Noun = 'stock' | 'ETF'
+export type Noun = 'stock' | 'ETF' | 'REIT' | 'InvIT'

@@ -144,7 +144,8 @@ function Verdict({
   const most = largestAmount(limit, bad)
   const shares = Math.floor(invest / price)
   const fits = loss <= limit
-  const unit = noun === 'ETF' ? 'unit' : 'share'
+  // US REITs have shares, Indian ones units
+  const unit = noun === 'stock' || (noun === 'REIT' && market === 'US') ? 'share' : 'unit'
   return (
     <>
       <p className="text-xl font-semibold">

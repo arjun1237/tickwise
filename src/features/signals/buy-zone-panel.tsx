@@ -93,7 +93,8 @@ function CurrentOutlook({ symbol, horizon }: { symbol: string; horizon: Horizon 
           See its past record <ArrowDownIcon aria-hidden />
         </Button>
         <p className="text-xs text-muted-foreground">
-          A fixed rule applied to past prices, the same for every stock and ETF. Not advice to buy.
+          A fixed rule applied to past prices, the same for every stock, ETF and trust. Not advice
+          to buy.
         </p>
       </div>
     </div>

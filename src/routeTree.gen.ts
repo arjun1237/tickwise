@@ -26,6 +26,7 @@ import { Route as WatchlistRouteImport } from './routes/watchlist'
 import { Route as EtfsEtfRouteImport } from './routes/etfs.$etf'
 import { Route as IndicesIndexRouteImport } from './routes/indices.$index'
 import { Route as StocksSymbolRouteImport } from './routes/stocks.$symbol'
+import { Route as TrustsTrustRouteImport } from './routes/trusts.$trust'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,11 @@ const StocksSymbolRoute = StocksSymbolRouteImport.update({
   path: '/stocks/$symbol',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrustsTrustRoute = TrustsTrustRouteImport.update({
+  id: '/trusts/$trust',
+  path: '/trusts/$trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
+  '/trusts/$trust': typeof TrustsTrustRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
+  '/trusts/$trust': typeof TrustsTrustRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/etfs/$etf': typeof EtfsEtfRoute
   '/indices/$index': typeof IndicesIndexRoute
   '/stocks/$symbol': typeof StocksSymbolRoute
+  '/trusts/$trust': typeof TrustsTrustRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
+    | '/trusts/$trust'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
+    | '/trusts/$trust'
   id:
     | '__root__'
     | '/'
@@ -229,6 +240,7 @@ export interface FileRouteTypes {
     | '/etfs/$etf'
     | '/indices/$index'
     | '/stocks/$symbol'
+    | '/trusts/$trust'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -249,6 +261,7 @@ export interface RootRouteChildren {
   EtfsEtfRoute: typeof EtfsEtfRoute
   IndicesIndexRoute: typeof IndicesIndexRoute
   StocksSymbolRoute: typeof StocksSymbolRoute
+  TrustsTrustRoute: typeof TrustsTrustRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StocksSymbolRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trusts/$trust': {
+      id: '/trusts/$trust'
+      path: '/trusts/$trust'
+      fullPath: '/trusts/$trust'
+      preLoaderRoute: typeof TrustsTrustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -393,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   EtfsEtfRoute: EtfsEtfRoute,
   IndicesIndexRoute: IndicesIndexRoute,
   StocksSymbolRoute: StocksSymbolRoute,
+  TrustsTrustRoute: TrustsTrustRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -8,7 +8,7 @@ import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
-import type { CoveredType, SavedInstrument } from '@/lib/market/instruments'
+import { pageOf, type CoveredType, type SavedInstrument } from '@/lib/market/instruments'
 import { parseSymbol, symbolPattern, toSymbol } from '@/lib/market/symbols'
 import type { InstrumentType, Market } from '@/lib/schemas/market-data'
 import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
@@ -31,7 +31,7 @@ const pages = linkOptions([
 /** The market of the page, and the one the user chose for all other pages. */
 function useMarkets() {
   const saved = usePreferences((state) => state.market)
-  // The page of a stock, an index, an ETF or a comparison belongs to its market, whichever one was chosen before
+  // The page of an instrument or a comparison belongs to its market, whichever one was chosen before
   const param = useParams({ strict: false, select: (params) => params.symbol })
   const symbol = param && symbolPattern.test(param) ? param : undefined
   const compared = useSearch({ strict: false, select: ({ stocks }) => parseSelection(stocks)[0] })
@@ -39,11 +39,13 @@ function useMarkets() {
   const screened = useSearch({ strict: false, select: ({ market }) => market })
   const index = useParams({ strict: false, select: (params) => toSymbol(params.index) })
   const etf = useParams({ strict: false, select: (params) => toSymbol(params.etf) })
-  const pageSymbol = symbol ?? index ?? etf ?? compared
+  const trust = useParams({ strict: false, select: (params) => toSymbol(params.trust) })
+  const pageSymbol = symbol ?? index ?? etf ?? trust ?? compared
   const instrument: SavedInstrument | undefined =
     (symbol && { symbol, type: 'stock' }) ||
     (index && { symbol: index, type: 'index' }) ||
     (etf && { symbol: etf, type: 'etf' }) ||
+    (trust && { symbol: trust, type: 'trust' }) ||
     undefined
   const ofPage = pageSymbol ? parseSymbol(pageSymbol).market : screened
   return { market: ofPage ?? saved, ofPage, instrument, compared, screened }
@@ -92,16 +94,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
-const searchedTypes: CoveredType[] = ['stock', 'index', 'etf']
+const searchedTypes: CoveredType[] = ['stock', 'index', 'etf', 'trust']
 
-/** Opens the page of a stock, an index or an ETF. */
+/** Opens the page of anything that has one. */
 function useOpenInstrument() {
   const navigate = useNavigate()
-  return (symbol: string, type: InstrumentType) => {
-    if (type === 'index') return void navigate({ to: '/indices/$index', params: { index: symbol } })
-    if (type === 'etf') return void navigate({ to: '/etfs/$etf', params: { etf: symbol } })
-    void navigate({ to: '/stocks/$symbol', params: { symbol } })
-  }
+  return (symbol: string, type: InstrumentType) => void navigate(pageOf({ symbol, type }))
 }
 
 function TopBar() {
