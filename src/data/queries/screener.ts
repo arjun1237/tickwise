@@ -3,7 +3,7 @@ import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { Market } from '@/lib/schemas/market-data'
 import { measureEtfs, measureMarket } from '@/lib/screener/measure'
 
-import { etfFactsQuery } from './etf'
+import { etfFactsQuery, useEtfFacts } from './etf'
 import { useEtfs } from './instruments'
 import { useLiveQuotes } from './quotes'
 import { companiesQuery, useCompanies } from './ratios'
@@ -28,7 +28,7 @@ export function useMeasuredEtfs(market: Market) {
   usePrefetchQuery(yearQuery(market, 'etf'))
   const etfs = useEtfs(market)
   const quotes = useLiveQuotes(etfs.map(({ symbol }) => symbol))
-  const { data: facts } = useSuspenseQuery(etfFactsQuery(market))
+  const facts = useEtfFacts(market)
   const { data: year } = useSuspenseQuery(yearQuery(market, 'etf'))
   return measureEtfs(
     etfs.map((etf, i) => ({ etf, quote: quotes[i]! })),

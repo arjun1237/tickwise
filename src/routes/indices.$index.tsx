@@ -4,7 +4,7 @@ import { pageTitle } from '@/app/page-title'
 import { useIndices } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { IndexChartPanel, ReadingsPanel } from '@/features/chart'
-import { IndexCompaniesPanel, IndexMovePanel } from '@/features/indices'
+import { IndexCompaniesPanel, IndexEtfsPanel, IndexMovePanel } from '@/features/indices'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -62,6 +62,7 @@ function IndexIntro({ symbol }: { symbol: string }) {
         </div>
         <ReadingsPanel symbol={symbol} hasVolume={false} />
       </div>
+      <IndexEtfsPanel index={index} />
       <IndexCompaniesPanel index={index} />
     </div>
   )
