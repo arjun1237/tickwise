@@ -26,7 +26,7 @@ import { LayoutMenu } from './layout-menu'
 
 // Brings in Lightweight Charts, so it loads after the page
 const StockChart = lazy(() => import('./stock-chart'))
-const EtfChart = lazy(() => import('./etf-chart'))
+const FundChart = lazy(() => import('./fund-chart'))
 const IndexChart = lazy(() => import('./index-chart'))
 
 const timeframes: { value: Timeframe; label: string }[] = [
@@ -56,9 +56,9 @@ export const ChartPanel = ({ symbol, day, onDayChange }: ChartPanelProps) => (
   <LiveChart symbol={symbol} type="stock" explained={{ day, onDayChange }} />
 )
 
-/** The same for an ETF, which has a buy zone but no events of its own. */
-export const EtfChartPanel = ({ symbol }: { symbol: string }) => (
-  <LiveChart symbol={symbol} type="etf" />
+/** The same for an ETF, a REIT or an InvIT, which have a buy zone but no events. */
+export const FundChartPanel = ({ symbol }: { symbol: string }) => (
+  <LiveChart symbol={symbol} type="fund" />
 )
 
 /** The same for an index, which has no volume, buy zone or events of its own. */
@@ -72,7 +72,7 @@ function LiveChart({
   explained,
 }: {
   symbol: string
-  type: 'stock' | 'etf' | 'index'
+  type: 'stock' | 'fund' | 'index'
   /** Only for a stock */
   explained?: Omit<ChartPanelProps, 'symbol'>
 }) {
@@ -180,8 +180,8 @@ function LiveChart({
           >
             {explained ? (
               <StockChart {...shown} horizon={shownHorizon} {...explained} />
-            ) : type === 'etf' ? (
-              <EtfChart {...shown} horizon={shownHorizon} />
+            ) : type === 'fund' ? (
+              <FundChart {...shown} horizon={shownHorizon} />
             ) : (
               <IndexChart {...shown} />
             )}

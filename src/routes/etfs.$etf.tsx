@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { pageTitle } from '@/app/page-title'
 import { useEtfs } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
-import { EtfChartPanel, ReadingsPanel } from '@/features/chart'
+import { FundChartPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { EtfContentsPanel, EtfCostPanel } from '@/features/etfs'
 import { HorizonLens } from '@/features/horizon'
@@ -61,7 +61,7 @@ function EtfIntro({ symbol }: { symbol: string }) {
       <QuoteHeader instrument={etf} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
-        <EtfChartPanel symbol={symbol} />
+        <FundChartPanel symbol={symbol} />
         {/* Beside the chart and what follows it, or between them on narrower screens */}
         <div className="grid grid-cols-1 xl:row-span-2">
           <BuyZonePanel symbol={symbol} />

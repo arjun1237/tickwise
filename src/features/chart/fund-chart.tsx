@@ -8,8 +8,8 @@ import { PriceChart, type PriceChartProps } from './price-chart'
 import { useAlertLevels } from './use-alert-levels'
 import { useZone } from './use-zone'
 
-/** The chart of an ETF, with its buy zone and alerts. The events on a stock's chart are about companies. */
-export default function EtfChart({
+/** The chart of an ETF, a REIT or an InvIT, with its buy zone and alerts. The events on a stock's chart are about companies. */
+export default function FundChart({
   horizon,
   ...props
 }: PriceChartProps & {
