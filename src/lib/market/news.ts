@@ -1,5 +1,6 @@
-import type { Candle, Market, Stock } from '@/lib/schemas/market-data'
+import type { Candle, EtfProfile, Market } from '@/lib/schemas/market-data'
 
+import type { CoveredInstrument } from './instruments'
 import { parseSymbol } from './symbols'
 import { marketDate, sessionOn, tradingDaysBetween } from './sessions'
 
@@ -29,27 +30,57 @@ export function changeSinceStory(candles: Candle[], publishedAt: number, market:
   return latest.close / before.close - 1
 }
 
-/** Where to find real news and official documents about a company. */
-export function realNewsLinks({ symbol, name, market }: Pick<Stock, 'symbol' | 'name' | 'market'>) {
-  const { ticker } = parseSymbol(symbol)
-  const search = new URLSearchParams({
-    q: `${name.replace(/[()]/g, '')} stock`,
-    ...(market === 'IN'
-      ? { hl: 'en-IN', gl: 'IN', ceid: 'IN:en' }
-      : { hl: 'en-US', gl: 'US', ceid: 'US:en' }),
-  })
-  const code = encodeURIComponent(ticker)
-  return {
-    search: { site: 'Google News', url: `https://news.google.com/search?${search}` },
-    filings:
-      market === 'IN'
-        ? {
-            site: 'NSE',
-            url: `https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${code}`,
-          }
-        : {
-            site: 'SEC',
-            url: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${code}&owner=include&count=40`,
-          },
+const editions = {
+  IN: { hl: 'en-IN', gl: 'IN', ceid: 'IN:en' },
+  US: { hl: 'en-US', gl: 'US', ceid: 'US:en' },
+} satisfies Record<Market, object>
+
+const newsSearch = (words: string, market: Market) =>
+  `https://news.google.com/search?${new URLSearchParams({ q: words.replace(/[()]/g, ''), ...editions[market] })}`
+
+/** The name with the word that tells a search what it is, unless the name has it already. */
+const withWord = (name: string, word: string) =>
+  name.split(' ').includes(word) ? name : `${name} ${word}`
+
+function filings(symbol: string, market: Market) {
+  const code = encodeURIComponent(parseSymbol(symbol).ticker)
+  return market === 'IN'
+    ? {
+        label: 'Official filings at NSE',
+        url: `https://www.nseindia.com/companies-listing/corporate-filings-announcements?symbol=${code}`,
+      }
+    : {
+        label: 'Official filings at SEC',
+        url: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${code}&owner=include&count=40`,
+      }
+}
+
+/**
+ * Where to find real news about an instrument, and the official documents of a company. An ETF
+ * also gets a search for what it follows, once its `profile` is known.
+ */
+export function realNewsLinks(
+  { type, symbol, name, market }: Pick<CoveredInstrument, 'type' | 'symbol' | 'name' | 'market'>,
+  profile?: Pick<EtfProfile, 'tracks' | 'companies' | 'gold'>,
+): { label: string; url: string }[] {
+  const search = (words: string) => ({ label: 'Google News', url: newsSearch(words, market) })
+  switch (type) {
+    case 'stock':
+      return [search(`${name} stock`), filings(symbol, market)]
+    case 'index':
+      return [search(withWord(name, 'index'))]
+    case 'etf': {
+      const own = search(withWord(name, 'ETF'))
+      if (!profile) return [own]
+      const { tracks, companies, gold } = profile
+      const followed = companies ? withWord(tracks.name, 'index') : tracks.name
+      return [
+        own,
+        {
+          label: `Google News about ${gold ? 'gold' : tracks.name}`,
+          url: newsSearch(followed, market),
+        },
+      ]
+    }
   }
 }

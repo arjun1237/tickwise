@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowDownIcon, Building2Icon, NewspaperIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 
-import { useCompanyNews, useMarketNews } from '@/data/queries/news'
+import { useMarketNews, useNewsAbout } from '@/data/queries/news'
 import { stocksQuery } from '@/data/queries/stocks'
 import { formatStoryTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
@@ -87,7 +87,7 @@ function StockStories({ symbol, market }: { symbol: string; market: Market }) {
 }
 
 function CompanyStories({ symbol, market }: { symbol: string; market: Market }) {
-  const stories = useCompanyNews(symbol)
+  const stories = useNewsAbout(symbol)
   if (stories.length === 0) return <NoStories />
   return <Ticker stories={stories} market={market} symbol={symbol} />
 }

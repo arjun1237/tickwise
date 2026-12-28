@@ -18,7 +18,7 @@ const newsQuery = (by: 'market' | 'symbol', value: string) =>
 /** The latest stories about a market, newest first. */
 export const useMarketNews = (market: Market) => useSuspenseQuery(newsQuery('market', market)).data
 
-export const companyNewsQuery = (symbol: string) => newsQuery('symbol', symbol)
+export const newsAboutQuery = (symbol: string) => newsQuery('symbol', symbol)
 
-/** The latest stories about a company, newest first. */
-export const useCompanyNews = (symbol: string) => useSuspenseQuery(companyNewsQuery(symbol)).data
+/** The latest stories about a company, an index or an ETF, newest first. */
+export const useNewsAbout = (symbol: string) => useSuspenseQuery(newsAboutQuery(symbol)).data

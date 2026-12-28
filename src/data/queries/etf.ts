@@ -1,5 +1,6 @@
 import {
   queryOptions,
+  useQuery,
   useSuspenseQueries,
   useSuspenseQuery,
   type UseSuspenseQueryResult,
@@ -33,6 +34,10 @@ export const etfFactsQuery = (market: Market) =>
 
 /** What an ETF follows, holds and charges. */
 export const useEtfProfile = (symbol: string) => useSuspenseQuery(etfProfileQuery(symbol)).data
+
+/** The same, or nothing while it loads, can't be loaded or isn't an ETF. Never holds up a section. */
+export const useEtfProfileIfAny = (symbol: string, isEtf: boolean) =>
+  useQuery({ ...etfProfileQuery(symbol), enabled: isEtf }).data
 
 const dataOf = (results: UseSuspenseQueryResult<EtfProfile>[]) => results.map(({ data }) => data)
 
