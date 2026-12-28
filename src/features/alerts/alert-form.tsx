@@ -14,9 +14,10 @@ import {
   type AlertWish,
 } from '@/lib/alerts/alerts'
 import { parseWish } from '@/lib/alerts/words'
-import { formatPrice, formatRatio, formatShare } from '@/lib/format/numbers'
+import { formatRatio, formatShare, formatValue } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { dayMoves } from '@/lib/market/day-events'
+import { typeWords, type CoveredInstrument } from '@/lib/market/instruments'
 import { yearRange } from '@/lib/market/ranges'
 import { parseSymbol } from '@/lib/market/symbols'
 import { UNUSUAL } from '@/lib/market/watching'
@@ -27,10 +28,12 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-const kinds = [
-  { value: 'price', label: 'At a price' },
-  { value: 'move', label: 'On a big move' },
-] as const
+/** An index has a level instead of a price. */
+const kindsFor = (measure: 'price' | 'level') =>
+  [
+    { value: 'price', label: `At a ${measure}` },
+    { value: 'move', label: 'On a big move' },
+  ] as const
 
 /** Quick choices, as a share of the price now */
 const STEPS = [-0.1, -0.05, 0.05, 0.1]
@@ -55,14 +58,14 @@ export const AlertFormSkeleton = () => (
   </div>
 )
 
-/** Sets an alert for a stock, or changes the one given. Says beforehand whether it would ring on an ordinary day. */
+/** Sets an alert, or changes the one given. Says beforehand whether it would ring on an ordinary day. */
 export function AlertForm({
-  symbol,
+  instrument,
   alert,
   onClose,
   children,
 }: {
-  symbol: string
+  instrument: CoveredInstrument
   /** The one to edit */
   alert?: Alert
   onClose: CloseModal
@@ -70,14 +73,15 @@ export function AlertForm({
   children?: ReactNode
 }) {
   const id = useId()
-  const { market } = parseSymbol(symbol)
+  const { symbol, market, type } = instrument
+  const measure = type === 'index' ? 'level' : 'price'
   const quote = useLiveQuotes([symbol])[0]!
   const daily = useLiveCandles(symbol, '1D')
   const usual = dayMoves(daily.slice(-100)).at(-1)?.usual ?? null
 
   const [kind, setKind] = useState<Alert['kind']>(alert?.kind ?? 'price')
   const [level, setLevel] = useState(alert?.kind === 'price' ? String(alert.level) : '')
-  // Starts where a move becomes unusual for this stock
+  // Starts where a move becomes unusual for this one
   const [limit, setLimit] = useState(() =>
     ((alert?.kind === 'move' ? alert.limit : (usual ?? 0.02) * UNUSUAL) * 100).toFixed(1),
   )
@@ -106,7 +110,7 @@ export function AlertForm({
   const save = async () => {
     if (!wish) return
     const text = note.trim()
-    const next = isStarting ? createAlert(wish, quote, market, currentTime(), text) : null
+    const next = isStarting ? createAlert(wish, quote, instrument, currentTime(), text) : null
     if (isStarting && !next) return
     setState('saving')
     try {
@@ -148,20 +152,26 @@ export function AlertForm({
     >
       <div className="grid grid-cols-1 justify-items-start gap-3">
         {children}
-        <Segmented label="Tell me" tone="neutral" options={kinds} value={kind} onChange={setKind} />
+        <Segmented
+          label="Tell me"
+          tone="neutral"
+          options={kindsFor(measure)}
+          value={kind}
+          onChange={setKind}
+        />
         <div className="grid w-full gap-1">
           <label htmlFor={`${id}-value`} className="text-xs text-secondary-foreground">
             {kind === 'price' ? (
               <>
-                When the price reaches (now{' '}
-                <span className="font-mono">{formatPrice(quote.price, market)}</span>)
+                When the {measure} reaches (now{' '}
+                <span className="font-mono">{formatValue(quote.price, market, type)}</span>)
               </>
             ) : (
               'When it is this far above or below the previous close'
             )}
           </label>
           <span className={cn(box, (isWrong || isHere) && 'border-destructive')}>
-            {kind === 'price' && (
+            {kind === 'price' && type !== 'index' && (
               <span aria-hidden className="text-muted-foreground">
                 {market === 'IN' ? '₹' : '$'}
               </span>
@@ -227,16 +237,16 @@ export function AlertForm({
         >
           {isWrong
             ? kind === 'price'
-              ? 'Enter a price above 0.'
+              ? `Enter a ${measure} above 0.`
               : 'Enter a percentage from 0.1 to 100, with one decimal at most.'
             : isHere
-              ? 'The price is there now. Choose another one.'
+              ? `The ${measure} is there now. Choose another one.`
               : value === null
-                ? 'Choose a price that would make you look at the stock again.'
+                ? `Choose a ${measure} that would make you look at the ${typeWords[type].noun} again.`
                 : kind === 'price'
                   ? value === quote.price
-                    ? 'The price is there now.'
-                    : describeLevel(value, quote, usual, daily)
+                    ? `The ${measure} is there now.`
+                    : describeLevel(value, quote, usual, daily, measure)
                   : describeLimit(value, quote, daily)}
         </p>
         {isDouble && (
@@ -257,7 +267,7 @@ export function AlertForm({
         )}
         {alert && wish && isStarting && !isHere && (
           <p role="status" className="text-xs text-secondary-foreground">
-            It starts waiting again when you save. Only prices from then on count.
+            It starts waiting again when you save. Only {measure}s from then on count.
           </p>
         )}
         <div className="grid w-full gap-1">
@@ -277,8 +287,8 @@ export function AlertForm({
           </span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Tickwise checks prices only while it is open. When you come back, it goes through what you
-          missed. It can&apos;t send emails or messages to your phone.
+          Tickwise checks {measure}s only while it is open. When you come back, it goes through what
+          you missed. It can&apos;t send emails or messages to your phone.
         </p>
       </div>
     </DialogForm>
@@ -286,17 +296,23 @@ export function AlertForm({
 }
 
 /** How far a level is, measured in what the stock usually moves. */
-function describeLevel(level: number, quote: Quote, usual: number | null, daily: Candle[]) {
+function describeLevel(
+  level: number,
+  quote: Quote,
+  usual: number | null,
+  daily: Candle[],
+  measure: 'price' | 'level',
+) {
   const { market } = parseSymbol(quote.symbol)
   const distance = Math.abs(level / quote.price - 1)
   const parts = [
-    `That is ${formatShare(distance)} ${level > quote.price ? 'above' : 'below'} the price now.`,
+    `That is ${formatShare(distance)} ${level > quote.price ? 'above' : 'below'} the ${measure} now.`,
   ]
   if (usual) {
     parts.push(
       distance < usual
-        ? 'The price often moves this far in a day, so the alert can ring without anything special going on.'
-        : `The price usually moves ${formatShare(usual)} in a day, so this is ${formatRatio(distance / usual)} times that.`,
+        ? `The ${measure} often moves this far in a day, so the alert can ring without anything special going on.`
+        : `The ${measure} usually moves ${formatShare(usual)} in a day, so this is ${formatRatio(distance / usual)} times that.`,
     )
   }
   const last = lastDayAt(level, daily)

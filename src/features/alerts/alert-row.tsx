@@ -15,7 +15,7 @@ export function AlertRow({
   onDeleted,
 }: {
   alert: Alert
-  /** The company, where it isn't clear from the place */
+  /** What it is for, where it isn't clear from the place */
   name?: ReactNode
   /** What there is to say about it now */
   children?: ReactNode

@@ -2,6 +2,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { BellRingIcon } from 'lucide-react'
 import { useState } from 'react'
 
+import { useNames } from '@/data/queries/instruments'
 import { useAlertsIfAny } from '@/data/storage/alerts'
 import { describeHit } from '@/lib/alerts/words'
 import { useAlertSettings } from '@/stores/alerts'
@@ -11,7 +12,6 @@ import { Button } from '@/ui-lib/primitives/button'
 
 import { notify } from './notification'
 import { useAlertWatch } from './use-alert-watch'
-import { useNames } from './use-names'
 
 /** How many alerts were reached that the user hasn't looked at. */
 export function AlertBadge() {
