@@ -1,7 +1,6 @@
-import { direction, formatGrowth, formatPrice } from '@/lib/format/numbers'
+import { direction, formatGrowth } from '@/lib/format/numbers'
 import { explain, type TermId } from '@/lib/glossary'
 import { rangePosition } from '@/lib/market/ranges'
-import type { Market } from '@/lib/schemas/market-data'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
@@ -15,7 +14,7 @@ interface RangeBarProps {
   price: number
   low: number
   high: number
-  market: Market
+  format: (price: number) => string
   /** From the start of the period until now, as a ratio. Null if that isn't known. */
   change: number | null
   /** What the change is measured over, such as "since open" */
@@ -31,7 +30,7 @@ export function RangeBar({
   price,
   low,
   high,
-  market,
+  format,
   change,
   since,
   hideSince,
@@ -62,11 +61,11 @@ export function RangeBar({
       <p className="flex justify-between gap-2 font-mono text-secondary-foreground">
         <span>
           <span className="sr-only">Low </span>
-          {formatPrice(low, market)}
+          {format(low)}
         </span>
         <span>
           <span className="sr-only">High </span>
-          {formatPrice(high, market)}
+          {format(high)}
         </span>
       </p>
     </div>

@@ -2,11 +2,21 @@ import { useDeferredValue, type ReactNode } from 'react'
 
 import { useLiveCandles } from '@/data/queries/candles'
 import { useLiveQuotes } from '@/data/queries/quotes'
-import { direction, formatPercent, formatPrice, formatPriceMove } from '@/lib/format/numbers'
+import {
+  direction,
+  formatLevel,
+  formatLevelMove,
+  formatPercent,
+  formatPrice,
+  formatPriceMove,
+} from '@/lib/format/numbers'
 import { formatQuoteTime } from '@/lib/format/times'
+import { explain } from '@/lib/glossary'
+import { termsOfIndex, typeLabel } from '@/lib/market/instruments'
 import { dayChange } from '@/lib/market/overview'
 import { yearRange } from '@/lib/market/ranges'
-import type { Stock } from '@/lib/schemas/market-data'
+import type { MarketIndex, Stock } from '@/lib/schemas/market-data'
+import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { cn } from '@/ui-lib/utils'
 
@@ -14,17 +24,26 @@ import { arrow, colour, layout } from './layout'
 import { QuoteSkeleton } from './quote-header-skeleton'
 import { RangeBar, RangeBarSkeleton } from './range-bar'
 
-interface QuoteHeaderProps {
-  stock: Stock
-  /** Controls for the stock, such as a watchlist button */
-  action?: (stock: Stock) => ReactNode
+interface QuoteHeaderProps<Shown> {
+  instrument: Shown
+  /** Controls for it, such as a watchlist button */
+  action?: (instrument: Shown) => ReactNode
 }
 
-/** The top of a stock page: what the stock is, its live price, and its day and year ranges. */
-export function QuoteHeader({ stock, action }: QuoteHeaderProps) {
+/** An index has no currency: its level is a plain number. */
+const formats = {
+  stock: { price: formatPrice, move: formatPriceMove },
+  index: { price: formatLevel, move: formatLevelMove },
+}
+
+/** The top of a stock or index page: what it is, its live price, and its day and year ranges. */
+export function QuoteHeader<Shown extends Stock | MarketIndex>({
+  instrument,
+  action,
+}: QuoteHeaderProps<Shown>) {
   // Deferred as a whole, so a name never stands above the price of another stock
-  const shown = useDeferredValue(stock)
-  const isChanging = shown.symbol !== stock.symbol
+  const shown = useDeferredValue(instrument)
+  const isChanging = shown.symbol !== instrument.symbol
   return (
     <section
       aria-label="Quote"
@@ -36,7 +55,14 @@ export function QuoteHeader({ stock, action }: QuoteHeaderProps) {
           <span className="rounded-md border border-input bg-secondary px-2 py-0.5 font-mono text-xs text-foreground">
             {shown.symbol}
           </span>
-          {shown.sector}
+          {shown.type === 'stock' ? (
+            shown.sector
+          ) : (
+            <span className="flex items-center gap-1.5">
+              {typeLabel(shown)}
+              <HelpTip terms={explain(...termsOfIndex(shown.symbol))} />
+            </span>
+          )}
         </p>
         <h1 className="text-3xl font-bold tracking-tight">{shown.name}</h1>
       </div>
@@ -45,14 +71,15 @@ export function QuoteHeader({ stock, action }: QuoteHeaderProps) {
         skeleton={<QuoteSkeleton />}
         resetKey={shown.symbol}
       >
-        <LiveQuote stock={shown} />
+        <LiveQuote instrument={shown} />
       </SectionBoundary>
       {action && <div className={layout.actions}>{action(shown)}</div>}
     </section>
   )
 }
 
-function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
+function LiveQuote({ instrument: { symbol, market, type } }: { instrument: Stock | MarketIndex }) {
+  const format = (value: number) => formats[type].price(value, market)
   const quote = useLiveQuotes([symbol])[0]!
   const { price, previousClose, open, low, high, time } = quote
   const change = dayChange(quote)
@@ -60,12 +87,10 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
   return (
     <>
       <div className={layout.price}>
-        <p className="font-mono text-4xl font-semibold tracking-tight">
-          {formatPrice(price, market)}
-        </p>
+        <p className="font-mono text-4xl font-semibold tracking-tight">{format(price)}</p>
         <p className={cn('font-mono text-lg font-semibold', colour[way])}>
           <span aria-hidden>{arrow[way]}</span>
-          {formatPriceMove(price - previousClose, market)} ({formatPercent(change)})
+          {formats[type].move(price - previousClose, market)} ({formatPercent(change)})
         </p>
         <p className="text-xs text-muted-foreground">Updated {formatQuoteTime(time, market)}</p>
       </div>
@@ -78,7 +103,7 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
           price={price}
           low={low}
           high={high}
-          market={market}
+          format={format}
         />
         {/* Needs a year of candles, so it can arrive later than the price or fail on its own */}
         <SectionBoundary
@@ -86,14 +111,14 @@ function LiveQuote({ stock: { symbol, market } }: { stock: Stock }) {
           skeleton={<RangeBarSkeleton />}
           resetKey={symbol}
         >
-          <YearRange symbol={symbol} market={market} />
+          <YearRange symbol={symbol} format={format} />
         </SectionBoundary>
       </div>
     </>
   )
 }
 
-function YearRange({ symbol, market }: Pick<Stock, 'symbol' | 'market'>) {
+function YearRange({ symbol, format }: { symbol: string; format: (price: number) => string }) {
   // The same candles as the daily chart, so the two share one request
   const range = yearRange(useLiveCandles(symbol, '1D'))
   return (
@@ -104,7 +129,7 @@ function YearRange({ symbol, market }: Pick<Stock, 'symbol' | 'market'>) {
         since="in a year"
         hideSince
         {...range}
-        market={market}
+        format={format}
       />
     )
   )
