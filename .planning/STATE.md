@@ -494,6 +494,7 @@ Asked for by the user, merged as PR #40.
 - `trust` is in `coveredTypes` now, so the watchlist, alerts and names know the type. **Not there yet:** the buttons at the top of the page (6b), the Screener (6c) and Compare (6d). A thesis opened by address says that there are none on trusts yet.
 - `FundChartPanel` was `EtfChartPanel` and serves both. The noun in sentences is REIT or InvIT, and US REITs have shares, Indian ones units.
 - Real news: a Google News search, and SEC filings for US REITs. There is no link to NSE's filings of Indian trusts, as NSE refuses automated visits and it couldn't be checked that its page lists them. Try `companies-listing/corporate-filings-announcements` by hand.
+- The skeletons of both trust panels follow the level, with heights measured over all 16 trusts at 360, 768, 1024 and 1280 px. They fit the median, as phones differ by up to 400 px between trusts (number of parts and payouts).
 
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
@@ -522,6 +523,7 @@ Asked for by the user, merged as PR #40.
 
 ## Working in this environment
 - Simulated prices can stand still for a minute or more, as real ones do. A browser test that waits for a price to move needs a fixed time (`page.clock.install`) at which it does. Changing the simulator's prices can make that time unsuitable.
+- **This PC goes to sleep during long commands.** On 2026-12-28 that failed four browser tests in a full run, all at once, with timeouts and `ERR_NETWORK_IO_SUSPENDED`. When tests that ran at the same time fail together, look for events 506 and 507 (Kernel-Power) in Windows' system log first. Keep the PC awake during a full run, for example with `SetThreadExecutionState` in the PowerShell process that starts it.
 - GitHub's machines differ in speed by about half. Browser tests failed there three times because a section took over 5 seconds, so the limits are longer on CI (`playwright.config.ts`). No retries, on purpose.
 - For browser checks beside the user's server, run `pnpm dev --bypass-lock` and use the port it prints. Without the flag, Vite refuses a second dev server for the same project. Don't stop the user's.
 - The Playwright browser window is visible, so the user may move or click in it during a check. If something changes by itself, log input events before looking for a bug.
