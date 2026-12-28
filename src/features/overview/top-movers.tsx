@@ -11,9 +11,9 @@ import { NoStocks, StockRow, StockRowsSkeleton, type StockAction } from './stock
 import { describeMove } from './unusual-words'
 
 const lists = {
-  gainers: { title: 'Top gainers', empty: 'No stock is up today.' },
-  losers: { title: 'Top losers', empty: 'No stock is down today.' },
-}
+  gainers: { title: 'Top gainers', tint: 'up', empty: 'No stock is up today.' },
+  losers: { title: 'Top losers', tint: 'down', empty: 'No stock is down today.' },
+} as const
 
 interface TopMoversProps {
   market: Market
@@ -25,7 +25,7 @@ interface TopMoversProps {
 /** The stocks that rose or fell most today, and which of those moves are rare for the stock. */
 export function TopMovers(props: TopMoversProps) {
   return (
-    <Panel title={lists[props.list].title}>
+    <Panel title={lists[props.list].title} tint={lists[props.list].tint}>
       <SectionBoundary
         errorTitle="Couldn't load the prices"
         skeleton={<StockRowsSkeleton />}
