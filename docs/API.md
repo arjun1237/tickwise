@@ -1,6 +1,6 @@
 # Tickwise API
 
-What the frontend expects from the backend: 10 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
+What the frontend expects from the backend: 11 addresses, one live stream and the data formats. The backend is a FastAPI app in its own repo.
 
 Until it exists, a simulator in the browser answers the same requests. The examples below come from it: **the company names are real, the numbers are simulated**. They show Wednesday 23 December 2026, 12:06 in India.
 
@@ -34,10 +34,10 @@ Every instrument has one of four types:
 | ------- | --------------------------------------------- | ------------------------------------------------- |
 | `stock` | A company                                     | Everywhere                                        |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, "Why did it move?" |
-| `etf`   | A fund that trades like a stock               | From Phase 6, step 4                              |
+| `etf`   | A fund that trades like a stock               | Its own page, search                              |
 | `trust` | A REIT or an InvIT. `kind` says which.        | From Phase 6, step 6                              |
 
-Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `/api/year` hold stocks only**, and so do fundamentals and dividends for now.
+Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `/api/year` hold stocks only**, and so do fundamentals and dividends for now. An ETF has quotes, candles and `/api/etf`.
 
 ## Addresses
 
@@ -53,6 +53,7 @@ Types never mix in a ranking or comparison. So **`/api/ratios`, `/api/day` and `
 | `/api/day`             | `market`                                | `MarketDay`       | 1 min                        |
 | `/api/year`            | `market`                                | `MarketYear`      | 5 min                        |
 | `/api/index-companies` | `symbol`                                | `IndexCompanies`  | 5 min                        |
+| `/api/etf`             | `symbol`                                | `EtfProfile`      | 5 min                        |
 
 `market` is `IN` or `US`. The last column says how often one open browser tab asks, which helps to choose caching times.
 
@@ -85,7 +86,7 @@ Every instrument of a market. `type` picks what is in the answer:
 
 ### `/api/quotes`
 
-The latest price of each symbol: `?symbol=NSE:TCS&symbol=NSE:NIFTY`. Stocks and indices can be in one request.
+The latest price of each symbol: `?symbol=NSE:TCS&symbol=NSE:NIFTY`. Different types can be in one request.
 
 - **One quote per symbol, in the order of the request.** The frontend matches them by position.
 - If one symbol is unknown, answer 404 for the whole request.
@@ -303,11 +304,50 @@ The frontend works out what moved the index: a company's weight × its change to
 }
 ```
 
+### `/api/etf`
+
+What an ETF follows, holds and charges. 404 for anything but an ETF.
+
+- `tracks`: `symbol` only if `/api/instruments` lists that index, as the page links to it. Otherwise `null`, with the name alone.
+- `yearlyFee`: the total expense ratio, with taxes and levies on the fee.
+- `feeFrom`: the day that fee was valid on. The page shows it.
+- `companies`: like `/api/index-companies`, but for the fund itself. A fund can hold fewer companies than its index has. `null` if it holds something else.
+- `gold`: `null` unless it holds gold. `gramsPerUnit` is how much gold one unit stands for, in grams in both markets. It shrinks slowly, as the fund sells gold to pay its fee.
+- **If both are `null`,** the page says that Tickwise doesn't know what is inside. So a fund with bonds or silver can be added before the frontend knows about it.
+
+```json
+{
+  "symbol": "NSE:NIFTYBEES",
+  "fundHouse": "Nippon India",
+  "tracks": { "name": "NIFTY 50", "symbol": "NSE:NIFTY" },
+  "yearlyFee": 0.0004,
+  "feeFrom": "2026-12-28",
+  "companies": {
+    "companyCount": 50,
+    "weightsFrom": "2026-12-22",
+    "companies": [{ "symbol": "NSE:HDFCBANK", "weight": 0.112 }]
+  },
+  "gold": null
+}
+```
+
+```json
+{
+  "symbol": "NSE:GOLDBEES",
+  "fundHouse": "Nippon India",
+  "tracks": { "name": "Price of gold in India", "symbol": null },
+  "yearlyFee": 0.0081,
+  "feeFrom": "2026-12-28",
+  "companies": null,
+  "gold": { "gramsPerUnit": 0.01 }
+}
+```
+
 ## Live prices
 
 A WebSocket at `/api/stream`, with JSON as text. Each browser tab has one connection, open only while something on screen needs live prices.
 
-**The browser sends** which symbols it wants, stocks and indices alike:
+**The browser sends** which symbols it wants, of any type:
 
 ```json
 { "type": "subscribe", "symbols": ["NSE:TCS", "NSE:NIFTY"] }
@@ -479,11 +519,33 @@ class IndexCompany(ApiModel):
     weight: Annotated[float, Field(ge=0, le=1)]
 
 
-class IndexCompanies(ApiModel):
-    symbol: Symbol
+class Basket(ApiModel):
     company_count: Annotated[int, Field(gt=0)]
     weights_from: date
     companies: list[IndexCompany]
+
+
+class IndexCompanies(Basket):
+    symbol: Symbol
+
+
+class Tracks(ApiModel):
+    name: Text
+    symbol: Symbol | None
+
+
+class Gold(ApiModel):
+    grams_per_unit: Annotated[float, Field(gt=0)]
+
+
+class EtfProfile(ApiModel):
+    symbol: Symbol
+    fund_house: Text
+    tracks: Tracks
+    yearly_fee: Annotated[float, Field(ge=0, le=1)]
+    fee_from: date
+    companies: Basket | None
+    gold: Gold | None
 
 
 # Companies
@@ -596,7 +658,7 @@ The two apps don't go live at the same moment, so **every change has to work wit
 
 FastAPI describes the API by itself at `/openapi.json`. The frontend repo will check its schemas against that once the backend exists.
 
-Coming with Phase 6, and not designed yet: the costs and contents of ETFs, and the payouts of REITs and InvITs. They will be added here with the pages that need them.
+Coming with Phase 6, and not designed yet: the payouts of REITs and InvITs, and what ETFs pay out. They will be added here with the pages that need them.
 
 ## Still open
 
