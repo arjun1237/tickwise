@@ -229,10 +229,13 @@ If there was no trading on that day a year ago, use the last close before it. `p
 
 ### `/api/news`
 
-The latest headlines about a market or about one company, newest first. The simulator sends five.
+The latest headlines about a market, or about one company, index or ETF, newest first. The simulator sends five.
+
+- An index has stories about itself and about its largest companies. The simulator mixes three and two.
+- An ETF has stories about the fund itself and about what it follows: its index and the largest companies in it, or gold. The simulator sends two about the fund and three about the rest.
 
 - `url` has to start with `http://` or `https://`.
-- `symbols` lists the companies it is about, and is empty for the whole market.
+- `symbols` lists what it is about: companies, indices or ETFs from the list of instruments. It is empty for the whole market, and for something without a symbol, such as gold. The page links to each of them, except to itself.
 - `isSample` is `false` for real news. `true` shows a "Sample" label.
 
 ```json

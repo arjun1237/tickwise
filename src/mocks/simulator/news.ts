@@ -1,9 +1,11 @@
 import type { LessonAnchor } from '@/lib/glossary'
 import { sessionOn } from '@/lib/market/sessions'
+import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import type { NewsStory } from '@/lib/schemas/news'
 
-import { stocks } from '../fixtures'
+import { findInstrument, followedIndex, stocks, type SimulatedInstrument } from '../fixtures'
+import { indexCompaniesAt } from './prices'
 import { seededRandom } from './random'
 
 // Sample stories about real companies must not claim that anything happened. Each headline is
@@ -47,6 +49,38 @@ const companyTopics = ({ name, sector }: Company): Topic[] => [
   { title: `Reading the price chart of ${name}: the parts of a candle`, lesson: 'candle-parts' },
 ]
 
+const indexTopics = (name: string): Topic[] => [
+  { title: `Why a few large companies can move the ${name} on their own`, lesson: 'indices' },
+  { title: `${name}: how to tell a trend from a few good days`, lesson: 'direction' },
+  { title: `Why the ${name} has to rise by 25% to make up for a fall of 20%`, lesson: 'losses' },
+  {
+    title: `${name}: what owning many companies can and can’t protect you from`,
+    lesson: 'spreading',
+  },
+  { title: `What the past of the ${name} can and can’t tell you`, lesson: 'past-results' },
+]
+
+const goldTopics: Topic[] = [
+  { title: 'Gold: how to tell a trend from a few good days', lesson: 'direction' },
+  { title: 'Gold after a jump: how to notice that you only fear missing out', lesson: 'fomo' },
+  { title: 'Why gold has to double to recover if its price halves', lesson: 'losses' },
+  { title: 'What the past price of gold can and can’t tell you', lesson: 'past-results' },
+]
+
+/** Other lessons than those about an index or gold, as a page has both. */
+const fundTopics = (ticker: string): Topic[] => [
+  { title: `What the trading volume of ${ticker} adds to a price move`, lesson: 'volume' },
+  {
+    title: `Reading the chart of ${ticker}: what the shape of a candle says`,
+    lesson: 'candle-shapes',
+  },
+  { title: `Support and resistance on the chart of ${ticker}`, lesson: 'support' },
+  {
+    title: `${ticker} by the minute or by the week: what a timeframe changes`,
+    lesson: 'timeframes',
+  },
+]
+
 /** The latest stories, newest first: one in every `days` days, at any time from early to late. */
 function latestStories(
   seed: string,
@@ -84,18 +118,62 @@ function latestStories(
 
 const COUNT = 5
 
-export function companyNewsAt(symbol: string, now: number): NewsStory[] | undefined {
-  const stock = stocks.find((item) => item.symbol === symbol)
-  return stock && latestStories(symbol, companyTopics(stock), 4, stock.market, [symbol], COUNT, now)
+const newestFirst = (stories: NewsStory[]) => stories.sort((a, b) => b.publishedAt - a.publishedAt)
+
+const companyNewsAt = (stock: Company, now: number) =>
+  latestStories(stock.symbol, companyTopics(stock), 4, stock.market, [stock.symbol], COUNT, now)
+
+/** The latest story of each company, and of those the two newest. */
+const newestOfCompanies = (companies: Company[], now: number) =>
+  newestFirst(companies.flatMap((stock) => companyNewsAt(stock, now).slice(0, 1))).slice(0, 2)
+
+/** Companies of an index whose stories count as news about it */
+const LARGEST = 5
+
+/** About an index itself, and the two newest about its largest companies. */
+function indexNewsAt(index: SimulatedInstrument, own: number, now: number): NewsStory[] {
+  const { symbol, name, market } = index
+  // An index that only the simulator knows has no page to link to
+  const symbols = findInstrument(symbol) ? [symbol] : []
+  const largest = indexCompaniesAt(index, now)!.companies.slice(0, LARGEST)
+  return [
+    ...latestStories(symbol, indexTopics(name), 2, market, symbols, own, now),
+    ...newestOfCompanies(
+      largest.map((company) => stocks.find((stock) => stock.symbol === company.symbol)!),
+      now,
+    ),
+  ]
+}
+
+/** Two about the fund itself, the others about its index with the companies in it, or gold. */
+function etfNewsAt(etf: SimulatedInstrument, now: number): NewsStory[] {
+  const { symbol, market } = etf
+  const { ticker } = parseSymbol(symbol)
+  const index = followedIndex(etf)
+  return [
+    ...latestStories(symbol, fundTopics(ticker), 4, market, [symbol], 2, now),
+    ...(index
+      ? indexNewsAt(index, COUNT - 4, now)
+      : latestStories(`gold-${market}`, goldTopics, 2, market, [], COUNT - 2, now)),
+  ]
+}
+
+/** The latest stories about a company, an index or an ETF, or undefined for anything else. */
+export function newsAboutAt(symbol: string, now: number): NewsStory[] | undefined {
+  const instrument = findInstrument(symbol)
+  switch (instrument?.type) {
+    case 'stock':
+      return companyNewsAt(instrument, now)
+    case 'index':
+      return newestFirst(indexNewsAt(instrument, COUNT - 2, now))
+    case 'etf':
+      return newestFirst(etfNewsAt(instrument, now))
+  }
 }
 
 /** Mostly about the whole market, with the two newest ones about single companies. */
 export function marketNewsAt(market: Market, now: number): NewsStory[] {
   const general = latestStories(market, marketTopics(market), 1, market, [], COUNT - 2, now)
-  const companies = stocks
-    .filter((stock) => stock.market === market)
-    .flatMap(({ symbol }) => companyNewsAt(symbol, now)!.slice(0, 1))
-    .sort((a, b) => b.publishedAt - a.publishedAt)
-    .slice(0, 2)
-  return [...general, ...companies].sort((a, b) => b.publishedAt - a.publishedAt)
+  const members = stocks.filter((stock) => stock.market === market)
+  return newestFirst([...general, ...newestOfCompanies(members, now)])
 }

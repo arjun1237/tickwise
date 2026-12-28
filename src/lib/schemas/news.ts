@@ -11,7 +11,7 @@ export const newsStorySchema = z.object({
   // Shown as a link, so nothing but a web address may get through
   url: z.url({ protocol: /^https?$/ }),
   publishedAt: z.number(),
-  /** Companies it is about. Empty for a story about the whole market. */
+  /** Companies, indices and ETFs it is about. Empty for the whole market, or for gold. */
   symbols: z.array(symbolSchema),
   /** Made up to show how the page works, and not real news. */
   isSample: z.boolean(),
