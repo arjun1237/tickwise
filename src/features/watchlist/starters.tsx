@@ -17,14 +17,14 @@ const list = 'flex min-h-9 flex-wrap justify-center gap-2'
 export function EmptyWatchlist({ market }: { market: Market }) {
   return (
     <div className="grid justify-items-center gap-3 rounded-xl border bg-card px-4 py-14 text-center">
-      <p className="text-lg font-semibold">You aren't watching any stocks yet</p>
+      <p className="text-lg font-semibold">You aren't watching anything yet</p>
       <p className="max-w-prose text-sm text-muted-foreground">
-        A watchlist remembers the price when you added a stock and why you did, and tells you what
+        A watchlist remembers the price when you added something and why you did, and tells you what
         changed since your last visit. Press the star beside a stock on the{' '}
         <Link to="/" className="text-primary underline underline-offset-4">
           Markets
         </Link>{' '}
-        page, or try it with one of these:
+        page, or add an ETF or an index on its own page. Or try it with one of these:
       </p>
       <SectionBoundary
         errorTitle="Couldn't load the stocks"
@@ -53,14 +53,14 @@ function Starters({ market }: { market: Market }) {
   return (
     <>
       <div className={list}>
-        {stocks.map(({ symbol, name }) => (
+        {stocks.map((stock) => (
           <Button
-            key={symbol}
+            key={stock.symbol}
             variant="outline"
             size="lg"
-            onClick={() => void add(symbol).catch(() => setFailed(true))}
+            onClick={() => void add(stock).catch(() => setFailed(true))}
           >
-            + {name}
+            + {stock.name}
           </Button>
         ))}
       </div>

@@ -4,16 +4,16 @@ import { formatRoughShare } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
 import { ALIKE, mostAlike } from '@/lib/market/watching'
 import { HelpTip } from '@/ui-lib/common/help-tip'
+import type { Candle, Stock } from '@/lib/schemas/market-data'
 import { cn } from '@/ui-lib/utils'
 
 import { varietyHeight } from './layout'
-import type { WatchedRow } from './use-watched'
 
 /** From this share on, one sector decides how the whole list does. */
 const ONE_SIDED = 0.5
 
 /** Whether the stocks differ enough, or are the same bet several times. */
-export function Variety({ rows }: { rows: WatchedRow[] }) {
+export function Variety({ rows }: { rows: { stock: Stock; candles: Candle[] }[] }) {
   const sectors = useMemo(() => {
     const counts = new Map<string, number>()
     for (const { stock } of rows) counts.set(stock.sector, (counts.get(stock.sector) ?? 0) + 1)
@@ -26,7 +26,7 @@ export function Variety({ rows }: { rows: WatchedRow[] }) {
   return (
     <div className={cn('grid content-start gap-1.5 border-t px-4 py-3 text-sm', varietyHeight)}>
       <div className="flex items-center gap-1.5">
-        <h3 className="font-semibold">How varied is this list?</h3>
+        <h3 className="font-semibold">How varied are these stocks?</h3>
         <HelpTip terms={explain('sector', 'sameWay')} />
       </div>
       <p className="text-secondary-foreground">

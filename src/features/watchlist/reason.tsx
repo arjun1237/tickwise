@@ -2,21 +2,28 @@ import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { updateWatched } from '@/data/storage/watchlist'
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import type { CoveredInstrument } from '@/lib/market/instruments'
+import type { Market } from '@/lib/schemas/market-data'
 import { cn } from '@/ui-lib/utils'
 
 const LONGEST = 120
 const examplePrice: Record<Market, string> = { IN: '₹1,400', US: '$150' }
 
-/** Why the user watches a stock, in their own words. Click it to change it. */
-export function Reason({ stock, note }: { stock: Stock; note: string | undefined }) {
+/** Why the user watches something, in their own words. Click it to change it. */
+export function Reason({
+  instrument,
+  note,
+}: {
+  instrument: CoveredInstrument
+  note: string | undefined
+}) {
   const [isEditing, setEditing] = useState(false)
   const [hasFailed, setFailed] = useState(false)
 
   const save = async (text: string) => {
     setEditing(false)
     try {
-      await updateWatched(stock.symbol, { note: text.trim() || undefined })
+      await updateWatched(instrument.symbol, { note: text.trim() || undefined })
       setFailed(false)
     } catch {
       setFailed(true)
@@ -27,10 +34,14 @@ export function Reason({ stock, note }: { stock: Stock; note: string | undefined
     return (
       <input
         autoFocus
-        aria-label={`Why you watch ${stock.name}`}
+        aria-label={`Why you watch ${instrument.name}`}
         defaultValue={note}
         maxLength={LONGEST}
-        placeholder={`Waiting for a price below ${examplePrice[stock.market]}`}
+        placeholder={
+          instrument.type === 'index'
+            ? 'To see how the whole market is doing'
+            : `Waiting for a price below ${examplePrice[instrument.market]}`
+        }
         onBlur={({ target }) => void save(target.value)}
         onKeyDown={({ key, currentTarget }) => {
           if (key === 'Enter') currentTarget.blur()
@@ -45,7 +56,9 @@ export function Reason({ stock, note }: { stock: Stock; note: string | undefined
       type="button"
       onClick={() => setEditing(true)}
       aria-label={
-        note ? `Change your note on ${stock.name}: ${note}` : `Why are you watching ${stock.name}?`
+        note
+          ? `Change your note on ${instrument.name}: ${note}`
+          : `Why are you watching ${instrument.name}?`
       }
       title={note}
       className={cn(

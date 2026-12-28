@@ -1,11 +1,18 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 
-import type { WatchedStock } from '@/data/storage/watchlist'
-import { direction, formatGrowth, formatPrice } from '@/lib/format/numbers'
+import type { Watched } from '@/data/storage/watchlist'
+import { direction, formatGrowth, formatValue } from '@/lib/format/numbers'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain, type TermId } from '@/lib/glossary'
-import type { Market, Stock } from '@/lib/schemas/market-data'
+import {
+  pageOf,
+  typeWords,
+  type CoveredInstrument,
+  type CoveredType,
+} from '@/lib/market/instruments'
+import { parseSymbol } from '@/lib/market/symbols'
+import type { Market } from '@/lib/schemas/market-data'
 import { Sparkline } from '@/ui-lib/charts/sparkline'
 import { Change } from '@/ui-lib/common/change'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -18,12 +25,12 @@ import type { WatchedRow, ZonePlace } from './use-watched'
 import { WatchButton } from './watch-button'
 
 /** Buttons for a row, from other features */
-export type RowAction = (stock: Stock) => ReactNode
+export type RowAction = (instrument: CoveredInstrument) => ReactNode
 
 type SortKey = 'name' | 'today' | 'added' | 'year'
 
 const sortValue: Record<SortKey, (row: WatchedRow) => number | string> = {
-  name: ({ stock }) => stock.name,
+  name: ({ instrument }) => instrument.name,
   today: ({ today }) => today,
   added: ({ added }) => added?.change ?? -Infinity,
   year: ({ year }) => year.position,
@@ -55,19 +62,24 @@ const zones: Record<ZonePlace, { text: string; className: string }> = {
   none: { text: 'No zone', className: 'border-transparent text-muted-foreground' },
 }
 
+/** Lines the columns of the indices up with the tables above, which have a buy zone and a thesis. */
+const indexSpace = 'lg:pl-[calc(6.25rem+var(--spacing)*20)]'
+
 const cell = 'px-1.5 text-right whitespace-nowrap sm:px-4'
 
-/** The watched stocks of one market. Click a heading to sort. */
+/** What is watched of one type in one market. Click a heading to sort. */
 export function WatchedTable({
   market,
+  type,
   rows,
   action,
   onRemoved,
 }: {
   market: Market
+  type: CoveredType
   rows: WatchedRow[]
   action: RowAction
-  onRemoved: (saved: WatchedStock, name: string) => void
+  onRemoved: (saved: Watched, name: string) => void
 }) {
   /** Null for the order they were added in */
   const [sorting, setSorting] = useState<Sorting | null>(null)
@@ -91,23 +103,25 @@ export function WatchedTable({
   )
 
   return (
-    <table className="w-full text-sm">
+    <table aria-label={typeWords[type].many} className="w-full text-sm">
       <thead className="text-xs text-muted-foreground">
         <tr className={cn('border-b', headingHeight)}>
-          {heading('name', 'Stock')}
+          {heading('name', typeWords[type].one)}
           {heading('today', 'Today')}
           {heading('added', 'Since added', 'sinceAdded')}
           <th scope="col" className={cn(cell, 'hidden font-medium lg:table-cell')}>
             3 months
           </th>
           {heading('year', '52 weeks', 'yearRange', 'hidden md:table-cell')}
-          <th scope="col" className={cn(cell, 'hidden font-medium lg:table-cell')}>
-            <span className="inline-flex items-center gap-1">
-              Buy zone, Month
-              <HelpTip terms={explain('buyZone', 'horizon')} />
-            </span>
-          </th>
-          <th scope="col" className="w-10">
+          {type !== 'index' && (
+            <th scope="col" className={cn(cell, 'hidden font-medium lg:table-cell')}>
+              <span className="inline-flex items-center gap-1">
+                Buy zone, Month
+                <HelpTip terms={explain('buyZone', 'horizon')} />
+              </span>
+            </th>
+          )}
+          <th scope="col" className={cn('w-10', type === 'index' && indexSpace)}>
             <span className="sr-only">Actions</span>
           </th>
         </tr>
@@ -115,11 +129,11 @@ export function WatchedTable({
       <tbody className="divide-y">
         {sorted.map((row) => (
           <Row
-            key={row.stock.symbol}
+            key={row.instrument.symbol}
             row={row}
             market={market}
             action={action}
-            onRemoved={(saved) => onRemoved(saved, row.stock.name)}
+            onRemoved={(saved) => onRemoved(saved, row.instrument.name)}
           />
         ))}
       </tbody>
@@ -128,7 +142,7 @@ export function WatchedTable({
 }
 
 function Row({
-  row: { stock, saved, quote, today, added, candles, year, zone },
+  row: { instrument, saved, quote, today, added, candles, year, zone },
   market,
   action,
   onRemoved,
@@ -136,33 +150,38 @@ function Row({
   row: WatchedRow
   market: Market
   action: RowAction
-  onRemoved: (saved: WatchedStock) => void
+  onRemoved: (saved: Watched) => void
 }) {
   const closes = candles.slice(-SPARK_DAYS).map(({ close }) => close)
   const quarter = closes.at(-1)! / closes[0]! - 1
   const { text, className } = zones[zone]
+  const { ticker } = parseSymbol(instrument.symbol)
+  const format = (value: number) => formatValue(value, market, instrument.type)
   return (
     // On phones the reason and the buttons have a line of their own, across the row
     <tr className={cn('group relative hover:bg-accent max-sm:[&>*]:pb-7', rowHeight)}>
       <th scope="row" className="w-full max-w-0 pr-2 pl-4 text-left font-medium">
         <div className="grid grid-cols-1 gap-0.5">
           <Link
-            to="/stocks/$symbol"
-            params={{ symbol: stock.symbol }}
+            {...pageOf(instrument)}
             className="grid grid-cols-1 outline-none hover:underline focus-visible:underline"
           >
-            <span className="truncate">{stock.name}</span>
+            <span className="truncate">{instrument.name}</span>
             <span className="truncate text-xs font-normal text-muted-foreground">
-              {stock.symbol}
+              {/* Funds of one house start alike, so on phones the ticker has to fit */}
+              {instrument.type === 'etf' && <span className="sm:hidden">{ticker}</span>}
+              <span className={cn(instrument.type === 'etf' && 'max-sm:hidden')}>
+                {instrument.symbol}
+              </span>
             </span>
           </Link>
           <div className="grid grid-cols-1 max-sm:absolute max-sm:right-20 max-sm:bottom-1.5 max-sm:left-4">
-            <Reason stock={stock} note={saved.note} />
+            <Reason instrument={instrument} note={saved.note} />
           </div>
         </div>
       </th>
       <td className={cell}>
-        <span className="block font-mono max-sm:text-xs">{formatPrice(quote.price, market)}</span>
+        <span className="block font-mono max-sm:text-xs">{format(quote.price)}</span>
         <Change ratio={today} className="text-xs" />
       </td>
       <td className={cell}>
@@ -180,7 +199,7 @@ function Row({
             </span>
             <span className="block text-xs text-muted-foreground">
               <span className="hidden sm:inline">from </span>
-              <span className="font-mono">{formatPrice(added.price, market)}</span>
+              <span className="font-mono">{format(added.price)}</span>
             </span>
           </>
         )}
@@ -206,26 +225,28 @@ function Row({
           <p className="flex justify-between gap-2 font-mono text-2xs text-muted-foreground">
             <span>
               <span className="sr-only">Low </span>
-              {formatPrice(year.low, market)}
+              {format(year.low)}
             </span>
             <span>
               <span className="sr-only">High </span>
-              {formatPrice(year.high, market)}
+              {format(year.high)}
             </span>
           </p>
         </div>
       </td>
-      <td className={cn(cell, 'hidden lg:table-cell')}>
-        <span className={cn('inline-block rounded-full border px-2 py-0.5 text-xs', className)}>
-          {text}
-        </span>
-      </td>
-      <td className="pr-2">
+      {instrument.type !== 'index' && (
+        <td className={cn(cell, 'hidden lg:table-cell')}>
+          <span className={cn('inline-block rounded-full border px-2 py-0.5 text-xs', className)}>
+            {text}
+          </span>
+        </td>
+      )}
+      <td className={cn('pr-2', instrument.type === 'index' && indexSpace)}>
         <div className="flex justify-end">
           <div className="flex max-sm:absolute max-sm:right-2 max-sm:bottom-0.5">
-            {action(stock)}
+            {action(instrument)}
           </div>
-          <WatchButton stock={stock} onRemoved={onRemoved} />
+          <WatchButton instrument={instrument} onRemoved={onRemoved} />
         </div>
       </td>
     </tr>

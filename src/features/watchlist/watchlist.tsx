@@ -1,8 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
-import { useWatchlist, watch, type WatchedStock } from '@/data/storage/watchlist'
+import { useWatchlist, watch, type Watched } from '@/data/storage/watchlist'
 import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
+import { coveredTypes, type CoveredType } from '@/lib/market/instruments'
 import { markets } from '@/lib/market/markets'
 import { parseSymbol } from '@/lib/market/symbols'
 import { marketSchema, type Market } from '@/lib/schemas/market-data'
@@ -13,17 +14,17 @@ import { Button } from '@/ui-lib/primitives/button'
 import { Digest } from './digest'
 import { FEWEST_FOR_VARIETY } from './layout'
 import { EmptyWatchlist } from './starters'
-import { useWatched } from './use-watched'
+import { useWatched, type WatchedRow } from './use-watched'
 import { Variety } from './variety'
 import { WatchedTable, type RowAction } from './watched-table'
 import { WatchlistSkeleton } from './watchlist-skeleton'
 
 interface Removed {
-  saved: WatchedStock
+  saved: Watched
   name: string
 }
 
-/** The watched stocks of both markets, with `market` first. */
+/** What is watched in both markets, with `market` first. */
 export function Watchlist({ market, action }: { market: Market; action: RowAction }) {
   return (
     <SectionBoundary errorTitle="Couldn't open your watchlist" skeleton={<WatchlistSkeleton />}>
@@ -47,21 +48,29 @@ function WatchedMarkets({ first, action }: { first: Market; action: RowAction })
       )}
       {watched.length === 0 && <EmptyWatchlist market={first} />}
       {order.map((market) => {
-        const stocks = watched.filter(({ symbol }) => parseSymbol(symbol).market === market)
-        if (stocks.length === 0) return null
+        const ofMarket = watched.filter(({ symbol }) => parseSymbol(symbol).market === market)
+        if (ofMarket.length === 0) return null
+        const ofType = (wanted: CoveredType) =>
+          ofMarket.filter(({ type = 'stock' }) => type === wanted)
+        const stocks = ofType('stock')
+        const counts = Object.fromEntries(coveredTypes.map((type) => [type, ofType(type).length]))
         return (
           <Panel
             key={market}
             title={markets[market].name}
-            help={stocks.length > 1 && <CompareLink stocks={stocks} />}
+            help={
+              stocks.length > 1 && (
+                <CompareLink stocks={stocks} isMixed={stocks.length < ofMarket.length} />
+              )
+            }
           >
             <SectionBoundary
               errorTitle="Couldn't load the prices"
-              skeleton={<WatchlistSkeleton rows={stocks.length} />}
+              skeleton={<WatchlistSkeleton counts={counts} />}
             >
               <WatchedMarket
                 market={market}
-                watched={stocks}
+                watched={ofMarket}
                 action={action}
                 onRemoved={(saved, name) => setRemoved({ saved, name })}
               />
@@ -80,21 +89,45 @@ function WatchedMarket({
   onRemoved,
 }: {
   market: Market
-  watched: WatchedStock[]
+  watched: Watched[]
   action: RowAction
-  onRemoved: (saved: WatchedStock, name: string) => void
+  onRemoved: (saved: Watched, name: string) => void
 }) {
   const rows = useWatched(market, watched)
   return (
     <>
       <Digest market={market} rows={rows} />
-      <WatchedTable market={market} rows={rows} action={action} onRemoved={onRemoved} />
-      {rows.length >= FEWEST_FOR_VARIETY && <Variety rows={rows} />}
+      {/* A table for each type, so that sorting never ranks an index against stocks */}
+      <div className="divide-y">
+        {coveredTypes.map((type) => {
+          const ofType = rows.filter(({ instrument }) => instrument.type === type)
+          return (
+            ofType.length > 0 && (
+              <div key={type}>
+                <WatchedTable {...{ market, type, action, onRemoved }} rows={ofType} />
+                {type === 'stock' && <StockVariety rows={ofType} />}
+              </div>
+            )
+          )
+        })}
+      </div>
     </>
   )
 }
 
-function CompareLink({ stocks }: { stocks: WatchedStock[] }) {
+/** ETFs and indices have no sector to count. Nothing for a short list. */
+function StockVariety({ rows }: { rows: WatchedRow[] }) {
+  const stocks = useMemo(
+    () =>
+      rows.flatMap(({ instrument, candles }) =>
+        instrument.type === 'stock' ? [{ stock: instrument, candles }] : [],
+      ),
+    [rows],
+  )
+  return stocks.length >= FEWEST_FOR_VARIETY && <Variety rows={stocks} />
+}
+
+function CompareLink({ stocks, isMixed }: { stocks: Watched[]; isMixed: boolean }) {
   const symbols = stocks.slice(0, MOST_COMPARED).map(({ symbol }) => symbol)
   return (
     <Link
@@ -102,12 +135,14 @@ function CompareLink({ stocks }: { stocks: WatchedStock[] }) {
       search={{ stocks: formatSelection(symbols) }}
       className="ml-2 rounded-sm text-xs text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {stocks.length > MOST_COMPARED ? `Compare the first ${MOST_COMPARED}` : 'Compare these'}
+      {stocks.length > MOST_COMPARED
+        ? `Compare the first ${MOST_COMPARED}${isMixed ? ' stocks' : ''}`
+        : `Compare ${isMixed ? 'the stocks' : 'these'}`}
     </Link>
   )
 }
 
-/** Puts a stock back with its date, price and reason, which a new star would lose. */
+/** Puts it back with its date, price and reason, which a new star would lose. */
 function Undo({ removed: { saved, name }, onClose }: { removed: Removed; onClose: () => void }) {
   const [hasFailed, setFailed] = useState(false)
   return (
