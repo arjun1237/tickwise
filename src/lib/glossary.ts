@@ -134,6 +134,25 @@ const definitions = {
     meaning:
       'The unit an index is counted in, as it has no price in money. A big company with a small move can shift the index by more points than a small company with a big move.',
   },
+  etf: {
+    name: 'ETF',
+    full: 'Exchange-traded fund',
+    group: 'market',
+    meaning:
+      'A fund that you buy and sell like a share. Most follow an index: one unit gives you a small part of every company in it. Some hold gold instead. It can fall as far as what it holds.',
+  },
+  fundFee: {
+    name: 'Expense ratio',
+    group: 'market',
+    meaning:
+      'What a fund takes for its work each year, as a part of your money in it. You never get a bill: the fund takes a little every day, so its price grows more slowly than what it follows.',
+  },
+  fundContents: {
+    name: 'Fund contents',
+    group: 'market',
+    meaning:
+      'What a fund has bought with the money of its investors. An index fund holds the companies of its index, each with about the same weight. A gold fund holds gold bars in a vault.',
+  },
   sector: {
     name: 'Sector',
     group: 'market',
@@ -884,7 +903,6 @@ export const otherAbbreviations: Abbreviation[] = [
   { short: 'CMP', full: 'Current market price' },
   { short: 'DII', full: 'Domestic institutional investor', note: 'An Indian fund or insurer.' },
   { short: 'EBITDA', full: 'Earnings before interest, taxes, depreciation and amortisation' },
-  { short: 'ETF', full: 'Exchange-traded fund', note: 'A fund you can buy like a share.' },
   { short: 'F&O', full: 'Futures and options', note: 'Contracts on a later price. High risk.' },
   { short: 'FII, FPI', full: 'Foreign institutional or portfolio investor' },
   {
