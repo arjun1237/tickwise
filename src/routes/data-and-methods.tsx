@@ -407,12 +407,12 @@ function DataAndMethods() {
             {
               name: 'Since you last looked',
               meaning:
-                'Measured from your last visit, which ends after four hours away. A move is unusual from twice the standard deviation of the 60 daily moves before that visit, times the square root of the trading days since. New 52-week highs and lows and reaching the buy zone for Month are mentioned too.',
+                'Measured from your last visit, which ends after four hours away. A move is unusual from twice the standard deviation of the 60 daily moves before that visit, times the square root of the trading days since. New 52-week highs and lows and reaching the buy zone for Month are mentioned too. At most four stocks, four ETFs and four indices are named, the most unusual ones of each. An index has no buy zone.',
             },
             {
-              name: 'How varied is this list?',
+              name: 'How varied are these stocks?',
               meaning:
-                'Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
+                'Counts stocks only, without ETFs and indices. Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
             },
           ]}
         />
@@ -464,7 +464,7 @@ function DataAndMethods() {
             {
               name: 'Company conditions',
               meaning:
-                'Checked with the yearly accounts on the day they came out. Growth in sales and a dividend cut compare a year with the one before. Growth in profit per share is the average over 3 years.',
+                'For stocks only, as a fund has no such accounts. Checked with the yearly accounts on the day they came out. Growth in sales and a dividend cut compare a year with the one before. Growth in profit per share is the average over 3 years.',
             },
             {
               name: 'P/E condition',
@@ -497,14 +497,14 @@ function DataAndMethods() {
         <Definitions
           items={[
             {
-              name: 'A price',
+              name: 'A price or a level',
               meaning:
                 'Reached when the price is at your level or past it. If the price jumps over the level, you see the first price after the jump.',
             },
             {
               name: 'A move in a day',
               meaning:
-                'Counts up and down from the previous close. If the stock has already moved that far today, the alert starts with the next trading day.',
+                'Counts up and down from the previous close. If it has already moved that far today, the alert starts with the next trading day.',
             },
             {
               name: 'While Tickwise was closed',
@@ -514,7 +514,7 @@ function DataAndMethods() {
             {
               name: 'How far away a level is',
               meaning:
-                'The distance ÷ the usual daily move of the stock. It says how big the distance is, not how likely or how soon the price gets there.',
+                'The distance ÷ its usual daily move. It says how big the distance is, not how likely or how soon the price gets there.',
             },
             {
               name: 'How long it waits',

@@ -118,7 +118,8 @@ function HowItWorks() {
         </ul>
         <p>
           The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
-          inside the fund, and what its fee costs you in money over the years.
+          inside the fund, and what its fee costs you in money over the years. The page of an index
+          shows what moved it and its main companies.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks that fit">
@@ -149,13 +150,15 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="5. Keep the ones you follow">
         <p>
-          Use the star to add a stock to your <Link to="/watchlist">Watchlist</Link>. It remembers
-          the price then and your reason, and tells you what changed since your last visit. It is
-          saved in this browser only, so you won&apos;t see it on another device.
+          Use the star to add a stock, an ETF or an index to your{' '}
+          <Link to="/watchlist">Watchlist</Link>. It remembers the price then and your reason, and
+          tells you what changed since your last visit. It is saved in this browser only, so you
+          won&apos;t see it on another device.
         </p>
         <p>
-          The bell in a row sets an alert for the stock, and the notebook starts a thesis on it.
-          Both open over the list. They look different once there is an alert or a thesis.
+          Each type has a table of its own, as an index moves less than most stocks. The bell in a
+          row sets an alert, and the notebook starts a thesis. Both open over the list. They look
+          different once there is an alert or a thesis.
         </p>
       </InfoSection>
       <InfoSection title="6. Compare before you choose">
@@ -201,10 +204,10 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="8. Remember why you bought">
         <p>
-          In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
-          stock, and what has to stay true for that. Select “Start a thesis” on a stock page, the
-          notebook in your Watchlist, or search for the stock there. The form opens over the page,
-          and asks before it closes if you have written something.
+          In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a stock
+          or an ETF, and what has to stay true for that. Select “Start a thesis” on its page, the
+          notebook in your Watchlist, or search for it there. The form opens over the page, and asks
+          before it closes if you have written something.
         </p>
         <ul>
           <li>
@@ -219,6 +222,10 @@ function HowItWorks() {
             When one no longer holds, you see it on every page, with the day it broke. That is a
             fact about your own condition, not a signal to sell.
           </li>
+          <li>
+            For an ETF, the conditions are about its price, as a fund has no sales or profit of its
+            own. An index has no thesis, because nobody can buy it directly.
+          </li>
           <li>If you change a condition or your reason later, the thesis keeps a note of it.</li>
         </ul>
         <p>
@@ -228,14 +235,14 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="9. Let it tell you">
         <p>
-          Select “Set alert” on a stock page, or the bell in your Watchlist or the Screener, to hear
-          when the price reaches a level or the stock moves far in one day.{' '}
+          Select “Set alert” on the page of a stock, an ETF or an index, or the bell in your
+          Watchlist or the Screener, to hear when it reaches a level or moves far in one day.{' '}
           <Link to="/alerts">Alerts</Link> lists all of them:
         </p>
         <ul>
           <li>
-            While you choose, you see how far away the level is, compared with a usual day of this
-            stock, and when the price was last there.
+            While you choose, you see how far away the level is, compared with a usual day, and when
+            the price was last there.
           </li>
           <li>Add a note to remember what you wanted to do or check then.</li>
           <li>
