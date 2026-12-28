@@ -160,11 +160,16 @@ test('goes from an index to what moved it and its companies', async ({ page }) =
     'Tickwise covers 29 of the 50 companies',
   )
   // Three stories about the index itself, two about companies, with their links
-  const news = page.getByRole('region', { name: 'Index news' })
+  const news = page.getByRole('region', { name: 'Index news', exact: true })
   await expect(news.getByRole('listitem')).toHaveCount(5)
   await expect(news.getByText(/^Index since: [+−]?[\d.]+%$/).first()).toBeVisible()
   await expect(news.locator('a[href^="/stocks/"]')).toHaveCount(2)
   await expect(news.getByRole('link', { name: /filings/ })).toHaveCount(0)
+  // The moving line has the same stories
+  const banner = page.getByRole('region', { name: 'Index news headlines' })
+  await expect(banner.getByRole('listitem')).toHaveCount(5)
+  await banner.getByRole('button', { name: 'All news' }).click()
+  await expect(news).toBeInViewport()
 
   await companies.getByRole('button', { name: 'Company' }).click()
   await expect(companies.getByRole('row').nth(1)).toContainText('Adani Ports')
@@ -205,7 +210,8 @@ test('finds an ETF, and shows what is inside and what it costs', async ({ page }
   await page.goto('/etfs/NYSE:GLD')
   await expect(inside).toContainText('One unit stands for about 0.092 troy ounces')
   await expect(companies).toHaveCount(0)
-  const news = page.getByRole('region', { name: 'ETF news' })
+  const news = page.getByRole('region', { name: 'ETF news', exact: true })
+  await expect(page.getByRole('region', { name: 'ETF news headlines' })).toBeVisible()
   await expect(news.getByRole('link', { name: /\bgold\b/i })).toHaveCount(4)
   await expect(news.getByRole('link', { name: /^Google News about gold/ })).toHaveAttribute(
     'href',
