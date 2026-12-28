@@ -71,8 +71,7 @@ export function Results({ market, screen, all, result, open, action, onChange }:
   return (
     <Panel
       title="Results"
-      // Only stocks can be compared so far
-      help={type === 'stock' && count > 1 && <CompareLink symbols={symbols} />}
+      help={count > 1 && <CompareLink symbols={symbols} />}
       note={`Prices are live, so ${noun}s can join or leave.`}
     >
       <p role="status" className="border-b px-4 py-2.5 text-sm">

@@ -2,7 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
 
 import { useWatchlist, watch, type Watched } from '@/data/storage/watchlist'
-import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
+import {
+  comparedTypes,
+  formatSelection,
+  MOST_COMPARED,
+  type ComparedType,
+} from '@/lib/market/comparison'
 import { coveredTypes, type CoveredType } from '@/lib/market/instruments'
 import { markets } from '@/lib/market/markets'
 import { parseSymbol } from '@/lib/market/symbols'
@@ -52,16 +57,22 @@ function WatchedMarkets({ first, action }: { first: Market; action: RowAction })
         if (ofMarket.length === 0) return null
         const ofType = (wanted: CoveredType) =>
           ofMarket.filter(({ type = 'stock' }) => type === wanted)
-        const stocks = ofType('stock')
         const counts = Object.fromEntries(coveredTypes.map((type) => [type, ofType(type).length]))
         return (
           <Panel
             key={market}
             title={markets[market].name}
             help={
-              stocks.length > 1 && (
-                <CompareLink stocks={stocks} isMixed={stocks.length < ofMarket.length} />
-              )
+              <>
+                {comparedTypes.map((type) => (
+                  <CompareLink
+                    key={type}
+                    type={type}
+                    watched={ofType(type)}
+                    isMixed={counts[type]! < ofMarket.length}
+                  />
+                ))}
+              </>
             }
           >
             <SectionBoundary
@@ -127,17 +138,29 @@ function StockVariety({ rows }: { rows: WatchedRow[] }) {
   return stocks.length >= FEWEST_FOR_VARIETY && <Variety rows={stocks} />
 }
 
-function CompareLink({ stocks, isMixed }: { stocks: Watched[]; isMixed: boolean }) {
-  const symbols = stocks.slice(0, MOST_COMPARED).map(({ symbol }) => symbol)
+/** One for each type, as they never mix in a comparison. */
+function CompareLink({
+  type,
+  watched,
+  isMixed,
+}: {
+  type: ComparedType
+  watched: Watched[]
+  /** Whether the market has other types too */
+  isMixed: boolean
+}) {
+  if (watched.length < 2) return null
+  const noun = type === 'stock' ? 'stocks' : 'ETFs'
+  const symbols = watched.slice(0, MOST_COMPARED).map(({ symbol }) => symbol)
   return (
     <Link
       to="/compare"
       search={{ stocks: formatSelection(symbols) }}
       className="ml-2 rounded-sm text-xs text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {stocks.length > MOST_COMPARED
-        ? `Compare the first ${MOST_COMPARED}${isMixed ? ' stocks' : ''}`
-        : `Compare ${isMixed ? 'the stocks' : 'these'}`}
+      {watched.length > MOST_COMPARED
+        ? `Compare the first ${MOST_COMPARED}${isMixed ? ` ${noun}` : ''}`
+        : `Compare ${isMixed ? `the ${noun}` : 'these'}`}
     </Link>
   )
 }
