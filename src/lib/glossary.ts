@@ -120,6 +120,20 @@ const definitions = {
     meaning:
       'An index of 30 large US companies. Stocks with a higher price count for more, whatever the size of the company.',
   },
+  indexWeight: {
+    name: 'Weight in an index',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'How much of an index one company makes up. At a weight of 10%, a rise of 1% in the share lifts the index by 0.1%. In most indices the value of the company decides the weight. In the Dow Jones it is the price of one share.',
+  },
+  indexPoints: {
+    name: 'Index points',
+    group: 'market',
+    lesson: 'indices',
+    meaning:
+      'The unit an index is counted in, as it has no price in money. A big company with a small move can shift the index by more points than a small company with a big move.',
+  },
   sector: {
     name: 'Sector',
     group: 'market',

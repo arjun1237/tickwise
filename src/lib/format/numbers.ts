@@ -18,13 +18,17 @@ const money = (extra: Intl.NumberFormatOptions) =>
 const prices = money({})
 const roundMoney = money({ maximumFractionDigits: 0 })
 const priceMoves = money({ signDisplay: 'exceptZero' })
-const levels = perMarket(
-  (market) =>
-    new Intl.NumberFormat(markets[market].locale, {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }),
-)
+const levelFormat = (extra: Intl.NumberFormatOptions = {}) =>
+  perMarket(
+    (market) =>
+      new Intl.NumberFormat(markets[market].locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        ...extra,
+      }),
+  )
+const levels = levelFormat()
+const levelMoves = levelFormat({ signDisplay: 'exceptZero' })
 const decimals = (digits: number, extra: Intl.NumberFormatOptions = {}) =>
   new Intl.NumberFormat('en', {
     minimumFractionDigits: digits,
@@ -54,6 +58,10 @@ export const formatPriceMove = (move: number, market: Market) =>
 /** An index level: like a price, but without a currency. */
 export const formatLevel = (level: number, market: Market) =>
   withMinus(levels[market].format(level))
+
+/** A move in index points, with its sign: `+1,024.35`. */
+export const formatLevelMove = (points: number, market: Market) =>
+  withMinus(levelMoves[market].format(points))
 
 /** `+1.24%` from 0.0124. Always has a sign, unless it rounds to zero. */
 export const formatPercent = (ratio: number) => withMinus(percents.format(ratio))

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 
 import {
+  formatLevelMove,
   direction,
   formatAmount,
   formatCount,
@@ -69,4 +70,10 @@ it.each([
 ] as const)('shows a move of %d as %s, %s', (ratio, text, way) => {
   expect(formatPercent(ratio)).toBe(text)
   expect(direction(ratio)).toBe(way)
+})
+
+it('formats moves of an index with a sign and without a currency', () => {
+  expect(formatLevelMove(123456.7, 'IN')).toBe('+1,23,456.70')
+  expect(formatLevelMove(-1024.352, 'US')).toBe('−1,024.35')
+  expect(formatLevelMove(-0.001, 'US')).toBe('0.00')
 })

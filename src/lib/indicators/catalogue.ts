@@ -18,6 +18,8 @@ interface Indicator {
   /** Has its own pane below the price */
   hasPane?: boolean
   intradayOnly?: boolean
+  /** Can't be worked out for an index, which has no trades of its own */
+  needsVolume?: boolean
 }
 
 export const indicators: Record<IndicatorId, Indicator> = {
@@ -46,6 +48,7 @@ export const indicators: Record<IndicatorId, Indicator> = {
     term: 'vwap',
     about: "The day's average traded price. For timeframes up to 1H.",
     intradayOnly: true,
+    needsVolume: true,
   },
   supertrend: {
     name: 'Supertrend',
@@ -72,5 +75,6 @@ export const indicators: Record<IndicatorId, Indicator> = {
   },
 }
 
-export const isAvailable = (id: IndicatorId, timeframe: Timeframe) =>
-  !indicators[id].intradayOnly || isIntraday(timeframe)
+export const isAvailable = (id: IndicatorId, timeframe: Timeframe, hasVolume = true) =>
+  (!indicators[id].intradayOnly || isIntraday(timeframe)) &&
+  (!indicators[id].needsVolume || hasVolume)
