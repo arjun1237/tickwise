@@ -5,8 +5,8 @@ import { AlertDialog, AlertIconButton } from '@/features/alerts'
 import { ThesisDialog, ThesisIconButton } from '@/features/thesis'
 import { Watchlist } from '@/features/watchlist'
 import { symbolOfId, toAlertId } from '@/lib/alerts/alerts'
+import type { CoveredInstrument } from '@/lib/market/instruments'
 import { toSymbol } from '@/lib/market/symbols'
-import type { Stock } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
@@ -14,9 +14,9 @@ import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 interface WatchlistSearch {
   /** An alert to edit */
   edit?: string
-  /** A stock for a new alert */
+  /** A symbol for a new alert */
   alert?: string
-  /** A stock for a thesis */
+  /** A symbol for a thesis */
   thesis?: string
 }
 
@@ -30,10 +30,11 @@ export const Route = createFileRoute('/watchlist')({
   component: WatchlistPage,
 })
 
-const rowAction = (stock: Stock) => (
+const rowAction = (instrument: CoveredInstrument) => (
   <>
-    <AlertIconButton stock={stock} />
-    <ThesisIconButton stock={stock} />
+    <AlertIconButton instrument={instrument} />
+    {/* Nobody can own an index */}
+    {instrument.type !== 'index' && <ThesisIconButton instrument={instrument} />}
   </>
 )
 
@@ -44,14 +45,14 @@ function WatchlistPage() {
   const closeForm = useCloseModal(
     (options) => void navigate({ search: {}, replace: true, resetScroll: false, ...options }),
   )
-  const alertStock = edit ? symbolOfId(edit) : alert
+  const alertSymbol = edit ? symbolOfId(edit) : alert
   return (
     <div className="grid grid-cols-1 gap-4">
       <h1 className="text-2xl font-bold tracking-tight">Watchlist</h1>
       <Watchlist market={market} action={rowAction} />
-      {alertStock ? (
+      {alertSymbol ? (
         <AlertDialog
-          symbol={alertStock}
+          symbol={alertSymbol}
           editing={edit}
           onEdit={(id) =>
             void navigate({ search: { edit: id }, replace: true, state: true, resetScroll: false })

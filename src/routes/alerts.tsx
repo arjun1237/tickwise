@@ -2,15 +2,16 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { Alerts } from '@/features/alerts'
-import { StockInfo } from '@/features/quote'
+import { InstrumentInfo } from '@/features/quote'
 import { InstrumentSearch } from '@/features/search'
 import { toAlertId } from '@/lib/alerts/alerts'
 import { toSymbol } from '@/lib/market/symbols'
+import type { InstrumentType } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
 interface AlertsSearch {
-  /** Opens the form for this stock */
+  /** Opens the form for this symbol. Called `stock` since there were only stocks. */
   stock?: string
   /** Opens the form with this alert */
   edit?: string
@@ -24,6 +25,8 @@ export const Route = createFileRoute('/alerts')({
   head: pageTitle('Alerts'),
   component: AlertsPage,
 })
+
+const searchedTypes: InstrumentType[] = ['stock', 'index', 'etf']
 
 function AlertsPage() {
   const { stock, edit } = Route.useSearch()
@@ -47,16 +50,17 @@ function AlertsPage() {
       <h1 className="text-2xl font-bold tracking-tight">Alerts</h1>
       <Alerts
         market={market}
-        stock={stock}
+        symbol={stock}
         editing={edit}
         onEdit={openAlert}
         onClose={closeForm}
-        stockInfo={(symbol) => <StockInfo symbol={symbol} />}
+        info={(symbol) => <InstrumentInfo symbol={symbol} />}
         search={
           <InstrumentSearch
             label="Set an alert for"
             className="w-full text-left sm:w-80"
             market={market}
+            types={searchedTypes}
             onSelect={(symbol) =>
               void navigate({
                 search: { stock: symbol },

@@ -45,8 +45,8 @@ export const Route = createFileRoute('/screener')({
 
 const rowAction = (stock: Stock) => (
   <>
-    <AlertIconButton stock={stock} />
-    <WatchButton stock={stock} />
+    <AlertIconButton instrument={stock} />
+    <WatchButton instrument={stock} />
   </>
 )
 

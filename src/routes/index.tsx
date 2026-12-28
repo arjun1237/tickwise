@@ -23,7 +23,7 @@ export const Route = createFileRoute('/')({
   component: MarketsPage,
 })
 
-const watchButton = (stock: Stock) => <WatchButton stock={stock} />
+const watchButton = (stock: Stock) => <WatchButton instrument={stock} />
 
 function MarketsPage() {
   // Deferred, so the old market stays visible until the new one has loaded
