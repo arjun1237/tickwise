@@ -12,7 +12,7 @@ import { Panel } from '@/ui-lib/common/panel'
 import { Button } from '@/ui-lib/primitives/button'
 import { cn } from '@/ui-lib/utils'
 
-import { typeTexts } from './wording'
+import { nounOf } from './wording'
 
 /** The saved screens of one type in one market, with what changed since the user last looked. */
 export function SavedScreens({
@@ -36,7 +36,7 @@ export function SavedScreens({
           const now = runScreen(screen, all).matches.map(({ instrument }) => instrument.symbol)
           const { joined, left } = changesSince(seen.symbols, now)
           const isOpen = item === open
-          const { noun } = typeTexts[screen.type]
+          const noun = nounOf(screen.type, market)
           return (
             <li
               key={name}

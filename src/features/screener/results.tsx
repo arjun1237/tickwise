@@ -5,18 +5,19 @@ import type { SavedScreen } from '@/data/storage/db'
 import { markScreenSeen } from '@/data/storage/screens'
 import { formatCandleTime } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
-import { formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
+import { comparedTypes, formatSelection, MOST_COMPARED } from '@/lib/market/comparison'
 import { pageOf } from '@/lib/market/instruments'
 import type { Market } from '@/lib/schemas/market-data'
 import {
   changesSince,
   filterRules,
-  mainKind,
+  mainKinds,
   sortMeasured,
   tightest,
   type Measured,
   type Screen,
   type ScreenedInstrument,
+  type ScreenedType,
   type ScreenResult,
   type SortKey,
 } from '@/lib/screener/filters'
@@ -26,10 +27,10 @@ import { Panel } from '@/ui-lib/common/panel'
 import { Button } from '@/ui-lib/primitives/button'
 
 import { ResultsTable, type Sorting } from './results-table'
-import { typeTexts } from './wording'
+import { groupTexts, nounOf } from './wording'
 
 /** With this many matches or fewer, it helps to know what holds the others back. */
-const few = { stock: 3, etf: 1 }
+const few = { stock: 3, etf: 1, trust: 1 }
 const NEAR_MISSES = 4
 
 interface ResultsProps {
@@ -48,12 +49,14 @@ interface ResultsProps {
 /** What matches, what changed since the last look, and who only just missed. */
 export function Results({ market, screen, all, result, open, action, onChange }: ResultsProps) {
   const { type, filters } = screen
-  const { noun } = typeTexts[type]
-  const main = mainKind[type]
-  const first: Sorting = { key: main, isDescending: startsDescending(main) }
+  const noun = nounOf(type, market)
+  const main = mainKinds[type]
+  const first: Sorting = { key: main[0], isDescending: startsDescending(main[0]) }
   const [chosen, setSorting] = useState(first)
   // Its column can be gone, along with the filter
-  const isShown = ['name', main, 'today', ...filters.map(({ kind }) => kind)].includes(chosen.key)
+  const isShown = ['name', ...main, 'today', ...filters.map(({ kind }) => kind)].includes(
+    chosen.key,
+  )
   const sorting: Sorting = isShown ? chosen : first
   const sorted = sortMeasured(result.matches, sorting.key, sorting.isDescending)
   const symbols = sorted.map(({ instrument }) => instrument.symbol)
@@ -71,7 +74,7 @@ export function Results({ market, screen, all, result, open, action, onChange }:
   return (
     <Panel
       title="Results"
-      help={count > 1 && <CompareLink symbols={symbols} />}
+      help={count > 1 && isComparable(type) && <CompareLink symbols={symbols} />}
       note={`Prices are live, so ${noun}s can join or leave.`}
     >
       <p role="status" className="border-b px-4 py-2.5 text-sm">
@@ -83,7 +86,7 @@ export function Results({ market, screen, all, result, open, action, onChange }:
       {open && joined.length + left.length > 0 && (
         <Changes {...{ open, joined, left, all, symbols }} />
       )}
-      {count <= few[type] && <Loosen {...{ screen, result, onChange }} />}
+      {count <= few[type] && <Loosen {...{ market, screen, result, onChange }} />}
       {count > 0 && (
         <ResultsTable
           {...{ type, market, filters, sorting, action }}
@@ -121,6 +124,8 @@ export function Results({ market, screen, all, result, open, action, onChange }:
 /** Lower is what people look for first where the usual limit is a highest one. */
 const startsDescending = (key: SortKey) =>
   key !== 'name' && filterRules[key].start.max === undefined
+
+const isComparable = (type: ScreenedType) => comparedTypes.some((compared) => compared === type)
 
 function CompareLink({ symbols }: { symbols: string[] }) {
   return (
@@ -195,16 +200,19 @@ function Changes({
 
 /** Says which filter to loosen when hardly anything is left. */
 function Loosen({
+  market,
   screen,
   result,
   onChange,
 }: {
+  market: Market
   screen: Screen
   result: ScreenResult
   onChange: (screen: Screen) => void
 }) {
   const { groups, filters } = screen
-  const { noun, groups: groupsName } = typeTexts[screen.type]
+  const noun = nounOf(screen.type, market)
+  const groupsName = groupTexts[screen.type].groups
   const found = result.matches.length
   const most = tightest(result)
   // The sectors, or kinds, count as a filter too

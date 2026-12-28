@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { useMeasuredEtfs, useMeasuredStocks } from '@/data/queries/screener'
+import { useMeasuredEtfs, useMeasuredStocks, useMeasuredTrusts } from '@/data/queries/screener'
 import { useScreens } from '@/data/storage/screens'
 import { explain } from '@/lib/glossary'
 import type { Market } from '@/lib/schemas/market-data'
@@ -30,7 +30,7 @@ import { Results } from './results'
 import { SaveForm } from './save-form'
 import { SavedScreens } from './saved-screens'
 import { ScreenerSkeleton } from './screener-skeleton'
-import { ideaWords, typeTexts } from './wording'
+import { groupTexts, ideaWords, nounOf } from './wording'
 
 interface ScreenerProps {
   market: Market
@@ -41,13 +41,13 @@ interface ScreenerProps {
   onChange: (screen: Screen, isTyping?: boolean) => void
 }
 
-/** Filters the stocks or the ETFs of one market by what they are and by price. */
+/** Filters the stocks, the ETFs or the trusts of one market by what they are and by price. */
 export function Screener(props: ScreenerProps) {
   const { type } = props.screen
-  const Content = type === 'etf' ? Etfs : Stocks
+  const Content = contents[type]
   return (
     <SectionBoundary
-      errorTitle={`Couldn't load the ${typeTexts[type].noun}s and their figures`}
+      errorTitle={`Couldn't load the ${nounOf(type, props.market)}s and their figures`}
       skeleton={<ScreenerSkeleton type={type} hasIdeas={isEmptyScreen(props.screen)} />}
       resetKey={`${props.market}|${type}`}
     >
@@ -60,6 +60,8 @@ const RESULTS = 'results'
 
 const Stocks = (props: ScreenerProps) => <Loaded {...props} all={useMeasuredStocks(props.market)} />
 const Etfs = (props: ScreenerProps) => <Loaded {...props} all={useMeasuredEtfs(props.market)} />
+const Trusts = (props: ScreenerProps) => <Loaded {...props} all={useMeasuredTrusts(props.market)} />
+const contents = { stock: Stocks, etf: Etfs, trust: Trusts }
 
 function Loaded({
   market,
@@ -72,7 +74,8 @@ function Loaded({
   all: Measured[]
 }) {
   const { type } = screen
-  const { noun, groups } = typeTexts[type]
+  const noun = nounOf(type, market)
+  const { groups } = groupTexts[type]
   const result = runScreen(screen, all)
   const symbols = result.matches.map(({ instrument }) => instrument.symbol)
   const isEmpty = isEmptyScreen(screen)
@@ -101,7 +104,8 @@ function Loaded({
             />
             <GroupMenu
               type={type}
-              groups={countGroups(type, all)}
+              market={market}
+              groups={countGroups(screen, all)}
               chosen={screen.groups}
               onChange={(chosen) => onChange({ ...screen, groups: chosen })}
             />
@@ -175,11 +179,14 @@ function Loaded({
   )
 }
 
-/** The groups that a market has, and how many are in each. */
-const countGroups = (type: ScreenedType, all: Measured[]) =>
+/**
+ * The groups that a market has, and how many are in each. A chosen one stays, or it couldn't be
+ * taken back after changing to a market without it.
+ */
+const countGroups = ({ type, groups }: Screen, all: Measured[]) =>
   groupsOf[type]
     .map((group): [Group, number] => [group, all.filter((one) => one.group === group).length])
-    .filter(([, count]) => count > 0)
+    .filter(([group, count]) => count > 0 || groups.includes(group))
 
 function Ideas({ type, onChoose }: { type: ScreenedType; onChoose: (id: ScreenIdeaId) => void }) {
   return (

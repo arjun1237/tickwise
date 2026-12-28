@@ -1,12 +1,13 @@
 import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
 
 import type { Market } from '@/lib/schemas/market-data'
-import { measureEtfs, measureMarket } from '@/lib/screener/measure'
+import { measureEtfs, measureMarket, measureTrusts } from '@/lib/screener/measure'
 
 import { etfFactsQuery, useEtfFacts } from './etf'
-import { useEtfs } from './instruments'
+import { useEtfs, useTrusts } from './instruments'
 import { useLiveQuotes } from './quotes'
 import { companiesQuery, useCompanies } from './ratios'
+import { trustFactsQuery } from './trust'
 import { useMarketYear, yearQuery } from './year'
 
 /**
@@ -32,6 +33,21 @@ export function useMeasuredEtfs(market: Market) {
   const { data: year } = useSuspenseQuery(yearQuery(market, 'etf'))
   return measureEtfs(
     etfs.map((etf, i) => ({ etf, quote: quotes[i]! })),
+    facts,
+    year,
+  )
+}
+
+/** The same for all REITs and InvITs of a market. */
+export function useMeasuredTrusts(market: Market) {
+  usePrefetchQuery(trustFactsQuery(market))
+  usePrefetchQuery(yearQuery(market, 'trust'))
+  const trusts = useTrusts(market)
+  const quotes = useLiveQuotes(trusts.map(({ symbol }) => symbol))
+  const { data: facts } = useSuspenseQuery(trustFactsQuery(market))
+  const { data: year } = useSuspenseQuery(yearQuery(market, 'trust'))
+  return measureTrusts(
+    trusts.map((trust, i) => ({ trust, quote: quotes[i]! })),
     facts,
     year,
   )

@@ -15,22 +15,30 @@ export interface ScreenSearch {
   /** A screen is about one market. */
   market?: Market
   /** Left out for stocks, as in links from while there was nothing else */
-  type?: 'etf'
+  type?: Exclude<ScreenedType, 'stock'>
   /** Such as `Technology,Health Care` */
   sectors?: string
   /** What ETFs hold, such as `manySectors,gold` */
   holds?: string
+  /** What trusts own, such as `offices,malls` */
+  owns?: string
   /** Such as `returnOnEquity:15..,priceToEarnings:..20`, with limits as the user types them */
   filters?: string
 }
+
+/** Where each type keeps its groups */
+const groupKeys = { stock: 'sectors', etf: 'holds', trust: 'owns' } as const satisfies Record<
+  ScreenedType,
+  keyof ScreenSearch
+>
 
 export function toSearch({ type, groups, filters }: Screen, market: Market): ScreenSearch {
   const write = (filter: Filter, limit: number | undefined) =>
     limit === undefined ? '' : limitToText(filter.kind, limit, market)
   return {
     market,
-    ...(type === 'etf' && { type }),
-    [type === 'etf' ? 'holds' : 'sectors']: groups.join(',') || undefined,
+    ...typeToSearch(type),
+    [groupKeys[type]]: groups.join(',') || undefined,
     filters:
       filters
         .map(
@@ -39,6 +47,11 @@ export function toSearch({ type, groups, filters }: Screen, market: Market): Scr
         .join(',') || undefined,
   }
 }
+
+const typeToSearch = (type: ScreenedType): ScreenSearch => (type === 'stock' ? {} : { type })
+
+/** The type in an address without a market, where filters can't be read. */
+export const onlyType = (type: unknown) => typeToSearch(readType(type))
 
 const readType = (type: unknown): ScreenedType =>
   screenedTypes.find((option) => option === type) ?? 'stock'
@@ -50,7 +63,7 @@ export function fromSearch(
 ): Screen {
   const type = readType(search.type)
   const parts = (text: unknown) => (typeof text === 'string' ? text.split(',') : [])
-  const chosen = parts(type === 'etf' ? search.holds : search.sectors)
+  const chosen = parts(search[groupKeys[type]])
   const read = parts(search.filters).flatMap((part): Filter[] => {
     const [, name, min = '', max = ''] = /^(\w+):(.*)\.\.(.*)$/.exec(part) ?? []
     const kind = kindsOf[type].find((option) => option === name)

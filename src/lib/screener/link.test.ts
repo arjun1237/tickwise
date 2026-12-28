@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { emptyScreen, type Screen } from './filters'
-import { forOtherMarket, fromSearch, isSameScreen, toSearch } from './link'
+import { forOtherMarket, fromSearch, isSameScreen, onlyType, toSearch } from './link'
 import { describeScreen, parseLimit } from './words'
 
 const screen: Screen = {
@@ -46,17 +46,44 @@ describe('the address of a screen', () => {
     expect(fromSearch({ filters: 'rsi:..40' }, 'US').type).toBe('stock')
   })
 
+  it('has what trusts own in a part of its own', () => {
+    const trusts: Screen = {
+      type: 'trust',
+      groups: ['offices', 'healthCare'],
+      filters: [
+        { kind: 'payoutYield', min: 0.055 },
+        { kind: 'ownMoney', max: 0.25 },
+      ],
+    }
+    const search = toSearch(trusts, 'IN')
+    expect(search).toEqual({
+      market: 'IN',
+      type: 'trust',
+      owns: 'offices,healthCare',
+      filters: 'payoutYield:5.5..,ownMoney:..25',
+    })
+    expect(fromSearch(search, 'IN')).toEqual(trusts)
+    expect(describeScreen(trusts, 'IN')).toBe(
+      'Offices or Homes for older people and medical buildings, Payout yield at least 5.5%, Own money in payouts at most 25%',
+    )
+    expect(onlyType('trust')).toEqual({ type: 'trust' })
+    expect(onlyType('stock')).toEqual({})
+  })
+
   it('drops filters and groups of the other type', () => {
     const mixed = {
       sectors: 'Energy',
       holds: 'gold',
-      filters: 'yearlyFee:..1,rsi:..40,macd:0..,debtToEquity:..1',
+      owns: 'malls',
+      filters: 'yearlyFee:..1,payoutYield:5..,rsi:..40,macd:0..,debtToEquity:..1',
     }
     const kinds = (type?: string) =>
       fromSearch({ ...mixed, type }, 'IN').filters.map(({ kind }) => kind)
     expect(kinds('etf')).toEqual(['yearlyFee', 'rsi', 'macd'])
     expect(kinds()).toEqual(['rsi', 'macd', 'debtToEquity'])
     expect(fromSearch({ ...mixed, type: 'etf' }, 'IN').groups).toEqual(['gold'])
+    expect(kinds('trust')).toEqual(['payoutYield', 'rsi', 'macd'])
+    expect(fromSearch({ ...mixed, type: 'trust' }, 'IN').groups).toEqual(['malls'])
     expect(fromSearch(mixed, 'IN').groups).toEqual(['Energy'])
   })
 

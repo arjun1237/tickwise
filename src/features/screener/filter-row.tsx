@@ -18,7 +18,7 @@ import { Button } from '@/ui-lib/primitives/button'
 
 import { LimitInput } from './limit-input'
 import { ValueStrip } from './value-strip'
-import { filterWords, typeTexts } from './wording'
+import { filterWords, nounOf } from './wording'
 
 const sides = [
   { value: 'above', label: 'Above its signal' },
@@ -51,7 +51,7 @@ export function FilterRow({
   const level = usePreferences((state) => state.level)
   const { help, terms } = filterWords[kind]
   const name = filterNames[kind]
-  const { noun } = typeTexts[type]
+  const noun = nounOf(type, market)
   const change = (limits: { min?: number; max?: number }) => {
     const next = { min, max, ...limits }
     onChange({

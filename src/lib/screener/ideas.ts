@@ -67,6 +67,25 @@ export const screenIdeas = {
       { kind: 'belowHigh', max: 0.1 },
     ],
   },
+  earnedPayouts: {
+    type: 'trust',
+    groups: [],
+    filters: [{ kind: 'earnedYield', min: 0.04 }],
+  },
+  littleOwnMoney: {
+    type: 'trust',
+    groups: [],
+    filters: [{ kind: 'ownMoney', max: 0.25 }],
+  },
+  shopping: { type: 'trust', groups: ['malls', 'shops'], filters: [] },
+  risingTrusts: {
+    type: 'trust',
+    groups: [],
+    filters: [
+      { kind: 'average200', min: 0 },
+      { kind: 'belowHigh', max: 0.1 },
+    ],
+  },
 } as const satisfies Record<string, ReadonlyScreen>
 export type ScreenIdeaId = keyof typeof screenIdeas
 

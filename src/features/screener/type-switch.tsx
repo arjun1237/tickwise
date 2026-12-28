@@ -16,6 +16,6 @@ export const TypeSwitch = ({
 }) => (
   <div className="flex items-center gap-1.5">
     <Segmented label="What to look for" options={options} value={type} onChange={onChange} />
-    <HelpTip terms={explain('share', 'etf')} />
+    <HelpTip terms={explain('share', 'etf', 'reit', 'invit')} />
   </div>
 )

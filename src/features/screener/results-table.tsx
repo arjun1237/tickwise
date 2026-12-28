@@ -8,7 +8,7 @@ import { parseSymbol } from '@/lib/market/symbols'
 import type { Market } from '@/lib/schemas/market-data'
 import {
   filterRules,
-  mainKind,
+  mainKinds,
   valueOf,
   type Filter,
   type FilterKind,
@@ -24,7 +24,7 @@ import { SortHeading } from '@/ui-lib/common/sort-heading'
 import { cn } from '@/ui-lib/utils'
 
 import { headingHeight, rowHeight } from './layout'
-import { filterWords } from './wording'
+import { filterWords, nounOf } from './wording'
 
 export interface Sorting {
   key: SortKey
@@ -38,7 +38,7 @@ const nameCell =
 const colour = { up: 'text-up', down: 'text-down', flat: 'text-muted-foreground' }
 const isMove = (kind: FilterKind) => kind === 'month' || kind === 'year'
 
-/** The matching stocks or ETFs, with a column for each filter. A market has too few to need virtual rows. */
+/** The matching stocks, ETFs or trusts, with a column for each filter. A market has too few to need virtual rows. */
 export function ResultsTable({
   type,
   market,
@@ -59,11 +59,11 @@ export function ResultsTable({
   action?: (instrument: ScreenedInstrument) => ReactNode
   onSort: (key: SortKey) => void
 }) {
-  const main = mainKind[type]
+  const main = mainKinds[type]
   // The price column has today's move already
   const kinds = [
-    ...filters.map(({ kind }) => kind).filter((kind) => kind !== 'today' && kind !== main),
-    main,
+    ...filters.map(({ kind }) => kind).filter((kind) => kind !== 'today' && !main.includes(kind)),
+    ...main,
   ]
   const heading = (key: SortKey, text: string, help?: ReactNode, className = cell) => (
     <SortHeading
@@ -78,7 +78,7 @@ export function ResultsTable({
   return (
     // Relative, or hidden text for screen readers widens the page on phones
     <div className="relative overflow-x-auto">
-      <table aria-label={`Matching ${typeWords[type].noun}s`} className="w-full text-sm">
+      <table aria-label={`Matching ${nounOf(type, market)}s`} className="w-full text-sm">
         <thead className="text-xs text-muted-foreground">
           <tr className={cn('border-b', headingHeight)}>
             {heading('name', typeWords[type].one, undefined, nameCell)}

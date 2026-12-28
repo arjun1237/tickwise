@@ -1,8 +1,11 @@
 import { macd, rsi } from '@/lib/indicators/momentum'
 import { sma, type Closing } from '@/lib/indicators/trend'
+import { holdingWords, trustNoun } from '@/lib/market/instruments'
 import { dayChange } from '@/lib/market/overview'
 import { startOf, type StockYear } from '@/lib/market/past-year'
-import type { Etf, EtfFacts, MarketYear, Quote } from '@/lib/schemas/market-data'
+import { marketDate } from '@/lib/market/sessions'
+import type { Etf, EtfFacts, MarketYear, Quote, Trust, TrustFacts } from '@/lib/schemas/market-data'
+import { lastYearOf, newestSplit } from '@/lib/valuation/payouts'
 import { valueAgainstSector, type Company } from '@/lib/valuation/peers'
 
 import type { Measured, Values } from './filters'
@@ -121,6 +124,56 @@ export function measureEtfs(
           companyCount: fund.companies?.companyCount ?? null,
           largestWeight: fund.companies?.largestWeight ?? null,
           ...priceValues({ ...past, quote }, year),
+        },
+      },
+    ]
+  })
+}
+
+/**
+ * What a trust pays, as on its page. There is no yield without a full year of payouts, as it would
+ * look too low. The split can be that of an earlier year, but not of a trust that stopped paying.
+ */
+function payoutValues(
+  { payouts, payoutsPerYear }: TrustFacts,
+  { price, time }: Quote,
+  { market }: Trust,
+) {
+  const { count, total, isFull } = lastYearOf(payouts, payoutsPerYear, marketDate(time, market))
+  const newest = count > 0 ? newestSplit(payouts, payoutsPerYear, market) : null
+  const ownMoney = newest?.split.ownShare ?? null
+  const payoutYield = isFull ? total / price : null
+  return {
+    payoutYield,
+    earnedYield: payoutYield === null || ownMoney === null ? null : payoutYield * (1 - ownMoney),
+    ownMoney,
+  } satisfies Values
+}
+
+/**
+ * The same for all trusts of one market. Leaves out those without details. One that was listed
+ * within the year has no history yet, but stays in the list with what it pays.
+ */
+export function measureTrusts(
+  trusts: { trust: Trust; quote: Quote }[],
+  facts: TrustFacts[],
+  year: MarketYear,
+): Measured[] {
+  return trusts.flatMap(({ trust, quote }) => {
+    const known = facts.find(({ symbol }) => symbol === trust.symbol)
+    const past = year.stocks.find(({ symbol }) => symbol === trust.symbol)
+    if (!known) return []
+    return [
+      {
+        instrument: trust,
+        group: known.owns,
+        about: [trustNoun(trust), known.owns && holdingWords[known.owns]]
+          .filter(Boolean)
+          .join(' · '),
+        price: quote.price,
+        values: {
+          ...payoutValues(known, quote, trust),
+          ...(past ? priceValues({ ...past, quote }, year) : { today: dayChange(quote) }),
         },
       },
     ]
