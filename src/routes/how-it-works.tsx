@@ -124,9 +124,9 @@ function HowItWorks() {
           pages of stocks and US REITs only.
         </p>
         <p>
-          REITs own buildings, and InvITs own things like power lines and toll roads. Their page
-          starts with what they pay you, and how much of that is only your own money coming back.
-          Below that, it shows what they own. The rest is like the page of an ETF.
+          REITs own buildings, and InvITs own things like power lines and toll roads. Their page is
+          like that of an ETF. Below the chart, it shows what they pay you, how much of that is only
+          your own money coming back, and what they own.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks and ETFs that fit">
@@ -158,7 +158,7 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="5. Keep the ones you follow">
         <p>
-          Use the star to add a stock, an ETF or an index to your{' '}
+          Use the star to add a stock, an ETF, a REIT, an InvIT or an index to your{' '}
           <Link to="/watchlist">Watchlist</Link>. It remembers the price then and your reason, and
           tells you what changed since your last visit. It is saved in this browser only, so you
           won&apos;t see it on another device.
@@ -221,10 +221,10 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="8. Remember why you bought">
         <p>
-          In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a stock
-          or an ETF, and what has to stay true for that. Select “Start a thesis” on its page, the
-          notebook in your Watchlist, or search for it there. The form opens over the page, and asks
-          before it closes if you have written something.
+          In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
+          stock, an ETF, a REIT or an InvIT, and what has to stay true for that. Select “Start a
+          thesis” on its page, the notebook in your Watchlist, or search for it there. The form
+          opens over the page, and asks before it closes if you have written something.
         </p>
         <ul>
           <li>
@@ -241,7 +241,8 @@ function HowItWorks() {
           </li>
           <li>
             For an ETF, the conditions are about its price, as a fund has no sales or profit of its
-            own. An index has no thesis, because nobody can buy it directly.
+            own. For a REIT or an InvIT, they are also about whether it cuts its payouts. An index
+            has no thesis, because nobody can buy it directly.
           </li>
           <li>If you change a condition or your reason later, the thesis keeps a note of it.</li>
         </ul>
@@ -252,9 +253,9 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="9. Let it tell you">
         <p>
-          Select “Set alert” on the page of a stock, an ETF or an index, or the bell in your
-          Watchlist or the Screener, to hear when it reaches a level or moves far in one day.{' '}
-          <Link to="/alerts">Alerts</Link> lists all of them:
+          Select “Set alert” on the page of a stock, an ETF, a REIT, an InvIT or an index, or the
+          bell in your Watchlist or the Screener, to hear when it reaches a level or moves far in
+          one day. <Link to="/alerts">Alerts</Link> lists all of them:
         </p>
         <ul>
           <li>

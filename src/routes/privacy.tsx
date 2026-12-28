@@ -22,7 +22,7 @@ function Privacy() {
             {
               name: 'Watchlist',
               meaning:
-                'The stocks, ETFs and indices you starred, when and at what price you added them, and the reasons you wrote.',
+                'The stocks, ETFs, REITs, InvITs and indices you starred, when and at what price you added them, and the reasons you wrote.',
             },
             {
               name: 'Last visit',
@@ -52,12 +52,12 @@ function Privacy() {
             {
               name: 'Theses',
               meaning:
-                'The stock or ETF, whether you own or want it, your reason and conditions, the date and price when you wrote it, which breaks you marked as seen, and what you changed since. Deleting a thesis deletes all of this.',
+                'The stock, ETF, REIT or InvIT, whether you own or want it, your reason and conditions, the date and price when you wrote it, which breaks you marked as seen, and what you changed since. Deleting a thesis deletes all of this.',
             },
             {
               name: 'Alerts',
               meaning:
-                'The stock, ETF or index, the price or move you wait for, your note, when and at what price you set it, and when it was reached and seen. Deleting an alert deletes all of this. Also whether you turned notifications on.',
+                'The stock, ETF, REIT, InvIT or index, the price or move you wait for, your note, when and at what price you set it, and when it was reached and seen. Deleting an alert deletes all of this. Also whether you turned notifications on.',
             },
             {
               name: 'Screens',

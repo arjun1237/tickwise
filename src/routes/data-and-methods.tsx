@@ -438,12 +438,12 @@ function DataAndMethods() {
             {
               name: 'Since you last looked',
               meaning:
-                'Measured from your last visit, which ends after four hours away. A move is unusual from twice the standard deviation of the 60 daily moves before that visit, times the square root of the trading days since. New 52-week highs and lows and reaching the buy zone for Month are mentioned too. At most four stocks, four ETFs and four indices are named, the most unusual ones of each. An index has no buy zone.',
+                'Measured from your last visit, which ends after four hours away. A move is unusual from twice the standard deviation of the 60 daily moves before that visit, times the square root of the trading days since. New 52-week highs and lows and reaching the buy zone for Month are mentioned too. At most four of each type are named: stocks, ETFs, REITs and InvITs, and indices, the most unusual ones first. An index has no buy zone.',
             },
             {
               name: 'How varied are these stocks?',
               meaning:
-                'Counts stocks only, without ETFs and indices. Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
+                'Counts stocks only. Warns when at least half of the stocks are in one sector. "The same way" is the share of days in the last year on which two stocks both rose or both fell. 75% matches a correlation of about 0.7. Needs three stocks, and 100 days in common.',
             },
           ]}
         />
@@ -495,7 +495,12 @@ function DataAndMethods() {
             {
               name: 'Company conditions',
               meaning:
-                'For stocks only, as a fund has no such accounts. Checked with the yearly accounts on the day they came out. Growth in sales and a dividend cut compare a year with the one before. Growth in profit per share is the average over 3 years.',
+                'For stocks only, as a fund has no such accounts and the profit of a REIT or an InvIT says little about what it can pay. Checked with the yearly accounts on the day they came out. Growth in sales and a dividend cut compare a year with the one before. Growth in profit per share is the average over 3 years.',
+            },
+            {
+              name: 'Payout condition',
+              meaning:
+                'For REITs and InvITs. At every ex-date, the payouts of the last twelve months are compared with those of the twelve before, in the same number. Any smaller total counts as a cut, from 0.1%. A payout that is 35 days late counts as missed. It needs two years of payouts, and includes your own money coming back.',
             },
             {
               name: 'P/E condition',
@@ -514,7 +519,7 @@ function DataAndMethods() {
             {
               name: 'Held before',
               meaning:
-                'The last 250 closes or 10 yearly results for which the condition can be checked.',
+                'The last 250 closes, 10 yearly results or 20 payouts for which the condition can be checked.',
             },
             {
               name: 'Limits filled in',

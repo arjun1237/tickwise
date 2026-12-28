@@ -24,7 +24,8 @@ export function EmptyWatchlist({ market }: { market: Market }) {
         <Link to="/" className="text-primary underline underline-offset-4">
           Markets
         </Link>{' '}
-        page, or add an ETF or an index on its own page. Or try it with one of these:
+        page, or add an ETF, a REIT, an InvIT or an index on its own page. Or try it with one of
+        these:
       </p>
       <SectionBoundary
         errorTitle="Couldn't load the stocks"
