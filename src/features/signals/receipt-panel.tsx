@@ -23,10 +23,10 @@ import { PastTrades, UnfinishedTrade } from './past-trades'
 import { ReceiptSkeleton } from './receipt-skeleton'
 import { Tile } from './tile'
 import { WinRateBar } from './win-rate-bar'
-import { wording } from './wording'
+import { wording, type Noun } from './wording'
 
-/** How the buy zones of the chosen horizon did on this stock in the past. */
-export function ReceiptPanel({ symbol }: { symbol: string }) {
+/** How the buy zones of the chosen horizon did on this stock or ETF in the past. */
+export function ReceiptPanel({ symbol, noun = 'stock' }: { symbol: string; noun?: Noun }) {
   const horizon = useChartStore((state) => state.horizon)
   // Deferred, so the old receipt stays visible until the new history is tested
   const shownSymbol = useDeferredValue(symbol)
@@ -49,7 +49,7 @@ export function ReceiptPanel({ symbol }: { symbol: string }) {
             aria-busy={isChanging}
             className={cn('transition-opacity', isChanging && 'opacity-50')}
           >
-            <CurrentReceipt key={key} symbol={shownSymbol} horizon={shownHorizon} />
+            <CurrentReceipt key={key} symbol={shownSymbol} horizon={shownHorizon} noun={noun} />
           </div>
         </SectionBoundary>
       </Panel>
@@ -57,13 +57,21 @@ export function ReceiptPanel({ symbol }: { symbol: string }) {
   )
 }
 
-function CurrentReceipt({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
+function CurrentReceipt({
+  symbol,
+  horizon,
+  noun,
+}: {
+  symbol: string
+  horizon: Horizon
+  noun: Noun
+}) {
   const { data: record } = useSuspenseQuery(recordQuery(symbol, horizon))
   const level = usePreferences((state) => state.level)
   const { market } = parseSymbol(symbol)
   const { receipt, trades, openTrade, testedFrom } = record
   const since = testedFrom === null ? null : formatMonth(marketDate(testedFrom, market))
-  const { title, text } = summarise(record, since)
+  const { title, text } = summarise(record, since, noun)
   return (
     <div className={receiptGrid}>
       <div className="grid grid-cols-1 content-start gap-4">
@@ -75,12 +83,15 @@ function CurrentReceipt({ symbol, horizon }: { symbol: string; horizon: Horizon 
           <WinRateBar winRate={receipt.winRate} range={receipt.winRange} receipt={receipt} />
         )}
         {receipt && <Tiles receipt={receipt} since={since} />}
-        {(receipt?.winRate ?? null) === null && <MarketRecord market={market} horizon={horizon} />}
+        {/* Tests every stock, which says little about a fund */}
+        {noun === 'stock' && (receipt?.winRate ?? null) === null && (
+          <MarketRecord market={market} horizon={horizon} />
+        )}
         {level === 'beginner' && (
           <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
             <strong className="font-semibold text-primary">How to read it:</strong> look at the
             comparison with buying at any time before the win rate. A setup that wins often but does
-            no better than that has only followed the stock.
+            no better than that has only followed the {noun}.
           </p>
         )}
         <p className="text-xs text-muted-foreground">
@@ -102,22 +113,22 @@ function CurrentReceipt({ symbol, horizon }: { symbol: string; horizon: Horizon 
   )
 }
 
-const verdicts = {
+const verdictsOn = (noun: Noun) => ({
   better: {
     title: 'Better than buying at any time',
-    text: 'The average result was higher by more than chance usually explains. Still, among many stocks a few look this good by luck alone.',
+    text: 'The average result was higher by more than chance usually explains. Still, among many stocks and ETFs a few look this good by luck alone.',
   },
   similar: {
     title: 'About the same as buying at any time',
-    text: 'The difference is small enough to be chance. Waiting for the zone has made no clear difference on this stock.',
+    text: `The difference is small enough to be chance. Waiting for the zone has made no clear difference on this ${noun}.`,
   },
   worse: {
     title: 'Worse than buying at any time',
-    text: 'The average result was lower by more than chance usually explains. Waiting for the zone has not paid off on this stock.',
+    text: `The average result was lower by more than chance usually explains. Waiting for the zone has not paid off on this ${noun}.`,
   },
-}
+})
 
-function summarise({ receipt }: Signal, since: string | null) {
+function summarise({ receipt }: Signal, since: string | null, noun: Noun) {
   if (since === null) {
     return {
       title: 'Too little history to test',
@@ -127,10 +138,10 @@ function summarise({ receipt }: Signal, since: string | null) {
   if (!receipt) {
     return {
       title: 'No finished trades yet',
-      text: `This setup hasn't finished a trade on this stock since ${since}, so there is nothing to judge it by.`,
+      text: `This setup hasn't finished a trade on this ${noun} since ${since}, so there is nothing to judge it by.`,
     }
   }
-  if (receipt.verdict !== 'too-few') return verdicts[receipt.verdict]
+  if (receipt.verdict !== 'too-few') return verdictsOn(noun)[receipt.verdict]
   const { count } = receipt
   return {
     title: 'Too few trades to judge',

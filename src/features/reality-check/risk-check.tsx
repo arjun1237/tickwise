@@ -17,7 +17,7 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { HorizonPanel } from './horizon-panel'
-import { riskHeight } from './layout'
+import { riskHeight, type Noun } from './layout'
 
 /** In step with `riskRules` in `lib/signals/risk.ts`. */
 const spans: Record<Horizon, string> = {
@@ -26,8 +26,8 @@ const spans: Record<Horizon, string> = {
   year: '52 weeks',
 }
 
-/** What past falls of a stock would have done to the user's own money. */
-export function RiskCheck({ symbol }: { symbol: string }) {
+/** What past falls of a stock or ETF would have done to the user's own money. */
+export function RiskCheck({ symbol, noun = 'stock' }: { symbol: string; noun?: Noun }) {
   return (
     <HorizonPanel
       title="Risk reality check"
@@ -36,7 +36,7 @@ export function RiskCheck({ symbol }: { symbol: string }) {
       skeleton={<RiskSkeleton />}
       symbol={symbol}
     >
-      {(shownSymbol, horizon) => <Result symbol={shownSymbol} horizon={horizon} />}
+      {(shownSymbol, horizon) => <Result symbol={shownSymbol} horizon={horizon} noun={noun} />}
     </HorizonPanel>
   )
 }
@@ -52,7 +52,7 @@ function RiskSkeleton() {
   )
 }
 
-function Result({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
+function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; noun: Noun }) {
   const { falls, price } = usePastFalls(symbol, horizon)
   const zone = useBuyZone(symbol, horizon)
   const level = usePreferences((state) => state.level)
@@ -61,7 +61,7 @@ function Result({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
   if (!falls) {
     return (
       <p className={cn('p-4 text-sm text-secondary-foreground', riskHeight[level])}>
-        There are too few past prices to say how far this stock can fall.
+        There are too few past prices to say how far this {noun} can fall.
       </p>
     )
   }
@@ -76,7 +76,7 @@ function Result({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
         <AmountField label="Most I can accept to lose" field="limit" market={market} />
       </div>
       <div aria-live="polite" className="grid gap-1.5">
-        <Verdict {...{ invest, limit, falls, market, price, span }} />
+        <Verdict {...{ invest, limit, falls, market, price, span, noun }} />
       </div>
       <table className="w-full text-xs">
         <caption className="pb-2 text-left text-muted-foreground">
@@ -126,6 +126,7 @@ function Verdict({
   market,
   price,
   span,
+  noun,
 }: {
   invest: number | null
   limit: number | null
@@ -133,6 +134,7 @@ function Verdict({
   market: Market
   price: number
   span: string
+  noun: Noun
 }) {
   const money = (amount: number) => formatRoundMoney(amount, market)
   if (invest === null || limit === null) {
@@ -142,6 +144,7 @@ function Verdict({
   const most = largestAmount(limit, bad)
   const shares = Math.floor(invest / price)
   const fits = loss <= limit
+  const unit = noun === 'ETF' ? 'unit' : 'share'
   return (
     <>
       <p className="text-xl font-semibold">
@@ -152,8 +155,8 @@ function Verdict({
         point within {span}.{' '}
         {!fits && `To keep that within ${money(limit)}, the amount would be about ${money(most)}. `}
         {shares === 0
-          ? `One share costs ${formatPrice(price, market)}, more than this amount.`
-          : `${money(invest)} buys ${shares.toLocaleString(markets[market].locale)} ${shares === 1 ? 'share' : 'shares'} at the price now.`}
+          ? `One ${unit} costs ${formatPrice(price, market)}, more than this amount.`
+          : `${money(invest)} buys ${shares.toLocaleString(markets[market].locale)} ${unit}${shares === 1 ? '' : 's'} at the price now.`}
       </p>
     </>
   )

@@ -10,3 +10,6 @@ export const riskHeight: Record<Level, string> = {
   beginner: 'min-h-[27rem]',
   pro: 'min-h-[23rem]',
 }
+
+/** What a page is about, for sentences such as "on this stock". */
+export type Noun = 'stock' | 'ETF'
