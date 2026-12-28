@@ -44,12 +44,55 @@ it('measures from the last close before the story', () => {
   expect(changeSinceStory([], at('2026-12-21T06:00:00Z'), 'IN')).toBeNull()
 })
 
-it('links to real news and filings with safe addresses', () => {
-  const indian = realNewsLinks({ symbol: 'NSE:M&M', name: 'Mahindra & Mahindra', market: 'IN' })
-  expect(new URL(indian.search.url).searchParams.get('q')).toBe('Mahindra & Mahindra stock')
-  expect(new URL(indian.filings.url).searchParams.get('symbol')).toBe('M&M')
-  const american = realNewsLinks({ symbol: 'NASDAQ:AAPL', name: 'Apple', market: 'US' })
-  expect(new URL(american.filings.url).searchParams.get('CIK')).toBe('AAPL')
+const query = ({ url }: { url: string }) => new URL(url).searchParams.get('q')
+
+it('links to real news and filings of a company with safe addresses', () => {
+  const [news, filings] = realNewsLinks({
+    type: 'stock',
+    symbol: 'NSE:M&M',
+    name: 'Mahindra & Mahindra',
+    market: 'IN',
+  })
+  expect(query(news!)).toBe('Mahindra & Mahindra stock')
+  expect(new URL(filings!.url).searchParams.get('symbol')).toBe('M&M')
+  const american = realNewsLinks({
+    type: 'stock',
+    symbol: 'NASDAQ:AAPL',
+    name: 'Apple',
+    market: 'US',
+  })
+  expect(new URL(american[1]!.url).searchParams.get('CIK')).toBe('AAPL')
+})
+
+it('links to news about an index, and about an ETF and what it follows', () => {
+  const index = realNewsLinks({ type: 'index', symbol: 'SP:SPX', name: 'S&P 500', market: 'US' })
+  expect(index.map(query)).toEqual(['S&P 500 index'])
+
+  const spy = {
+    type: 'etf',
+    symbol: 'NYSE:SPY',
+    name: 'SPDR S&P 500 ETF Trust',
+    market: 'US',
+  } as const
+  expect(realNewsLinks(spy).map(query)).toEqual(['SPDR S&P 500 ETF Trust'])
+  const companies = { companyCount: 500, weightsFrom: '2026-12-22', companies: [] }
+  const tracks = { name: 'S&P 500', symbol: 'SP:SPX' }
+  expect(realNewsLinks(spy, { tracks, companies, gold: null }).map(query)).toEqual([
+    'SPDR S&P 500 ETF Trust',
+    'S&P 500 index',
+  ])
+
+  const [own, gold] = realNewsLinks(
+    { type: 'etf', symbol: 'NYSE:GLD', name: 'SPDR Gold Shares', market: 'US' },
+    {
+      tracks: { name: 'Price of gold in London', symbol: null },
+      companies: null,
+      gold: { gramsPerUnit: 2.852 },
+    },
+  )
+  expect(query(own!)).toBe('SPDR Gold Shares ETF')
+  expect(query(gold!)).toBe('Price of gold in London')
+  expect(gold!.label).toBe('Google News about gold')
 })
 
 it('accepts only web addresses for a story', () => {

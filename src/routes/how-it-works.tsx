@@ -27,8 +27,8 @@ function HowItWorks() {
         </p>
         <ul>
           <li>
-            The latest stories, moving along the top. On a stock page, they are about that company.
-            They stop while you point at them, and you can pause them.
+            The latest stories, moving along the top. On the page of a stock, an ETF or an index,
+            they are about that one. They stop while you point at them, and you can pause them.
           </li>
           <li>
             The main indices and how far they have moved today. Select one to see its chart, which
@@ -119,7 +119,9 @@ function HowItWorks() {
         <p>
           The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
           inside the fund, and what its fee costs you in money over the years. The page of an index
-          shows what moved it, the ETFs that follow it and its main companies.
+          shows what moved it, the ETFs that follow it and its main companies. Both end with news,
+          about the fund or index and about what it holds. Links to official filings are on stock
+          pages only.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks and ETFs that fit">

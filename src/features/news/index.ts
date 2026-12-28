@@ -1,2 +1,2 @@
-export { CompanyNews } from './company-news'
+export { InstrumentNews } from './instrument-news'
 export { NewsBanner } from './news-banner'

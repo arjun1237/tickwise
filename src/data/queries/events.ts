@@ -4,7 +4,7 @@ import type { EventSources } from '@/lib/market/day-events'
 
 import { dividendsQuery } from './dividends'
 import { fundamentalsQuery } from './fundamentals'
-import { companyNewsQuery } from './news'
+import { newsAboutQuery } from './news'
 
 const none: never[] = []
 
@@ -15,7 +15,7 @@ const none: never[] = []
 export function useEventSources(symbol: string): EventSources & {
   state: 'loading' | 'failed' | 'complete'
 } {
-  const news = useQuery(companyNewsQuery(symbol))
+  const news = useQuery(newsAboutQuery(symbol))
   const accounts = useQuery(fundamentalsQuery(symbol))
   const payments = useQuery(dividendsQuery(symbol))
   const all = [news, accounts, payments]

@@ -5,6 +5,7 @@ import { useIndices } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { IndexChartPanel, ReadingsPanel } from '@/features/chart'
 import { IndexCompaniesPanel, IndexEtfsPanel, IndexMovePanel } from '@/features/indices'
+import { InstrumentNews } from '@/features/news'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
@@ -64,6 +65,7 @@ function IndexIntro({ symbol }: { symbol: string }) {
       </div>
       <IndexEtfsPanel index={index} />
       <IndexCompaniesPanel index={index} />
+      <InstrumentNews instrument={index} />
     </div>
   )
 }

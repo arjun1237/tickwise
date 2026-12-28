@@ -68,6 +68,9 @@ test.describe('on a phone', () => {
           'not covered',
         )
         await expect(page.getByRole('region', { name: 'Main companies' })).toContainText('Apple')
+        await expect(page.getByRole('region', { name: 'Index news', exact: true })).toContainText(
+          'Sample stories',
+        )
       }
       if (path.startsWith('/etfs')) {
         await expectChart(page, '1D')
@@ -75,6 +78,9 @@ test.describe('on a phone', () => {
           'Caterpillar',
         )
         await expect(page.getByRole('region', { name: 'What it costs you' })).toContainText('0.16%')
+        await expect(page.getByRole('region', { name: 'ETF news', exact: true })).toContainText(
+          'Sample stories',
+        )
       }
       if (path.includes('NYSE:VOO')) {
         await expect(page.getByRole('region', { name: 'Overlap' })).toContainText('Microsoft')

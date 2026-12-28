@@ -23,7 +23,7 @@ import {
 } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
 import { dividendsAt, fundamentalsAt, ratiosAt } from './simulator/fundamentals'
-import { companyNewsAt, marketNewsAt } from './simulator/news'
+import { marketNewsAt, newsAboutAt } from './simulator/news'
 import {
   candlesUntil,
   etfFactsAt,
@@ -120,15 +120,15 @@ export const handlers = [
     return HttpResponse.json(ratiosAt(market.data, simulatedNow(market.data)))
   }),
 
-  // For one company or for a whole market
+  // For one company, index or ETF, or for a whole market
   http.get(endpoints.news, async ({ request }) => {
     const failure = await simulateNetwork('news')
     if (failure) return failure
     const search = new URL(request.url).searchParams
     const symbol = search.get('symbol')
     if (symbol !== null) {
-      const stock = findInstrument(symbol)
-      const stories = stock && companyNewsAt(symbol, simulatedNow(stock.market))
+      const instrument = findInstrument(symbol)
+      const stories = instrument && newsAboutAt(symbol, simulatedNow(instrument.market))
       return stories ? HttpResponse.json(stories) : problem(404, 'No news for this symbol')
     }
     const market = marketSchema.safeParse(search.get('market'))

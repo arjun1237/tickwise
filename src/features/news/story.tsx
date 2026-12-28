@@ -56,10 +56,13 @@ export const SampleLabel = () => (
 export function StoryRow({
   story: { title, url, source, publishedAt, isSample },
   market,
+  about,
   aside,
 }: {
   story: NewsStory
   market: Market
+  /** After the time: links to what it is about, if that isn't clear from the page */
+  about?: ReactNode
   /** Beside the headline, or below it on phones */
   aside?: ReactNode
 }) {
@@ -75,6 +78,7 @@ export function StoryRow({
           <time dateTime={new Date(publishedAt).toISOString()}>
             {formatStoryTime(publishedAt, market)}
           </time>
+          {about}
         </p>
       </div>
       {aside}

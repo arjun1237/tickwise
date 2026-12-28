@@ -33,7 +33,7 @@
   --overlay: #0f172a;
   /* A band that should stand out from the cards */
   --highlight: #eff4fc;
-  /* The label of news about one company, where news about the market has the primary colour */
+  /* The label of news about one stock, index or ETF, where news about the market has the primary colour */
   --company: #4338ca;
   --company-foreground: #ffffff;
 
