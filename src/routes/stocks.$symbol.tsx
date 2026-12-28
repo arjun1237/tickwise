@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 import { pageTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
-import { AlertButton, AlertDialog } from '@/features/alerts'
+import { AlertButton } from '@/features/alerts'
 import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
 import { CompareButton } from '@/features/compare'
 import { FundamentalsPanel } from '@/features/fundamentals'
@@ -14,28 +14,18 @@ import { StrongerCompanies } from '@/features/peers'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
-import { ThesisButton, ThesisDialog } from '@/features/thesis'
+import { ThesisButton } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { WhatIfPanel } from '@/features/what-if'
-import { toAlertId } from '@/lib/alerts/alerts'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
-import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
-interface StockSearchParams {
-  /** Opens a modal over the page */
-  form?: 'thesis' | 'alert'
-  /** The alert to edit in it, instead of a new one */
-  edit?: string
-}
+import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
 export const Route = createFileRoute('/stocks/$symbol')({
-  validateSearch: ({ form, edit }: Record<string, unknown>): StockSearchParams => {
-    if (form === 'alert') return { form, edit: toAlertId(edit) }
-    return form === 'thesis' ? { form } : {}
-  },
+  validateSearch: parseFormSearch,
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.symbol)) throw notFound()
@@ -46,42 +36,23 @@ export const Route = createFileRoute('/stocks/$symbol')({
 
 const actions = (stock: Stock) => (
   <>
-    <WatchButton stock={stock} showText />
+    <WatchButton instrument={stock} showText />
     <CompareButton stock={stock} />
-    <ThesisButton stock={stock} />
-    <AlertButton stock={stock} />
+    <ThesisButton instrument={stock} />
+    <AlertButton instrument={stock} />
   </>
 )
-const smallWatchButton = (stock: Stock) => <WatchButton stock={stock} />
+const smallWatchButton = (stock: Stock) => <WatchButton instrument={stock} />
 
 function StockPage() {
   const { symbol } = Route.useParams()
-  const { form, edit } = Route.useSearch()
-  const navigate = Route.useNavigate()
-  const closeForm = useCloseModal(
-    (options) => void navigate({ search: {}, replace: true, resetScroll: false, ...options }),
-  )
+  const search = Route.useSearch()
   return (
     <>
       <SectionBoundary errorTitle="Couldn't load this stock" skeleton={<QuoteHeaderSkeleton />}>
         <StockIntro symbol={symbol} />
       </SectionBoundary>
-      {form === 'thesis' && <ThesisDialog symbol={symbol} onClose={closeForm} />}
-      {form === 'alert' && (
-        <AlertDialog
-          symbol={symbol}
-          editing={edit}
-          onEdit={(id) =>
-            void navigate({
-              search: { form, edit: id },
-              replace: true,
-              state: true,
-              resetScroll: false,
-            })
-          }
-          onClose={closeForm}
-        />
-      )}
+      <InstrumentForms symbol={symbol} {...search} />
     </>
   )
 }

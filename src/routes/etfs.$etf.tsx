@@ -2,17 +2,24 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { useEtfs } from '@/data/queries/instruments'
+import { AlertButton } from '@/features/alerts'
 import { EtfChartPanel, ReadingsPanel } from '@/features/chart'
 import { EtfContentsPanel, EtfCostPanel } from '@/features/etfs'
 import { HorizonLens } from '@/features/horizon'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
 import { FomoCheck, RiskCheck } from '@/features/reality-check'
 import { BuyZonePanel, ReceiptPanel } from '@/features/signals'
+import { ThesisButton } from '@/features/thesis'
+import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
+import type { Etf } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+
+import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
 // The parameter isn't called `symbol`, as the frame treats that one as a stock
 export const Route = createFileRoute('/etfs/$etf')({
+  validateSearch: parseFormSearch,
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.etf)) throw notFound()
@@ -21,15 +28,24 @@ export const Route = createFileRoute('/etfs/$etf')({
   component: EtfPage,
 })
 
+const actions = (etf: Etf) => (
+  <>
+    <WatchButton instrument={etf} showText />
+    <ThesisButton instrument={etf} />
+    <AlertButton instrument={etf} />
+  </>
+)
+
 function EtfPage() {
   const { etf } = Route.useParams()
+  const search = Route.useSearch()
   return (
-    <SectionBoundary
-      errorTitle="Couldn't load this ETF"
-      skeleton={<QuoteHeaderSkeleton hasActions={false} />}
-    >
-      <EtfIntro symbol={etf} />
-    </SectionBoundary>
+    <>
+      <SectionBoundary errorTitle="Couldn't load this ETF" skeleton={<QuoteHeaderSkeleton />}>
+        <EtfIntro symbol={etf} />
+      </SectionBoundary>
+      <InstrumentForms symbol={etf} {...search} />
+    </>
   )
 }
 
@@ -39,7 +55,7 @@ function EtfIntro({ symbol }: { symbol: string }) {
   if (!etf) return <p>Tickwise doesn&apos;t cover the ETF {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={etf} />
+      <QuoteHeader instrument={etf} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <EtfChartPanel symbol={symbol} />

@@ -2,14 +2,20 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 
 import { pageTitle } from '@/app/page-title'
 import { useIndices } from '@/data/queries/instruments'
+import { AlertButton } from '@/features/alerts'
 import { IndexChartPanel, ReadingsPanel } from '@/features/chart'
 import { IndexCompaniesPanel, IndexMovePanel } from '@/features/indices'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
+import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
+import type { MarketIndex } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+
+import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
 // The parameter isn't called `symbol`, as the frame treats that one as a stock
 export const Route = createFileRoute('/indices/$index')({
+  validateSearch: parseFormSearch,
   beforeLoad: ({ params }) => {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- how the router expects it
     if (!symbolPattern.test(params.index)) throw notFound()
@@ -18,15 +24,26 @@ export const Route = createFileRoute('/indices/$index')({
   component: IndexPage,
 })
 
+const actions = (index: MarketIndex) => (
+  <>
+    <WatchButton instrument={index} showText />
+    <AlertButton instrument={index} />
+  </>
+)
+
 function IndexPage() {
   const { index } = Route.useParams()
+  const search = Route.useSearch()
   return (
-    <SectionBoundary
-      errorTitle="Couldn't load this index"
-      skeleton={<QuoteHeaderSkeleton hasActions={false} />}
-    >
-      <IndexIntro symbol={index} />
-    </SectionBoundary>
+    <>
+      <SectionBoundary
+        errorTitle="Couldn't load this index"
+        skeleton={<QuoteHeaderSkeleton hasFewActions />}
+      >
+        <IndexIntro symbol={index} />
+      </SectionBoundary>
+      <InstrumentForms symbol={index} {...search} />
+    </>
   )
 }
 
@@ -36,7 +53,7 @@ function IndexIntro({ symbol }: { symbol: string }) {
   if (!index) return <p>Tickwise doesn&apos;t cover the index {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={index} />
+      <QuoteHeader instrument={index} action={actions} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <IndexChartPanel symbol={symbol} />
         {/* Beside the chart and what follows it, or between them on narrower screens */}
