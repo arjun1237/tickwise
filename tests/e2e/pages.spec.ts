@@ -40,6 +40,29 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Watchlist' })).toBeVisible()
   })
 
+  test('leads a beginner from an index to its companies and ETFs, and compares two', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const ways = page.getByRole('region', { name: 'Ways to invest' })
+    await ways.getByRole('link', { name: 'NIFTY 50' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'NIFTY 50' })).toBeVisible()
+    const companies = page.getByRole('table', { name: 'Companies in the NIFTY 50' })
+    await companies.getByRole('link', { name: /^HDFC Bank/ }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'HDFC Bank' })).toBeVisible()
+    await page.goBack()
+
+    const etfs = page.getByRole('region', { name: 'ETFs that follow it' })
+    await expect(etfs.getByRole('rowheader')).toHaveCount(2)
+    await etfs.getByRole('link', { name: 'Compare these ETFs' }).click()
+    await expect(page.getByRole('region', { name: 'Overlap', exact: true })).toContainText(
+      'Practically the same',
+    )
+    await expect(
+      page.getByRole('region', { name: 'Costs and contents', exact: true }),
+    ).toContainText('Lowest: 0.04%')
+  })
+
   for (const path of [
     '/',
     '/stocks/NSE:RELIANCE',
@@ -65,6 +88,9 @@ test.describe('on a phone', () => {
         ? page.getByRole('dialog').getByRole('heading')
         : page.getByRole('heading', { level: 1 })
       await expect(heading).toBeVisible()
+      if (path === '/') {
+        await expect(page.getByRole('region', { name: 'Ways to invest' })).toContainText('InvITs')
+      }
       if (path.startsWith('/stocks')) await expectChart(page, '1D')
       if (path.startsWith('/indices')) {
         await expect(page.getByRole('region', { name: 'What moved it today' })).toContainText(

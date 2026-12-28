@@ -251,3 +251,33 @@ test('finds a REIT, and shows how much of its payouts is own money', async ({ pa
   await page.goto('/trusts/NYSE:SPG')
   await expect(parts).toContainText('all of it was earned')
 })
+
+test('explains each way to invest, and leads to its list and lesson', async ({ page }) => {
+  await page.goto('/')
+  const ways = page.getByRole('region', { name: 'Ways to invest' })
+  await expect(ways.getByRole('heading', { level: 3 })).toHaveText([
+    'One company',
+    'Many companies at once',
+    'Gold',
+    'Buildings and roads',
+  ])
+  await expect(ways).toContainText('5 REITs and 3 InvITs')
+  await expect(ways).toContainText('What can go wrong')
+
+  // Gold only, without the funds that hold companies
+  await ways.getByRole('link', { name: 'See all gold ETFs' }).click()
+  await expect(page).toHaveURL(/\/screener\?market=IN&type=etf&holds=gold$/)
+  await expect(page.getByRole('region', { name: 'Results' })).toContainText(
+    '2 of 7 Indian ETFs match',
+  )
+  await page.goBack()
+  await ways.getByRole('link', { name: 'Learn about ETFs' }).click()
+  await expect(page).toHaveURL(/\/learn#etfs$/)
+  await expect(page.getByRole('heading', { name: 'What is an ETF?' })).toBeInViewport()
+
+  // The US has no InvITs
+  await page.goto('/')
+  await page.getByRole('radio', { name: 'US', exact: true }).click()
+  await expect(ways).toContainText('8 REITs')
+  await expect(ways).not.toContainText('InvIT')
+})
