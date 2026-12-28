@@ -2,42 +2,19 @@ import { useCallback, useMemo } from 'react'
 
 import { useDailyCandlesIfAny, useLiveCandles } from '@/data/queries/candles'
 import { useEventSources } from '@/data/queries/events'
-import { useBuyZone } from '@/data/queries/outlook'
 import { useAlertsIfAny } from '@/data/storage/alerts'
-import { formatPrice } from '@/lib/format/numbers'
 import { isIntraday } from '@/lib/market/candles'
 import { dayMoves, eventsByDay, marksByCandle } from '@/lib/market/day-events'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Horizon } from '@/lib/schemas/chart'
 import type { Candle, Timeframe } from '@/lib/schemas/market-data'
-import { signalRules } from '@/lib/signals/rules'
-import type { Zone } from '@/lib/signals/trades'
 import { useChartStore } from '@/stores/chart'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import type { ChartSeries, Mark } from '@/ui-lib/charts/time-chart'
 
 import { eventMarks } from './event-marks'
 import { PriceChart, type PriceChartProps } from './price-chart'
-
-/** The buy zone as a band, with lines for its stop-loss and target. */
-function withZone(price: ChartSeries, zone: Zone, colors: ChartColors, fit: boolean): ChartSeries {
-  const { top, bottom, stop, target } = zone
-  return {
-    ...price,
-    band: {
-      from: bottom,
-      to: top,
-      colour: colors.accent,
-      label: 'Buy zone',
-      ...(fit && { fit: { low: stop, high: target } }),
-    },
-    levels: [
-      ...(price.levels ?? []),
-      { value: target, colour: colors.up, title: 'Target', showOnAxis: true },
-      { value: stop, colour: colors.down, title: 'Stop-loss', showOnAxis: true },
-    ],
-  }
-}
+import { useZone } from './use-zone'
 
 /** The chart of a stock, with its buy zone, alerts and events. */
 export default function StockChart({
@@ -56,9 +33,8 @@ export default function StockChart({
     symbol,
     setup: { timeframe },
   } = props
-  const { market } = parseSymbol(symbol)
   const alerts = useAlertsIfAny()
-  const zone = useBuyZone(symbol, horizon)
+  const { addZone, note } = useZone(symbol, horizon, timeframe)
   const candles = useLiveCandles(symbol, timeframe)
   const colors = useChartColors()
   const { marks, dayAt } = useMarks(symbol, timeframe, candles, day, colors)
@@ -76,11 +52,9 @@ export default function StockChart({
           ),
         ],
       }
-      // On other timeframes the levels can be so far apart that the candles would look flat
-      const fit = timeframe === signalRules[horizon].timeframe
-      return { ...(zone ? withZone(price, zone, colors, fit) : price), marks }
+      return { ...addZone(price), marks }
     },
-    [alerts, colors, horizon, marks, symbol, timeframe, zone],
+    [addZone, alerts, colors, marks, symbol],
   )
 
   return (
@@ -88,11 +62,7 @@ export default function StockChart({
       {...props}
       candles={candles}
       decorate={decorate}
-      note={
-        zone
-          ? ` It marks the buy zone from ${formatPrice(zone.bottom, market)} to ${formatPrice(zone.top, market)}.`
-          : ''
-      }
+      note={note}
       onPick={(time) => {
         const picked = dayAt(time)
         if (picked !== undefined) onDayChange(picked)
