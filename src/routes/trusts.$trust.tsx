@@ -32,7 +32,7 @@ function TrustPage() {
   )
 }
 
-/** Like the page of an ETF. The payouts come first, as they are why most people buy one. */
+/** Like the page of an ETF, with what it pays and owns instead of what is inside and what it costs. */
 function TrustIntro({ symbol }: { symbol: string }) {
   const trust = useTrusts(parseSymbol(symbol).market).find((item) => item.symbol === symbol)
   if (!trust) return <p>Tickwise doesn&apos;t cover the REIT or InvIT {symbol}.</p>
@@ -40,8 +40,6 @@ function TrustIntro({ symbol }: { symbol: string }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       <QuoteHeader instrument={trust} />
-      <PayoutPanel trust={trust} />
-      <HoldingsPanel trust={trust} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <FundChartPanel symbol={symbol} />
@@ -51,6 +49,8 @@ function TrustIntro({ symbol }: { symbol: string }) {
         </div>
         <ReadingsPanel symbol={symbol} />
       </div>
+      <PayoutPanel trust={trust} />
+      <HoldingsPanel trust={trust} />
       <ReceiptPanel symbol={symbol} noun={noun} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RiskCheck symbol={symbol} noun={noun} />

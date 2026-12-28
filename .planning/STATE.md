@@ -485,7 +485,7 @@ Asked for by the user, merged as PR #40.
 ## Phase 6, step 6a: pages for REITs and InvITs (2026-12-28)
 - Step 6 is split into four PRs, agreed with the user: 6a pages, 6b watchlist, alerts and theses, 6c Screener, 6d Compare (see `ROADMAP.md`).
 - `/trusts/$trust`, opened from search, which also finds them by "REIT" or "InvIT". Five Indian REITs, three InvITs and eight US REITs. Bagmane REIT is left out, as it had made only two payouts since May 2026.
-- `features/trusts`: "What it pays you" comes first, above the chart, then "What it owns". The rest is the page of an ETF. The logic is in `lib/valuation/payouts.ts`.
+- `features/trusts`: the page of an ETF, with "What it pays you" and "What it owns" below the chart and its readings. They were above it at first, but the user wants the chart first (2026-12-29), as on every other page. The logic is in `lib/valuation/payouts.ts`.
 - **The yield is shown twice, with and without the investor's own money** (return of capital). This matters: 86% of Embassy's payout for July to September 2026 was repayment of debt. The page says that this isn't a warning by itself, as the cash often comes from rent.
 - **When the split is known differs:** Indian trusts publish it with each payout, US ones in January for the year before. So `parts` can be `null`, and a US page shows the split of the last known year and "Not known yet" for the others.
 - **`/api/trust?symbol=`** is a new address, documented in `docs/API.md`. `trustSchema` and `/api/dividends` are unchanged. The Python models weren't run.
