@@ -180,6 +180,61 @@ export const etfFactsSchema = z.object({
     .nullable(),
 })
 
+/** What a REIT or an InvIT mostly owns. */
+export const trustHoldingSchema = z.enum([
+  'offices',
+  'malls',
+  'shops',
+  'warehouses',
+  'storage',
+  'healthCare',
+  'leisure',
+  'dataCentres',
+  'towers',
+  'powerLines',
+  'roads',
+])
+
+/** Where the money of a payout comes from. */
+export const payoutKindSchema = z.enum([
+  /** What US tax rules count as ordinary income: mostly rent */
+  'income',
+  'dividend',
+  'interest',
+  /** From selling something for more than it cost */
+  'capitalGain',
+  'other',
+  /** Counts as the investor's own money coming back, not as something earned */
+  'ownMoney',
+])
+
+export const trustPayoutSchema = z.object({
+  /** Whoever buys on this day or later doesn't get the payout. */
+  exDate: z.iso.date(),
+  /** Per unit or share, before tax. */
+  amount: z.number().positive(),
+  /** Add up to `amount`. Null until the trust says what it was made of. */
+  parts: z
+    .array(z.object({ kind: payoutKindSchema, amount: z.number().positive() }))
+    .min(1)
+    .nullable(),
+})
+
+/** What a REIT or an InvIT owns and has paid out. */
+export const trustProfileSchema = z.object({
+  symbol: symbolSchema,
+  /** Null for anything else, or a mix without a main part. */
+  owns: trustHoldingSchema.nullable(),
+  /** The same in more detail, as a sentence without a full stop. */
+  description: z.string().min(1),
+  /** How much of its space is let, and when. Null where that says nothing, as for roads. */
+  occupancy: z.object({ share: z.number().min(0).max(1), from: z.iso.date() }).nullable(),
+  /** How many payouts a full year usually has. */
+  payoutsPerYear: z.number().int().positive(),
+  /** Oldest first, only those that no longer come with the unit. */
+  payouts: z.array(trustPayoutSchema),
+})
+
 /** Sent by the browser over the live stream. */
 export const streamRequestSchema = z.object({
   type: z.enum(['subscribe', 'unsubscribe']),
@@ -200,6 +255,11 @@ export type Etf = z.infer<typeof etfSchema>
 export type EtfProfile = z.infer<typeof etfProfileSchema>
 export type EtfHolding = z.infer<typeof etfHoldingSchema>
 export type EtfFacts = z.infer<typeof etfFactsSchema>
+export type Trust = z.infer<typeof trustSchema>
+export type TrustHolding = z.infer<typeof trustHoldingSchema>
+export type TrustProfile = z.infer<typeof trustProfileSchema>
+export type TrustPayout = z.infer<typeof trustPayoutSchema>
+export type PayoutKind = z.infer<typeof payoutKindSchema>
 export type Instrument = z.infer<typeof instrumentSchema>
 export type InstrumentType = z.infer<typeof instrumentTypeSchema>
 export type Quote = z.infer<typeof quoteSchema>
