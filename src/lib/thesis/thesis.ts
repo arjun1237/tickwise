@@ -1,4 +1,5 @@
 import type { SavedInstrument } from '@/lib/market/instruments'
+import type { Instrument } from '@/lib/schemas/market-data'
 
 import type { Condition, ConditionKind } from './conditions'
 
@@ -16,7 +17,7 @@ export type Change = { at: number } & (
   | { kind: 'reason'; before: string }
 )
 
-/** Why the user owns or wants a stock or an ETF, with what has to stay true for that. */
+/** Why the user owns or wants a stock, an ETF or a trust, with what has to stay true for that. */
 export interface Thesis extends SavedInstrument {
   type?: ThesisType
   view: 'own' | 'want'
@@ -31,7 +32,8 @@ export interface Thesis extends SavedInstrument {
 }
 
 /** Nobody can own an index. */
-export type ThesisType = 'stock' | 'etf'
+export type ThesisType = 'stock' | 'etf' | 'trust'
+export type ThesisInstrument = Extract<Instrument, { type: ThesisType }>
 
 /** What the user fills in. */
 export interface Draft {

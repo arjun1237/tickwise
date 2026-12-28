@@ -1,7 +1,8 @@
 import { sma } from '@/lib/indicators/trend'
-import { latestSession } from '@/lib/market/sessions'
+import { latestSession, marketDate } from '@/lib/market/sessions'
 import type { FinancialYear } from '@/lib/schemas/fundamentals'
-import type { Candle, Market } from '@/lib/schemas/market-data'
+import type { Candle, Market, TrustProfile } from '@/lib/schemas/market-data'
+import { payoutChange, payoutCheckDays } from '@/lib/valuation/payouts'
 import {
   debtToEquity,
   earningsGrowth,
@@ -22,13 +23,14 @@ export const conditionKinds = [
   'netMargin',
   'debtToEquity',
   'dividend',
+  'payout',
   'priceToEarnings',
 ] as const
 export type ConditionKind = (typeof conditionKinds)[number]
 
 interface Rule {
-  /** Checked at every close, or with the yearly accounts */
-  from: 'prices' | 'accounts'
+  /** Checked at every close, with the yearly accounts, or at every payout of a trust */
+  from: 'prices' | 'accounts' | 'payouts'
   /** Whether the limit is the lowest or the highest value that is still fine */
   side: 'min' | 'max'
   unit: 'price' | 'percent' | 'ratio'
@@ -49,10 +51,11 @@ export const conditionRules: Record<ConditionKind, Rule> = {
   netMargin: { from: 'accounts', side: 'min', unit: 'percent', digits: 1 },
   debtToEquity: { from: 'accounts', side: 'max', unit: 'ratio', digits: 2 },
   dividend: { from: 'accounts', side: 'min', unit: 'percent', digits: 1, fixed: 0 },
+  payout: { from: 'payouts', side: 'min', unit: 'percent', digits: 1, fixed: 0 },
   priceToEarnings: { from: 'prices', side: 'max', unit: 'ratio', digits: 1 },
 }
 
-/** What the user expects to stay true about a stock or an ETF. */
+/** What the user expects to stay true about a stock, an ETF or a trust. */
 export interface Condition {
   kind: ConditionKind
   /** Percentages are ratios: 0.15 for 15%. */
@@ -68,12 +71,14 @@ export interface Facts {
   market: Market
   /** Finished trading days, oldest first */
   candles: Candle[]
-  /** Published years, oldest first. None for an ETF. */
+  /** Published years, oldest first. None for an ETF or a trust. */
   years: FinancialYear[]
+  /** What a REIT or an InvIT has paid out. Null for anything else. */
+  trust: Pick<TrustProfile, 'payouts' | 'payoutsPerYear'> | null
 }
 
 interface Point {
-  /** Start of the trading day, or of the day the accounts came out */
+  /** Start of the trading day, or of the day of the accounts or the payout */
   time: number
   /** Null if it can't be worked out, such as a P/E without a profit */
   value: number | null
@@ -195,24 +200,47 @@ function accountsPoints(kind: ConditionKind, limit: number, years: FinancialYear
     )
 }
 
+function payoutPoints(limit: number, { trust, candles, market }: Facts, since: number): Point[] {
+  const latest = candles.at(-1)
+  if (!trust || !latest) return []
+  const { payouts, payoutsPerYear } = trust
+  const days = payoutCheckDays(payouts, payoutsPerYear, marketDate(latest.time, market))
+  return days
+    .slice(startIndex(days.findLastIndex((day) => Date.parse(day) <= since)))
+    .map((day) =>
+      pointAt(
+        Date.parse(day),
+        payoutChange(payouts, payoutsPerYear, day),
+        limit,
+        conditionRules.payout,
+      ),
+    )
+}
+
 /** Every check since a time, starting with how things stood then. */
-const pointsOf = (
+function pointsOf(
   kind: ConditionKind,
   limit: number,
   facts: Facts,
   since: number,
   startedAt = since,
-) =>
-  conditionRules[kind].from === 'prices'
-    ? pricePoints(kind, limit, facts, since, startedAt)
-    : accountsPoints(kind, limit, facts.years, since)
+): Point[] {
+  switch (conditionRules[kind].from) {
+    case 'prices':
+      return pricePoints(kind, limit, facts, since, startedAt)
+    case 'accounts':
+      return accountsPoints(kind, limit, facts.years, since)
+    case 'payouts':
+      return payoutPoints(limit, facts, since)
+  }
+}
 
 /** Closer to the limit than this counts as near: in points for percentages, else as a share. */
 const NEAR = { percent: 0.01, ratio: 0.03, price: 0.03 }
 
 function isNear(value: number, { kind, limit }: Pick<Condition, 'kind' | 'limit'>) {
-  // A dividend is cut or it isn't
-  if (kind === 'dividend') return false
+  // A dividend or a payout is cut or it isn't
+  if (kind === 'dividend' || kind === 'payout') return false
   const { unit } = conditionRules[kind]
   const gap = Math.abs(value - limit)
   return gap <= NEAR[unit] * (unit === 'percent' ? 1 : limit)
@@ -235,7 +263,7 @@ export interface Judgement {
 }
 
 /**
- * Whether a condition still holds. Looks at every close or yearly result since it was added,
+ * Whether a condition still holds. Looks at every close, yearly result or payout since it was added,
  * so a break is found with its date even if nobody was looking.
  */
 export function judge(condition: Condition, facts: Facts, startedAt: number): Judgement {
@@ -282,7 +310,7 @@ export function judgeToday(
   { price, time }: { price: number; time: number },
 ): 'breaks' | 'returns' | null {
   const last = facts.candles.at(-1)
-  if (!last || conditionRules[condition.kind].from === 'accounts') return null
+  if (!last || conditionRules[condition.kind].from !== 'prices') return null
   const { open } = latestSession(time, facts.market)
   if (open <= last.time) return null
   const today = { time: open, open: price, high: price, low: price, close: price, volume: 0 }
@@ -297,23 +325,28 @@ export function judgeToday(
 export const isNewBreak = ({ seen }: Condition, { status, brokeAt }: Judgement) =>
   status === 'broken' && seen !== brokeAt
 
-const RECORD_DAYS = 250
-const RECORD_YEARS = 10
+/** How many checks to look back at, and what they are called */
+const RECORD = {
+  prices: { count: 250, unit: 'days' },
+  accounts: { count: 10, unit: 'years' },
+  payouts: { count: 20, unit: 'payouts' },
+} as const
 
 /** How often a condition was true before, to tell whether its limit is too strict. */
 export function pastRecord(kind: ConditionKind, limit: number, facts: Facts) {
-  const isDaily = conditionRules[kind].from === 'prices'
-  const start = isDaily ? (facts.candles.at(-RECORD_DAYS) ?? facts.candles[0])?.time : 0
+  const { from } = conditionRules[kind]
+  const { count, unit } = RECORD[from]
+  const start = from === 'prices' ? (facts.candles.at(-count) ?? facts.candles[0])?.time : 0
   if (start === undefined) return null
   // Just after the close before, so that the first day counts too
   const known = pointsOf(kind, limit, facts, start)
-    .slice(isDaily ? -RECORD_DAYS : -RECORD_YEARS)
+    .slice(-count)
     .filter(({ holds }) => holds !== null)
   if (known.length === 0) return null
   return {
     held: known.filter(({ holds }) => holds).length,
     checks: known.length,
-    unit: isDaily ? ('days' as const) : ('years' as const),
+    unit,
   }
 }
 
