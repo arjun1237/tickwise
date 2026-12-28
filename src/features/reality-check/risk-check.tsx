@@ -1,5 +1,3 @@
-import { useId, useState } from 'react'
-
 import { useBuyZone } from '@/data/queries/outlook'
 import { usePastFalls } from '@/data/queries/reality'
 import { formatPercent, formatPrice, formatRoundMoney, formatShare } from '@/lib/format/numbers'
@@ -14,6 +12,7 @@ import { gainToRecover, largestAmount, parseAmount, type PastFalls } from '@/lib
 import { usePreferences } from '@/stores/preferences'
 import { useRiskStore } from '@/stores/risk'
 import { HelpTip } from '@/ui-lib/common/help-tip'
+import { MoneyField } from '@/ui-lib/common/money-field'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
@@ -198,43 +197,16 @@ function AmountField({
   field: 'invest' | 'limit'
   market: Market
 }) {
-  const id = useId()
   const saved = useRiskStore((state) => state.amounts[market][field])
   const change = useRiskStore((state) => state.change)
-  const grouped = (amount: number | null) =>
-    amount === null ? '' : amount.toLocaleString(markets[market].locale)
-  // What is being typed, until the field is left. Then the saved amount shows, with commas.
-  const [draft, setDraft] = useState<string | null>(null)
-  const isWrong = draft !== null && draft.trim() !== '' && parseAmount(draft) === null
   return (
-    <div className="grid content-start gap-1">
-      <label htmlFor={id} className="text-xs text-muted-foreground">
-        {label}
-      </label>
-      <div className="flex items-center gap-1.5 rounded-lg border border-input bg-inset px-3 focus-within:ring-2 focus-within:ring-ring">
-        <span aria-hidden className="text-muted-foreground">
-          {formatRoundMoney(0, market).replace('0', '')}
-        </span>
-        <input
-          id={id}
-          inputMode="decimal"
-          autoComplete="off"
-          aria-invalid={isWrong}
-          aria-describedby={isWrong ? `${id}-error` : undefined}
-          value={draft ?? grouped(saved)}
-          onChange={({ target }) => {
-            setDraft(target.value)
-            change(market, { [field]: parseAmount(target.value) })
-          }}
-          onBlur={() => setDraft(null)}
-          className="h-9 w-full min-w-0 bg-transparent font-mono outline-none"
-        />
-      </div>
-      {isWrong && (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          Enter a number above 0.
-        </p>
-      )}
-    </div>
+    <MoneyField
+      label={label}
+      value={saved}
+      sign={formatRoundMoney(0, market).replace('0', '')}
+      locale={markets[market].locale}
+      parse={parseAmount}
+      onChange={(amount) => change(market, { [field]: amount })}
+    />
   )
 }
