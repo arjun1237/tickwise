@@ -16,6 +16,7 @@ import { WatchButton } from '@/features/watchlist'
 import { markets } from '@/lib/market/markets'
 import type { Stock } from '@/lib/schemas/market-data'
 import { usePreferences } from '@/stores/preferences'
+import { ChangingPage } from '@/ui-lib/common/changing-page'
 
 export const Route = createFileRoute('/')({
   head: pageTitle('Markets'),
@@ -26,9 +27,10 @@ const watchButton = (stock: Stock) => <WatchButton stock={stock} />
 
 function MarketsPage() {
   // Deferred, so the old market stays visible until the new one has loaded
-  const market = useDeferredValue(usePreferences((state) => state.market))
+  const chosen = usePreferences((state) => state.market)
+  const market = useDeferredValue(chosen)
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <ChangingPage isChanging={chosen !== market} label={`Loading ${markets[chosen].name}…`}>
       <h1 className="text-2xl font-bold tracking-tight">{markets[market].name}</h1>
       <div className="grid gap-4 lg:grid-cols-[3fr_1fr]">
         <MarketIndices market={market} />
@@ -48,6 +50,6 @@ function MarketsPage() {
         <NearEdges market={market} action={watchButton} className="xl:w-84" />
       </div>
       <SectorHeatmap market={market} />
-    </div>
+    </ChangingPage>
   )
 }

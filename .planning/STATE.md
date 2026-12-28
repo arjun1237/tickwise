@@ -434,9 +434,12 @@ Asked for by the user, merged as PR #40.
 - Not simulated: dividends that US funds pay out, and how far a fund strays from its index.
 - `ChangingPanel` and `MoneyField` in `ui-lib/common` are shared now. `use-zone.ts` draws the buy zone on both charts.
 
+## Loading sign when the market changes (2026-12-28)
+- Asked for by the user. Markets and Screener keep the old market until the new one has loaded, which took over a second without a sign of it. `ChangingPage` in `ui-lib/common` now fades the page and shows what is loading. The other pages have skeletons, or nothing to load.
+
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. Phase 6, step 5a: ETFs in the watchlist, alerts and theses (see `ROADMAP.md`). Index pages get alerts and the watchlist there too, and a list of their ETFs in step 5c.
+2. Phase 6, step 5a: ETFs in the watchlist, alerts and theses (see `ROADMAP.md`). Index pages get alerts and the watchlist there too, and a list of their ETFs in step 5c. News for both is step 5d.
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).
