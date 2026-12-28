@@ -18,6 +18,7 @@ export const Route = createFileRoute('/glossary')({
 
 const groupTitles: Record<Term['group'], string> = {
   market: 'Market',
+  fund: 'ETFs, REITs and InvITs',
   company: 'Company',
   chart: 'Chart',
   indicator: 'Indicators',
