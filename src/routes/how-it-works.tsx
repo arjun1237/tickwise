@@ -51,8 +51,8 @@ function HowItWorks() {
         <p>
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
-          the search box. It finds the main indices too, and a label says which is which. The page
-          of a stock has thirteen parts:
+          the search box. It finds the main indices and some ETFs too, and a label says which is
+          which. The page of a stock has thirteen parts:
         </p>
         <ul>
           <li>
@@ -116,6 +116,10 @@ function HowItWorks() {
             price did since. Links lead to real news and official filings.
           </li>
         </ul>
+        <p>
+          The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
+          inside the fund, and what its fee costs you in money over the years.
+        </p>
       </InfoSection>
       <InfoSection title="4. Find stocks that fit">
         <p>
