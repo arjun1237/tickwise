@@ -114,10 +114,12 @@ test('search tells indices from stocks and opens the page of an index', async ({
   // The page belongs to its own market
   await expect(page.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
 
-  // Comparisons take stocks only
+  // Comparisons take stocks and ETFs only
   await page.goto('/compare')
   await page.getByRole('combobox', { name: 'Add a stock' }).fill('nifty')
-  await expect(page.getByText('No stock matches “nifty”')).toBeVisible()
+  // Its ETFs can be compared, the index itself can't
+  await expect(page.getByRole('option', { name: /NIFTYBEES/ })).toBeVisible()
+  await expect(page.getByRole('option', { name: /NSE:NIFTY$/ })).toHaveCount(0)
 })
 
 test('goes from an index to what moved it and its companies', async ({ page }) => {

@@ -119,7 +119,7 @@ function HowItWorks() {
         <p>
           The page of an ETF looks much the same. Instead of the fundamentals, it shows what is
           inside the fund, and what its fee costs you in money over the years. The page of an index
-          shows what moved it and its main companies.
+          shows what moved it, the ETFs that follow it and its main companies.
         </p>
       </InfoSection>
       <InfoSection title="4. Find stocks and ETFs that fit">
@@ -164,24 +164,33 @@ function HowItWorks() {
       </InfoSection>
       <InfoSection title="6. Compare before you choose">
         <p>
-          <Link to="/compare">Compare</Link> puts up to five stocks of one market side by side:
+          <Link to="/compare">Compare</Link> puts up to five stocks of one market side by side, or
+          up to five ETFs. Your first choice decides which of the two it is, and the market:
         </p>
         <ul>
           <li>
             <strong>Performance</strong>: how much each rose or fell since the same day, and its
-            worst fall on the way. You can include dividends.
+            worst fall on the way. For stocks, you can include dividends.
           </li>
           <li>
-            <strong>Battle</strong>: two of them in six rounds, such as value, growth and low debt,
-            with a radar that shows where each one is strong.
+            <strong>Battle</strong>, for stocks: two of them in six rounds, such as value, growth
+            and low debt, with a radar that shows where each one is strong.
           </li>
           <li>
-            <strong>Side by side</strong>: size, ratios and profit growth, with the strongest figure
-            marked.
+            <strong>Side by side</strong>, for stocks: size, ratios and profit growth, with the
+            strongest figure marked.
           </li>
           <li>
-            <strong>Price against the sector</strong>: whether each costs more or less than is usual
-            in its own sector and market.
+            <strong>Price against the sector</strong>, for stocks: whether each costs more or less
+            than is usual in its own sector and market.
+          </li>
+          <li>
+            <strong>Costs and contents</strong>, for ETFs: the yearly fee, what it takes from your
+            own amount over the years, and how many companies are inside.
+          </li>
+          <li>
+            <strong>Overlap</strong>, for ETFs: how much of two funds is in the same companies. Two
+            funds with a high overlap spread your money less than it seems.
           </li>
         </ul>
         <p>The address of the page holds your choice, so you can share it with Copy link.</p>

@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Market, Sector, Stock } from '@/lib/schemas/market-data'
+import type { Etf, EtfFacts, Market, Sector, Stock } from '@/lib/schemas/market-data'
 
 import {
   assignSlots,
   choosePair,
   formatSelection,
-  keepOneMarket,
   parseSelection,
+  sortSelection,
   suggestCompanies,
+  suggestEtfs,
 } from './comparison'
+
+const stock = (symbol: string, market: Market, sector: Sector = 'Technology'): Stock => ({
+  type: 'stock',
+  symbol,
+  name: symbol,
+  market,
+  sector,
+  sharesOutstanding: 1,
+})
+const etf = (symbol: string, market: Market): Etf => ({ type: 'etf', symbol, name: symbol, market })
 
 describe('parseSelection', () => {
   it('reads the address it was shared as', () => {
@@ -25,14 +36,39 @@ describe('parseSelection', () => {
   })
 })
 
-describe('keepOneMarket', () => {
-  it('keeps the market of the first stock', () => {
-    expect(keepOneMarket(['NYSE:V', 'NSE:TCS', 'NASDAQ:AAPL'])).toEqual({
-      market: 'US',
+describe('sortSelection', () => {
+  const covered = [
+    stock('NYSE:V', 'US'),
+    stock('NASDAQ:AAPL', 'US'),
+    stock('NSE:TCS', 'IN'),
+    etf('NYSE:SPY', 'US'),
+    etf('NYSE:VOO', 'US'),
+    etf('NSE:ITBEES', 'IN'),
+  ]
+
+  it('keeps the market and the type of the first one', () => {
+    expect(
+      sortSelection(['NYSE:V', 'NSE:TCS', 'NYSE:SPY', 'NASDAQ:AAPL', 'NSE:ITBEES'], covered),
+    ).toEqual({
       kept: ['NYSE:V', 'NASDAQ:AAPL'],
-      others: ['NSE:TCS'],
+      unknown: [],
+      otherMarket: ['NSE:TCS', 'NSE:ITBEES'],
+      otherType: ['NYSE:SPY'],
     })
-    expect(keepOneMarket([])).toEqual({ market: undefined, kept: [], others: [] })
+    expect(sortSelection(['NYSE:VOO', 'NYSE:V', 'NYSE:SPY'], covered)).toMatchObject({
+      kept: ['NYSE:VOO', 'NYSE:SPY'],
+      otherType: ['NYSE:V'],
+    })
+  })
+
+  it("doesn't let an unknown one decide", () => {
+    expect(sortSelection(['NSE:NIFTY', 'NYSE:SPY'], covered)).toEqual({
+      kept: ['NYSE:SPY'],
+      unknown: ['NSE:NIFTY'],
+      otherMarket: [],
+      otherType: [],
+    })
+    expect(sortSelection([], covered).kept).toEqual([])
   })
 })
 
@@ -69,14 +105,6 @@ describe('assignSlots', () => {
 })
 
 describe('suggestCompanies', () => {
-  const stock = (symbol: string, market: Market, sector: Sector): Stock => ({
-    type: 'stock',
-    symbol,
-    name: symbol,
-    market,
-    sector,
-    sharesOutstanding: 1,
-  })
   const tcs = stock('NSE:TCS', 'IN', 'Technology')
   const infosys = stock('NSE:INFY', 'IN', 'Technology')
   const bank = stock('NSE:SBIN', 'IN', 'Financials')
@@ -90,5 +118,39 @@ describe('suggestCompanies', () => {
   it('leaves out stocks that are already compared', () => {
     expect(suggestCompanies([tcs, infosys], all)).toEqual([])
     expect(suggestCompanies([], all)).toEqual([])
+  })
+})
+
+describe('suggestEtfs', () => {
+  const [spy, voo, qqq, itbees] = [
+    etf('NYSE:SPY', 'US'),
+    etf('NYSE:VOO', 'US'),
+    etf('NASDAQ:QQQ', 'US'),
+    etf('NSE:ITBEES', 'IN'),
+  ]
+  const all = [spy, voo, qqq, itbees]
+  const fact = (symbol: string, name: string): EtfFacts => ({
+    symbol,
+    tracks: { name, symbol: null },
+    yearlyFee: 0.001,
+    holds: 'manySectors',
+    companies: null,
+  })
+  const facts = [
+    fact('NYSE:SPY', 'S&P 500'),
+    fact('NYSE:VOO', 'S&P 500'),
+    fact('NASDAQ:QQQ', 'Nasdaq-100'),
+  ]
+
+  it('takes the ones that follow the same index first', () => {
+    expect(suggestEtfs([spy], all, facts)).toEqual({ follows: 'S&P 500', etfs: [voo] })
+  })
+
+  it('then takes others of the same market', () => {
+    expect(suggestEtfs([spy, voo], all, facts)).toEqual({ follows: null, etfs: [qqq] })
+    expect(suggestEtfs([qqq], all, facts)).toEqual({ follows: null, etfs: [spy, voo] })
+    // Two funds without figures don't follow the same thing
+    expect(suggestEtfs([spy], all, [])).toEqual({ follows: null, etfs: [voo, qqq] })
+    expect(suggestEtfs([], all, facts)).toEqual({ follows: null, etfs: [] })
   })
 })

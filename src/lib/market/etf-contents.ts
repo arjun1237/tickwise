@@ -1,4 +1,4 @@
-import type { Sector } from '@/lib/schemas/market-data'
+import type { Etf, EtfFacts, Sector } from '@/lib/schemas/market-data'
 
 import type { IndexMember } from './index-moves'
 
@@ -21,3 +21,12 @@ export function goldPerUnit(gramsPerUnit: number, market: 'IN' | 'US') {
     ? { amount: gramsPerUnit, unit: 'gram' }
     : { amount: gramsPerUnit / GRAMS_PER_OUNCE, unit: 'ounce' }
 }
+
+/** The ETFs that follow an index, the lowest fee first. */
+export const trackersOf = (index: string, etfs: Etf[], facts: EtfFacts[]) =>
+  etfs
+    .flatMap((etf) => {
+      const fact = facts.find(({ symbol }) => symbol === etf.symbol)
+      return fact?.tracks.symbol === index ? [{ etf, yearlyFee: fact.yearlyFee }] : []
+    })
+    .sort((a, b) => a.yearlyFee - b.yearlyFee)

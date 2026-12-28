@@ -4,6 +4,7 @@ import { pageTitle } from '@/app/page-title'
 import { useEtfs } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { EtfChartPanel, ReadingsPanel } from '@/features/chart'
+import { CompareButton } from '@/features/compare'
 import { EtfContentsPanel, EtfCostPanel } from '@/features/etfs'
 import { HorizonLens } from '@/features/horizon'
 import { QuoteHeader, QuoteHeaderSkeleton } from '@/features/quote'
@@ -31,6 +32,7 @@ export const Route = createFileRoute('/etfs/$etf')({
 const actions = (etf: Etf) => (
   <>
     <WatchButton instrument={etf} showText />
+    <CompareButton instrument={etf} />
     <ThesisButton instrument={etf} />
     <AlertButton instrument={etf} />
   </>

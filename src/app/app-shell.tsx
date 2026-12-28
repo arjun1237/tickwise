@@ -8,6 +8,7 @@ import { LevelSwitch, ThemeToggle } from '@/features/preferences'
 import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
+import type { CoveredType } from '@/lib/market/instruments'
 import { parseSymbol, symbolPattern, toSymbol } from '@/lib/market/symbols'
 import type { InstrumentType, Market } from '@/lib/schemas/market-data'
 import { forOtherMarket, fromSearch, toSearch } from '@/lib/screener/link'
@@ -86,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
-const searchedTypes: InstrumentType[] = ['stock', 'index', 'etf']
+const searchedTypes: CoveredType[] = ['stock', 'index', 'etf']
 
 /** Opens the page of a stock, an index or an ETF. */
 function useOpenInstrument() {

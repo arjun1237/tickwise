@@ -46,6 +46,7 @@ test.describe('on a phone', () => {
     '/indices/NASDAQ:IXIC',
     '/etfs/NYSE:DIA',
     '/compare?stocks=NSE:TCS,NSE:INFY,NSE:M%26M',
+    '/compare?stocks=NYSE:VOO,NASDAQ:QQQ,NYSE:GLD',
     '/time-machine',
     '/theses?stock=NSE:TCS',
     '/alerts?stock=NSE:TCS',
@@ -75,7 +76,14 @@ test.describe('on a phone', () => {
         )
         await expect(page.getByRole('region', { name: 'What it costs you' })).toContainText('0.16%')
       }
-      if (path.startsWith('/compare')) {
+      if (path.includes('NYSE:VOO')) {
+        await expect(page.getByRole('region', { name: 'Overlap' })).toContainText('Microsoft')
+        await expect(
+          page.getByRole('region', { name: 'Costs and contents', exact: true }),
+        ).toContainText('0.03%')
+        // A suggestion with a name longer than the screen
+        await expect(page.getByRole('button', { name: /^Add State Street/ }).first()).toBeVisible()
+      } else if (path.startsWith('/compare')) {
         await expect(page.getByRole('region', { name: 'Performance' })).toContainText('Worst fall')
         await expect(page.getByRole('region', { name: 'Side by side', exact: true })).toContainText(
           'P/E ratio',

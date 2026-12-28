@@ -37,7 +37,7 @@ export const Route = createFileRoute('/stocks/$symbol')({
 const actions = (stock: Stock) => (
   <>
     <WatchButton instrument={stock} showText />
-    <CompareButton stock={stock} />
+    <CompareButton instrument={stock} />
     <ThesisButton instrument={stock} />
     <AlertButton instrument={stock} />
   </>

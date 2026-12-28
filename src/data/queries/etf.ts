@@ -1,9 +1,19 @@
-import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useSuspenseQueries,
+  useSuspenseQuery,
+  type UseSuspenseQueryResult,
+} from '@tanstack/react-query'
 import { z } from 'zod'
 
 import { get } from '@/data/api/client'
 import { endpoints } from '@/data/api/endpoints'
-import { etfFactsSchema, etfProfileSchema, type Market } from '@/lib/schemas/market-data'
+import {
+  etfFactsSchema,
+  etfProfileSchema,
+  type EtfProfile,
+  type Market,
+} from '@/lib/schemas/market-data'
 
 const etfProfileQuery = (symbol: string) =>
   queryOptions({
@@ -23,3 +33,12 @@ export const etfFactsQuery = (market: Market) =>
 
 /** What an ETF follows, holds and charges. */
 export const useEtfProfile = (symbol: string) => useSuspenseQuery(etfProfileQuery(symbol)).data
+
+const dataOf = (results: UseSuspenseQueryResult<EtfProfile>[]) => results.map(({ data }) => data)
+
+/** The same for several ETFs, in their order. */
+export const useEtfProfiles = (symbols: string[]) =>
+  useSuspenseQueries({ queries: symbols.map(etfProfileQuery), combine: dataOf })
+
+/** A few figures of every ETF of a market. */
+export const useEtfFacts = (market: Market) => useSuspenseQuery(etfFactsQuery(market)).data

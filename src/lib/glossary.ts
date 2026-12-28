@@ -153,6 +153,12 @@ const definitions = {
     meaning:
       'What a fund has bought with the money of its investors. An index fund holds the companies of its index, each with about the same weight. A gold fund holds gold bars in a vault.',
   },
+  fundOverlap: {
+    name: 'Overlap of two funds',
+    group: 'market',
+    meaning:
+      'How much of the money in two funds is in the same companies. If a company is 10% of one fund and 6% of the other, 6% is shared. With a high overlap, both rise and fall together, so owning both spreads your money less than it seems.',
+  },
   sector: {
     name: 'Sector',
     group: 'market',
