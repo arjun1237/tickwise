@@ -69,7 +69,9 @@ test.describe('on a phone', () => {
       }
       if (path.startsWith('/etfs')) {
         await expectChart(page, '1D')
-        await expect(page.getByRole('region', { name: "What's inside" })).toContainText('Apple')
+        await expect(page.getByRole('region', { name: "What's inside" })).toContainText(
+          'Caterpillar',
+        )
         await expect(page.getByRole('region', { name: 'What it costs you' })).toContainText('0.16%')
       }
       if (path.startsWith('/compare')) {
