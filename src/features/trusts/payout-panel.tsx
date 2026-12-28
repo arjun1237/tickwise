@@ -8,6 +8,7 @@ import { markets } from '@/lib/market/markets'
 import { marketDate } from '@/lib/market/sessions'
 import type { Market, Trust, TrustPayout } from '@/lib/schemas/market-data'
 import { parseAmount } from '@/lib/signals/risk'
+import { kindWords, ownMoneyReason, unitOf } from '@/lib/valuation/payout-words'
 import {
   lastYearOf,
   newestSplit,
@@ -22,8 +23,6 @@ import { HelpTip } from '@/ui-lib/common/help-tip'
 import { MoneyField } from '@/ui-lib/common/money-field'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
-
-import { kindWords, ownMoneyReason, unitOf } from './wording'
 
 const columns = 'grid grid-cols-1 gap-x-8 gap-y-6 p-4 text-sm lg:grid-cols-2'
 /** Years with a bar */

@@ -1,4 +1,4 @@
-import type { Market, PayoutKind, TrustPayout } from '@/lib/schemas/market-data'
+import type { Market, PayoutKind, TrustFacts, TrustPayout } from '@/lib/schemas/market-data'
 
 const DAY = 86_400_000
 /** Longer than a year, as the days of a payout move a little from year to year */
@@ -104,4 +104,40 @@ export function newestSplit(payouts: TrustPayout[], perYear: number, market: Mar
   if (recent) return { split: recent, endDate: null }
   const year = payoutYears(payouts, perYear, market).findLast(({ split }) => split)
   return year?.split ? { split: year.split, endDate: year.endDate } : null
+}
+
+/**
+ * What a trust pays at a price, on a `YYYY-MM-DD` date. There is no yield without a full year of
+ * payouts, as it would look too low. The split can be that of an earlier year, but not of a trust
+ * that stopped paying.
+ */
+export function payoutFigures(
+  { payouts, payoutsPerYear }: Pick<TrustFacts, 'payouts' | 'payoutsPerYear'>,
+  market: Market,
+  price: number,
+  today: string,
+) {
+  const { count, total, isFull } = lastYearOf(payouts, payoutsPerYear, today)
+  const newest = count > 0 ? newestSplit(payouts, payoutsPerYear, market) : null
+  const payoutYield = isFull ? total / price : null
+  return {
+    /** Payouts in the last twelve months */
+    count,
+    payoutYield,
+    /** The yield without the investor's own money */
+    earnedYield:
+      payoutYield === null || newest === null ? null : payoutYield * (1 - newest.split.ownShare),
+    newest,
+  }
+}
+
+/**
+ * Whether payouts are missing at the start of a period, as the trust only began to pay later.
+ * Null if they aren't. `from` is the first ex-date, or null for a trust that never paid.
+ */
+export function lateStart(payouts: TrustPayout[], perYear: number, start: number) {
+  const [first] = payouts
+  if (!first) return { from: null }
+  const usualWait = (ONE_YEAR / perYear) * DAY
+  return Date.parse(first.exDate) > start + usualWait ? { from: first.exDate } : null
 }

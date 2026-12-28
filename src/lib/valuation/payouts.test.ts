@@ -4,9 +4,11 @@ import type { TrustPayout } from '@/lib/schemas/market-data'
 
 import {
   lastYearOf,
+  lateStart,
   newestSplit,
   payoutChange,
   payoutCheckDays,
+  payoutFigures,
   payoutYears,
   splitOf,
 } from './payouts'
@@ -112,5 +114,55 @@ describe('newestSplit', () => {
       split: { total: 10 },
     })
     expect(newestSplit([pay('2026-05-05', false)], 4, 'US')).toBeNull()
+  })
+})
+
+describe('payoutFigures', () => {
+  const figures = (payouts: TrustPayout[], today = '2026-11-04') =>
+    payoutFigures({ payouts, payoutsPerYear: 4 }, 'IN', 400, today)
+
+  it('gives the yield with and without own money', () => {
+    const { count, payoutYield, earnedYield, newest } = figures(quarters.map((date) => pay(date)))
+    expect(count).toBe(4)
+    expect(payoutYield).toBeCloseTo(0.1)
+    expect(earnedYield).toBeCloseTo(0.06)
+    expect(newest?.split.ownShare).toBeCloseTo(0.4)
+  })
+
+  it('has no yield with under a year of payouts, but says what they were made of', () => {
+    const young = figures(quarters.slice(-2).map((date) => pay(date)))
+    expect(young).toMatchObject({ count: 2, payoutYield: null, earnedYield: null })
+    expect(young.newest?.split.ownShare).toBeCloseTo(0.4)
+  })
+
+  it('has a yield but no earned part while the split is unknown', () => {
+    const unknown = figures(quarters.map((date) => pay(date, false)))
+    expect(unknown).toMatchObject({ earnedYield: null, newest: null })
+    expect(unknown.payoutYield).toBeCloseTo(0.1)
+  })
+
+  it('knows nothing about a trust that stopped paying or never did', () => {
+    const nothing = { count: 0, payoutYield: null, earnedYield: null, newest: null }
+    expect(
+      figures(
+        quarters.map((date) => pay(date)),
+        '2028-01-10',
+      ),
+    ).toEqual(nothing)
+    expect(figures([])).toEqual(nothing)
+  })
+})
+
+describe('lateStart', () => {
+  const payouts = quarters.map((date) => pay(date))
+
+  it('gives the first ex-date if payouts are missing before it', () => {
+    expect(lateStart(payouts, 4, Date.UTC(2023, 11, 29))).toEqual({ from: '2025-11-05' })
+    expect(lateStart([], 4, Date.UTC(2023, 11, 29))).toEqual({ from: null })
+  })
+
+  it('is nothing if the first one came as soon as usual, or before', () => {
+    expect(lateStart(payouts, 4, Date.UTC(2025, 8, 1))).toBeNull()
+    expect(lateStart(payouts, 4, Date.UTC(2026, 0, 1))).toBeNull()
   })
 })
