@@ -17,7 +17,13 @@ import {
   type ScreenedInstrument,
   type ScreenedType,
 } from '@/lib/screener/filters'
-import { forOtherMarket, fromSearch, toSearch, type ScreenSearch } from '@/lib/screener/link'
+import {
+  forOtherMarket,
+  fromSearch,
+  onlyType,
+  toSearch,
+  type ScreenSearch,
+} from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
 import { ChangingPage } from '@/ui-lib/common/changing-page'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
@@ -26,7 +32,7 @@ import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 interface ScreenerSearch extends ScreenSearch {
   /** An alert to edit */
   edit?: string
-  /** A stock or an ETF for a new alert */
+  /** A stock, an ETF or a trust for a new alert */
   alert?: string
 }
 
@@ -38,7 +44,7 @@ export const Route = createFileRoute('/screener')({
     return {
       ...(known.success
         ? toSearch(fromSearch(search, known.data), known.data)
-        : search.type === 'etf' && { type: 'etf' }),
+        : onlyType(search.type)),
       edit: toAlertId(edit),
       alert: toSymbol(alert),
     }
@@ -63,11 +69,13 @@ function ScreenerPage() {
   // Deferred together, so the old list stays visible with its own filters until the new one is there
   const shown = useDeferredValue(JSON.stringify({ market: chosen, screen: wanted }))
   const { market, screen } = JSON.parse(shown) as { market: Market; screen: Screen }
-  /** The filters of the other type, for when the user comes back to it */
-  const [left, setLeft] = useState<{ market: Market; screen: Screen } | null>(null)
+  /** The filters of the other types, for when the user comes back to them */
+  const [left, setLeft] = useState<
+    Partial<Record<ScreenedType, { market: Market; screen: Screen }>>
+  >({})
   const changeType = (type: ScreenedType) => {
-    setLeft({ market: chosen, screen: wanted })
-    const next = left?.screen.type === type ? left : null
+    setLeft({ ...left, [wanted.type]: { market: chosen, screen: wanted } })
+    const next = left[type]
     const kept = next?.market === chosen ? next.screen : next && forOtherMarket(next.screen)
     void navigate({ search: toSearch(kept ?? emptyScreen(type), chosen), resetScroll: false })
   }

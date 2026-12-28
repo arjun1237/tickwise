@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import type { StockYear } from '@/lib/market/past-year'
+import type { Trust, TrustFacts, TrustPayout } from '@/lib/schemas/market-data'
 import type { Company } from '@/lib/valuation/peers'
 
-import { measureEtfs, measureMarket } from './measure'
+import { measureEtfs, measureMarket, measureTrusts } from './measure'
 
 const DAY = 86_400_000
 const DAYS = 400
@@ -133,5 +134,86 @@ describe('measureEtfs', () => {
 
   it('leaves out a fund without details', () => {
     expect(measureEtfs([{ etf, quote: row.quote }], [], year)).toEqual([])
+  })
+})
+
+describe('measureTrusts', () => {
+  const { row } = listed('TRUST', 200, flat)
+  const quote = { ...row.quote, time: Date.parse('2026-12-28T06:00:00Z') }
+  const trust: Trust = {
+    type: 'trust',
+    kind: 'reit',
+    symbol: 'NSE:TRUST',
+    name: 'Trust',
+    market: 'IN',
+  }
+  /** 4 a quarter, of which 1 is the investor's own money unless the split isn't known */
+  const pay = (exDate: string, isKnown = true): TrustPayout => ({
+    exDate,
+    amount: 4,
+    parts: isKnown
+      ? [
+          { kind: 'dividend', amount: 3 },
+          { kind: 'ownMoney', amount: 1 },
+        ]
+      : null,
+  })
+  const quarters = ['2026-02-05', '2026-05-05', '2026-08-05', '2026-11-05']
+  const { closes, low, high } = row
+  const year = {
+    today: DAYS * DAY,
+    times: closes.map((_, i) => (DAYS - closes.length + i) * DAY),
+    stocks: [{ symbol: trust.symbol, closes, low, high }],
+  }
+  const measured = (payouts: TrustPayout[], change: Partial<Trust> = {}, history = year) => {
+    const facts: TrustFacts = { symbol: trust.symbol, owns: 'offices', payoutsPerYear: 4, payouts }
+    return measureTrusts([{ trust: { ...trust, ...change }, quote }], [facts], history)[0]!
+  }
+
+  it('has the yield at the live price, with and without own money', () => {
+    const one = measured(quarters.map((date) => pay(date)))
+    expect(one).toMatchObject({ group: 'offices', about: 'REIT · Offices' })
+    expect(one.values.payoutYield).toBeCloseTo(0.08)
+    expect(one.values.ownMoney).toBeCloseTo(0.25)
+    expect(one.values.earnedYield).toBeCloseTo(0.06)
+    expect(one.values.average200).not.toBeNull()
+    expect(one.values).not.toHaveProperty('dividendYield')
+  })
+
+  it('has no yield with less than a year of payouts, but knows what they were made of', () => {
+    expect(measured(quarters.slice(2).map((date) => pay(date))).values).toMatchObject({
+      payoutYield: null,
+      earnedYield: null,
+      ownMoney: 0.25,
+    })
+  })
+
+  it('knows nothing about payouts of a trust that has not paid yet, or stopped', () => {
+    const unknown = { payoutYield: null, earnedYield: null, ownMoney: null }
+    expect(measured([]).values).toMatchObject(unknown)
+    const old = ['2024-02-05', '2024-05-06', '2024-08-05', '2024-11-05'].map((date) => pay(date))
+    expect(measured(old).values).toMatchObject(unknown)
+  })
+
+  it('takes the split of the last known year, and leaves it out if there is none', () => {
+    const before = ['2025-03-05', '2025-06-05', '2025-09-05', '2025-12-04'].map((date) => pay(date))
+    const recent = quarters.map((date) => pay(date, false))
+    const us = { symbol: trust.symbol, market: 'US' as const }
+    expect(measured([...before, ...recent], us).values.ownMoney).toBeCloseTo(0.25)
+    const { values } = measured(recent, us)
+    expect(values.payoutYield).toBeCloseTo(0.08)
+    expect(values).toMatchObject({ ownMoney: null, earnedYield: null })
+  })
+
+  it('keeps a trust without a year of prices, but not one without details', () => {
+    const { values } = measured(
+      quarters.map((date) => pay(date)),
+      {},
+      { ...year, stocks: [] },
+    )
+    expect(values.payoutYield).toBeCloseTo(0.08)
+    expect(values.today).toBeCloseTo(1)
+    expect(values.year).toBeUndefined()
+    expect(measureTrusts([{ trust, quote }], [], year)).toEqual([])
   })
 })

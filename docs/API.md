@@ -35,9 +35,9 @@ Every instrument has one of four types:
 | `stock` | A company                                     | Everywhere                                                           |
 | `index` | Such as NIFTY 50. Nobody can buy it directly. | Its own page, Markets, search, watchlist, alerts, "Why did it move?" |
 | `etf`   | A fund that trades like a stock               | Its own page, search, watchlist, alerts, theses, Screener, Compare   |
-| `trust` | A REIT or an InvIT. `kind` says which.        | Its own page, search, watchlist, alerts, theses                      |
+| `trust` | A REIT or an InvIT. `kind` says which.        | Its own page, search, watchlist, alerts, theses, Screener            |
 
-Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends. `/api/year` holds one type at a time: stocks, or ETFs if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. A trust has quotes, candles and `/api/trust`. Alerts need intraday candles of all three: `5m` and `1h`. A thesis on a trust checks its payouts from `/api/trust`, so a payout has to be in there from its ex-date on.
+Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` hold stocks only**, and so do fundamentals and dividends. `/api/year` holds one type at a time: stocks, or ETFs or trusts if asked for. An ETF also has quotes, candles, `/api/etf` and a place in `/api/etfs`. An index has quotes, candles and `/api/index-companies`. A trust has quotes, candles, `/api/trust` and a place in `/api/trusts`. Alerts need intraday candles of all three: `5m` and `1h`. A thesis on a trust checks its payouts from `/api/trust`, so a payout has to be in there from its ex-date on.
 
 ## Addresses
 
@@ -56,6 +56,7 @@ Types never mix in a ranking or comparison. So **`/api/ratios` and `/api/day` ho
 | `/api/etf`             | `symbol`                                | `EtfProfile`      | 5 min                        |
 | `/api/etfs`            | `market`                                | `EtfFacts[]`      | 5 min                        |
 | `/api/trust`           | `symbol`                                | `TrustProfile`    | After 1 hour                 |
+| `/api/trusts`          | `market`                                | `TrustFacts[]`    | After 1 hour                 |
 
 `market` is `IN` or `US`. The last column says how often one open browser tab asks, which helps to choose caching times.
 
@@ -269,20 +270,21 @@ How every stock of a market moved through the session in progress, or the last o
 
 ### `/api/year`
 
-The year before the latest session, for every stock or every ETF of a market. It only changes when a new session opens.
+The year before the latest session, for every stock, ETF or trust of a market. It only changes when a new session opens.
 
 | Request                 | Answer                                                  |
 | ----------------------- | ------------------------------------------------------- |
 | `?market=IN`            | Stocks, as before `type` existed. **Never add others.** |
 | `?market=IN&type=stock` | The same                                                |
 | `?market=IN&type=etf`   | Only ETFs                                               |
+| `?market=IN&type=trust` | Only REITs and InvITs                                   |
 
 - `today`: when the latest session opened. It isn't in the closes.
 - `times`: when each earlier session opened. Go back a little over a year: the simulator sends 265 sessions.
-- `stocks`: the list has this name for ETFs too, as renaming it would break the previous frontend.
+- `stocks`: the list has this name for ETFs and trusts too, as renaming it would break the previous frontend.
 - `closes`: **as many as `times`**.
 - `low` and `high`: the lowest and highest price during trading in the 365 days before `today`, not only at the close.
-- Leave out a stock or an ETF that was listed later than the first of `times`. The frontend then skips it in these lists.
+- Leave out anything that was listed later than the first of `times`. The frontend then skips a stock or an ETF in these lists. It still lists a trust, with its payouts but without most price figures.
 
 ```json
 {
@@ -426,6 +428,38 @@ What a REIT or an InvIT owns and has paid out. 404 for anything else.
     }
   ]
 }
+```
+
+### `/api/trusts`
+
+What the Screener filters every REIT and InvIT of a market by, so it needs one request and not one for each trust. Each item is a part of `/api/trust` and has to agree with it.
+
+- `owns` and `payoutsPerYear`: the same as in `/api/trust`.
+- `payouts`: the same payouts, but only **those since 1 January of the year before last**, such as since 2024-01-01 during all of 2026. That is enough for the last twelve months and, in the US, for the latest year whose split is known. More of them do no harm.
+- The backend sends no yields. The frontend works them out from these payouts and the live price, with the same code as on the page of a trust, so both always show the same.
+- **List every trust, also a new one.** With less than a year of payouts, or an empty list, it is shown without a yield and doesn't pass a filter for it.
+- `parts` is `null` as long as the trust hasn't said what a payout was made of, as in `/api/trust`. If that isn't known for any full set of payouts, the trust is shown without the part of own money.
+- The frontend skips a trust that isn't in this list.
+
+```json
+[
+  {
+    "symbol": "NYSE:VICI",
+    "owns": "leisure",
+    "payoutsPerYear": 4,
+    "payouts": [
+      {
+        "exDate": "2025-12-17",
+        "amount": 0.45,
+        "parts": [
+          { "kind": "income", "amount": 0.4383 },
+          { "kind": "ownMoney", "amount": 0.0117 }
+        ]
+      },
+      { "exDate": "2026-03-18", "amount": 0.45, "parts": null }
+    ]
+  }
+]
 ```
 
 ## Live prices
@@ -677,6 +711,13 @@ class TrustProfile(ApiModel):
     payouts: list[TrustPayout]
 
 
+class TrustFacts(ApiModel):
+    symbol: Symbol
+    owns: TrustHolding | None
+    payouts_per_year: Annotated[int, Field(gt=0)]
+    payouts: list[TrustPayout]
+
+
 # Companies
 
 
@@ -787,7 +828,7 @@ The two apps don't go live at the same moment, so **every change has to work wit
 
 FastAPI describes the API by itself at `/openapi.json`. The frontend repo will check its schemas against that once the backend exists.
 
-Not designed yet: the figures of all REITs and InvITs of a market, for the Screener (Phase 6, step 6c), and what ETFs pay out. They will be added here with the pages that need them.
+Not designed yet: what ETFs pay out. It will be added here with the page that needs it.
 
 ## Still open
 

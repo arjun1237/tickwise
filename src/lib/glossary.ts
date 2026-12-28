@@ -800,13 +800,13 @@ const definitions = {
     name: 'Screener',
     group: 'screener',
     meaning:
-      'A tool that goes through all stocks or all ETFs of a market and keeps those that pass your filters. It gives you a list to look into, not a list to buy.',
+      'A tool that goes through all stocks, all ETFs, or all REITs and InvITs of a market and keeps those that pass your filters. It gives you a list to look into, not a list to buy.',
   },
   screen: {
     name: 'Screen',
     group: 'screener',
     meaning:
-      'A set of filters, such as “ROE at least 15%” and “Debt / Equity at most 1”, or “Yearly fee at most 0.1%” for ETFs. A stock or an ETF has to pass all of them.',
+      'A set of filters, such as “ROE at least 15%” and “Debt / Equity at most 1”, “Yearly fee at most 0.1%” for ETFs, or “Payout yield at least 5%” for REITs and InvITs. Only what passes all of them is listed.',
   },
   peAgainstSector: {
     name: 'P/E against its sector',
@@ -819,13 +819,13 @@ const definitions = {
     name: 'Just missed',
     group: 'screener',
     meaning:
-      'Stocks or ETFs that fail only one of your filters, and only by a little. A company with an ROE of 14.8% is hardly different from one with 15%, but a limit has to be somewhere.',
+      'Stocks, ETFs, REITs or InvITs that fail only one of your filters, and only by a little. A company with an ROE of 14.8% is hardly different from one with 15%, but a limit has to be somewhere.',
   },
   joinedAndLeft: {
     name: 'Joined and left',
     group: 'screener',
     meaning:
-      'Which stocks or ETFs started or stopped matching a saved screen since you last marked it as seen. The price or another figure changed. It says nothing about whether to buy or sell.',
+      'Which stocks, ETFs, REITs or InvITs started or stopped matching a saved screen since you last marked it as seen. The price or another figure changed. It says nothing about whether to buy or sell.',
   },
   thesis: {
     name: 'Thesis',

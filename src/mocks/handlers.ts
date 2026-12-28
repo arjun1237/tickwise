@@ -19,6 +19,7 @@ import {
   instruments,
   listInstruments,
   stocks,
+  trusts,
   type SimulatedInstrument,
 } from './fixtures'
 import { getSimulation, type Endpoint } from './settings'
@@ -33,7 +34,7 @@ import {
   marketYearAt,
   quoteAt,
 } from './simulator/prices'
-import { trustProfileAt } from './simulator/trusts'
+import { trustFactsAt, trustProfileAt } from './simulator/trusts'
 
 const quote = (stock: SimulatedInstrument) => quoteAt(stock, simulatedNow(stock.market))
 
@@ -146,16 +147,16 @@ export const handlers = [
     return HttpResponse.json(marketDayAt(members, market.data, simulatedNow(market.data)))
   }),
 
-  // Stocks, or the ETFs with `type=etf`
+  // Stocks, unless another type is asked for
   http.get(endpoints.year, async ({ request }) => {
     const failure = await simulateNetwork('year')
     if (failure) return failure
     const search = new URL(request.url).searchParams
     const market = marketSchema.safeParse(search.get('market'))
     if (!market.success) return problem(400, 'Unknown market')
-    const type = z.enum(['stock', 'etf']).safeParse(search.get('type') ?? 'stock')
+    const type = z.enum(['stock', 'etf', 'trust']).safeParse(search.get('type') ?? 'stock')
     if (!type.success) return problem(400, 'Unknown type')
-    const members = (type.data === 'etf' ? etfs : stocks).filter(
+    const members = { stock: stocks, etf: etfs, trust: trusts }[type.data].filter(
       (instrument) => instrument.market === market.data,
     )
     return HttpResponse.json(await marketYearAt(members, market.data, simulatedNow(market.data)))
@@ -196,6 +197,16 @@ export const handlers = [
     const profile = trust && trustProfileAt(trust, simulatedNow(trust.market))
     if (!profile) return problem(404, 'Not a REIT or an InvIT')
     return HttpResponse.json(profile)
+  }),
+
+  http.get(endpoints.trusts, async ({ request }) => {
+    const failure = await simulateNetwork('trusts')
+    if (failure) return failure
+    const market = marketSchema.safeParse(new URL(request.url).searchParams.get('market'))
+    if (!market.success) return problem(400, 'Unknown market')
+    const now = simulatedNow(market.data)
+    const members = trusts.filter((trust) => trust.market === market.data)
+    return HttpResponse.json(members.map((trust) => trustFactsAt(trust, now)))
   }),
 
   stream.addEventListener('connection', ({ client }) => {

@@ -1,5 +1,5 @@
 import { marketDate } from '@/lib/market/sessions'
-import type { TrustPayout, TrustProfile } from '@/lib/schemas/market-data'
+import type { TrustFacts, TrustPayout, TrustProfile } from '@/lib/schemas/market-data'
 
 import { findTrust, type SimulatedInstrument } from '../fixtures'
 import { tradingDayFrom } from './fundamentals'
@@ -71,4 +71,13 @@ export function trustProfileAt(trust: SimulatedInstrument, now: number): TrustPr
     payoutsPerYear: months.length,
     payouts: payoutsUntil(trust, marketDate(now, trust.market)),
   }
+}
+
+/** The figures of a REIT or an InvIT to filter it by. */
+export function trustFactsAt(trust: SimulatedInstrument, now: number): TrustFacts | undefined {
+  const profile = trustProfileAt(trust, now)
+  if (!profile) return undefined
+  const { symbol, owns, payoutsPerYear, payouts } = profile
+  const from = `${Number(marketDate(now, trust.market).slice(0, 4)) - 2}-01-01`
+  return { symbol, owns, payoutsPerYear, payouts: payouts.filter(({ exDate }) => exDate >= from) }
 }

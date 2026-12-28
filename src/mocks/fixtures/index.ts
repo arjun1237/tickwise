@@ -31,6 +31,7 @@ export const instruments = z.array(fixtureSchema).parse([...indian, ...american]
 export const stocks = instruments.filter((instrument) => instrument.type === 'stock')
 
 export const etfs = instruments.filter((instrument) => instrument.type === 'etf')
+export const trusts = instruments.filter((instrument) => instrument.type === 'trust')
 
 const bySymbol = new Map(instruments.map((instrument) => [instrument.symbol, instrument]))
 
@@ -106,7 +107,7 @@ export function followedIndex({ symbol, market }: SimulatedInstrument) {
  * the last split it had published, for the quarter or year until `mixFrom`. What it pays is made
  * up, from a rough yield on the `basePrice`.
  */
-const trusts = z
+const trustDetails = z
   .record(
     z.string(),
     z.object({
@@ -124,7 +125,7 @@ const trusts = z
   .parse(trustData)
 
 export function findTrust(symbol: string) {
-  const trust = trusts[symbol]
+  const trust = trustDetails[symbol]
   if (!trust) throw new Error(`No trust details for ${symbol}`)
   return trust
 }

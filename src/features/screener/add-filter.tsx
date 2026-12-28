@@ -1,6 +1,7 @@
 import { ChevronDownIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 
+import type { Market } from '@/lib/schemas/market-data'
 import {
   filterRules,
   kindsOf,
@@ -12,11 +13,12 @@ import { filterNames, groupName } from '@/lib/screener/words'
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
 
-import { filterWords, holdingHelp, typeTexts } from './wording'
+import { filterWords, groupTexts, holdingHelp, nounOf } from './wording'
 
 const groups = [
   { id: 'company', title: 'The company' },
   { id: 'fund', title: 'The fund' },
+  { id: 'payout', title: 'The payouts' },
   { id: 'price', title: 'The price' },
 ] as const
 
@@ -72,28 +74,31 @@ export function AddFilter({
   )
 }
 
-/** Chooses one or more sectors, or kinds of ETFs. None means all. */
+/** Chooses one or more sectors, or kinds of ETFs or trusts. None means all. */
 export function GroupMenu({
   type,
+  market,
   groups: options,
   chosen,
   onChange,
 }: {
   type: ScreenedType
+  market: Market
   /** The groups of the market and how many are in each */
   groups: [group: Group, count: number][]
   chosen: Group[]
   onChange: (groups: Group[]) => void
 }) {
-  const { noun, groups: name } = typeTexts[type]
+  const noun = nounOf(type, market)
+  const { groups: name, about } = groupTexts[type]
   const [first] = chosen
   const text =
     chosen.length > 1 ? `${chosen.length} ${name}` : first ? groupName(first) : `All ${name}`
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline">
-          {text}
+        <Button variant="outline" className="max-w-full">
+          <span className="truncate">{text}</span>
           <ChevronDownIcon />
         </Button>
       </PopoverTrigger>
@@ -103,6 +108,7 @@ export function GroupMenu({
         collisionPadding={8}
         className={menu}
       >
+        {about && <p className="text-xs text-muted-foreground">{about}</p>}
         {options.map(([group, count]) => (
           <label key={group} className="flex cursor-pointer items-center gap-2 py-0.5">
             <input

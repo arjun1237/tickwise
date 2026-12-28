@@ -2,14 +2,16 @@ import { formatPrice } from '@/lib/format/numbers'
 import {
   etfHoldingSchema,
   sectorSchema,
+  trustHoldingSchema,
   type EtfHolding,
   type Instrument,
   type Market,
   type Sector,
+  type TrustHolding,
 } from '@/lib/schemas/market-data'
 
 /** The types that can be filtered, always one at a time. */
-export const screenedTypes = ['stock', 'etf'] as const
+export const screenedTypes = ['stock', 'etf', 'trust'] as const
 export type ScreenedType = (typeof screenedTypes)[number]
 export type ScreenedInstrument = Extract<Instrument, { type: ScreenedType }>
 
@@ -26,6 +28,9 @@ export const filterKinds = [
   'yearlyFee',
   'companyCount',
   'largestWeight',
+  'payoutYield',
+  'earnedYield',
+  'ownMoney',
   'today',
   'month',
   'year',
@@ -39,8 +44,8 @@ export const filterKinds = [
 export type FilterKind = (typeof filterKinds)[number]
 
 interface Rule {
-  /** What the figure is about: a company, a fund, or the price, which both have */
-  group: 'company' | 'fund' | 'price'
+  /** What the figure is about: a company, a fund, the payouts of a trust, or the price, which all have */
+  group: 'company' | 'fund' | 'payout' | 'price'
   /** `side` has no size: the figure is above or below something. */
   unit: 'money' | 'percent' | 'ratio' | 'count' | 'side'
   /** Decimals of the value as it is shown. The check rounds the same way. */
@@ -88,6 +93,9 @@ export const filterRules: Record<FilterKind, Rule> = {
   yearlyFee: { group: 'fund', unit: 'percent', digits: 4, start: { max: 0.002 } },
   companyCount: { group: 'fund', unit: 'count', digits: 0, start: { min: 50 } },
   largestWeight: { group: 'fund', unit: 'percent', digits: 1, start: { max: 0.15 } },
+  payoutYield: { group: 'payout', unit: 'percent', digits: 1, start: { min: 0.05 } },
+  earnedYield: { group: 'payout', unit: 'percent', digits: 1, start: { min: 0.04 } },
+  ownMoney: { group: 'payout', unit: 'percent', digits: 1, start: { max: 0.25 } },
   today: { group: 'price', unit: 'percent', digits: 2, isSigned: true, start: { min: 0 } },
   month: { group: 'price', unit: 'percent', digits: 1, isSigned: true, start: { min: 0 } },
   year: { group: 'price', unit: 'percent', digits: 1, isSigned: true, start: { min: 0 } },
@@ -99,20 +107,26 @@ export const filterRules: Record<FilterKind, Rule> = {
   macd: { group: 'price', unit: 'side', digits: 0, isSigned: true, start: { min: 0 } },
 }
 
-const kindsWithout = (group: Rule['group']) =>
-  filterKinds.filter((kind) => filterRules[kind].group !== group)
+/** Those about one thing, and those about the price */
+const kindsAbout = (about: Rule['group']) =>
+  filterKinds.filter((kind) => [about, 'price'].includes(filterRules[kind].group))
 
 /** The filters that each type has. */
 export const kindsOf: Record<ScreenedType, FilterKind[]> = {
-  stock: kindsWithout('fund'),
-  etf: kindsWithout('company'),
+  stock: kindsAbout('company'),
+  etf: kindsAbout('fund'),
+  trust: kindsAbout('payout'),
 }
 
-/** The figure that everything of a type has. It is always shown, and sorts the list at first. */
-export const mainKind = { stock: 'marketCap', etf: 'yearlyFee' } as const satisfies Record<
-  ScreenedType,
-  FilterKind
->
+/**
+ * The figures that are always shown. The first one sorts the list at first. A payout yield misleads
+ * without the part that is the investor's own money.
+ */
+export const mainKinds: Record<ScreenedType, [FilterKind, ...FilterKind[]]> = {
+  stock: ['marketCap'],
+  etf: ['yearlyFee'],
+  trust: ['payoutYield', 'ownMoney'],
+}
 
 /** Company sizes are typed in the unit that each market uses. */
 export const moneyUnits: Record<Market, { size: number; name: string; symbol: string }> = {
@@ -124,15 +138,16 @@ export interface Filter extends Limits {
   kind: FilterKind
 }
 
-/** The sector of a stock, or what an ETF holds */
-export type Group = Sector | EtfHolding
+/** The sector of a stock, what an ETF holds, or what a trust owns */
+export type Group = Sector | EtfHolding | TrustHolding
 
 export const groupsOf: Record<ScreenedType, readonly Group[]> = {
   stock: sectorSchema.options,
   etf: etfHoldingSchema.options,
+  trust: trustHoldingSchema.options,
 }
 
-/** What the user is looking for. A stock or an ETF has to pass everything. */
+/** What the user is looking for. A stock, an ETF or a trust has to pass everything. */
 export interface Screen {
   type: ScreenedType
   /** Any of these. Empty for all. */
@@ -154,12 +169,12 @@ export const isEmptyScreen = ({ groups, filters }: Screen) =>
 /** The figures that a type has. Null where one can't be worked out. */
 export type Values = Partial<Record<FilterKind, number | null>>
 
-/** A stock or an ETF with every figure that can be filtered. */
+/** A stock, an ETF or a trust with every figure that can be filtered. */
 export interface Measured {
   instrument: ScreenedInstrument
-  /** Null for an ETF that holds something else */
+  /** Null for an ETF or a trust with something else */
   group: Group | null
-  /** A few words below the name: its sector, or what it follows */
+  /** A few words below the name: its sector, what it follows or what it owns */
   about: string
   price: number
   values: Values

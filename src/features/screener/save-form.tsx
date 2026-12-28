@@ -6,7 +6,7 @@ import type { Market } from '@/lib/schemas/market-data'
 import type { Screen } from '@/lib/screener/filters'
 import { Button } from '@/ui-lib/primitives/button'
 
-import { typeTexts } from './wording'
+import { nounOf } from './wording'
 
 /** Saves the filters under a name, with what matches now. */
 export function SaveForm({
@@ -26,7 +26,7 @@ export function SaveForm({
   const [name, setName] = useState('')
   const [hasFailed, setFailed] = useState(false)
   const trimmed = name.trim()
-  const { noun } = typeTexts[screen.type]
+  const noun = nounOf(screen.type, market)
   const sameName = saved.find((other) => other.name === trimmed)
   const isReplacing = sameName?.screen.type === screen.type
   // Otherwise a screen for ETFs would silently replace one for stocks
@@ -70,7 +70,7 @@ export function SaveForm({
       </div>
       {isTaken && (
         <p id={`${id}-taken`} role="alert" className="text-xs text-destructive">
-          Your screen for {typeTexts[sameName.screen.type].noun}s has this name. Choose another one.
+          Your screen for {nounOf(sameName.screen.type, market)}s has this name. Choose another one.
         </p>
       )}
       {hasFailed && (

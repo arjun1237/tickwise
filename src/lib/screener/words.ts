@@ -7,7 +7,8 @@ import {
   formatRatio,
   formatShare,
 } from '@/lib/format/numbers'
-import type { EtfHolding, Market } from '@/lib/schemas/market-data'
+import { holdingWords } from '@/lib/market/instruments'
+import type { EtfHolding, Market, TrustHolding } from '@/lib/schemas/market-data'
 
 import {
   filterRules,
@@ -30,6 +31,9 @@ export const filterNames: Record<FilterKind, string> = {
   yearlyFee: 'Yearly fee',
   companyCount: 'Companies inside',
   largestWeight: 'Largest company',
+  payoutYield: 'Payout yield',
+  earnedYield: 'Yield without own money',
+  ownMoney: 'Own money in payouts',
   today: 'Today',
   month: 'Past month',
   year: 'Past year',
@@ -41,14 +45,15 @@ export const filterNames: Record<FilterKind, string> = {
   macd: 'MACD',
 }
 
-const holdingNames: Record<EtfHolding, string> = {
+const holdingNames: Record<EtfHolding | TrustHolding, string> = {
+  ...holdingWords,
   manySectors: 'Many sectors',
   oneSector: 'One sector',
   gold: 'Gold',
 }
 
 export const groupName = (group: Group) =>
-  group in holdingNames ? holdingNames[group as EtfHolding] : group
+  group in holdingNames ? holdingNames[group as keyof typeof holdingNames] : group
 
 /** Why a figure can be missing. */
 export const missingReasons: Partial<Record<FilterKind, string>> = {
@@ -59,6 +64,10 @@ export const missingReasons: Partial<Record<FilterKind, string>> = {
   earningsGrowth: 'it made a loss now or three years ago',
   companyCount: 'it holds something other than companies',
   largestWeight: 'it holds something other than companies',
+  payoutYield: 'it has paid for less than a year, or a payout is missing',
+  earnedYield:
+    'it has paid for less than a year, a payout is missing, or it hasn’t said yet what they were made of',
+  ownMoney: 'it hasn’t said yet what its payouts were made of, or paid nothing in the past year',
   month: 'its history is too short',
   year: 'its history is too short',
   average50: 'its history is too short',
@@ -67,7 +76,7 @@ export const missingReasons: Partial<Record<FilterKind, string>> = {
   macd: 'its history is too short',
 }
 
-/** A figure of a stock or an ETF: `24.6`, `+11.2%` or `₹18,94,321 Cr`. */
+/** A figure of a stock, an ETF or a trust: `24.6`, `+11.2%` or `₹18,94,321 Cr`. */
 export function formatValue(kind: FilterKind, value: number, market: Market): string {
   const { unit, digits, isSigned } = filterRules[kind]
   switch (unit) {

@@ -129,30 +129,35 @@ function HowItWorks() {
           your own money coming back, and what they own.
         </p>
       </InfoSection>
-      <InfoSection title="4. Find stocks and ETFs that fit">
+      <InfoSection title="4. Find stocks, ETFs and REITs that fit">
         <p>
           The <Link to="/screener">Screener</Link> goes through all stocks of one market and keeps
-          those that pass your filters, such as “ROE at least 15%”. Switch to ETFs at the top to
-          filter funds instead, by their fee and what they hold. The two never share a list:
+          those that pass your filters, such as “ROE at least 15%”. Switch at the top to filter ETFs
+          instead, by their fee and what they hold, or REITs and InvITs, by what they pay and own.
+          The three never share a list:
         </p>
         <ul>
           <li>
             Start from an idea, such as “Steady earners”, which also says what it can miss. Or add
-            your own filters for the company or the fund, and for the price.
+            your own filters for the company, the fund or the payouts, and for the price.
           </li>
           <li>
-            The marks below a filter show where the stocks or ETFs of the market stand. Tall marks
-            pass, so you can see whether a limit is strict or easy.
+            For REITs and InvITs, the part of the payouts that is only your own money coming back is
+            always beside the yield. A high yield with a lot of it looks better than it is.
           </li>
           <li>
-            If few are left, it says which filter holds back the most and who just missed. Companies
+            The marks below a filter show where all of them stand in the market. Tall marks pass, so
+            you can see whether a limit is strict or easy.
+          </li>
+          <li>
+            If few are left, it says which filter holds back the most and who just missed. Those
             without a figure are named, not silently dropped.
           </li>
           <li>
-            Save your filters under a name to see later which stocks joined or left. The address of
+            Save your filters under a name to see later which ones joined or left. The address of
             the page holds them too, so you can share them.
           </li>
-          <li>The bell in a row sets an alert for the stock, without leaving your results.</li>
+          <li>The bell in a row sets an alert, without leaving your results.</li>
         </ul>
         <p>A match says that the figures fit your filters. It isn&apos;t a tip to buy.</p>
       </InfoSection>

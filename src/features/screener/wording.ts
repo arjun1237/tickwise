@@ -1,12 +1,21 @@
 import type { TermId } from '@/lib/glossary'
-import type { EtfHolding } from '@/lib/schemas/market-data'
+import { typeWords } from '@/lib/market/instruments'
+import type { EtfHolding, Market } from '@/lib/schemas/market-data'
 import type { FilterKind, ScreenedType } from '@/lib/screener/filters'
 import type { ScreenIdeaId } from '@/lib/screener/ideas'
 
-/** `noun` is for the middle of a sentence, and gets an s for more than one. */
-export const typeTexts: Record<ScreenedType, { noun: string; groups: string }> = {
-  stock: { noun: 'stock', groups: 'sectors' },
-  etf: { noun: 'ETF', groups: 'kinds' },
+/** For the middle of a sentence. Gets an s for more than one. */
+export function nounOf(type: ScreenedType, market: Market) {
+  // The US has no InvITs, and there a trust is something else
+  if (type === 'trust') return market === 'US' ? 'REIT' : 'trust'
+  return typeWords[type].noun
+}
+
+/** What the groups of a type are called, and what they are about if that needs saying. */
+export const groupTexts: Record<ScreenedType, { groups: string; about?: string }> = {
+  stock: { groups: 'sectors' },
+  etf: { groups: 'kinds' },
+  trust: { groups: 'kinds', about: 'What it mostly owns' },
 }
 
 export const holdingHelp: Record<EtfHolding, string> = {
@@ -58,9 +67,21 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
     help: 'How much of the fund is in its largest company. Lower depends less on that one.',
     terms: ['fundContents'],
   },
+  payoutYield: {
+    help: 'What it paid out in the last twelve months, as a part of the price. Your own money can be in it.',
+    terms: ['payoutYield', 'trustPayout'],
+  },
+  earnedYield: {
+    help: 'The payout yield, counting only what was earned and not your own money coming back.',
+    terms: ['payoutYield', 'ownMoneyBack'],
+  },
+  ownMoney: {
+    help: 'How much of the payouts was your own money coming back. US REITs say it once a year, for the year before.',
+    terms: ['ownMoneyBack'],
+  },
   today: { help: 'How far the price moved since the last close.', terms: ['previousClose'] },
   month: { help: 'How far the price moved in 30 days.', terms: [] },
-  year: { help: 'How far the price moved in 365 days, without dividends.', terms: [] },
+  year: { help: 'How far the price moved in 365 days, without dividends or payouts.', terms: [] },
   belowHigh: {
     help: 'How far the price is below its highest of the year. 0% is at the high.',
     terms: ['yearRange'],
@@ -144,5 +165,27 @@ export const ideaWords: Record<ScreenIdeaId, { name: string; looksFor: string; c
       looksFor: 'Funds above their long average and close to the high of the year.',
       canMiss:
         'It looks at prices only, not at the fee or the contents. Trends end without a warning.',
+    },
+    earnedPayouts: {
+      name: 'Earned payouts',
+      looksFor: 'A yield of 4% or more, without your own money coming back.',
+      canMiss:
+        'A yield also rises when the price falls, and payouts can be cut. Some InvITs pay a lot because their rights end one day.',
+    },
+    littleOwnMoney: {
+      name: 'Little of your own money',
+      looksFor: 'Payouts of which at most a quarter was your own money coming back.',
+      canMiss:
+        'It says nothing about how much they pay. A larger part isn’t a warning by itself, as the cash often comes from rent.',
+    },
+    shopping: {
+      name: 'Shops and malls',
+      looksFor: 'Trusts that earn their rent from shops and shopping malls.',
+      canMiss: 'Shops of one kind can struggle together, such as when people buy more online.',
+    },
+    risingTrusts: {
+      name: 'Rising trend',
+      looksFor: 'Trusts above their long average and close to the high of the year.',
+      canMiss: 'It looks at prices only, not at the payouts. Trends end without a warning.',
     },
   }
