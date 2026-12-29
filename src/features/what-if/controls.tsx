@@ -2,7 +2,6 @@ import { formatRatio, formatShare } from '@/lib/format/numbers'
 import { explain } from '@/lib/glossary'
 import { parseSymbol } from '@/lib/market/symbols'
 import { limits, spans, type ChosenPe, type KnownPe, type Span } from '@/lib/valuation/what-if'
-import { usePreferences } from '@/stores/preferences'
 import { useWhatIfStore } from '@/stores/what-if'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
@@ -24,7 +23,6 @@ export function EndPeSlider({
   known: KnownPe[]
   onChange: (chosen: ChosenPe) => void
 }) {
-  const level = usePreferences((state) => state.level)
   return (
     <SliderField
       label="P/E at the end"
@@ -33,11 +31,6 @@ export function EndPeSlider({
       text={formatRatio(value)}
       {...limits.endPe}
       onChange={onChange}
-      note={
-        level === 'beginner'
-          ? 'What people will then pay for each 1 of yearly profit. Nobody knows it, so try a low one too.'
-          : undefined
-      }
       choices={known.map(({ source, value: pe }) => ({
         label: peChoice(source, pe),
         isOn: (chosen ?? known[0]?.source) === source,
@@ -58,7 +51,6 @@ export function DemandControls({
 }) {
   const { market } = parseSymbol(symbol)
   const { wanted, span, change } = useWhatIfStore()
-  const level = usePreferences((state) => state.level)
   return (
     <>
       <SliderField
@@ -71,11 +63,6 @@ export function DemandControls({
           onBeforeChange?.()
           change({ wanted: { ...wanted, [market]: value } })
         }}
-        note={
-          level === 'beginner'
-            ? 'What makes the risk worth it to you. More than a safe deposit pays, as a share can fall.'
-            : undefined
-        }
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-medium">Look ahead</span>

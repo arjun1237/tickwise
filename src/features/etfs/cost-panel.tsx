@@ -14,7 +14,6 @@ import {
   growthLimits,
   START_GROWTH,
 } from '@/lib/valuation/fund-cost'
-import { usePreferences } from '@/stores/preferences'
 import { useRiskStore } from '@/stores/risk'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -59,7 +58,6 @@ function Cost({
   onGrowthChange: (growth: number) => void
 }) {
   const { yearlyFee, feeFrom } = useEtfProfile(symbol)
-  const level = usePreferences((state) => state.level)
   // The same amount as in the risk check
   const invest = useRiskStore((state) => state.amounts[market].invest)
   const change = useRiskStore((state) => state.change)
@@ -104,11 +102,6 @@ function Cost({
           text={`${formatShare(growth)} a year`}
           {...growthLimits}
           onChange={onGrowthChange}
-          note={
-            level === 'beginner'
-              ? 'Your assumption, not a forecast. Nobody knows it, and some years are negative.'
-              : undefined
-          }
         />
       </div>
       <div className="grid content-start gap-3">

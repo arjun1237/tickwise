@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-
 import { useLiveQuotes } from '@/data/queries/quotes'
 import {
   direction,
@@ -25,7 +23,6 @@ import {
   returnOnEquity,
   streak,
 } from '@/lib/valuation/ratios'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { cn } from '@/ui-lib/utils'
 
@@ -100,18 +97,12 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
             ),
             ...inSector(sector?.priceToEarnings, formatRatio),
           ]}
-          help={
-            ratios.priceToEarnings === null
-              ? 'Needs a profit, and the company made a loss.'
-              : `The price of a share for every ${formatAmount(1, market)} of yearly profit behind it.`
-          }
         />
         <Tile
           label="Market cap"
           term="marketCap"
           value={formatAmount(sharesOutstanding * price, market)}
           notes={[neutral(`${formatCount(sharesOutstanding, market)} shares`)]}
-          help="What all of the company's shares are worth together."
         />
         <Tile
           label="ROE"
@@ -126,7 +117,6 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
             ),
             ...inSector(sector?.returnOnEquity, formatShare),
           ]}
-          help={`Yearly profit for every ${formatAmount(100, market)} of shareholders' money.`}
         />
         <Tile
           label="Debt / Equity"
@@ -145,11 +135,6 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
                   ...inSector(sector?.debtToEquity, formatDebt),
                 ]
           }
-          help={
-            latest.debt === null
-              ? 'Lenders borrow as part of their business, so it says little about them.'
-              : "Below 1 means it borrowed less than the shareholders' money in it."
-          }
         />
         <Tile
           label="EPS growth (3-yr)"
@@ -166,7 +151,6 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
                 },
             ...inSector(sector?.earningsGrowth, formatYearly),
           ]}
-          help="How fast profit per share has grown on average each year."
         />
         <Tile
           label="Dividend yield"
@@ -182,7 +166,6 @@ export function RatioTiles({ stock, fundamentals }: { stock: Stock; fundamentals
             ),
             ...inSector(sector?.dividendYield, formatShare),
           ]}
-          help="Cash paid to shareholders in a year, as a share of the price."
         />
       </ul>
       <p className={sectorNote}>
@@ -204,7 +187,6 @@ function Tile({
   term,
   value,
   notes,
-  help,
 }: {
   label: string
   /** Its entry in the glossary */
@@ -212,15 +194,12 @@ function Tile({
   /** Nothing if the ratio can't be worked out for this company */
   value: string | null
   notes: Note[]
-  /** What the ratio means, for beginners */
-  help: ReactNode
 }) {
-  const level = usePreferences((state) => state.level)
   return (
     <li
       className={cn(
         'flex flex-col gap-1 rounded-xl border bg-inset px-3.5 py-3 text-xs',
-        tileHeight[level],
+        tileHeight,
       )}
     >
       <div className="flex items-center gap-1">
@@ -240,7 +219,6 @@ function Tile({
           {text}
         </p>
       ))}
-      {level === 'beginner' && <p className="mt-0.5 text-secondary-foreground">{help}</p>}
     </li>
   )
 }

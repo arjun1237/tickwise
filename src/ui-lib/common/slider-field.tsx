@@ -14,8 +14,6 @@ interface SliderFieldProps {
   max: number
   step: number
   onChange: (value: number) => void
-  /** What the figure means, for beginners */
-  note?: string
   /** Useful values to jump to */
   choices?: { label: string; isOn: boolean; onChoose: () => void }[]
 }
@@ -30,7 +28,6 @@ export function SliderField({
   max,
   step,
   onChange,
-  note,
   choices = [],
 }: SliderFieldProps) {
   const id = useId()
@@ -53,7 +50,6 @@ export function SliderField({
         id={`${id}-slider`}
         type="range"
         aria-valuetext={text}
-        aria-describedby={note ? `${id}-note` : undefined}
         min={min}
         max={max}
         step={step}
@@ -76,11 +72,6 @@ export function SliderField({
             </Button>
           ))}
         </div>
-      )}
-      {note && (
-        <p id={`${id}-note`} className="text-xs text-muted-foreground">
-          {note}
-        </p>
       )}
     </div>
   )

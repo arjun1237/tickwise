@@ -19,7 +19,6 @@ import {
   type ChosenPe,
   type KnownPe,
 } from '@/lib/valuation/what-if'
-import { usePreferences } from '@/stores/preferences'
 import { useWhatIfStore } from '@/stores/what-if'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
@@ -93,7 +92,6 @@ function Calculator({
   known: KnownPe[]
 }) {
   const { symbol, market } = stock
-  const level = usePreferences((state) => state.level)
   const { wanted, span } = useWhatIfStore()
   // Null follows the live price: its growth, and the first P/E that is known
   const [chosenGrowth, setChosenGrowth] = useState<number | null>(null)
@@ -158,11 +156,6 @@ function Calculator({
             text={formatYearly(growth)}
             {...limits.growth}
             onChange={setChosenGrowth}
-            note={
-              level === 'beginner'
-                ? `How much more profit per share the company makes every year, for ${span} years.`
-                : undefined
-            }
             choices={choices}
           />
           <EndPeSlider

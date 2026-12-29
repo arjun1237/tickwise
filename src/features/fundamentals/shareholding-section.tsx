@@ -2,18 +2,17 @@ import { formatPoints, formatShare } from '@/lib/format/numbers'
 import { formatMonth } from '@/lib/format/times'
 import { explain, type TermId } from '@/lib/glossary'
 import type { Holder, Shareholding } from '@/lib/schemas/fundamentals'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 
 import { holderGrid } from './holder-layout'
 
-const holderInfo: Record<Holder, { name: string; help: string }> = {
-  promoters: { name: 'Promoters', help: 'The founders or the group that controls it' },
-  foreignInstitutions: { name: 'Foreign institutions', help: 'Funds from outside India' },
-  domesticInstitutions: { name: 'Domestic institutions', help: 'Indian funds and insurers' },
-  insiders: { name: 'Insiders', help: 'Its directors and top managers' },
-  institutions: { name: 'Institutions', help: 'Funds, pensions and insurers' },
-  public: { name: 'Public', help: 'Everyone else, such as private investors' },
+const holderNames: Record<Holder, string> = {
+  promoters: 'Promoters',
+  foreignInstitutions: 'Foreign institutions',
+  domesticInstitutions: 'Domestic institutions',
+  insiders: 'Insiders',
+  institutions: 'Institutions',
+  public: 'Public',
 }
 
 const holderTerms: Record<Holder, TermId> = {
@@ -27,7 +26,6 @@ const holderTerms: Record<Holder, TermId> = {
 
 /** Who owns the company, and how that changed in a year. */
 export function ShareholdingSection({ quarters }: { quarters: Shareholding[] }) {
-  const level = usePreferences((state) => state.level)
   const latest = quarters.at(-1)!
   const before = quarters.length > 4 ? quarters.at(-5) : undefined
   // Foreign and domestic institutions share an explanation
@@ -48,10 +46,9 @@ export function ShareholdingSection({ quarters }: { quarters: Shareholding[] }) 
       <ul className={holderGrid}>
         {latest.holdings.map(({ holder, share }) => {
           const old = before?.holdings.find((item) => item.holder === holder)?.share
-          const { name, help } = holderInfo[holder]
           return (
             <li key={holder} className="grid content-start gap-1.5 text-xs">
-              <p className="text-muted-foreground">{name}</p>
+              <p className="text-muted-foreground">{holderNames[holder]}</p>
               <p className="flex items-baseline justify-between gap-2 font-mono">
                 <span className="text-base font-semibold">{formatShare(share)}</span>
                 {/* Not coloured: neither way is good or bad by itself */}
@@ -65,7 +62,6 @@ export function ShareholdingSection({ quarters }: { quarters: Shareholding[] }) 
                   style={{ width: `${share * 100}%` }}
                 />
               </div>
-              {level === 'beginner' && <p className="text-secondary-foreground">{help}</p>}
             </li>
           )
         })}

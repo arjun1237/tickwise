@@ -12,7 +12,6 @@ import { placeInZone, type Outlook } from '@/lib/signals/outlook'
 import type { Condition, TrendLine } from '@/lib/signals/rules'
 import type { Zone } from '@/lib/signals/trades'
 import { useChartStore } from '@/stores/chart'
-import { usePreferences } from '@/stores/preferences'
 import { goToSection } from '@/ui-lib/common/go-to-section'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
@@ -63,11 +62,10 @@ export function BuyZonePanel({ symbol }: { symbol: string }) {
 
 function CurrentOutlook({ symbol, horizon }: { symbol: string; horizon: Horizon }) {
   const { outlook, price } = useOutlook(symbol, horizon)
-  const level = usePreferences((state) => state.level)
   const { market } = parseSymbol(symbol)
   const { conditions } = outlook
   return (
-    <div className={cn('flex flex-col gap-4 p-4 text-sm', panelHeight[level])}>
+    <div className={cn('flex flex-col gap-4 p-4 text-sm', panelHeight)}>
       {outlook.status === 'zone' ? (
         <ZoneDetails zone={outlook.zone} price={price} market={market} horizon={horizon} />
       ) : (
@@ -79,13 +77,6 @@ function CurrentOutlook({ symbol, horizon }: { symbol: string; horizon: Horizon 
       {/* Outside trading hours the conditions start over with the next session */}
       {conditions.length > 0 && outlook.status !== 'out-of-hours' && (
         <Conditions conditions={conditions} market={market} horizon={horizon} />
-      )}
-      {level === 'beginner' && (
-        <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-          <strong className="font-semibold text-primary">The idea:</strong> wait for a small dip
-          while the price is rising, instead of buying after a jump. The stop-loss limits the damage
-          when the rise ends, which happens often.
-        </p>
       )}
       <div className="mt-auto grid justify-items-start gap-2">
         {/* The record is further down the page, and nobody should trust a zone without it */}

@@ -11,7 +11,6 @@ import type { Horizon } from '@/lib/schemas/chart'
 import type { Signal } from '@/lib/signals/backtest'
 import { MIN_TRADES, type Receipt } from '@/lib/signals/receipt'
 import { useChartStore } from '@/stores/chart'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -67,7 +66,6 @@ function CurrentReceipt({
   noun: Noun
 }) {
   const { data: record } = useSuspenseQuery(recordQuery(symbol, horizon))
-  const level = usePreferences((state) => state.level)
   const { market } = parseSymbol(symbol)
   const { receipt, trades, openTrade, testedFrom } = record
   const since = testedFrom === null ? null : formatMonth(marketDate(testedFrom, market))
@@ -86,13 +84,6 @@ function CurrentReceipt({
         {/* Tests every stock, which says little about a fund */}
         {noun === 'stock' && (receipt?.winRate ?? null) === null && (
           <MarketRecord market={market} horizon={horizon} />
-        )}
-        {level === 'beginner' && (
-          <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-            <strong className="font-semibold text-primary">How to read it:</strong> look at the
-            comparison with buying at any time before the win rate. A setup that wins often but does
-            no better than that has only followed the {noun}.
-          </p>
         )}
         <p className="text-xs text-muted-foreground">
           A test on past prices, not a forecast and not advice to buy.
