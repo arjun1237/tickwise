@@ -38,8 +38,8 @@ export function EtfCostPanel({ etf }: { etf: Etf }) {
       errorTitle="Couldn't load the costs"
       skeleton={
         <div className={columns}>
-          <Skeleton className="h-70" />
-          <Skeleton className="h-70" />
+          <Skeleton className="h-[13.9rem] md:h-[16.7rem]" />
+          <Skeleton className="h-[20.7rem] md:h-[16.7rem]" />
         </div>
       }
     >

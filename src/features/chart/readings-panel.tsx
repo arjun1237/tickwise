@@ -61,9 +61,9 @@ export function ReadingsPanel({
   )
 }
 
-const itemHeight = 'min-h-[4.25rem]'
+const itemHeight = 'min-h-[4.9rem]'
 const list = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3'
-const summaryHeight = 'min-h-5'
+const summaryHeight = 'min-h-[1.25rem]'
 
 function ReadingsSkeleton({ count }: { count: number }) {
   return (

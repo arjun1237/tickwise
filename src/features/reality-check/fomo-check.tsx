@@ -33,7 +33,7 @@ export function FomoCheck({ symbol, noun = 'stock' }: { symbol: string; noun?: N
 
 function FomoSkeleton() {
   return (
-    <div className={cn('grid content-start gap-4 p-4', fomoHeight)}>
+    <div className={cn('grid content-start gap-4 p-4 max-sm:min-h-[13.8rem]', fomoHeight)}>
       <Skeleton className="h-20" />
       <Skeleton className="h-12" />
     </div>

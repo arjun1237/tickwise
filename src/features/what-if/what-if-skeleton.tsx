@@ -14,7 +14,7 @@ export function WhatIfSkeleton() {
         <Skeleton className={skeletonHeights.controls} />
         <Skeleton className={skeletonHeights.outcome} />
       </div>
-      <Skeleton className="h-16 sm:h-4" />
+      <Skeleton className="h-[4rem] sm:h-[1rem]" />
     </div>
   )
 }

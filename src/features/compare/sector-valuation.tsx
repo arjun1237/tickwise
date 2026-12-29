@@ -12,7 +12,7 @@ import { slotColour, type ComparedStock } from './compared'
 import { InstrumentLink } from './compared-link'
 
 // In rem, because spacing is tighter on pages but text isn't smaller
-const rowHeight = 'min-h-[5rem] sm:min-h-[3rem]'
+const rowHeight = 'min-h-[6.65rem] sm:min-h-[3rem]'
 const list = 'grid grid-cols-1 divide-y px-4'
 const place = { IN: 'India', US: 'the US' }
 

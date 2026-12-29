@@ -74,7 +74,7 @@ function SideBySideSkeleton({ compared }: { compared: ComparedStock[] }) {
     <div className="grid gap-3 p-4">
       <FigureTableSkeleton count={rows.length} />
       <Skeleton
-        className={hasSeveralSectors(compared) ? 'h-[6rem] sm:h-[2rem]' : 'h-[3rem] sm:h-[1rem]'}
+        className={hasSeveralSectors(compared) ? 'h-[5rem] sm:h-[2rem]' : 'h-[3rem] sm:h-[1rem]'}
       />
     </div>
   )

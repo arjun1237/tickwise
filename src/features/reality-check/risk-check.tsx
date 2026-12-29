@@ -42,7 +42,7 @@ export function RiskCheck({ symbol, noun = 'stock' }: { symbol: string; noun?: N
 
 function RiskSkeleton() {
   return (
-    <div className={cn('grid content-start gap-4 p-4', riskHeight)}>
+    <div className={cn('grid content-start gap-4 p-4 max-sm:min-h-[32rem]', riskHeight)}>
       <Skeleton className="h-14" />
       <Skeleton className="h-16" />
       <Skeleton className="h-40" />
