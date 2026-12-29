@@ -56,7 +56,8 @@ function HowItWorks() {
           Select a stock anywhere, or search for its name or symbol. Press{' '}
           <kbd className="rounded-sm border bg-inset px-1.5 font-mono text-sm">/</kbd> to jump to
           the search box. It finds the main indices, some ETFs, REITs and InvITs too, and a label
-          says which is which. The page of a stock has thirteen parts:
+          says which is which. Before you type, it suggests the largest companies and the most
+          traded funds of your market. The page of a stock has thirteen parts:
         </p>
         <ul>
           <li>
