@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import {
   LessonContents,
   Basics,
@@ -15,7 +15,7 @@ import {
 import { InfoPage } from '@/ui-lib/common/info-page'
 
 export const Route = createFileRoute('/learn')({
-  head: pageTitle('Learn'),
+  head: pageHead('/learn'),
   component: Learn,
 })
 

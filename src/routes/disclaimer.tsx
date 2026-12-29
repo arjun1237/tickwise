@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 import { InfoPage, InfoSection } from '@/ui-lib/common/info-page'
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 
 export const Route = createFileRoute('/disclaimer')({
-  head: pageTitle('Disclaimer'),
+  head: pageHead('/disclaimer'),
   component: Disclaimer,
 })
 

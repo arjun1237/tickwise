@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue } from 'react'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import {
   DayStory,
   MarketIndices,
@@ -20,7 +20,7 @@ import { usePreferences } from '@/stores/preferences'
 import { ChangingPage } from '@/ui-lib/common/changing-page'
 
 export const Route = createFileRoute('/')({
-  head: pageTitle('Markets'),
+  head: pageHead('/'),
   component: MarketsPage,
 })
 

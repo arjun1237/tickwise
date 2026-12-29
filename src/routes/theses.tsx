@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { InstrumentInfo } from '@/features/quote'
 import { InstrumentSearch } from '@/features/search'
 import { Theses } from '@/features/thesis'
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/theses')({
     // Older addresses have `edit=true` beside the stock
     return { stock, edit: search.edit === true ? stock : toSymbol(search.edit) }
   },
-  head: pageTitle('Thesis Tracker'),
+  head: pageHead('/theses'),
   component: ThesesPage,
 })
 

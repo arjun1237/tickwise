@@ -15,6 +15,15 @@ test('every page linked from the navigation and the footer opens', async ({ page
   }
 })
 
+test('a page has one title and description, and changes them with the route', async ({ page }) => {
+  await page.goto('/about')
+  await expect(page).toHaveTitle('About · Tickwise')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Glossary' }).click()
+  await expect(page).toHaveTitle('Glossary · Tickwise')
+  await expect(page.locator('head title')).toHaveCount(1)
+  await expect(page.locator('meta[name=description]')).toHaveCount(1)
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 800 } })
 

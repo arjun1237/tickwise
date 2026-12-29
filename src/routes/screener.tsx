@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { AlertDialog, AlertIconButton } from '@/features/alerts'
 import { InstrumentInfo } from '@/features/quote'
 import { Screener, TypeSwitch } from '@/features/screener'
@@ -49,7 +49,7 @@ export const Route = createFileRoute('/screener')({
       alert: toSymbol(alert),
     }
   },
-  head: pageTitle('Screener'),
+  head: pageHead('/screener'),
   component: ScreenerPage,
 })
 

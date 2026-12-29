@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { Alerts } from '@/features/alerts'
 import { InstrumentInfo } from '@/features/quote'
 import { InstrumentSearch } from '@/features/search'
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/alerts')({
     stock: toSymbol(stock),
     edit: toAlertId(edit),
   }),
-  head: pageTitle('Alerts'),
+  head: pageHead('/alerts'),
   component: AlertsPage,
 })
 
