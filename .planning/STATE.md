@@ -572,7 +572,9 @@ Asked for by the user, merged as PR #40.
 - `ui-lib/common/share-button.tsx`, on stock, index, ETF and trust pages, Compare (instead of "Copy link"), the Screener once it has filters, and each lesson of Learn. **Agreed with the user:** not on the Watchlist, Alerts, Theses and Time Machine, whose data is only in the user's browser, nor on Markets, About and the legal pages.
 - With a touch screen it opens the share menu, and copies the link if that is blocked. Elsewhere it copies the link. The Screener's link always names the market, as the reader may have chosen the other one.
 - "Link copied" is in a bubble, because a button that grows pushed others to a new line. Screen readers get it from a status beside the button.
-- With five buttons, the header of a stock, ETF or trust has two lines of them from 1024 px up. `QuoteHeaderSkeleton` has one placeholder for each button, with its width, so it wraps in the same places. **Change the widths there when a button's text changes.**
+- **Five buttons were too many for the user.** On stock, ETF and trust pages, Compare, the thesis and Share are now behind "⋯" (`ui-lib/common/more-menu.tsx`). The alert stays outside, as it shows how many are waiting. Index pages have three buttons and no menu.
+- A link in the menu closes it and gives the focus to "⋯" first, so that a modal gives it back there. Share keeps the menu open, to show that the link is copied.
+- `QuoteHeaderSkeleton` has one placeholder for each button, with its width, so it wraps in the same places. **Change the widths there when a button's text changes.**
 
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
