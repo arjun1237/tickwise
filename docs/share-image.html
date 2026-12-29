@@ -13,67 +13,63 @@
       body {
         position: relative;
         box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
         width: 1200px;
         height: 630px;
         margin: 0;
-        padding: 72px 80px;
         overflow: hidden;
         background: linear-gradient(135deg, #121826, #0b0f17 60%);
         color: #e6eaf2;
         font-family: Inter;
+        text-align: center;
       }
-      header {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        font-size: 48px;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-      header svg {
-        width: 72px;
+      /* Some apps show only the square in the middle, so everything that matters is in there */
+      #logo {
+        width: 230px;
       }
       h1 {
-        width: 620px;
-        margin: 84px 0 24px;
-        font-size: 68px;
-        line-height: 1.08;
+        margin: 28px 0 12px;
+        font-size: 96px;
+        line-height: 1.1;
         letter-spacing: -0.035em;
       }
       p {
-        width: 560px;
         margin: 0;
         color: #c3cad6;
-        font-size: 31px;
-        line-height: 1.4;
+        font-size: 36px;
       }
       #chart {
         position: absolute;
-        top: 90px;
-        right: 60px;
-        width: 440px;
-        height: 450px;
+        z-index: -1;
+        inset: 0;
+        opacity: 0.16;
       }
     </style>
   </head>
   <body>
-    <header>
-      <svg viewBox="0 0 30 30">
-        <rect width="30" height="30" rx="8" fill="#2dd4bf" />
-        <path
-          d="M7 19l5-5 4 3 7-8"
-          fill="none"
-          stroke="#062a26"
-          stroke-width="2.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
-      Tickwise
-    </header>
-    <h1>Indian and US stocks, explained</h1>
-    <p>Charts, company figures and signals with their past record, in plain words.</p>
-    <svg id="chart" viewBox="0 0 440 450"></svg>
+    <svg id="logo" viewBox="0 0 30 30">
+      <rect width="30" height="30" rx="8" fill="#2dd4bf" />
+      <path
+        d="M7 19l5-5 4 3 7-8"
+        fill="none"
+        stroke="#062a26"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <h1>Tickwise</h1>
+    <p>Indian and US stocks, explained</p>
+    <svg
+      id="chart"
+      viewBox="0 0 440 450"
+      width="1200"
+      height="630"
+      preserveAspectRatio="none"
+    ></svg>
     <script>
       // Made-up candles, only for decoration: open, close, low, high, from the bottom
       const candles = [
