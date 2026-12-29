@@ -50,6 +50,8 @@ test('lists sample news that opens a lesson', async ({ page, context }) => {
   await expect(news.getByRole('listitem').filter({ hasText: 'Sample' })).toHaveCount(5)
 
   // The first story follows right after the last one
+  // Its copy is only there once the list has been measured
+  await expect(news.locator('ul')).not.toHaveCount(1)
   const gap = await news.getByRole('list').evaluate((list) => {
     const last = list.lastElementChild!.getBoundingClientRect()
     return list.nextElementSibling!.firstElementChild!.getBoundingClientRect().left - last.right

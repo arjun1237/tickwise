@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageTitle, shareTitle } from '@/app/page-title'
 import { useEtfs } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { FundChartPanel, ReadingsPanel } from '@/features/chart'
@@ -15,7 +15,9 @@ import { ThesisButton } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Etf } from '@/lib/schemas/market-data'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
@@ -30,12 +32,15 @@ export const Route = createFileRoute('/etfs/$etf')({
   component: EtfPage,
 })
 
+const share = (etf: Etf) => <ShareButton key={etf.symbol} title={shareTitle(etf)} isSmall />
 const actions = (etf: Etf) => (
   <>
     <WatchButton instrument={etf} showText />
-    <CompareButton instrument={etf} />
-    <ThesisButton instrument={etf} />
     <AlertButton instrument={etf} />
+    <MoreMenu>
+      <CompareButton instrument={etf} />
+      <ThesisButton instrument={etf} />
+    </MoreMenu>
   </>
 )
 
@@ -58,7 +63,7 @@ function EtfIntro({ symbol }: { symbol: string }) {
   if (!etf) return <p>Tickwise doesn&apos;t cover the ETF {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={etf} action={actions} />
+      <QuoteHeader instrument={etf} nameAction={share} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <FundChartPanel symbol={symbol} />

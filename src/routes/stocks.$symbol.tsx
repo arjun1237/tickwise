@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { pageTitle } from '@/app/page-title'
+import { pageTitle, shareTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
 import { AlertButton } from '@/features/alerts'
 import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
@@ -20,7 +20,9 @@ import { WhatIfPanel } from '@/features/what-if'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
@@ -34,12 +36,15 @@ export const Route = createFileRoute('/stocks/$symbol')({
   component: StockPage,
 })
 
+const share = (stock: Stock) => <ShareButton key={stock.symbol} title={shareTitle(stock)} isSmall />
 const actions = (stock: Stock) => (
   <>
     <WatchButton instrument={stock} showText />
-    <CompareButton instrument={stock} />
-    <ThesisButton instrument={stock} />
     <AlertButton instrument={stock} />
+    <MoreMenu>
+      <CompareButton instrument={stock} />
+      <ThesisButton instrument={stock} />
+    </MoreMenu>
   </>
 )
 const smallWatchButton = (stock: Stock) => <WatchButton instrument={stock} />
@@ -68,7 +73,7 @@ function StockIntro({ symbol }: { symbol: string }) {
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={stock} action={actions} />
+      <QuoteHeader instrument={stock} nameAction={share} action={actions} />
       <HorizonLens />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_auto_1fr] xl:items-start">
         <ChartPanel symbol={symbol} day={day} onDayChange={setDay} />

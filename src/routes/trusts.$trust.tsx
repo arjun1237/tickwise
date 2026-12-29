@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageTitle, shareTitle } from '@/app/page-title'
 import { useTrusts } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { FundChartPanel, ReadingsPanel } from '@/features/chart'
@@ -16,7 +16,9 @@ import { WatchButton } from '@/features/watchlist'
 import { trustNoun } from '@/lib/market/instruments'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Trust } from '@/lib/schemas/market-data'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
@@ -31,12 +33,15 @@ export const Route = createFileRoute('/trusts/$trust')({
   component: TrustPage,
 })
 
+const share = (trust: Trust) => <ShareButton key={trust.symbol} title={shareTitle(trust)} isSmall />
 const actions = (trust: Trust) => (
   <>
     <WatchButton instrument={trust} showText />
-    <CompareButton instrument={trust} />
-    <ThesisButton instrument={trust} />
     <AlertButton instrument={trust} />
+    <MoreMenu>
+      <CompareButton instrument={trust} />
+      <ThesisButton instrument={trust} />
+    </MoreMenu>
   </>
 )
 
@@ -60,7 +65,7 @@ function TrustIntro({ symbol }: { symbol: string }) {
   const noun = trustNoun(trust)
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={trust} action={actions} />
+      <QuoteHeader instrument={trust} nameAction={share} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <FundChartPanel symbol={symbol} />

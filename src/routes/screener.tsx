@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { useDeferredValue, useState } from 'react'
 
 import { pageHead } from '@/app/page-title'
@@ -26,6 +26,7 @@ import {
 } from '@/lib/screener/link'
 import { usePreferences } from '@/stores/preferences'
 import { ChangingPage } from '@/ui-lib/common/changing-page'
+import { ShareButton } from '@/ui-lib/common/share-button'
 import { useCloseModal } from '@/ui-lib/common/use-close-modal'
 
 /** Beside the filters. Each opens a modal over the results, and the first one counts. */
@@ -63,6 +64,7 @@ const rowAction = (instrument: ScreenedInstrument) => (
 function ScreenerPage() {
   const { edit, alert, ...search } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const router = useRouter()
   const saved = usePreferences((state) => state.market)
   const chosen = search.market ?? saved
   const wanted = fromSearch(search, chosen)
@@ -91,6 +93,13 @@ function ScreenerPage() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Screener</h1>
         <TypeSwitch type={wanted.type} onChange={changeType} />
+        {(wanted.filters.length > 0 || wanted.groups.length > 0) && (
+          <ShareButton
+            title={`${typeWords[wanted.type].many} that pass my filters · Tickwise`}
+            // With the market, as the address leaves it out until something is chosen
+            path={router.buildLocation({ to: '/screener', search: toSearch(wanted, chosen) }).href}
+          />
+        )}
       </div>
       <Screener
         market={market}

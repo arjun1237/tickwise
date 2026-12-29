@@ -1,8 +1,9 @@
-import { expect, test } from './app.ts'
+import { expect, openMore, test } from './app.ts'
 
 test('tells on any page when a condition of a thesis no longer holds', async ({ page }) => {
   await page.clock.install({ time: '2026-10-05T12:00:00+05:30' })
   await page.goto('/stocks/NSE:TCS')
+  await openMore(page)
   await page.getByRole('link', { name: 'Start a thesis' }).click()
   await page.getByRole('textbox', { name: /^1. Why do you own it/ }).fill('The trend is up')
   await page.getByRole('button', { name: 'Rising price' }).click()
@@ -12,6 +13,7 @@ test('tells on any page when a condition of a thesis no longer holds', async ({ 
   await limit.fill('1')
   await page.getByRole('button', { name: 'Save thesis' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await openMore(page)
   await page.getByRole('link', { name: 'Your thesis' }).click()
   const thesis = page.getByRole('article', { name: 'Thesis on NSE:TCS' })
   await expect(thesis).toContainText('The trend is up')
@@ -60,6 +62,7 @@ test('asks before a thesis with changes is closed, and Back closes only the moda
   const start = page.getByRole('link', { name: 'Start a thesis' })
   const form = page.getByRole('dialog', { name: /^Your thesis on/ })
   const reason = form.getByRole('textbox', { name: /^1. Why do you own it/ })
+  await openMore(page)
   await start.click()
   await expect(reason).toBeVisible()
   // The page behind it stays where it is
@@ -75,12 +78,14 @@ test('asks before a thesis with changes is closed, and Back closes only the moda
   await form.getByRole('button', { name: 'Discard' }).click()
   await expect(form).toHaveCount(0)
 
+  await openMore(page)
   await start.click()
   await expect(reason).toBeVisible()
   await page.goBack()
   await expect(form).toHaveCount(0)
-  await expect(start).toBeFocused()
+  await expect(page.getByRole('main').getByRole('button', { name: 'More' })).toBeFocused()
 
+  await openMore(page)
   await start.click()
   await reason.fill('It earns well')
   for (const leave of [() => page.keyboard.press('Escape'), () => page.goBack()]) {
@@ -102,6 +107,7 @@ test('checks the payouts of a REIT, from its page to the watchlist and alerts', 
   const form = page.getByRole('dialog')
   await page.goto('/trusts/NSE:EMBASSY')
   await page.getByRole('button', { name: 'Add to watchlist', exact: true }).click()
+  await openMore(page)
   await page.getByRole('link', { name: 'Start a thesis' }).click()
   await expect(form.getByRole('button', { name: 'ROE' })).toHaveCount(0)
   await form.getByRole('button', { name: 'Regular payouts' }).click()
@@ -110,6 +116,7 @@ test('checks the payouts of a REIT, from its page to the watchlist and alerts', 
   )
   await form.getByRole('button', { name: 'Save thesis' }).click()
   await expect(form).toHaveCount(0)
+  await openMore(page)
   await expect(page.getByRole('link', { name: 'Your thesis' })).toBeVisible()
 
   await page.goto('/watchlist')

@@ -160,7 +160,7 @@ function HowItWorks() {
           </li>
           <li>
             Save your filters under a name to see later which ones joined or left. The address of
-            the page holds them too, so you can share them.
+            the page holds them too, so you can send them to someone with Share.
           </li>
           <li>The bell in a row sets an alert, without leaving your results.</li>
         </ul>
@@ -216,7 +216,7 @@ function HowItWorks() {
             with and without your own money coming back, and what the payouts are made of.
           </li>
         </ul>
-        <p>The address of the page holds your choice, so you can share it with Copy link.</p>
+        <p>The address of the page holds your choice, so you can send it to someone with Share.</p>
       </InfoSection>
       <InfoSection title="7. Practise without money">
         <p>
@@ -238,8 +238,8 @@ function HowItWorks() {
       <InfoSection title="8. Remember why you bought">
         <p>
           In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
-          stock, an ETF, a REIT or an InvIT, and what has to stay true for that. Select “Start a
-          thesis” on its page, the notebook in your Watchlist, or search for it there. The form
+          stock, an ETF, a REIT or an InvIT, and what has to stay true for that. Select ⋯ and “Start
+          a thesis” on its page, the notebook in your Watchlist, or search for it there. The form
           opens over the page, and asks before it closes if you have written something.
         </p>
         <ul>

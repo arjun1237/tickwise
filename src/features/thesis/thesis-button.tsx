@@ -6,11 +6,12 @@ import { thesisFactsQuery } from '@/data/queries/thesis'
 import { useThesesIfAny } from '@/data/storage/theses'
 import { judge } from '@/lib/thesis/conditions'
 import type { ThesisInstrument } from '@/lib/thesis/thesis'
+import { menuItem } from '@/ui-lib/common/menu-item'
 import { Button } from '@/ui-lib/primitives/button'
 
 /**
  * Opens the form for a thesis over the page of a stock, an ETF or a trust, or says how the one there is
- * doing. The route of that page needs `form` in the address.
+ * doing. For a `MoreMenu`. The route of that page needs `form` in the address.
  */
 export function ThesisButton({ instrument }: { instrument: ThesisInstrument }) {
   const { hasThesis, broken, text } = useThesisState(instrument)
@@ -19,7 +20,7 @@ export function ThesisButton({ instrument }: { instrument: ThesisInstrument }) {
     ? linkOptions({ to: '/theses', search: { stock: instrument.symbol } })
     : linkOptions({ to: '.', search: { form: 'thesis' }, ...overlay })
   return (
-    <Button asChild variant="outline" size="lg">
+    <Button asChild {...menuItem}>
       <Link {...target}>
         <NotebookPenIcon className={broken > 0 ? 'text-warning' : undefined} />
         {text}

@@ -1,8 +1,9 @@
-import { expect, test } from './app.ts'
+import { expect, openMore, test } from './app.ts'
 
 test('compares stocks of one market and can be shared as a link', async ({ page, context }) => {
   await page.goto('/stocks/NSE:TCS')
-  await page.getByRole('link', { name: 'Compare', exact: true }).and(page.locator('main a')).click()
+  await openMore(page)
+  await page.getByRole('dialog').getByRole('link', { name: 'Compare', exact: true }).click()
   await expect(page).toHaveURL(/\/compare\?stocks=NSE:TCS$/)
 
   // One from the suggestions and one from the search box
@@ -28,9 +29,14 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   ).toBeVisible()
   await expect(page).toHaveURL(/&range=5Y&dividends=true$/)
 
-  // The same comparison for someone else who opens the link
+  // The same comparison for someone else who opens the copied link
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeAttached()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toBe(page.url())
   const other = await context.newPage()
-  await other.goto(page.url())
+  await other.goto(link)
   await expect(other.getByRole('radio', { name: '5Y' })).toBeChecked()
   await expect(other.getByRole('checkbox', { name: 'Include dividends' })).toBeChecked()
   const figures = other.getByRole('region', { name: 'Side by side', exact: true })
@@ -56,7 +62,7 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
 
 test('leaves out stocks of another market and follows the market switch', async ({ page }) => {
   await page.goto('/compare?stocks=NASDAQ:AAPL,NSE:TCS,NASDAQ:MSFT')
-  await expect(page.getByRole('main').getByRole('status')).toContainText('so NSE:TCS is left out')
+  await expect(page.getByRole('status').filter({ hasText: 'so NSE:TCS is left out' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Remove/ })).toHaveCount(2)
   const markets = page.getByRole('banner')
   await expect(markets.getByRole('radio', { name: 'US', exact: true })).toBeChecked()
@@ -97,7 +103,7 @@ test('goes from an index to its ETFs and compares them', async ({ page }) => {
 
 test('never mixes stocks and ETFs', async ({ page }) => {
   await page.goto('/compare?stocks=NSE:GOLDBEES,NSE:TCS,NSE:NIFTYBEES')
-  await expect(page.getByRole('main').getByRole('status')).toContainText('so NSE:TCS is left out')
+  await expect(page.getByRole('status').filter({ hasText: 'so NSE:TCS is left out' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Overlap', exact: true })).toContainText(
     'Nothing in common',
   )
@@ -152,7 +158,9 @@ test('compares US REITs by the year whose split is known, and leaves out an ETF'
 }) => {
   await page.clock.install({ time: '2026-06-15T20:00:00+05:30' })
   await page.goto('/compare?stocks=NYSE:O,NYSE:VOO,NYSE:PLD')
-  await expect(page.getByRole('main').getByRole('status')).toContainText('so NYSE:VOO is left out')
+  await expect(
+    page.getByRole('status').filter({ hasText: 'so NYSE:VOO is left out' }),
+  ).toBeVisible()
   const figures = page.getByRole('region', { name: 'Payouts side by side' })
   await expect(figures.getByRole('row', { name: /^Split is from/ }).getByRole('cell')).toHaveText([
     '2025',
