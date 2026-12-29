@@ -541,7 +541,7 @@ Asked for by the user, merged as PR #40.
 
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. **Phase 7: Pro only** (see `ROADMAP.md`). The user wants to start it in a new session. The branch `feat/pro-only` exists locally with this plan, so continue on it.
+2. **Phase 7: Pro only** (see `ROADMAP.md`). The list of texts that only Beginner has was made and shown, and the decisions are in the roadmap, but no code has changed yet. The user wants to continue in a new session, on the local branch `feat/pro-only`.
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page, and the Google News links on index, ETF and trust pages. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).

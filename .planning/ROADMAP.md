@@ -100,6 +100,18 @@ Asked for by the user on 2026-12-29: no choice between Beginner and Pro any more
    - The texts that mention it: How it works, About and Privacy. Also the phone menu test, `PROJECT.md` and the rest of the docs.
    - Before deleting, list the explanations that only Beginner has. If one is needed to read a figure correctly, such as why own money comes back in a payout, tell the user and suggest a `HelpTip` or a line on Learn.
 
+2. **Decided on 2026-12-29, after the list was shown to the user ("do what's best"):** delete all texts that only Beginner has, including "You own", "You can earn from" and "What can go wrong" on the "Ways to invest" cards. Learn covers most of that, and the cards link there. Don't ask again. Nothing is deleted yet. Add these, as Pro would otherwise lose something needed to read a figure:
+   - `indicator` in the glossary: all indicators come from the same past prices, so several that agree are not separate proof.
+   - `buyZone`: on the chart, it is the shaded band.
+   - `similarCompany`: one can cost less for its profit partly because its price fell.
+   - `pe`: there is none after a loss. `debtToEquity`: it says little about banks and other lenders, as borrowing is their business.
+   - Trust page, "What it is made of": a `HelpTip` with the existing `payoutParts`.
+   - Thesis condition "Fall from its high": a term of its own instead of `worstFall`. It counts from the highest close since the thesis was written.
+   - Screener filters "Past month" (30 days) and "Past year" (365 days): a term, which also says that dividends and payouts are left out. "Years profit rose": a term that says it covers the last 10 years.
+   - ETF costs, slider "Growth before the fee": a `HelpTip` that says it is the user's assumption, not a forecast.
+   - Learn, topic `payout-parts`: in the US, buildings lose value on paper without costing cash, and this part lowers the price you paid for tax. Why own money comes back is already in `ownMoneyBack`, on both the trust page and Compare.
+3. **Spacing:** the tighter spacing of Pro (`[data-level='pro']` in `theme.css`, set on `<main>`) becomes permanent, for page content only. The top bar, footer and modals keep theirs.
+
 Done when: nothing in the app or its code knows a level, every page looks as Pro did before, and terms are still explained by `HelpTip`, the glossary and Learn.
 
 ## Later: backend and launch
