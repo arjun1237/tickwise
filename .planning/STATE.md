@@ -572,8 +572,8 @@ Asked for by the user, merged as PR #40.
 - `ui-lib/common/share-button.tsx`, on stock, index, ETF and trust pages, Compare (instead of "Copy link"), the Screener once it has filters, and each lesson of Learn. **Agreed with the user:** not on the Watchlist, Alerts, Theses and Time Machine, whose data is only in the user's browser, nor on Markets, About and the legal pages.
 - With a touch screen it opens the share menu, and copies the link if that is blocked. Elsewhere it copies the link. The Screener's link always names the market, as the reader may have chosen the other one.
 - "Link copied" is in a bubble, because a button that grows pushed others to a new line. Screen readers get it from a status beside the button.
-- **Five buttons were too many for the user.** On stock, ETF and trust pages, Compare, the thesis and Share are now behind "⋯" (`ui-lib/common/more-menu.tsx`). The alert stays outside, as it shows how many are waiting. Index pages have three buttons and no menu.
-- A link in the menu closes it and gives the focus to "⋯" first, so that a modal gives it back there. Share keeps the menu open, to show that the link is copied.
+- **Five buttons were too many for the user.** On the pages of instruments, Share is only an icon beside the name, as the user asked. On stock, ETF and trust pages, Compare and the thesis are behind "⋯" (`ui-lib/common/more-menu.tsx`). The alert stays outside, as it shows how many are waiting. Index pages have two buttons and no menu.
+- A link in the menu closes it and gives the focus to "⋯" first, so that a modal gives it back there.
 - `QuoteHeaderSkeleton` has one placeholder for each button, with its width, so it wraps in the same places. **Change the widths there when a button's text changes.**
 
 ## Next steps
