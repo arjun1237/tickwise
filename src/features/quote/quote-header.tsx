@@ -75,7 +75,7 @@ export function QuoteHeader<Shown extends CoveredInstrument>({
             </span>
           )}
         </p>
-        <div className="flex items-start gap-1.5">
+        <div className="flex items-center gap-1.5">
           <h1 className="text-3xl font-bold tracking-tight">{shown.name}</h1>
           {nameAction?.(shown)}
         </div>

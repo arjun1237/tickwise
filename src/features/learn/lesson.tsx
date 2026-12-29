@@ -24,7 +24,7 @@ export function Lesson({
       aria-labelledby={`${id}-title`}
       className="grid scroll-mt-12 gap-4 border-t pt-8 [&_figure_ul]:flex [&_figure_ul]:list-none [&_figure_ul]:pl-0 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1.5 [&_ul]:pl-5"
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-foreground">
           {index + 1}. {lessons[index]?.title}
         </h2>
