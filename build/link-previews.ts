@@ -49,6 +49,7 @@ const escape = (text: string) =>
 
 /**
  * The tags for one page. `data-preview` lets the app remove them when it starts and sets its own.
+ * It comes last, in case an app's simple reader expects the usual attributes first.
  * There is no `og:url` on purpose: some apps would open it instead of the shared link, and lose what
  * comes after the "?" of a comparison.
  */
@@ -60,17 +61,19 @@ export function previewTags({ title, description }: PageText, isSimulated: boole
     ['property', 'og:type', 'website'],
     ['property', 'og:title', title],
     ['property', 'og:description', about],
-    ['property', 'og:image', `${SITE}/share.png`],
+    ['property', 'og:image', `${SITE}/share.jpg`],
+    ['property', 'og:image:type', 'image/jpeg'],
     ['property', 'og:image:width', '1200'],
     ['property', 'og:image:height', '630'],
     ['property', 'og:image:alt', 'Tickwise: Indian and US stocks, explained'],
     ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:image', `${SITE}/share.jpg`],
   ]
   return [
     `<title data-preview>${escape(title)} · Tickwise</title>`,
     ...meta.map(
       ([kind, key, content]) =>
-        `<meta data-preview ${kind}="${key}" content="${escape(content)}" />`,
+        `<meta ${kind}="${key}" content="${escape(content)}" data-preview />`,
     ),
   ].join('\n    ')
 }
