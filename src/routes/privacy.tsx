@@ -18,7 +18,7 @@ function Privacy() {
       <InfoSection title="What is saved in your browser">
         <Definitions
           items={[
-            { name: 'Preferences', meaning: 'Your theme, market, and Beginner or Pro.' },
+            { name: 'Preferences', meaning: 'Your theme and market.' },
             {
               name: 'Watchlist',
               meaning:

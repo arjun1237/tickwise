@@ -360,8 +360,7 @@ function DataAndMethods() {
             },
             {
               name: 'Price against the sector',
-              meaning:
-                'P/E ÷ the sector figure. ROE is compared with its sector figure in the same way. Differences within 3% count as about the same.',
+              meaning: 'P/E ÷ the sector figure. Differences within 3% count as about the same.',
             },
             {
               name: 'Returns and costs of ETFs',

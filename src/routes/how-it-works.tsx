@@ -41,8 +41,7 @@ function HowItWorks() {
           </li>
           <li>
             Ways to invest: a single company, many at once through an ETF, gold, or property through
-            a REIT or an InvIT. Each says what you would own, how it can earn you money and what can
-            go wrong, and leads to all of them.
+            a REIT or an InvIT. Each leads to all of them and to a lesson about it.
           </li>
           <li>How each sector did over a day, a week, a month and a year.</li>
           <li>The stocks close to their highest or lowest price of the year.</li>
@@ -292,12 +291,6 @@ function HowItWorks() {
         <p>
           Nothing is checked while Tickwise is closed. When you come back, it goes through what you
           missed. An alert is a reminder to look again, not a signal to buy or sell.
-        </p>
-      </InfoSection>
-      <InfoSection title="Beginner or Pro">
-        <p>
-          Beginner explains the chart and the figures as you go. Pro replaces the explanations with
-          a few more figures and fits more on the screen. Both use the same calculations.
         </p>
       </InfoSection>
       <InfoSection title="Go further">
