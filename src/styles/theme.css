@@ -185,8 +185,11 @@
 }
 
 @layer base {
-  /* Pro mode is denser: every spacing and size on the page shrinks by an eighth */
-  [data-level='pro'] {
+  /*
+   * Pages are denser than the top bar, footer and modals: every spacing and size in them is an
+   * eighth smaller. Text isn't, so heights that depend on it are in rem.
+   */
+  main {
     --spacing: 0.21875rem;
   }
   * {
