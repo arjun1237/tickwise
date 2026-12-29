@@ -30,6 +30,10 @@ export const price = (page: Page) =>
     .getByText(/^[₹$][\d,.]+$/)
     .first()
 
+/** Opens the menu at the top of the page of a stock, an ETF or a trust. */
+export const openMore = (page: Page) =>
+  page.getByRole('button', { name: 'More', exact: true }).and(page.locator('main button')).click()
+
 export const chart = (page: Page) => page.getByRole('region', { name: 'Price chart' })
 
 /** Waits until the chart is drawn, with the candles of the chosen timeframe. */

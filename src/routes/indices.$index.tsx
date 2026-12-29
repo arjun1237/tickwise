@@ -41,7 +41,7 @@ function IndexPage() {
     <>
       <SectionBoundary
         errorTitle="Couldn't load this index"
-        skeleton={<QuoteHeaderSkeleton hasFewActions />}
+        skeleton={<QuoteHeaderSkeleton isIndex />}
       >
         <IndexIntro symbol={index} />
       </SectionBoundary>

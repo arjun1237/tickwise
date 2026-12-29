@@ -20,6 +20,7 @@ import { WhatIfPanel } from '@/features/what-if'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { ShareButton } from '@/ui-lib/common/share-button'
 
@@ -38,10 +39,12 @@ export const Route = createFileRoute('/stocks/$symbol')({
 const actions = (stock: Stock) => (
   <>
     <WatchButton instrument={stock} showText />
-    <CompareButton instrument={stock} />
-    <ThesisButton instrument={stock} />
     <AlertButton instrument={stock} />
-    <ShareButton key={stock.symbol} title={shareTitle(stock)} />
+    <MoreMenu>
+      <CompareButton instrument={stock} />
+      <ThesisButton instrument={stock} />
+      <ShareButton key={stock.symbol} title={shareTitle(stock)} look="item" />
+    </MoreMenu>
   </>
 )
 const smallWatchButton = (stock: Stock) => <WatchButton instrument={stock} />

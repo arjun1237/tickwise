@@ -16,6 +16,7 @@ import { WatchButton } from '@/features/watchlist'
 import { trustNoun } from '@/lib/market/instruments'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Trust } from '@/lib/schemas/market-data'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { ShareButton } from '@/ui-lib/common/share-button'
 
@@ -35,10 +36,12 @@ export const Route = createFileRoute('/trusts/$trust')({
 const actions = (trust: Trust) => (
   <>
     <WatchButton instrument={trust} showText />
-    <CompareButton instrument={trust} />
-    <ThesisButton instrument={trust} />
     <AlertButton instrument={trust} />
-    <ShareButton key={trust.symbol} title={shareTitle(trust)} />
+    <MoreMenu>
+      <CompareButton instrument={trust} />
+      <ThesisButton instrument={trust} />
+      <ShareButton key={trust.symbol} title={shareTitle(trust)} look="item" />
+    </MoreMenu>
   </>
 )
 

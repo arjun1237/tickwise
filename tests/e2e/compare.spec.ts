@@ -1,8 +1,9 @@
-import { expect, test } from './app.ts'
+import { expect, openMore, test } from './app.ts'
 
 test('compares stocks of one market and can be shared as a link', async ({ page, context }) => {
   await page.goto('/stocks/NSE:TCS')
-  await page.getByRole('link', { name: 'Compare', exact: true }).and(page.locator('main a')).click()
+  await openMore(page)
+  await page.getByRole('dialog').getByRole('link', { name: 'Compare', exact: true }).click()
   await expect(page).toHaveURL(/\/compare\?stocks=NSE:TCS$/)
 
   // One from the suggestions and one from the search box

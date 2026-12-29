@@ -4,6 +4,14 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverAnchor, PopoverContent } from '@/ui-lib/primitives/popover'
 
+import { menuItem } from './menu-item'
+
+const looks = {
+  button: { variant: 'outline', size: 'lg' },
+  icon: { variant: 'ghost', size: 'icon' },
+  item: menuItem,
+} as const
+
 const texts = { copied: 'Link copied', failed: "Couldn't copy" }
 
 /** Phones and tablets have a share menu that people know. On a computer, a copied link is quicker. */
@@ -15,14 +23,14 @@ const isCancelled = (error: unknown) => error instanceof DOMException && error.n
 export function ShareButton({
   title,
   path,
-  isSmall = false,
+  look = 'button',
 }: {
   /** What is shared, for the share menu */
   title: string
   /** Such as `/learn#risk`. Left out for the page as it is. */
   path?: string
-  /** Only the icon, for beside a heading */
-  isSmall?: boolean
+  /** `icon` is for beside a heading, `item` for a `MoreMenu` */
+  look?: keyof typeof looks
 }) {
   const [state, setState] = useState<'ready' | keyof typeof texts>('ready')
 
@@ -55,14 +63,13 @@ export function ShareButton({
     <Popover open={state !== 'ready'} onOpenChange={() => setState('ready')}>
       <PopoverAnchor asChild>
         <Button
-          variant={isSmall ? 'ghost' : 'outline'}
-          size={isSmall ? 'icon' : 'lg'}
-          aria-label={isSmall ? `Share: ${title}` : undefined}
-          title={isSmall ? 'Share' : undefined}
+          {...looks[look]}
+          aria-label={look === 'icon' ? `Share: ${title}` : undefined}
+          title={look === 'icon' ? 'Share' : undefined}
           onClick={() => void share()}
         >
           {state === 'copied' ? <CheckIcon /> : <Share2Icon />}
-          {!isSmall && 'Share'}
+          {look !== 'icon' && 'Share'}
         </Button>
       </PopoverAnchor>
       {/* Screen readers get the status below, and the focus stays on the button */}

@@ -15,6 +15,7 @@ import { ThesisButton } from '@/features/thesis'
 import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Etf } from '@/lib/schemas/market-data'
+import { MoreMenu } from '@/ui-lib/common/more-menu'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { ShareButton } from '@/ui-lib/common/share-button'
 
@@ -34,10 +35,12 @@ export const Route = createFileRoute('/etfs/$etf')({
 const actions = (etf: Etf) => (
   <>
     <WatchButton instrument={etf} showText />
-    <CompareButton instrument={etf} />
-    <ThesisButton instrument={etf} />
     <AlertButton instrument={etf} />
-    <ShareButton key={etf.symbol} title={shareTitle(etf)} />
+    <MoreMenu>
+      <CompareButton instrument={etf} />
+      <ThesisButton instrument={etf} />
+      <ShareButton key={etf.symbol} title={shareTitle(etf)} look="item" />
+    </MoreMenu>
   </>
 )
 

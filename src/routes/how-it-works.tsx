@@ -238,8 +238,8 @@ function HowItWorks() {
       <InfoSection title="8. Remember why you bought">
         <p>
           In the <Link to="/theses">Thesis Tracker</Link> you write down why you own or want a
-          stock, an ETF, a REIT or an InvIT, and what has to stay true for that. Select “Start a
-          thesis” on its page, the notebook in your Watchlist, or search for it there. The form
+          stock, an ETF, a REIT or an InvIT, and what has to stay true for that. Select ⋯ and “Start
+          a thesis” on its page, the notebook in your Watchlist, or search for it there. The form
           opens over the page, and asks before it closes if you have written something.
         </p>
         <ul>

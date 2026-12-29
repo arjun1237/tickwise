@@ -104,6 +104,7 @@ test('keeps ETFs and indices apart from stocks, with alerts and a thesis', async
 
   // An index has a level and no currency, and nobody can own it
   await expect(page.getByRole('link', { name: 'Start a thesis' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('button', { name: 'More' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Set alert' }).click()
   await expect(form.getByRole('textbox', { name: /^When the level reaches/ })).toBeVisible()
   await expect(form).toContainText(/NSE:NIFTY[\d,.]+ [+−]?[\d.]+% today · Index/)

@@ -6,11 +6,11 @@ import { RangeBarSkeleton } from './range-bar'
 // Text placeholders have heights in rem, because spacing is tighter on pages but text isn't smaller
 
 // As wide as the real buttons, so they take as many lines on every screen
-const fewActions = ['w-[146.5px]', 'w-[94.7px]', 'w-[77.5px]'] // Watchlist, alert, share
-const allActions = ['w-[146.5px]', 'w-[100px]', 'w-[126.5px]', 'w-[94.7px]', 'w-[77.5px]'] // With compare and thesis
+const indexActions = ['w-[146.5px]', 'w-[94.7px]', 'w-[77.5px]'] // Watchlist, alert, share
+const otherActions = ['w-[146.5px]', 'w-[94.7px]', 'w-9'] // Watchlist, alert, more
 
 /** For while the stock itself is still unknown. */
-export function QuoteHeaderSkeleton({ hasFewActions = false }: { hasFewActions?: boolean }) {
+export function QuoteHeaderSkeleton({ isIndex = false }: { isIndex?: boolean }) {
   return (
     <div className={layout.header}>
       <div className={layout.identity}>
@@ -19,7 +19,7 @@ export function QuoteHeaderSkeleton({ hasFewActions = false }: { hasFewActions?:
       </div>
       <QuoteSkeleton />
       <div className={layout.actions}>
-        {(hasFewActions ? fewActions : allActions).map((width) => (
+        {(isIndex ? indexActions : otherActions).map((width) => (
           <Skeleton key={width} className={`h-9 ${width}`} />
         ))}
       </div>
