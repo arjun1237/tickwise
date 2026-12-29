@@ -47,7 +47,10 @@ function Glossary() {
           <Definitions twoColumns items={allTerms.filter((term) => term.group === group)} />
           {group === 'indicator' && (
             <p>
-              <Link to="/data-and-methods">Data and methods</Link> has the exact settings.
+              <Link to="/data-and-methods" hash="chart-indicators">
+                Data and methods
+              </Link>{' '}
+              has the exact settings.
             </p>
           )}
         </InfoSection>
