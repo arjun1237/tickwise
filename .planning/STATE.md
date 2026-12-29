@@ -565,7 +565,7 @@ Asked for by the user, merged as PR #40.
 - The texts are in `lib/page-texts.ts`, which also fills the tab's title and the description. The app removes the tags of the preview when it starts (`main.tsx`), as each route sets its own.
 - **No prices**, as apps keep a preview for days. While the data is simulated, the description says so.
 - **No `og:url` on purpose:** some apps would open it instead of the shared link, and lose the stocks of a comparison. Compare and the Screener have a general preview, as naming what is in the address after the "?" needs a server.
-- The picture is `public/share.png`. Its source is `docs/share-image.html`, and `node build/share-image.ts` takes it again. **Its address is fixed in `build/link-previews.ts`, so change it there if the site moves.**
+- The picture is `public/share.png`. Its source is `docs/share-image.html`, and `node build/share-image.ts` takes it again. It also makes `public/apple-touch-icon.png` from the favicon: the user's share menu showed no logo, as phones can't use the SVG. **Its address is fixed in `build/link-previews.ts`, so change it there if the site moves.**
 - With a backend, the build needs the list of instruments from there instead of the fixtures.
 
 ## Share button (2026-12-29)
