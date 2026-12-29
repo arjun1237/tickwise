@@ -5,19 +5,10 @@ import { formatCandleTime } from '@/lib/format/times'
 import type { Clues, Outcome } from '@/lib/practice/round'
 import { isRight, pointsOf, type Call } from '@/lib/practice/score'
 import type { Stock } from '@/lib/schemas/market-data'
-import { usePreferences } from '@/stores/preferences'
 import { Change } from '@/ui-lib/common/change'
 import { Button } from '@/ui-lib/primitives/button'
 
 import { directionWords, spanWords } from './words'
-
-/** How often this many out of 100 calls should be wrong, in words. */
-const lessons = {
-  0.5: 'You called it a guess, so being right or wrong says nothing.',
-  0.6: 'At 60% sure, 2 of 5 calls should be wrong.',
-  0.75: 'At 75% sure, 1 of 4 calls should be wrong.',
-  0.9: 'At 90% sure, 1 of 10 calls should be wrong.',
-}
 
 /** How the call turned out. */
 export function Result({
@@ -41,7 +32,6 @@ export function Result({
   isLoading: boolean
   onNext: () => void
 }) {
-  const level = usePreferences((state) => state.level)
   const right = isRight(call)
   return (
     <div className="flex grow flex-col gap-4 text-sm">
@@ -79,12 +69,6 @@ export function Result({
           </div>
         ))}
       </dl>
-      {level === 'beginner' && (
-        <p className="text-secondary-foreground">
-          <strong className="font-semibold text-primary">One result says little.</strong>{' '}
-          {lessons[call.sureness]} {isScored && 'Your score below shows more with every call.'}
-        </p>
-      )}
       {hasFailed && (
         <p role="alert" className="text-destructive">
           Couldn&apos;t save this call, so it doesn&apos;t count towards your score.

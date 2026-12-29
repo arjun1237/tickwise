@@ -27,7 +27,6 @@ import {
 } from '@/lib/thesis/suggestions'
 import { editThesis, startThesis, type Thesis, type ThesisInstrument } from '@/lib/thesis/thesis'
 import { describeValue, limitToText, parseLimit } from '@/lib/thesis/words'
-import { usePreferences } from '@/stores/preferences'
 import { DialogForm, type CloseModal } from '@/ui-lib/common/form-dialog'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
@@ -278,8 +277,7 @@ function ConditionField({
   onRemove: () => void
 }) {
   const id = useId()
-  const level = usePreferences((state) => state.level)
-  const { name, before, after, help, terms } = conditionWords[kind]
+  const { name, before, after, terms } = conditionWords[kind]
   const { unit, fixed } = conditionRules[kind]
   const limit = limitOf(kind, text)
   const isWrong = limit === null
@@ -341,7 +339,6 @@ function ConditionField({
             This condition is broken. If you change it, the thesis keeps a note of that.
           </p>
         )}
-        {level === 'beginner' && <p className="text-xs text-muted-foreground">{help}</p>}
       </div>
       <Button
         type="button"

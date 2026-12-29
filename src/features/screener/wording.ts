@@ -24,7 +24,7 @@ export const holdingHelp: Record<EtfHolding, string> = {
   gold: 'Gold bars, and no companies',
 }
 
-/** What a filter is good for, for beginners, and the terms behind it. */
+/** What a filter is good for, for the menu to add one, and the terms behind it. */
 export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> = {
   marketCap: { help: 'What the whole company is worth.', terms: ['marketCap'] },
   priceToEarnings: {

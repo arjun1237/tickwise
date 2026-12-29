@@ -11,7 +11,6 @@ import {
   type ScreenedType,
 } from '@/lib/screener/filters'
 import { filterNames, missingReasons } from '@/lib/screener/words'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Segmented } from '@/ui-lib/common/segmented'
 import { Button } from '@/ui-lib/primitives/button'
@@ -48,8 +47,7 @@ export function FilterRow({
   onRemove: () => void
 }) {
   const { kind, min, max } = filter
-  const level = usePreferences((state) => state.level)
-  const { help, terms } = filterWords[kind]
+  const { terms } = filterWords[kind]
   const name = filterNames[kind]
   const noun = nounOf(type, market)
   const change = (limits: { min?: number; max?: number }) => {
@@ -78,7 +76,6 @@ export function FilterRow({
           <XIcon />
         </Button>
       </div>
-      {level === 'beginner' && <p className="-mt-1.5 text-xs text-muted-foreground">{help}</p>}
       {filterRules[kind].unit === 'side' ? (
         <Segmented
           label={name}
