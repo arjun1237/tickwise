@@ -1,7 +1,6 @@
 import { CheckIcon } from 'lucide-react'
 
 import { explain, type TermId } from '@/lib/glossary'
-import { usePreferences, type Level } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
@@ -12,21 +11,18 @@ import { InstrumentLink } from './compared-link'
 export interface FigureRow {
   name: string
   term: TermId
-  /** What it says, for beginners */
-  help: string
   /** One for each column. Null if there is none. */
   figures: (string | null)[]
   /** The best ones, if the row has any */
   marked?: boolean[]
 }
 
-// In rem, because Pro mode shrinks spacing but not text
-const rowHeight: Record<Level, number> = { beginner: 3.75, pro: 2.5 }
+// In rem, because spacing is tighter on pages but text isn't smaller
+const ROW = 2.5
 const HEADING = 3.5
 
 export function FigureTableSkeleton({ count }: { count: number }) {
-  const level = usePreferences((state) => state.level)
-  return <Skeleton style={{ height: `${HEADING + count * rowHeight[level]}rem` }} />
+  return <Skeleton style={{ height: `${HEADING + count * ROW}rem` }} />
 }
 
 /** Figures in rows, with a column for each stock, ETF or trust. */
@@ -43,7 +39,6 @@ export function FigureTable({
   /** What a mark means, for screen readers. Only for tables with marks. */
   markedAs?: string
 }) {
-  const level = usePreferences((state) => state.level)
   return (
     // Focusable, so the keyboard can scroll it sideways on narrow screens. Relative, so the text
     // for screen readers scrolls with it instead of widening the page.
@@ -69,18 +64,13 @@ export function FigureTable({
           </tr>
         </thead>
         <tbody className="[&_td]:border-t [&_th]:border-t">
-          {rows.map(({ name, term, help, figures, marked }) => (
-            <tr key={name} style={{ height: `${rowHeight[level]}rem` }}>
+          {rows.map(({ name, term, figures, marked }) => (
+            <tr key={name} style={{ height: `${ROW}rem` }}>
               <th scope="row" className="sticky left-0 z-10 bg-card px-3.5 text-left font-medium">
                 <span className="flex items-center gap-1.5 max-sm:w-28 sm:whitespace-nowrap">
                   {name}
                   <HelpTip terms={explain(term)} />
                 </span>
-                {level === 'beginner' && (
-                  <span className="hidden text-xs font-normal text-muted-foreground sm:block">
-                    {help}
-                  </span>
-                )}
               </th>
               {columns.map(({ item }, i) => (
                 <td

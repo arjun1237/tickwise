@@ -66,17 +66,12 @@ function EtfFigures({ compared }: { compared: ComparedEtf[] }) {
     {
       name: 'Yearly fee',
       term: 'fundFee',
-      help: 'What the fund takes each year',
       figures: fees.map(formatFee),
       marked: cheapest,
     },
     ...YEARS.map((years): FigureRow => ({
       name: years === 1 ? 'Cost in a year' : `Cost in ${years} years`,
       term: 'fundFee',
-      help:
-        invest === null
-          ? 'Enter an amount above'
-          : `The fee on ${formatRoundMoney(invest, market)}, with lost growth`,
       figures: fees.map((fee) =>
         invest === null
           ? null
@@ -90,7 +85,6 @@ function EtfFigures({ compared }: { compared: ComparedEtf[] }) {
       {
         name: 'Companies',
         term: 'fundContents',
-        help: 'How many it holds a part of',
         figures: columns.map(({ facts: { companies, holds } }) =>
           companies ? formatExactCount(companies.companyCount, market) : holds && 'None',
         ),
@@ -98,7 +92,6 @@ function EtfFigures({ compared }: { compared: ComparedEtf[] }) {
       {
         name: 'Largest one',
         term: 'indexWeight',
-        help: 'Its part of the whole fund',
         figures: columns.map(({ facts: { companies, holds } }) =>
           companies ? formatShare(companies.largestWeight) : holds && 'None',
         ),

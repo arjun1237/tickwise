@@ -165,8 +165,6 @@ export interface SectorValuation {
   premium: number
   /** `near` when the difference is too small to matter */
   price: 'above' | 'below' | 'near'
-  /** Its return on equity beside the middle one of the sector. Nothing if either is unknown. */
-  returns: 'above' | 'below' | 'near' | null
 }
 
 /** Whether a company costs more than its sector. Says why there is no answer if there is none. */
@@ -182,15 +180,10 @@ export function valueAgainstSector(
   )
   const usual = medians?.priceToEarnings
   if (usual == null) return 'few-peers'
-  const usualReturn = medians?.returnOnEquity
   return {
     priceToEarnings: ratios.priceToEarnings,
     sectorPriceToEarnings: usual,
     premium: ratios.priceToEarnings / usual - 1,
     price: compare(ratios.priceToEarnings, usual),
-    returns:
-      ratios.returnOnEquity === null || usualReturn == null
-        ? null
-        : compare(ratios.returnOnEquity, usualReturn),
   }
 }

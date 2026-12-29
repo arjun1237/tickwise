@@ -5,11 +5,10 @@ import type { DrawingTool } from '@/lib/drawing'
 import { explain } from '@/lib/glossary'
 import { isIntraday } from '@/lib/market/candles'
 import { chartTypeNames } from '@/lib/indicators/catalogue'
-import { chartTypeSchema, type ChartSetup } from '@/lib/schemas/chart'
+import { chartTypeSchema } from '@/lib/schemas/chart'
 import type { Timeframe } from '@/lib/schemas/market-data'
 import { currentSetup, useChartStore } from '@/stores/chart'
 import { drawingsOn, useDrawings } from '@/stores/drawings'
-import { usePreferences } from '@/stores/preferences'
 import { DrawingTools } from '@/ui-lib/charts/drawing-tools'
 import { ZoomButtons, type ChartControls } from '@/ui-lib/charts/zoom-buttons'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -83,7 +82,6 @@ function LiveChart({
   const changeSetup = useChartStore((state) => state.changeSetup)
   const showEvents = useChartStore((state) => state.showEvents)
   const toggleEvents = useChartStore((state) => state.toggleEvents)
-  const level = usePreferences((state) => state.level)
 
   // Deferred, so the old chart stays visible until the new candles have loaded. The whole setup,
   // so the indicators of one horizon never appear on the candles of another.
@@ -187,39 +185,7 @@ function LiveChart({
             )}
           </div>
         </SectionBoundary>
-        {level === 'beginner' && <ReadingHelp setup={setup} hasZone={isTraded} />}
       </div>
     </Panel>
-  )
-}
-
-const candleLength: Record<Timeframe, string> = {
-  '1m': 'one minute',
-  '5m': '5 minutes',
-  '15m': '15 minutes',
-  '1h': 'one hour',
-  '1D': 'one day',
-  '1W': 'one week',
-  '1M': 'one month',
-}
-
-function ReadingHelp({
-  setup: { type, timeframe },
-  hasZone,
-}: {
-  setup: ChartSetup
-  hasZone: boolean
-}) {
-  const length = candleLength[timeframe]
-  const help = {
-    candles: `each candle covers ${length}. The thick part runs from the first to the last price, and the thin lines reach the highest and lowest. Green candles closed higher than they opened, red ones lower.`,
-    line: `the line joins the last price of every ${length.replace(/^one /, '')}.`,
-    'heikin-ashi': `each candle covers ${length} and is averaged with the one before, which makes trends easier to see. Its prices were never traded: read those from the line above the chart.`,
-  }
-  return (
-    <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-      <strong className="font-semibold text-primary">Reading this chart:</strong> {help[type]}
-      {hasZone && ' When there is a buy zone, it is the shaded band.'}
-    </p>
   )
 }

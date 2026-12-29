@@ -153,16 +153,15 @@ describe('findStrongest', () => {
 })
 
 describe('valueAgainstSector', () => {
-  const cheap = company('CHEAP', { priceToEarnings: 15, returnOnEquity: 0.1 })
+  const cheap = company('CHEAP', { priceToEarnings: 15 })
 
-  it('compares the price and the returns with the middle of the sector', () => {
+  it('compares the price with the middle of the sector', () => {
     const others = [cheap, mine, company('A'), company('B', {}, { sector: 'Technology' })]
     expect(valueAgainstSector(cheap, others)).toEqual({
       priceToEarnings: 15,
       sectorPriceToEarnings: 20,
       premium: -0.25,
       price: 'below',
-      returns: 'below',
     })
     expect(valueAgainstSector(mine, others)).toMatchObject({ premium: 0, price: 'near' })
   })

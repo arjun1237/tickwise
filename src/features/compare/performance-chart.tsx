@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useDailyHistories } from '@/data/queries/candles'
 import { useDividends } from '@/data/queries/dividends'
 import { useTrustProfiles } from '@/data/queries/trust'
-import { formatGrowth, formatPoints, formatRoundMoney } from '@/lib/format/numbers'
+import { formatGrowth, formatPoints } from '@/lib/format/numbers'
 import { formatAxisTime, formatDate, type AxisUnit } from '@/lib/format/times'
 import { typeWords } from '@/lib/market/instruments'
 import {
@@ -14,19 +14,16 @@ import {
 import { parseSymbol } from '@/lib/market/symbols'
 import type { TrustProfile } from '@/lib/schemas/market-data'
 import { lateStart } from '@/lib/valuation/payouts'
-import { usePreferences } from '@/stores/preferences'
 import { useChartColors, type ChartColors } from '@/ui-lib/charts/colors'
 import { TimeChart, type ChartSeries } from '@/ui-lib/charts/time-chart'
 import { useSize } from '@/ui-lib/common/use-size'
 
 import { areEtfs, areTrusts, fullName, kindOf, type Compared } from './compared'
 import { Growth, InstrumentLink } from './compared-link'
-import { CHART_HEIGHT, HEADING, performanceLayout, ROW, summaryHeight } from './performance-layout'
+import { CHART_HEIGHT, HEADING, performanceLayout, ROW } from './performance-layout'
 
 /** Enough trading days for five years. Shorter ranges share their request with the stock page. */
 const FIVE_YEARS = 1300
-/** The example amount for beginners, in the currency of the market */
-const AMOUNT = 10_000
 /** In pixels. Below this width the names would cover the lines. */
 const ROOM_FOR_NAMES = 560
 const NAME_WIDTH = 100
@@ -91,7 +88,6 @@ function PerformanceContent({
   /** Of trusts, if their payouts are included */
   profiles: TrustProfile[]
 }) {
-  const level = usePreferences((state) => state.level)
   const colors = useChartColors()
   const [hovered, setHovered] = useState<number | null>(null)
   const { ref, width } = useSize<HTMLDivElement>()
@@ -161,9 +157,6 @@ function PerformanceContent({
                   <span className="block font-normal whitespace-nowrap">and price only</span>
                 )}
               </th>
-              {level === 'beginner' && (
-                <th className="pl-2 text-right font-medium">10,000 became</th>
-              )}
               <th className="pl-2 text-right font-medium">Worst fall</th>
             </tr>
           </thead>
@@ -199,11 +192,6 @@ function PerformanceContent({
                       </span>
                     )}
                   </td>
-                  {level === 'beginner' && (
-                    <td className="pl-2 text-right font-mono">
-                      {formatRoundMoney(AMOUNT * (1 + change), item.instrument.market)}
-                    </td>
-                  )}
                   <td className="pl-2 text-right font-mono text-muted-foreground">
                     {formatGrowth(worstFall)}
                   </td>
@@ -213,9 +201,6 @@ function PerformanceContent({
           </tbody>
         </table>
       </div>
-      {level === 'beginner' && compared.length > 1 && (
-        <Summary compared={compared} performance={performance} prices={prices} start={start} />
-      )}
       {prices && (
         <p className="text-xs text-muted-foreground">
           {isTrusts
@@ -248,60 +233,6 @@ function PerformanceContent({
           Starts on {start}, as not every {noun} has older prices.
         </p>
       )}
-    </div>
-  )
-}
-
-/** The result in words: who gained most, and who was easiest to hold. */
-function Summary({
-  compared,
-  performance: { stocks },
-  prices,
-  start,
-}: {
-  compared: Compared[]
-  performance: Performance
-  prices: Performance | null
-  start: string
-}) {
-  const rows = compared.map(({ instrument }, i) => ({
-    name: fullName(instrument),
-    change: stocks[i]!.changes.at(-1)!,
-    worstFall: stocks[i]!.worstFall,
-    priceChange: (prices?.stocks ?? stocks)[i]!.changes.at(-1)!,
-  }))
-  const included = prices && ` with ${areTrusts(compared) ? 'payouts' : 'dividends'}`
-  const best = rows.reduce((a, b) => (b.change > a.change ? b : a))
-  const bestPrice = rows.reduce((a, b) => (b.priceChange > a.priceChange ? b : a))
-  const calmest = rows.reduce((a, b) => (b.worstFall > a.worstFall ? b : a))
-  // Funds of one index differ by less than what is shown, so none of them did better
-  const isSame = (values: number[]) => new Set(values.map(formatGrowth)).size === 1
-  const isSameChange = isSame(rows.map(({ change }) => change))
-  const isSameFall = isSame(rows.map(({ worstFall }) => worstFall))
-  const fall = formatGrowth(calmest.worstFall).replace('−', '')
-  return (
-    <div
-      className={`flex items-center rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground ${summaryHeight}`}
-    >
-      <p>
-        <strong className="font-semibold text-primary">In plain words:</strong> since {start},{' '}
-        {isSameChange ? (
-          <>
-            all of them did the same ({formatGrowth(best.change)}
-            {included}).{' '}
-          </>
-        ) : (
-          <>
-            {best.name} {best.change >= 0 ? 'gained the most' : 'lost the least'} (
-            {formatGrowth(best.change)}
-            {included}). {bestPrice !== best && `By price alone, ${bestPrice.name} was ahead. `}
-          </>
-        )}
-        {isSameFall
-          ? `At worst, each was ${fall} below an earlier high.`
-          : `${calmest === best && !isSameChange ? 'It also' : calmest.name} had the calmest ride: at worst it was ${fall} below an earlier high.`}{' '}
-        A strong past doesn&apos;t mean a strong future.
-      </p>
     </div>
   )
 }
