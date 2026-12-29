@@ -49,8 +49,6 @@ export interface Round {
   factor: Factor
   /** Who wins: the first or second company, or neither. `unknown` if one has no figure. */
   result: 0 | 1 | 'close' | 'unknown'
-  /** Whether each company has a figure */
-  isKnown: Pair<boolean>
   /** How each company stands in its market */
   standings: Pair<number | null>
 }
@@ -71,12 +69,10 @@ export function fight(companies: Pair<Company>, market: Company[]): Battle {
   const rounds = factors.map((factor): Round => {
     const rule = factorRules[factor]
     const values = both(rule.read)
-    const isKnown = both((company) => rule.read(company) !== null)
     const [first, second] = findBest(rule, values)
     return {
       factor,
-      result: !isKnown.every(Boolean) ? 'unknown' : first ? 0 : second ? 1 : 'close',
-      isKnown,
+      result: values.includes(null) ? 'unknown' : first ? 0 : second ? 1 : 'close',
       standings: both((company) => standing(factor, company, market)),
     }
   })

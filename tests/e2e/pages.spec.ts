@@ -32,7 +32,7 @@ test.describe('on a phone', () => {
 
     // Back closes the panel and stays on the page. The next one leaves it.
     await menu.getByRole('button', { name: 'More' }).click()
-    await expect(panel.getByRole('radio', { name: 'Beginner' })).toBeChecked()
+    await expect(panel.getByRole('button', { name: 'Switch to light theme' })).toBeVisible()
     await page.goBack()
     await expect(panel).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible()

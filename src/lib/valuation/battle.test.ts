@@ -65,7 +65,7 @@ describe('fight', () => {
   it('leaves out a round when one company has no figure', () => {
     const bank = company('BANK', { debtToEquity: null })
     const { rounds, wins, close } = fight([usual, bank], [])
-    expect(rounds[2]).toMatchObject({ result: 'unknown', isKnown: [true, false] })
+    expect(rounds[2]).toMatchObject({ result: 'unknown' })
     expect([wins, close]).toEqual([[0, 0], 5])
   })
 })

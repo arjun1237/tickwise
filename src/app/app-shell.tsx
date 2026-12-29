@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { AlertBadge, AlertNotice } from '@/features/alerts'
 import { MarketClock, MarketSwitch } from '@/features/market'
 import { NewsBanner } from '@/features/news'
-import { LevelSwitch, ThemeToggle } from '@/features/preferences'
+import { ThemeToggle } from '@/features/preferences'
 import { InstrumentSearch } from '@/features/search'
 import { ThesisBadge, ThesisNotice } from '@/features/thesis'
 import { parseSelection } from '@/lib/market/comparison'
@@ -53,7 +53,6 @@ function useMarkets() {
 
 /** The frame around every page. */
 export function AppShell({ children }: { children: ReactNode }) {
-  const level = usePreferences((state) => state.level)
   const { market, instrument } = useMarkets()
   return (
     <div className="flex min-h-dvh flex-col pb-(--phone-menu)">
@@ -79,7 +78,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main
         id="content"
         tabIndex={-1}
-        data-level={level}
         className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 outline-none md:px-6"
       >
         {children}
@@ -143,8 +141,7 @@ function TopBar() {
             <MarketClock market={market} />
           </div>
           {/* In the phone menu on small screens */}
-          <div className="ml-auto hidden items-center gap-2 md:flex">
-            <LevelSwitch />
+          <div className="ml-auto hidden md:block">
             <ThemeToggle />
           </div>
         </div>

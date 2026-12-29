@@ -11,6 +11,3 @@ export const ROW = 2.75
 export const HEADING = 2.5
 
 export const tableHeight = (count: number) => `${HEADING + count * ROW}rem`
-
-/** Room for the longest text, which wraps on narrow screens */
-export const summaryHeight = 'min-h-[7.5rem] sm:min-h-[4rem]'

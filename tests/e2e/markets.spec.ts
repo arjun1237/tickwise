@@ -252,7 +252,7 @@ test('finds a REIT, and shows how much of its payouts is own money', async ({ pa
   await expect(parts).toContainText('all of it was earned')
 })
 
-test('explains each way to invest, and leads to its list and lesson', async ({ page }) => {
+test('shows each way to invest, and leads to its list and lesson', async ({ page }) => {
   await page.goto('/')
   const ways = page.getByRole('region', { name: 'Ways to invest' })
   await expect(ways.getByRole('heading', { level: 3 })).toHaveText([
@@ -262,7 +262,6 @@ test('explains each way to invest, and leads to its list and lesson', async ({ p
     'Buildings and roads',
   ])
   await expect(ways).toContainText('5 REITs and 3 InvITs')
-  await expect(ways).toContainText('What can go wrong')
 
   // Gold only, without the funds that hold companies
   await ways.getByRole('link', { name: 'See all gold ETFs' }).click()

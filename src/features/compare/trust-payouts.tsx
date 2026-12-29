@@ -5,23 +5,21 @@ import { explain } from '@/lib/glossary'
 import { holdingWords, trustNoun } from '@/lib/market/instruments'
 import { marketDate } from '@/lib/market/sessions'
 import type { Market, TrustFacts } from '@/lib/schemas/market-data'
-import { kindWords, ownMoneyReason, payoutYearName } from '@/lib/valuation/payout-words'
+import { kindNames, payoutYearName } from '@/lib/valuation/payout-words'
 import { payoutFigures, payoutKinds } from '@/lib/valuation/payouts'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
-import { fullName, type ComparedTrust } from './compared'
+import type { ComparedTrust } from './compared'
 import { InstrumentLink } from './compared-link'
 import { FigureTable, FigureTableSkeleton, type FigureRow } from './figure-table'
 
 const layout = 'grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-[20rem_minmax(0,1fr)]'
 /** In rem, for a trust with its bar */
 const BAR = 4
-const summaryHeight = 'min-h-[7.5rem] sm:min-h-[4rem]'
 /** Yield, yield without own money, number of payouts and where the split is from */
 const FIXED_ROWS = 4
 /** The kinds that payouts usually have */
@@ -63,16 +61,13 @@ const areMixed = (compared: ComparedTrust[]) =>
 function PayoutsSkeleton({ compared }: { compared: ComparedTrust[] }) {
   const count = compared.length
   const { market } = compared[0]!.instrument
-  const level = usePreferences((state) => state.level)
   return (
     <div className="grid grid-cols-1 gap-4 p-4">
       <div className={layout}>
         <Skeleton style={{ height: `${count * BAR + 1.5}rem` }} />
         <FigureTableSkeleton count={FIXED_ROWS + usualKinds[market]} />
       </div>
-      {level === 'beginner' && count > 1 && <Skeleton className={summaryHeight} />}
       <div className="grid gap-1.5">
-        {level === 'beginner' && <Skeleton className="h-[5rem] sm:h-[2rem]" />}
         {areMixed(compared) && <Skeleton className="h-[5rem] sm:h-[2rem]" />}
         <Skeleton
           className={market === 'US' ? 'h-[5rem] sm:h-[2rem] lg:h-[1rem]' : 'h-[2rem] sm:h-[1rem]'}
@@ -84,7 +79,6 @@ function PayoutsSkeleton({ compared }: { compared: ComparedTrust[] }) {
 
 function TrustPayouts({ compared }: { compared: ComparedTrust[] }) {
   const { market } = compared[0]!.instrument
-  const level = usePreferences((state) => state.level)
   const all = useTrustFacts(market)
   const quotes = useLiveQuotes(compared.map(({ instrument }) => instrument.symbol))
   const columns = compared.flatMap((item, i): Column[] => {
@@ -96,7 +90,6 @@ function TrustPayouts({ compared }: { compared: ComparedTrust[] }) {
   if (columns.length === 0) return <p className="p-4 text-sm">There are no payouts to compare.</p>
 
   const hasYear = columns.some(({ figures }) => figures.newest?.endDate)
-  const hasOwn = columns.some(({ figures }) => (figures.newest?.split.ownShare ?? 0) > 0)
   return (
     <div className="grid grid-cols-1 gap-4 p-4 text-sm">
       <div className={layout}>
@@ -107,14 +100,7 @@ function TrustPayouts({ compared }: { compared: ComparedTrust[] }) {
           rows={rowsOf(columns, market)}
         />
       </div>
-      {level === 'beginner' && columns.length > 1 && <Summary columns={columns} />}
       <div className="grid gap-1.5 text-xs text-muted-foreground">
-        {level === 'beginner' && hasOwn && (
-          <p>
-            <strong className="font-semibold">Why your own money comes back:</strong>{' '}
-            {ownMoneyReason[market]}
-          </p>
-        )}
         {areMixed(compared) && (
           <p>
             A REIT owns buildings, which can last for a very long time. An InvIT often runs roads or
@@ -141,25 +127,21 @@ function rowsOf(columns: Column[], market: Market): FigureRow[] {
     {
       name: 'Payout yield',
       term: 'payoutYield',
-      help: 'Paid in a year, as a part of the price',
       figures: columns.map(({ figures }) => yieldText(figures, figures.payoutYield)),
     },
     {
       name: 'Without own money',
       term: 'ownMoneyBack',
-      help: 'The yield, counting only what was earned',
       figures: columns.map(({ figures }) => yieldText(figures, figures.earnedYield)),
     },
     {
       name: 'Payouts in a year',
       term: 'trustPayout',
-      help: 'In the last twelve months, of the usual number',
       figures: columns.map(({ figures, facts }) => `${figures.count} of ${facts.payoutsPerYear}`),
     },
     ...kinds.map((kind): FigureRow => ({
-      name: kind === 'ownMoney' ? 'Your own money' : kindWords[kind].name,
+      name: kind === 'ownMoney' ? 'Your own money' : kindNames[kind],
       term: kind === 'ownMoney' ? 'ownMoneyBack' : 'payoutParts',
-      help: 'Its part of the payouts',
       figures: columns.map(({ figures: { newest } }) => {
         if (!newest) return 'Not known'
         const part = newest.split.parts.find((found) => found.kind === kind)
@@ -169,7 +151,6 @@ function rowsOf(columns: Column[], market: Market): FigureRow[] {
     {
       name: 'Split is from',
       term: 'payoutParts',
-      help: 'The year, or the number of payouts',
       figures: columns.map(({ figures: { newest }, facts }) => {
         if (!newest) return 'Not known'
         if (newest.endDate) return payoutYearName(newest.endDate, market)
@@ -244,46 +225,3 @@ const Key = ({ className, children }: { className: string; children: string }) =
     {children}
   </li>
 )
-
-/** Who pays the most for its price, and whether that holds without the investor's own money. */
-function Summary({ columns }: { columns: Column[] }) {
-  const known = columns.flatMap(({ item, figures: { payoutYield, earnedYield } }) =>
-    payoutYield === null ? [] : [{ name: fullName(item.instrument), payoutYield, earnedYield }],
-  )
-  const [first] = known
-  const most = first && known.reduce((a, b) => (b.payoutYield > a.payoutYield ? b : a))
-  const earned = known.flatMap(({ name, earnedYield }) =>
-    earnedYield === null ? [] : [{ name, earnedYield }],
-  )
-  // Only fair if it is known for all of them
-  const mostEarned =
-    earned.length === known.length && earned.length > 0
-      ? earned.reduce((a, b) => (b.earnedYield > a.earnedYield ? b : a))
-      : null
-  return (
-    <div
-      className={cn(
-        'flex items-center rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground',
-        summaryHeight,
-      )}
-    >
-      <p>
-        <strong className="font-semibold text-primary">In plain words:</strong>{' '}
-        {known.length < 2 || !most ? (
-          'fewer than two of them have a full year of payouts, so their yields can’t be compared yet.'
-        ) : (
-          <>
-            {most.name} paid the most for its price in the last twelve months (
-            {formatShare(most.payoutYield)}).{' '}
-            {mostEarned &&
-              (mostEarned.name === most.name
-                ? `Without your own money coming back, it still did (${formatShare(mostEarned.earnedYield)}). `
-                : `Without your own money coming back, ${mostEarned.name} did (${formatShare(mostEarned.earnedYield)}). `)}
-            {known.length < columns.length && 'Those without a full year aren’t counted. '}
-          </>
-        )}{' '}
-        A high yield can also come from a falling price, and payouts can be cut.
-      </p>
-    </div>
-  )
-}

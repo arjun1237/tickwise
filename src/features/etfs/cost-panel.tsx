@@ -14,7 +14,6 @@ import {
   growthLimits,
   START_GROWTH,
 } from '@/lib/valuation/fund-cost'
-import { usePreferences } from '@/stores/preferences'
 import { useRiskStore } from '@/stores/risk'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -39,8 +38,8 @@ export function EtfCostPanel({ etf }: { etf: Etf }) {
       errorTitle="Couldn't load the costs"
       skeleton={
         <div className={columns}>
-          <Skeleton className="h-70" />
-          <Skeleton className="h-70" />
+          <Skeleton className="h-[13.9rem] md:h-[16.7rem]" />
+          <Skeleton className="h-[20.7rem] md:h-[16.7rem]" />
         </div>
       }
     >
@@ -59,7 +58,6 @@ function Cost({
   onGrowthChange: (growth: number) => void
 }) {
   const { yearlyFee, feeFrom } = useEtfProfile(symbol)
-  const level = usePreferences((state) => state.level)
   // The same amount as in the risk check
   const invest = useRiskStore((state) => state.amounts[market].invest)
   const change = useRiskStore((state) => state.change)
@@ -99,15 +97,11 @@ function Cost({
         />
         <SliderField
           label="Growth before the fee"
+          help={<HelpTip terms={explain('growthBeforeFee')} />}
           value={growth}
           text={`${formatShare(growth)} a year`}
           {...growthLimits}
           onChange={onGrowthChange}
-          note={
-            level === 'beginner'
-              ? 'Your assumption, not a forecast. Nobody knows it, and some years are negative.'
-              : undefined
-          }
         />
       </div>
       <div className="grid content-start gap-3">

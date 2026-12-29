@@ -6,7 +6,6 @@ import { explain } from '@/lib/glossary'
 import { choosePair } from '@/lib/market/comparison'
 import { parseSymbol } from '@/lib/market/symbols'
 import { factors, fight, type Battle, type Pair, type Round } from '@/lib/valuation/battle'
-import { usePreferences, type Level } from '@/stores/preferences'
 import { Radar } from '@/ui-lib/charts/radar'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
@@ -30,10 +29,7 @@ const layout = 'grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_24rem]'
 /** On phones, the two dropdowns are above the score. */
 const scoreHeight = (canChoose: boolean) =>
   canChoose ? 'min-h-[8.5rem] sm:min-h-[6.5rem]' : 'min-h-[5.5rem]'
-const rowHeight: Record<Level, string> = {
-  beginner: 'h-[7.5rem] sm:h-[4.25rem]',
-  pro: 'h-[3.5rem]',
-}
+const rowHeight = 'h-[3.5rem]'
 const verdictHeight = 'min-h-[9.5rem] sm:min-h-[4rem]'
 const radarHeight = 'min-h-[23rem]'
 
@@ -75,14 +71,13 @@ export function BattlePanel({ compared, wanted, onPairChange }: BattlePanelProps
 }
 
 function BattleSkeleton({ canChoose }: { canChoose: boolean }) {
-  const level = usePreferences((state) => state.level)
   return (
     <div className={layout}>
       <div className="grid content-start gap-3">
         <Skeleton className={scoreHeight(canChoose)} />
         <div className="grid overflow-hidden rounded-xl border">
           {factors.map((factor) => (
-            <div key={factor} className={cn('grid p-2', rowHeight[level])}>
+            <div key={factor} className={cn('grid p-2', rowHeight)}>
               <Skeleton />
             </div>
           ))}
@@ -131,12 +126,7 @@ function BattleContent({ pair, ...choice }: PairProps) {
             {battle.rounds.map((round) => {
               const { show } = factorTexts[round.factor]
               return (
-                <RoundRow
-                  key={round.factor}
-                  round={round}
-                  figures={[show(first), show(second)]}
-                  pair={pair}
-                />
+                <RoundRow key={round.factor} round={round} figures={[show(first), show(second)]} />
               )
             })}
           </tbody>
@@ -269,38 +259,25 @@ function Fighter({ side, pair, compared, onPairChange }: PairProps & { side: 0 |
 }
 
 function RoundRow({
-  round: { factor, result, isKnown, standings },
+  round: { factor, result, standings },
   figures,
-  pair,
 }: {
   round: Round
   figures: Pair<string | null>
-  pair: Pair<ComparedStock>
 }) {
-  const level = usePreferences((state) => state.level)
-  const { name, figure, term, win } = factorTexts[factor]
-  const without = pair.filter((_, side) => !isKnown[side]).map(tickerOf)
-  const outcome =
-    result === 'unknown'
-      ? level === 'pro'
-        ? 'Not counted'
-        : `No figure for ${without.join(' or ')}, so it doesn't count`
-      : result === 'close'
-        ? 'Too close to call'
-        : win(tickerOf(pair[result]))
-
+  const { name, figure, term } = factorTexts[factor]
   const cell = (side: 0 | 1) => (
     <td className={cn('px-1.5 sm:px-4', result === side && 'bg-up/10')}>
       <Figure
         text={figures[side]}
         isWinner={result === side}
-        standing={level === 'pro' ? standings[side] : null}
+        standing={standings[side]}
         isLeft={side === 0}
       />
     </td>
   )
   return (
-    <tr className={rowHeight[level]}>
+    <tr className={rowHeight}>
       {cell(0)}
       <th scope="row" className="px-1 text-center font-normal">
         <span className="flex flex-wrap items-center justify-center gap-x-1.5">
@@ -308,8 +285,10 @@ function RoundRow({
           <span className="text-xs text-muted-foreground">{figure}</span>
           <HelpTip terms={explain(term)} />
         </span>
-        {(level === 'beginner' || typeof result === 'string') && (
-          <span className="block text-xs text-secondary-foreground">{outcome}</span>
+        {typeof result === 'string' && (
+          <span className="block text-xs text-secondary-foreground">
+            {result === 'unknown' ? 'Not counted' : 'Too close to call'}
+          </span>
         )}
       </th>
       {cell(1)}
@@ -325,7 +304,7 @@ function Figure({
 }: {
   text: string | null
   isWinner: boolean
-  /** Only for Pro */
+  /** Nothing without a figure */
   standing: number | null
   isLeft: boolean
 }) {

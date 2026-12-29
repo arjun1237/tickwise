@@ -10,7 +10,6 @@ import {
   payoutRatio,
   type DividendChange,
 } from '@/lib/valuation/dividends'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -43,7 +42,6 @@ const words: Record<DividendChange, string> = {
 /** What the company paid per share each year, and its latest payments. */
 export function DividendSection({ stock, years }: { stock: Stock; years: FinancialYear[] }) {
   const { symbol, market } = stock
-  const level = usePreferences((state) => state.level)
   const shown = years.slice(-YEARS)
   const hasPaid = shown.some(({ dividendPerShare }) => dividendPerShare > 0)
 
@@ -70,11 +68,7 @@ export function DividendSection({ stock, years }: { stock: Stock; years: Financi
               <Payments stock={stock} />
             </SectionBoundary>
           </div>
-          <p className="text-xs text-secondary-foreground">
-            {describe(shown)}
-            {level === 'beginner' &&
-              ' It is easier to keep up when the company pays out only part of its profit. No company has to pay one.'}
-          </p>
+          <p className="text-xs text-secondary-foreground">{describe(shown)}</p>
         </>
       ) : (
         <p className="text-sm text-secondary-foreground">

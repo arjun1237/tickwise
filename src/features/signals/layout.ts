@@ -1,12 +1,7 @@
-import type { Level } from '@/stores/preferences'
-
 // Shared by the buy zone and its skeleton, so both take up the same space
 
-/** Room for the longest state. In rem, because Pro mode shrinks spacing but not text. */
-export const panelHeight: Record<Level, string> = {
-  beginner: 'min-h-[32.25rem]',
-  pro: 'min-h-[23.25rem]',
-}
+/** Room for the longest state. In rem, because spacing is tighter on pages but text isn't smaller. */
+export const panelHeight = 'min-h-[23.25rem]'
 
 export const tileRow = 'grid grid-cols-3 gap-2'
 export const tileSize = 'min-h-[4.75rem]'

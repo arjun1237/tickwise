@@ -11,7 +11,6 @@ import { countWays, type FundCount } from '@/lib/market/ways'
 import type { Market } from '@/lib/schemas/market-data'
 import { emptyScreen, type Screen } from '@/lib/screener/filters'
 import { toSearch } from '@/lib/screener/link'
-import { usePreferences, type Level } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -44,9 +43,6 @@ interface Way {
   /** What it is called, and how many there are */
   facts: string
   terms: TermId[]
-  own: string
-  earn: string
-  risk: string
   /** Leads to all of them in the Screener */
   all: string
   screen: Screen
@@ -71,9 +67,6 @@ function waysOf(
       title: 'One company',
       facts: counted(stockCount, 'stock'),
       terms: ['share', 'dividend'],
-      own: 'A small part of one business that you choose yourself.',
-      earn: 'A higher price later, and a dividend if the company pays one.',
-      risk: 'Everything depends on this company. If it does badly, nothing makes up for it.',
       all: 'See all stocks',
       screen: emptyScreen('stock'),
       learn: 'Learn about shares',
@@ -85,9 +78,6 @@ function waysOf(
       title: 'Many companies at once',
       facts: describeFunds(companies, 'ETF'),
       terms: ['etf', 'followingIndex', 'fundFee'],
-      own: 'A little of every company in an index, through a fund.',
-      earn: 'A higher price later, if the companies together are worth more.',
-      risk: 'When the whole market falls, the fund falls with it. It takes a small fee every year.',
       all: 'See these ETFs',
       screen: { type: 'etf', groups: ['manySectors', 'oneSector'], filters: [] },
       learn: 'Learn about ETFs',
@@ -99,9 +89,6 @@ function waysOf(
       title: 'Gold',
       facts: describeFunds(gold, 'gold ETF'),
       terms: ['goldEtf', 'fundFee'],
-      own: 'A small amount of gold in a vault, through a fund.',
-      earn: 'Only a higher price later. Gold pays no profit, dividend or rent.',
-      risk: 'The price of gold can fall for years. The fund takes a fee every year.',
       all: 'See all gold ETFs',
       screen: { type: 'etf', groups: ['gold'], filters: [] },
       learn: 'Learn about gold',
@@ -115,12 +102,6 @@ function waysOf(
         .filter(Boolean)
         .join(' and '),
       terms: invits > 0 ? ['reit', 'invit', 'trustPayout'] : ['reit', 'trustPayout'],
-      own:
-        invits > 0
-          ? 'A part of a trust that owns offices, malls, power lines or toll roads.'
-          : 'A part of a trust that owns buildings, such as malls or warehouses.',
-      earn: 'Regular payouts from rent and fees, and a higher price later.',
-      risk: 'Payouts can be cut and the price can fall. Part of a payout can be your own money coming back.',
       all: invits > 0 ? 'See all REITs and InvITs' : 'See all REITs',
       screen: emptyScreen('trust'),
       learn: invits > 0 ? 'Learn about REITs and InvITs' : 'Learn about REITs',
@@ -131,7 +112,6 @@ function waysOf(
 }
 
 function Ways({ market }: { market: Market }) {
-  const level = usePreferences((state) => state.level)
   const { data: stocks } = useSuspenseQuery(stocksQuery(market))
   const etfs = useEtfFacts(market)
   const trusts = useTrusts(market)
@@ -140,7 +120,7 @@ function Ways({ market }: { market: Market }) {
     <div className="grid gap-3 p-4 text-sm">
       <ul className={columns}>
         {waysOf(stocks.length, countWays(etfs, trusts)).map((way) => (
-          <WayCard key={way.title} way={way} market={market} level={level} />
+          <WayCard key={way.title} way={way} market={market} />
         ))}
       </ul>
       <p className="text-secondary-foreground">
@@ -161,13 +141,11 @@ function Ways({ market }: { market: Market }) {
 }
 
 function WayCard({
-  way: { icon: Icon, title, facts, terms, own, earn, risk, all, screen, learn, lesson },
+  way: { icon: Icon, title, facts, terms, all, screen, learn, lesson },
   market,
-  level,
 }: {
   way: Way
   market: Market
-  level: Level
 }) {
   return (
     <li className="flex flex-col gap-3 rounded-lg border bg-inset p-3">
@@ -181,22 +159,6 @@ function WayCard({
           <p className="text-xs text-muted-foreground">{facts}</p>
         </div>
       </div>
-      {level === 'beginner' && (
-        <dl className="grid gap-2 [&_dd]:text-secondary-foreground [&_dt]:text-xs [&_dt]:text-muted-foreground">
-          <div>
-            <dt>You own</dt>
-            <dd>{own}</dd>
-          </div>
-          <div>
-            <dt>You can earn from</dt>
-            <dd>{earn}</dd>
-          </div>
-          <div>
-            <dt>What can go wrong</dt>
-            <dd>{risk}</dd>
-          </div>
-        </dl>
-      )}
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1.5">
         <Link to="/screener" search={toSearch(screen, market)} className={`${link} text-primary`}>
           {all}
@@ -209,23 +171,19 @@ function WayCard({
   )
 }
 
-/** The usual heights, in rem as spacing is tighter in Pro. The tallest card of a row sets that of the others. */
-const cardHeights: Record<Level, string[]> = {
-  beginner: ['min-h-73', 'min-h-78 sm:min-h-73 xl:min-h-78', 'min-h-73'],
-  pro: ['min-h-[5.7rem]', 'min-h-[5.7rem]', 'min-h-[5.7rem]'],
-}
+/**
+ * The usual height, in rem as spacing is tighter on pages. The tallest card of a row sets that of
+ * the others.
+ */
+const cardHeight = 'min-h-[5.7rem]'
 /** The names of both kinds of trusts take one more line than REITs alone. */
-const trustHeights: Record<Level, Record<Market, string>> = {
-  beginner: { IN: 'min-h-[21.125rem]', US: 'min-h-78' },
-  pro: { IN: 'min-h-[7.28rem]', US: 'min-h-[5.7rem]' },
-}
+const trustHeight: Record<Market, string> = { IN: 'min-h-[7.28rem]', US: cardHeight }
 
 function WaysSkeleton({ market }: { market: Market }) {
-  const level = usePreferences((state) => state.level)
   return (
     <div className="grid gap-3 p-4">
       <div className={columns}>
-        {[...cardHeights[level], trustHeights[level][market]].map((height, i) => (
+        {[cardHeight, cardHeight, cardHeight, trustHeight[market]].map((height, i) => (
           <Skeleton key={i} className={height} />
         ))}
       </div>

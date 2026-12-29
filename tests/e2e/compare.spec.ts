@@ -18,7 +18,7 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   const performance = page.getByRole('region', { name: 'Performance' })
   await performance.getByRole('radio', { name: '5Y' }).click()
   await expect(performance.locator('canvas').first()).toBeVisible()
-  await expect(performance.getByRole('row', { name: /^WIPRO [+−][\d.]+% ₹/ })).toBeVisible()
+  await expect(performance.getByRole('row', { name: /^WIPRO [+−][\d.]+% −[\d.]+%/ })).toBeVisible()
 
   // Dividends only ever add to the change in price
   // Not `check()`, which wants the change at once: the choice goes through the address

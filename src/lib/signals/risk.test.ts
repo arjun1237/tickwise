@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Candle } from '@/lib/schemas/market-data'
 
-import { gainToRecover, largestAmount, parseAmount, pastFalls } from './risk'
+import { largestAmount, parseAmount, pastFalls } from './risk'
 
 const bar = (open: number, low: number, time = 0): Candle => ({
   time,
@@ -40,12 +40,6 @@ describe('pastFalls', () => {
     // More than 1 in 20 of the periods when it is held for longer
     expect(pastFalls(candles, 10)).toMatchObject({ bad: -0.5 })
   })
-})
-
-it('knows that a loss needs a bigger gain', () => {
-  expect(gainToRecover(-0.5)).toBeCloseTo(1)
-  expect(gainToRecover(-0.1)).toBeCloseTo(0.1111)
-  expect(gainToRecover(0)).toBe(0)
 })
 
 it('finds the amount that keeps a fall within the limit', () => {

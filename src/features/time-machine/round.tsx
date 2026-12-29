@@ -205,12 +205,12 @@ export function RoundSkeleton() {
   return (
     <div className={roundLayout}>
       <div className="grid grid-cols-1 content-start gap-3">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-22" />
+        <Skeleton className="h-[1.5rem] w-40" />
+        <Skeleton className="h-[7.1rem] sm:h-[4.95rem]" />
         <Skeleton style={{ height: chartHeight(chosen) + (chosen.length > 0 ? 40 : 20) }} />
         <div className={cluesLayout}>
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-[6rem]" />
+            <Skeleton key={i} className="h-[7.45rem] sm:h-[6rem]" />
           ))}
         </div>
       </div>

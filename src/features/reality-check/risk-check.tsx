@@ -1,6 +1,6 @@
 import { useBuyZone } from '@/data/queries/outlook'
 import { usePastFalls } from '@/data/queries/reality'
-import { formatPercent, formatPrice, formatRoundMoney, formatShare } from '@/lib/format/numbers'
+import { formatPercent, formatPrice, formatRoundMoney } from '@/lib/format/numbers'
 import { formatMonth } from '@/lib/format/times'
 import { explain, type TermId } from '@/lib/glossary'
 import { markets } from '@/lib/market/markets'
@@ -8,8 +8,7 @@ import { marketDate } from '@/lib/market/sessions'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Horizon } from '@/lib/schemas/chart'
 import type { Market } from '@/lib/schemas/market-data'
-import { gainToRecover, largestAmount, parseAmount, type PastFalls } from '@/lib/signals/risk'
-import { usePreferences } from '@/stores/preferences'
+import { largestAmount, parseAmount, type PastFalls } from '@/lib/signals/risk'
 import { useRiskStore } from '@/stores/risk'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { MoneyField } from '@/ui-lib/common/money-field'
@@ -42,9 +41,8 @@ export function RiskCheck({ symbol, noun = 'stock' }: { symbol: string; noun?: N
 }
 
 function RiskSkeleton() {
-  const level = usePreferences((state) => state.level)
   return (
-    <div className={cn('grid content-start gap-4 p-4', riskHeight[level])}>
+    <div className={cn('grid content-start gap-4 p-4 max-sm:min-h-[32rem]', riskHeight)}>
       <Skeleton className="h-14" />
       <Skeleton className="h-16" />
       <Skeleton className="h-40" />
@@ -55,12 +53,11 @@ function RiskSkeleton() {
 function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; noun: Noun }) {
   const { falls, price } = usePastFalls(symbol, horizon)
   const zone = useBuyZone(symbol, horizon)
-  const level = usePreferences((state) => state.level)
   const { market } = parseSymbol(symbol)
   const { invest, limit } = useRiskStore((state) => state.amounts[market])
   if (!falls) {
     return (
-      <p className={cn('p-4 text-sm text-secondary-foreground', riskHeight[level])}>
+      <p className={cn('p-4 text-sm text-secondary-foreground', riskHeight)}>
         There are too few past prices to say how far this {noun} can fall.
       </p>
     )
@@ -69,7 +66,7 @@ function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; n
   const since = formatMonth(marketDate(falls.since, market))
   const stop = zone && zone.stop / zone.top - 1
   return (
-    <div className={cn('flex grow flex-col gap-4 p-4 text-sm', riskHeight[level])}>
+    <div className={cn('flex grow flex-col gap-4 p-4 text-sm', riskHeight)}>
       {/* A new market has its own currency and amounts */}
       <div key={market} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <AmountField label="Amount to invest" field="invest" market={market} />
@@ -84,9 +81,7 @@ function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; n
           {stop !== null && 'The stop-loss is that of the buy zone now.'}
         </caption>
         <tbody className="[&_td]:border-t [&_td]:py-2 [&_td]:text-right [&_td]:font-mono [&_th]:border-t [&_th]:py-2 [&_th]:text-left [&_th]:font-normal">
-          {level === 'pro' && (
-            <Row name="Half of the time, below" fall={falls.usual} {...{ invest, market }} />
-          )}
+          <Row name="Half of the time, below" fall={falls.usual} {...{ invest, market }} />
           <Row
             name="1 time in 20, below"
             term="badStretch"
@@ -104,13 +99,6 @@ function Result({ symbol, horizon, noun }: { symbol: string; horizon: Horizon; n
           )}
         </tbody>
       </table>
-      {level === 'beginner' && falls.worst < 0 && (
-        <p className="text-secondary-foreground">
-          <strong className="font-semibold text-primary">Getting back:</strong> after a fall like
-          the worst one, it takes a gain of {formatShare(gainToRecover(falls.worst))} to be back
-          where you started.
-        </p>
-      )}
       <p className="mt-auto text-xs text-muted-foreground">
         Before costs. The next fall can be worse than any in the past. Not advice on how much to
         invest.

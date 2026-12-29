@@ -3,7 +3,7 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { layout } from './layout'
 import { RangeBarSkeleton } from './range-bar'
 
-// Text placeholders have heights in rem, because Pro mode shrinks spacing but not text
+// Text placeholders have heights in rem, because spacing is tighter on pages but text isn't smaller
 
 /** For while the stock itself is still unknown. */
 export function QuoteHeaderSkeleton({ hasFewActions = false }: { hasFewActions?: boolean }) {

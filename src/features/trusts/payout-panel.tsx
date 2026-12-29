@@ -8,7 +8,7 @@ import { markets } from '@/lib/market/markets'
 import { marketDate } from '@/lib/market/sessions'
 import type { Market, Trust, TrustPayout } from '@/lib/schemas/market-data'
 import { parseAmount } from '@/lib/signals/risk'
-import { kindWords, ownMoneyReason, payoutYearName, unitOf } from '@/lib/valuation/payout-words'
+import { kindNames, payoutYearName, unitOf } from '@/lib/valuation/payout-words'
 import {
   lastYearOf,
   newestSplit,
@@ -16,7 +16,6 @@ import {
   splitOf,
   type PayoutSplit,
 } from '@/lib/valuation/payouts'
-import { usePreferences, type Level } from '@/stores/preferences'
 import { useRiskStore } from '@/stores/risk'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
@@ -49,17 +48,11 @@ export const PayoutPanel = ({ trust }: { trust: Trust }) => (
 )
 
 /** The usual heights. They differ a little between trusts, by the number of parts and payouts. */
-const skeletonHeights: Record<Level, { split: string; years: string }> = {
-  beginner: { split: 'h-[50.25rem] sm:h-[28.5rem] lg:h-[35.375rem]', years: 'h-[35.375rem]' },
-  pro: { split: 'h-[34.5rem] sm:h-[20.5rem] lg:h-[31.625rem]', years: 'h-[31.625rem]' },
-}
-
 function PayoutSkeleton() {
-  const level = usePreferences((state) => state.level)
   return (
     <div className={columns}>
-      <Skeleton className={skeletonHeights[level].split} />
-      <Skeleton className={skeletonHeights[level].years} />
+      <Skeleton className="h-[34.5rem] sm:h-[20.5rem] lg:h-[31.625rem]" />
+      <Skeleton className="h-[31.625rem]" />
     </div>
   )
 }
@@ -188,12 +181,14 @@ function Split({
   endDate: string | null
   market: Market
 }) {
-  const level = usePreferences((state) => state.level)
   const part = (share: number) => formatPrice(100 * share, market)
   return (
     <section aria-label="What it is made of" className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="font-semibold">What it is made of</h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="font-semibold">What it is made of</h3>
+          <HelpTip terms={explain('payoutParts')} />
+        </div>
         <p className="text-secondary-foreground">
           Of every {formatRoundMoney(100, market)} paid out{' '}
           {endDate ? `in ${payoutYearName(endDate, market)}` : 'in the last twelve months'},{' '}
@@ -220,22 +215,11 @@ function Split({
               aria-hidden
               className={cn('size-2.5 rounded-xs', kind === 'ownMoney' ? ownColour : earnedColour)}
             />
-            <span className="font-medium">{kindWords[kind].name}</span>
+            <span className="font-medium">{kindNames[kind]}</span>
             <span className="font-mono">{formatShare(share)}</span>
-            {level === 'beginner' && (
-              <span className="col-start-2 text-xs text-muted-foreground">
-                {kindWords[kind].meaning}
-              </span>
-            )}
           </li>
         ))}
       </ul>
-      {level === 'beginner' && ownShare > 0 && (
-        <p className="rounded-lg border bg-inset px-3 py-2.5 text-xs leading-relaxed text-secondary-foreground">
-          <strong className="font-semibold text-primary">Why your own money comes back:</strong>{' '}
-          {ownMoneyReason[market]}
-        </p>
-      )}
       <p className="text-xs text-muted-foreground">
         {endDate
           ? `US trusts say in January what the payouts of the year before were made of, so this is the split of ${payoutYearName(endDate, market)}. `

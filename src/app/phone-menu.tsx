@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 
 import { AlertBadge } from '@/features/alerts'
-import { LevelSwitch, ThemeToggle } from '@/features/preferences'
+import { ThemeToggle } from '@/features/preferences'
 import { ThesisBadge } from '@/features/thesis'
 import { Button } from '@/ui-lib/primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/ui-lib/primitives/dialog'
@@ -162,7 +162,7 @@ function MorePanel() {
           ))}
         </nav>
         <div className="flex items-center justify-between gap-3 border-t pt-4">
-          <LevelSwitch />
+          <span className="font-medium">Theme</span>
           <ThemeToggle />
         </div>
       </div>

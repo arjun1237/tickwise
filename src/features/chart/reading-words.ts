@@ -8,8 +8,6 @@ import type { Timeframe } from '@/lib/schemas/market-data'
 export interface Words {
   /** What the indicator says, in one line */
   says: string
-  /** What that means, for beginners */
-  means: string
   /** The figures behind it */
   figures: string
 }
@@ -30,25 +28,12 @@ function lengthOf(candles: number, timeframe: Timeframe): string {
     : `about ${plural(Math.round(minutes / 60), 'hour')} of trading`
 }
 
-/** Which trend each average stands for. */
-const averages: Partial<Record<IndicatorId, string>> = {
-  ema20: 'short trend',
-  ema50: 'medium trend',
-  sma200: 'long trend',
-}
-
 const rsiWords = {
-  overbought: {
-    says: 'Risen fast',
-    means: 'Often called overbought. It can stay this high for weeks, so it is no reason to sell.',
-  },
-  strong: { says: 'More rises than falls', means: 'Recent rises were bigger than recent falls.' },
-  even: { says: 'Rises and falls in balance', means: 'Neither buyers nor sellers are ahead.' },
-  weak: { says: 'More falls than rises', means: 'Recent falls were bigger than recent rises.' },
-  oversold: {
-    says: 'Fallen fast',
-    means: 'Often called oversold. It can keep falling, so it is no reason to buy.',
-  },
+  overbought: 'Risen fast',
+  strong: 'More rises than falls',
+  even: 'Rises and falls in balance',
+  weak: 'More falls than rises',
+  oversold: 'Fallen fast',
 } as const
 
 const paces = { calm: 'smaller', usual: 'about as big', wild: 'bigger' } as const
@@ -61,32 +46,18 @@ export function putInWords(id: IndicatorId, reading: Reading, timeframe: Timefra
       const { name } = indicators[id]
       const run = lengthOf(candles, timeframe)
       const figures = `${formatPercent(distance)} from the line`
-      const trend = averages[id]
-      if (side === 'near') {
-        return {
-          says: `Price is close to ${name}`,
-          means: 'One ordinary candle could take it to the other side, so it says little now.',
-          figures,
-        }
-      }
-      return {
-        says: `Price ${side} ${name} for ${run}`,
-        means: trend
-          ? `The ${trend} points ${side === 'above' ? 'up' : 'down'}. An average follows the price, so it turns late.`
-          : `On average, buyers of the day paid ${side === 'above' ? 'less' : 'more'} than the price now.`,
-        figures,
-      }
+      if (side === 'near') return { says: `Price is close to ${name}`, figures }
+      return { says: `Price ${side} ${name} for ${run}`, figures }
     }
     case 'supertrend': {
       const { way, candles, distance } = reading
       return {
         says: `${way === 'up' ? 'Uptrend' : 'Downtrend'} for ${lengthOf(candles, timeframe)}`,
-        means: `It changes when the price closes ${way === 'up' ? 'below' : 'above'} its line. In a sideways market it changes often and means little.`,
         figures: `${formatPercent(distance)} from the line`,
       }
     }
     case 'rsi':
-      return { ...rsiWords[reading.level], figures: `${formatRatio(reading.value)} of 100` }
+      return { says: rsiWords[reading.level], figures: `${formatRatio(reading.value)} of 100` }
     case 'macd': {
       const { value, signal } = reading
       const isRising = value > signal
@@ -100,7 +71,6 @@ export function putInWords(id: IndicatorId, reading: Reading, timeframe: Timefra
             : 'Falling, and gaining speed'
       return {
         says,
-        means: 'Compares a fast average with a slow one. Both follow the price, so it reacts late.',
         figures: `Line ${isRising ? 'above' : 'below'} signal, ${value > 0 ? 'above' : 'below'} zero`,
       }
     }
@@ -108,10 +78,6 @@ export function putInWords(id: IndicatorId, reading: Reading, timeframe: Timefra
       const { place, pace } = reading
       return {
         says: place === 'inside' ? 'Price inside its usual band' : `Price ${place} its usual band`,
-        means:
-          place === 'inside'
-            ? 'Nothing unusual. The price is inside the band most of the time.'
-            : 'An unusually big move. It can go on or turn back, and the band can’t tell which.',
         figures: `Band ${{ calm: 'narrower than', usual: 'as wide as', wild: 'wider than' }[pace]} usual`,
       }
     }
@@ -119,7 +85,6 @@ export function putInWords(id: IndicatorId, reading: Reading, timeframe: Timefra
       const { share, pace } = reading
       return {
         says: `Moves are ${paces[pace]} ${pace === 'usual' ? 'as' : 'than'} usual`,
-        means: `The price moves about ${formatShare(share)} in one candle, up or down.`,
         figures: `${formatShare(share)} per candle`,
       }
     }

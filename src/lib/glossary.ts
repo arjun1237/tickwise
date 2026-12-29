@@ -186,6 +186,13 @@ const definitions = {
     meaning:
       'What a fund takes for its work each year, as a part of your money in it. You never get a bill: the fund takes a little every day, so its price grows more slowly than what it follows.',
   },
+  growthBeforeFee: {
+    name: 'Growth before the fee',
+    group: 'fund',
+    lesson: 'fund-fees',
+    meaning:
+      'How much your money would grow in a year if the fund took no fee. It is your own assumption, not a forecast. Nobody knows it, and in some years it is negative.',
+  },
   fundContents: {
     name: 'Fund contents',
     group: 'fund',
@@ -419,7 +426,7 @@ const definitions = {
     group: 'company',
     lesson: 'ratios',
     meaning:
-      'Companies in the same market that are in the same sector, or at most twice as big or half as big. One is listed as stronger if it is better on at least two more of four ratios than it is worse on: P/E, ROE, debt and profit growth. The price over a year and the years when profit rose are there to put that in context.',
+      'Companies in the same market that are in the same sector, or at most twice as big or half as big. One is listed as stronger if it is better on at least two more of four ratios than it is worse on: P/E, ROE, debt and profit growth. The price over a year and the years when profit rose are there to put that in context. If the price fell, a company can cost less for its profit partly because of that, so find out why first.',
   },
   battle: {
     name: 'Battle',
@@ -445,6 +452,13 @@ const definitions = {
     group: 'company',
     lesson: 'profit',
     meaning: 'What is left of the revenue after all costs, interest and tax.',
+  },
+  yearsProfitRose: {
+    name: 'Years profit rose',
+    group: 'company',
+    lesson: 'profit',
+    meaning:
+      'In how many of the last 10 years the net profit was higher than in the year before. It shows how steady the growth was, but not how big.',
   },
   netMargin: {
     name: 'Net margin',
@@ -479,7 +493,7 @@ const definitions = {
     group: 'company',
     lesson: 'pe',
     meaning:
-      'The price divided by the earnings per share. At a P/E of 20, you pay 20 for every 1 of yearly profit. A high P/E often means investors expect growth, and a low one that they expect problems.',
+      'The price divided by the earnings per share. At a P/E of 20, you pay 20 for every 1 of yearly profit. A high P/E often means investors expect growth, and a low one that they expect problems. After a loss there is none, as there is no profit to compare the price with.',
   },
   growthInPrice: {
     name: 'Growth in the price',
@@ -539,7 +553,7 @@ const definitions = {
     group: 'company',
     lesson: 'debt',
     meaning:
-      "What the company has borrowed compared with the shareholders' money in it. Below 1, it has borrowed less than that. Normal levels differ a lot between sectors.",
+      "What the company has borrowed compared with the shareholders' money in it. Below 1, it has borrowed less than that. Normal levels differ a lot between sectors. It says little about banks and other lenders, as borrowing is their business.",
   },
   dividend: {
     name: 'Dividend',
@@ -707,7 +721,7 @@ const definitions = {
     group: 'indicator',
     lesson: 'indicators',
     meaning:
-      'Lines and figures worked out from past prices and volume. They can make a chart easier to read, but they often give false signals.',
+      'Lines and figures worked out from past prices and volume. They can make a chart easier to read, but they often give false signals. They all come from the same past prices, so several that agree are not separate proof.',
   },
   sma: {
     name: 'SMA',
@@ -777,7 +791,7 @@ const definitions = {
     group: 'signal',
     lesson: 'buy-zone',
     meaning:
-      'A narrow range of prices where a fixed rule would buy, instead of one exact price. It only appears while the price is rising, and moves with every finished candle.',
+      'A narrow range of prices where a fixed rule would buy, instead of one exact price. It only appears while the price is rising, and moves with every finished candle. On the chart, it is the shaded band.',
   },
   pullback: {
     name: 'Pullback',
@@ -876,6 +890,17 @@ const definitions = {
     meaning:
       'How much more or less the profit of a company costs than is usual in its sector. −20% means that its P/E is a fifth lower than the middle one. That can be a bargain, or investors expect worse from it.',
   },
+  pastMonth: {
+    name: 'Past month',
+    group: 'screener',
+    meaning: 'How far the price moved in the last 30 days. Dividends and payouts are left out.',
+  },
+  pastYear: {
+    name: 'Past year',
+    group: 'screener',
+    meaning:
+      'How far the price moved in the last 365 days. Dividends and payouts are left out, so an owner got more than this if there were any.',
+  },
   justMissed: {
     name: 'Just missed',
     group: 'screener',
@@ -899,6 +924,13 @@ const definitions = {
     group: 'thesis',
     meaning:
       'Something that has to stay true for your reason to make sense, such as a dividend that isn’t cut. Tickwise can check it, because it is about a figure and not a feeling.',
+  },
+  fallFromHigh: {
+    name: 'Fall from its high',
+    group: 'thesis',
+    lesson: 'losses',
+    meaning:
+      'How far the price is below its highest close since you wrote the thesis. It moves up with the price, so it also notices when a gain melts away. Older highs don’t count.',
   },
   brokenCondition: {
     name: 'No longer holds',

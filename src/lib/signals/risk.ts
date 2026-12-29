@@ -47,9 +47,6 @@ export function pastFalls(candles: Candle[], hold: number): PastFalls | null {
   }
 }
 
-/** The gain it takes to get back to the start after a loss. Both are ratios. */
-export const gainToRecover = (loss: number) => 1 / (1 + loss) - 1
-
 /**
  * The biggest amount for which a fall costs no more than the limit. Rounded down to two digits,
  * as past falls are only a rough guide: 29,461 becomes 29,000.

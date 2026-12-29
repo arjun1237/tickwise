@@ -2,7 +2,6 @@ import { lazy } from 'react'
 
 import { explain } from '@/lib/glossary'
 import { performanceRanges, type PerformanceRange } from '@/lib/market/performance'
-import { usePreferences } from '@/stores/preferences'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Panel } from '@/ui-lib/common/panel'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
@@ -11,7 +10,7 @@ import { Skeleton } from '@/ui-lib/primitives/skeleton'
 import { cn } from '@/ui-lib/utils'
 
 import { areEtfs, areTrusts, type Compared } from './compared'
-import { CHART_HEIGHT, performanceLayout, summaryHeight, tableHeight } from './performance-layout'
+import { CHART_HEIGHT, performanceLayout, tableHeight } from './performance-layout'
 
 // Brings in Lightweight Charts, so it loads after the page
 const PerformanceChart = lazy(() => import('./performance-chart'))
@@ -105,14 +104,12 @@ export function PerformancePanel({
 }
 
 function PerformanceSkeleton({ count, hasNote }: { count: number; hasNote: boolean }) {
-  const level = usePreferences((state) => state.level)
   return (
     <div className="grid grid-cols-1 gap-3">
       <div className={performanceLayout}>
         <Skeleton style={{ height: CHART_HEIGHT }} />
         <Skeleton style={{ height: tableHeight(count) }} />
       </div>
-      {level === 'beginner' && count > 1 && <Skeleton className={summaryHeight} />}
       {hasNote && <Skeleton className="h-[3rem] sm:h-[1rem]" />}
     </div>
   )

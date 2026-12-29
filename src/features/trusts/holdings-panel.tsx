@@ -6,7 +6,6 @@ import { formatDate } from '@/lib/format/times'
 import { explain } from '@/lib/glossary'
 import { holdingWords } from '@/lib/market/instruments'
 import type { Trust } from '@/lib/schemas/market-data'
-import { usePreferences, type Level } from '@/stores/preferences'
 import { ChangingPanel } from '@/ui-lib/common/changing-panel'
 import { HelpTip } from '@/ui-lib/common/help-tip'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
@@ -25,16 +24,10 @@ export const HoldingsPanel = ({ trust }: { trust: Trust }) => (
   </ChangingPanel>
 )
 
-const skeletonHeight: Record<Level, string> = {
-  beginner: 'h-[17.25rem] sm:h-36',
-  pro: 'h-[16.75rem] sm:h-[8.6875rem]',
-}
-
 function HoldingsSkeleton() {
-  const level = usePreferences((state) => state.level)
   return (
     <div className="p-4">
-      <Skeleton className={skeletonHeight[level]} />
+      <Skeleton className="h-[16.75rem] sm:h-[8.6875rem]" />
     </div>
   )
 }

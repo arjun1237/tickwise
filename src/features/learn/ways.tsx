@@ -93,6 +93,11 @@ export function WaysToInvestLesson() {
         counts as a repayment on paper. But a yield with a lot of it looks better than it is. So
         Tickwise always shows both yields.
       </p>
+      <p>
+        In the US, it often comes from the tax rules. Buildings lose value on paper every year
+        without costing any cash, so the profit for tax is smaller than what the trust can pay out.
+        For tax, this part lowers the price you paid instead of counting as income.
+      </p>
     </Lesson>
   )
 }
