@@ -106,7 +106,7 @@ test('search tells indices from stocks and opens the page of an index', async ({
   const search = page.getByRole('combobox', { name: 'Search' })
   // The top ones of the market before anything is typed, and Enter doesn't pick one by itself
   await search.click()
-  const companies = page.getByRole('group', { name: 'Largest companies in India, by market value' })
+  const companies = page.getByRole('group', { name: 'Largest Indian companies by market value' })
   await expect(companies.getByRole('option')).toHaveCount(2)
   await search.press('Enter')
   await expect(companies).toBeVisible()

@@ -32,7 +32,7 @@ function headingOf(type: InstrumentType, market: Market) {
   const place = market === 'IN' ? 'in India' : 'in the US'
   switch (type) {
     case 'stock':
-      return `Largest companies ${place}, by market value`
+      return `Largest ${market === 'IN' ? 'Indian' : 'US'} companies by market value`
     case 'index':
       return `Main indices ${place}`
     case 'etf':
@@ -241,7 +241,7 @@ export function InstrumentSearch({
 
       <div
         hidden={!isShown}
-        className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border floating p-1 shadow-xl"
+        className="absolute inset-x-0 top-full z-40 mt-1.5 overflow-hidden rounded-lg border floating p-1 shadow-xl lg:min-w-88"
       >
         <ul
           id={`${id}-list`}
@@ -259,7 +259,8 @@ export function InstrumentSearch({
                   <li
                     id={`${id}-${type}`}
                     role="presentation"
-                    className="flex h-7 items-end px-2.5 pb-1 text-xs text-muted-foreground"
+                    // Grows if the text needs a second line, such as with large text
+                    className="flex min-h-7 items-end px-2.5 py-1 text-xs text-muted-foreground"
                     onMouseDown={(event) => event.preventDefault()}
                   >
                     {headingOf(type, suggestedMarket)}
