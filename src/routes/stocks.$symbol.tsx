@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { pageTitle } from '@/app/page-title'
+import { pageTitle, shareTitle } from '@/app/page-title'
 import { stocksQuery } from '@/data/queries/stocks'
 import { AlertButton } from '@/features/alerts'
 import { ChartPanel, MovesPanel, ReadingsPanel } from '@/features/chart'
@@ -21,6 +21,7 @@ import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { Stock } from '@/lib/schemas/market-data'
 import { useChartStore } from '@/stores/chart'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
@@ -40,6 +41,7 @@ const actions = (stock: Stock) => (
     <CompareButton instrument={stock} />
     <ThesisButton instrument={stock} />
     <AlertButton instrument={stock} />
+    <ShareButton key={stock.symbol} title={shareTitle(stock)} />
   </>
 )
 const smallWatchButton = (stock: Stock) => <WatchButton instrument={stock} />

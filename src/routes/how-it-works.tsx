@@ -160,7 +160,7 @@ function HowItWorks() {
           </li>
           <li>
             Save your filters under a name to see later which ones joined or left. The address of
-            the page holds them too, so you can share them.
+            the page holds them too, so you can send them to someone with Share.
           </li>
           <li>The bell in a row sets an alert, without leaving your results.</li>
         </ul>
@@ -216,7 +216,7 @@ function HowItWorks() {
             with and without your own money coming back, and what the payouts are made of.
           </li>
         </ul>
-        <p>The address of the page holds your choice, so you can share it with Copy link.</p>
+        <p>The address of the page holds your choice, so you can send it to someone with Share.</p>
       </InfoSection>
       <InfoSection title="7. Practise without money">
         <p>

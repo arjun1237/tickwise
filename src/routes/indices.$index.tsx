@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageTitle, shareTitle } from '@/app/page-title'
 import { useIndices } from '@/data/queries/instruments'
 import { AlertButton } from '@/features/alerts'
 import { IndexChartPanel, ReadingsPanel } from '@/features/chart'
@@ -11,6 +11,7 @@ import { WatchButton } from '@/features/watchlist'
 import { parseSymbol, symbolPattern } from '@/lib/market/symbols'
 import type { MarketIndex } from '@/lib/schemas/market-data'
 import { SectionBoundary } from '@/ui-lib/common/section-boundary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { InstrumentForms, parseFormSearch } from './-instrument-forms'
 
@@ -29,6 +30,7 @@ const actions = (index: MarketIndex) => (
   <>
     <WatchButton instrument={index} showText />
     <AlertButton instrument={index} />
+    <ShareButton key={index.symbol} title={shareTitle(index)} />
   </>
 )
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { LessonAnchor } from '@/lib/glossary'
+import { ShareButton } from '@/ui-lib/common/share-button'
 
 import { lessons } from './contents'
 import { BackToContents } from './contents-list'
@@ -23,9 +24,12 @@ export function Lesson({
       aria-labelledby={`${id}-title`}
       className="grid scroll-mt-12 gap-4 border-t pt-8 [&_figure_ul]:flex [&_figure_ul]:list-none [&_figure_ul]:pl-0 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1.5 [&_ul]:pl-5"
     >
-      <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-foreground">
-        {index + 1}. {lessons[index]?.title}
-      </h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-foreground">
+          {index + 1}. {lessons[index]?.title}
+        </h2>
+        <ShareButton isSmall title={`${lessons[index]?.title} · Tickwise`} path={`/learn#${id}`} />
+      </div>
       {children}
       <p className="rounded-lg border bg-inset px-4 py-3">
         <strong className="font-semibold text-primary">Remember:</strong> {remember}

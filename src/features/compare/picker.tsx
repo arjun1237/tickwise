@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { CheckIcon, LinkIcon, PlusIcon, XIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { PlusIcon, XIcon } from 'lucide-react'
+import { type ReactNode } from 'react'
 
 import { etfFactsQuery } from '@/data/queries/etf'
 import { trustFactsQuery } from '@/data/queries/trust'
@@ -16,6 +16,7 @@ import {
 import { holdingWords, typeWords } from '@/lib/market/instruments'
 import { parseSymbol } from '@/lib/market/symbols'
 import type { Etf, Market, Trust } from '@/lib/schemas/market-data'
+import { ShareButton } from '@/ui-lib/common/share-button'
 import { Button } from '@/ui-lib/primitives/button'
 import { Skeleton } from '@/ui-lib/primitives/skeleton'
 
@@ -139,7 +140,13 @@ export function Picker({
         ) : (
           search
         )}
-        {compared.length > 0 && <ShareButton key={symbols.join()} />}
+        {compared.length > 0 && (
+          // The address holds the whole comparison
+          <ShareButton
+            key={symbols.join()}
+            title={`Compare ${compared.map(({ instrument }) => instrument.name).join(', ')} · Tickwise`}
+          />
+        )}
       </div>
       {unknown.length > 0 && (
         <p role="status" className="text-warning">
@@ -304,26 +311,5 @@ function TrustSuggestions({
       instruments={suggested}
       onAdd={onAdd}
     />
-  )
-}
-
-const shareTexts = { ready: 'Copy link', copied: 'Link copied', failed: "Couldn't copy" }
-
-/** The address holds the whole comparison, so copying it is enough. */
-function ShareButton() {
-  const [state, setState] = useState<keyof typeof shareTexts>('ready')
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-      setState('copied')
-    } catch {
-      setState('failed')
-    }
-  }
-  return (
-    <Button variant="outline" size="lg" onClick={() => void copy()}>
-      {state === 'copied' ? <CheckIcon /> : <LinkIcon />}
-      <span aria-live="polite">{shareTexts[state]}</span>
-    </Button>
   )
 }
