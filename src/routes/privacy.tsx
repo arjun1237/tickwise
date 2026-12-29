@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Definitions, InfoPage, InfoSection } from '@/ui-lib/common/info-page'
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 
 export const Route = createFileRoute('/privacy')({
-  head: pageTitle('Privacy'),
+  head: pageHead('/privacy'),
   component: Privacy,
 })
 

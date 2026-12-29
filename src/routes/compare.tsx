@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { Comparison } from '@/features/compare'
 import { InstrumentSearch } from '@/features/search'
 import {
@@ -67,7 +67,7 @@ export const Route = createFileRoute('/compare')({
       battle: parseSelection(battle),
       withDividends: typeof dividends === 'boolean' ? dividends : undefined,
     }),
-  head: pageTitle('Compare'),
+  head: pageHead('/compare'),
   component: ComparePage,
 })
 

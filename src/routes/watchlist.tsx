@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { AlertDialog, AlertIconButton } from '@/features/alerts'
 import { InstrumentInfo } from '@/features/quote'
 import { ThesisDialog, ThesisIconButton } from '@/features/thesis'
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/watchlist')({
     alert: toSymbol(alert),
     thesis: toSymbol(thesis),
   }),
-  head: pageTitle('Watchlist'),
+  head: pageHead('/watchlist'),
   component: WatchlistPage,
 })
 

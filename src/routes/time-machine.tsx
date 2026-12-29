@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 import { IndicatorMenu } from '@/features/chart'
 import { InstrumentSearch } from '@/features/search'
 import { ScorePanel, TimeMachine } from '@/features/time-machine'
 import { usePreferences } from '@/stores/preferences'
 
 export const Route = createFileRoute('/time-machine')({
-  head: pageTitle('Time Machine'),
+  head: pageHead('/time-machine'),
   component: TimeMachinePage,
 })
 

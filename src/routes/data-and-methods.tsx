@@ -7,10 +7,10 @@ import {
   InfoPage,
   InfoSection,
 } from '@/ui-lib/common/info-page'
-import { pageTitle } from '@/app/page-title'
+import { pageHead } from '@/app/page-title'
 
 export const Route = createFileRoute('/data-and-methods')({
-  head: pageTitle('Data and methods'),
+  head: pageHead('/data-and-methods'),
   component: DataAndMethods,
 })
 
