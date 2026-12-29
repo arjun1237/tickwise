@@ -6,7 +6,7 @@ import { RangeBarSkeleton } from './range-bar'
 // Text placeholders have heights in rem, because spacing is tighter on pages but text isn't smaller
 
 // As wide as the real buttons, so they take as many lines on every screen
-const indexActions = ['w-[146.5px]', 'w-[94.7px]', 'w-[77.5px]'] // Watchlist, alert, share
+const indexActions = ['w-[146.5px]', 'w-[94.7px]'] // Watchlist, alert
 const otherActions = ['w-[146.5px]', 'w-[94.7px]', 'w-9'] // Watchlist, alert, more
 
 /** For while the stock itself is still unknown. */

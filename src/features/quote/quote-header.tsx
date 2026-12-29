@@ -26,6 +26,8 @@ import { RangeBar, RangeBarSkeleton } from './range-bar'
 
 interface QuoteHeaderProps<Shown> {
   instrument: Shown
+  /** A small control beside its name */
+  nameAction?: (instrument: Shown) => ReactNode
   /** Controls for it, such as a watchlist button */
   action?: (instrument: Shown) => ReactNode
 }
@@ -47,6 +49,7 @@ function termsOf(instrument: Exclude<CoveredInstrument, Stock>): TermId[] {
 /** The top of the page of an instrument: what it is, its live price, and its day and year ranges. */
 export function QuoteHeader<Shown extends CoveredInstrument>({
   instrument,
+  nameAction,
   action,
 }: QuoteHeaderProps<Shown>) {
   // Deferred as a whole, so a name never stands above the price of another stock
@@ -72,7 +75,10 @@ export function QuoteHeader<Shown extends CoveredInstrument>({
             </span>
           )}
         </p>
-        <h1 className="text-3xl font-bold tracking-tight">{shown.name}</h1>
+        <div className="flex items-start gap-1.5">
+          <h1 className="text-3xl font-bold tracking-tight">{shown.name}</h1>
+          {nameAction?.(shown)}
+        </div>
       </div>
       <SectionBoundary
         errorTitle="Couldn't load the price"

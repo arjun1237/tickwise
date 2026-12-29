@@ -36,6 +36,7 @@ export const Route = createFileRoute('/stocks/$symbol')({
   component: StockPage,
 })
 
+const share = (stock: Stock) => <ShareButton key={stock.symbol} title={shareTitle(stock)} isSmall />
 const actions = (stock: Stock) => (
   <>
     <WatchButton instrument={stock} showText />
@@ -43,7 +44,6 @@ const actions = (stock: Stock) => (
     <MoreMenu>
       <CompareButton instrument={stock} />
       <ThesisButton instrument={stock} />
-      <ShareButton key={stock.symbol} title={shareTitle(stock)} look="item" />
     </MoreMenu>
   </>
 )
@@ -73,7 +73,7 @@ function StockIntro({ symbol }: { symbol: string }) {
   if (!stock) return <p>Tickwise doesn't cover {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={stock} action={actions} />
+      <QuoteHeader instrument={stock} nameAction={share} action={actions} />
       <HorizonLens />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_auto_1fr] xl:items-start">
         <ChartPanel symbol={symbol} day={day} onDayChange={setDay} />

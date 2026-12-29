@@ -28,11 +28,7 @@ export function Lesson({
         <h2 id={`${id}-title`} className="text-xl font-bold tracking-tight text-foreground">
           {index + 1}. {lessons[index]?.title}
         </h2>
-        <ShareButton
-          look="icon"
-          title={`${lessons[index]?.title} · Tickwise`}
-          path={`/learn#${id}`}
-        />
+        <ShareButton isSmall title={`${lessons[index]?.title} · Tickwise`} path={`/learn#${id}`} />
       </div>
       {children}
       <p className="rounded-lg border bg-inset px-4 py-3">

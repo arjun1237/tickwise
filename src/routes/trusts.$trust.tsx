@@ -33,6 +33,7 @@ export const Route = createFileRoute('/trusts/$trust')({
   component: TrustPage,
 })
 
+const share = (trust: Trust) => <ShareButton key={trust.symbol} title={shareTitle(trust)} isSmall />
 const actions = (trust: Trust) => (
   <>
     <WatchButton instrument={trust} showText />
@@ -40,7 +41,6 @@ const actions = (trust: Trust) => (
     <MoreMenu>
       <CompareButton instrument={trust} />
       <ThesisButton instrument={trust} />
-      <ShareButton key={trust.symbol} title={shareTitle(trust)} look="item" />
     </MoreMenu>
   </>
 )
@@ -65,7 +65,7 @@ function TrustIntro({ symbol }: { symbol: string }) {
   const noun = trustNoun(trust)
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={trust} action={actions} />
+      <QuoteHeader instrument={trust} nameAction={share} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <FundChartPanel symbol={symbol} />

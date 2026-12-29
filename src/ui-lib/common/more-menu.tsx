@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/ui-lib/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/ui-lib/primitives/popover'
 
-/** Keeps what is needed less often behind one button. For buttons and links with `menuItem`. */
+/** Keeps what is needed less often behind one button. For links with `menuItem`. */
 export function MoreMenu({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -21,12 +21,11 @@ export function MoreMenu({ children }: { children: ReactNode }) {
         collisionPadding={8}
         className="w-48 gap-0.5 p-1"
         onOpenAutoFocus={(event) => {
-          // Radix would skip links and start at the first button
+          // Radix skips links
           event.preventDefault()
-          ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('a, button')?.focus()
+          ;(event.currentTarget as HTMLElement).querySelector<HTMLElement>('a')?.focus()
         }}
         onClick={(event) => {
-          // A link leads away or opens a modal. A button, such as Share, still has to answer.
           if (!(event.target as Element).closest('a')) return
           // Now and not once it has closed, so that a modal gives the focus back to this button
           trigger.current?.focus()

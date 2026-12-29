@@ -32,6 +32,7 @@ export const Route = createFileRoute('/etfs/$etf')({
   component: EtfPage,
 })
 
+const share = (etf: Etf) => <ShareButton key={etf.symbol} title={shareTitle(etf)} isSmall />
 const actions = (etf: Etf) => (
   <>
     <WatchButton instrument={etf} showText />
@@ -39,7 +40,6 @@ const actions = (etf: Etf) => (
     <MoreMenu>
       <CompareButton instrument={etf} />
       <ThesisButton instrument={etf} />
-      <ShareButton key={etf.symbol} title={shareTitle(etf)} look="item" />
     </MoreMenu>
   </>
 )
@@ -63,7 +63,7 @@ function EtfIntro({ symbol }: { symbol: string }) {
   if (!etf) return <p>Tickwise doesn&apos;t cover the ETF {symbol}.</p>
   return (
     <div className="grid grid-cols-1 gap-4">
-      <QuoteHeader instrument={etf} action={actions} />
+      <QuoteHeader instrument={etf} nameAction={share} action={actions} />
       <HorizonLens hasFundamentals={false} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_21rem] xl:grid-rows-[auto_1fr] xl:items-start">
         <FundChartPanel symbol={symbol} />
