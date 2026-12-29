@@ -2,8 +2,9 @@ import { CheckIcon, Share2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/ui-lib/primitives/button'
+import { Popover, PopoverAnchor, PopoverContent } from '@/ui-lib/primitives/popover'
 
-const texts = { ready: 'Share', copied: 'Link copied', failed: "Couldn't copy" }
+const texts = { copied: 'Link copied', failed: "Couldn't copy" }
 
 /** Phones and tablets have a share menu that people know. On a computer, a copied link is quicker. */
 const hasShareMenu = () => 'share' in navigator && window.matchMedia('(pointer: coarse)').matches
@@ -23,7 +24,7 @@ export function ShareButton({
   /** Only the icon, for beside a heading */
   isSmall?: boolean
 }) {
-  const [state, setState] = useState<keyof typeof texts>('ready')
+  const [state, setState] = useState<'ready' | keyof typeof texts>('ready')
 
   useEffect(() => {
     if (state === 'ready') return
@@ -49,22 +50,34 @@ export function ShareButton({
     }
   }
 
-  const showsText = !isSmall || state !== 'ready'
+  // In a bubble, because a button that grows can push others to a new line
   return (
-    <>
-      <Button
-        variant={isSmall ? 'ghost' : 'outline'}
-        size={!isSmall ? 'lg' : showsText ? 'default' : 'icon'}
-        aria-label={isSmall ? `Share: ${title}` : undefined}
-        title={isSmall ? 'Share' : undefined}
-        onClick={() => void share()}
+    <Popover open={state !== 'ready'} onOpenChange={() => setState('ready')}>
+      <PopoverAnchor asChild>
+        <Button
+          variant={isSmall ? 'ghost' : 'outline'}
+          size={isSmall ? 'icon' : 'lg'}
+          aria-label={isSmall ? `Share: ${title}` : undefined}
+          title={isSmall ? 'Share' : undefined}
+          onClick={() => void share()}
+        >
+          {state === 'copied' ? <CheckIcon /> : <Share2Icon />}
+          {!isSmall && 'Share'}
+        </Button>
+      </PopoverAnchor>
+      {/* Screen readers get the status below, and the focus stays on the button */}
+      <PopoverContent
+        aria-hidden
+        collisionPadding={8}
+        className="w-auto px-3 py-1.5"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
       >
-        {state === 'copied' ? <CheckIcon /> : <Share2Icon />}
-        {showsText && texts[state]}
-      </Button>
+        {state !== 'ready' && texts[state]}
+      </PopoverContent>
       <span role="status" className="sr-only">
         {state !== 'ready' && texts[state]}
       </span>
-    </>
+    </Popover>
   )
 }
