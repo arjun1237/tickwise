@@ -1,5 +1,72 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "git": { "deploymentEnabled": false },
-  "rewrites": [{ "source": "/((?!api/|assets/).*)", "destination": "/index.html" }]
+  "git": {
+    "deploymentEnabled": false
+  },
+  "rewrites": [
+    {
+      "source": "/:page(watchlist|screener|compare|time-machine|theses|alerts|learn|glossary|how-it-works|data-and-methods|about|disclaimer|privacy)",
+      "destination": "/previews/:page.html"
+    },
+    {
+      "source": "/indices/NSE\\::ticker(NIFTY|BANKNIFTY)",
+      "destination": "/previews/indices/NSE/:ticker.html"
+    },
+    {
+      "source": "/indices/BSE\\::ticker(SENSEX)",
+      "destination": "/previews/indices/BSE/:ticker.html"
+    },
+    {
+      "source": "/stocks/NSE\\::ticker(TCS|INFY|HCLTECH|WIPRO|HDFCBANK|ICICIBANK|SBIN|AXISBANK|BAJFINANCE|RELIANCE|ONGC|NTPC|POWERGRID|HINDUNILVR|ITC|NESTLEIND|TITAN|MARUTI|M&M|ETERNAL|SUNPHARMA|DRREDDY|CIPLA|APOLLOHOSP|BHARTIARTL|LT|ADANIPORTS|TATASTEEL|ULTRACEMCO|ASIANPAINT)",
+      "destination": "/previews/stocks/NSE/:ticker.html"
+    },
+    {
+      "source": "/etfs/NSE\\::ticker(NIFTYBEES|SBINIFTY50|HDFCSENSEX|BANKBEES|ITBEES|GOLDBEES|HDFCGOLD)",
+      "destination": "/previews/etfs/NSE/:ticker.html"
+    },
+    {
+      "source": "/trusts/NSE\\::ticker(EMBASSY|MINDSPACE|BIRET|NXST|KRT|INDIGRID|PGINVIT|IRBINVIT)",
+      "destination": "/previews/trusts/NSE/:ticker.html"
+    },
+    {
+      "source": "/indices/SP\\::ticker(SPX)",
+      "destination": "/previews/indices/SP/:ticker.html"
+    },
+    {
+      "source": "/indices/NASDAQ\\::ticker(IXIC)",
+      "destination": "/previews/indices/NASDAQ/:ticker.html"
+    },
+    {
+      "source": "/indices/DJ\\::ticker(DJI)",
+      "destination": "/previews/indices/DJ/:ticker.html"
+    },
+    {
+      "source": "/stocks/NASDAQ\\::ticker(AAPL|MSFT|NVDA|AVGO|GOOGL|META|NFLX|AMZN|TSLA|DASH|WMT|LIN)",
+      "destination": "/previews/stocks/NASDAQ/:ticker.html"
+    },
+    {
+      "source": "/stocks/NYSE\\::ticker(ORCL|ACN|VZ|MCD|JPM|BAC|V|AXP|PG|KO|JNJ|LLY|UNH|XOM|CVX|CAT|GE|NEE)",
+      "destination": "/previews/stocks/NYSE/:ticker.html"
+    },
+    {
+      "source": "/etfs/NYSE\\::ticker(SPY|VOO|DIA|GLD|GLDM)",
+      "destination": "/previews/etfs/NYSE/:ticker.html"
+    },
+    {
+      "source": "/etfs/NASDAQ\\::ticker(QQQ|ONEQ)",
+      "destination": "/previews/etfs/NASDAQ/:ticker.html"
+    },
+    {
+      "source": "/trusts/NYSE\\::ticker(O|PLD|AMT|SPG|WELL|PSA|VICI)",
+      "destination": "/previews/trusts/NYSE/:ticker.html"
+    },
+    {
+      "source": "/trusts/NASDAQ\\::ticker(EQIX)",
+      "destination": "/previews/trusts/NASDAQ/:ticker.html"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

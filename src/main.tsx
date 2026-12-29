@@ -23,6 +23,9 @@ if (import.meta.env.VITE_DATA_SOURCE === 'simulated') {
   }
 }
 
+// Only for apps that preview a link. From here on, each route sets its own title and description.
+document.head.querySelectorAll('[data-preview]').forEach((tag) => tag.remove())
+
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
