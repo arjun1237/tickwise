@@ -88,7 +88,7 @@ export function linkPreviews(): Plugin {
     generateBundle(_, bundle) {
       const page = bundle['index.html']
       if (page?.type !== 'asset' || !String(page.source).includes(PLACE)) {
-        this.error(`index.html needs "${PLACE}" for the link previews`)
+        return this.error(`index.html needs "${PLACE}" for the link previews`)
       }
       const html = String(page.source)
       const fill = (text: PageText) => html.replace(PLACE, () => previewTags(text, isSimulated))
