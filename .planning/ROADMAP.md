@@ -91,7 +91,7 @@ Done when: on a phone or a desktop, a beginner can go from an index to its compa
 
 Not in this phase: IPOs and mutual funds (see "Later"). Futures and options, crypto, currencies and single bonds aren't planned.
 
-## Phase 7: Pro only
+## Phase 7: Pro only ✅ Done
 Asked for by the user on 2026-12-29: no choice between Beginner and Pro any more, everyone gets Pro.
 
 1. **Remove the switch and the level:**
@@ -100,7 +100,7 @@ Asked for by the user on 2026-12-29: no choice between Beginner and Pro any more
    - The texts that mention it: How it works, About and Privacy. Also the phone menu test, `PROJECT.md` and the rest of the docs.
    - Before deleting, list the explanations that only Beginner has. If one is needed to read a figure correctly, such as why own money comes back in a payout, tell the user and suggest a `HelpTip` or a line on Learn.
 
-2. **Decided on 2026-12-29, after the list was shown to the user ("do what's best"):** delete all texts that only Beginner has, including "You own", "You can earn from" and "What can go wrong" on the "Ways to invest" cards. Learn covers most of that, and the cards link there. Don't ask again. Nothing is deleted yet. Add these, as Pro would otherwise lose something needed to read a figure:
+2. **Decided on 2026-12-29, after the list was shown to the user ("do what's best"):** delete all texts that only Beginner has, including "You own", "You can earn from" and "What can go wrong" on the "Ways to invest" cards. Learn covers most of that, and the cards link there. Don't ask again. Added, as Pro would otherwise lose something needed to read a figure:
    - `indicator` in the glossary: all indicators come from the same past prices, so several that agree are not separate proof.
    - `buyZone`: on the chart, it is the shaded band.
    - `similarCompany`: one can cost less for its profit partly because its price fell.

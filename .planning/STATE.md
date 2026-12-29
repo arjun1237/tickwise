@@ -4,7 +4,7 @@
 **Read first in a new session:** this file, then `PROJECT.md` (decisions) and `ROADMAP.md` (detailed phase steps).
 
 ## Where we are
-**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is merged (PR #45). Step 2, types, is merged (PR #46), and so are the API spec for the backend (PR #47) and steady bubbles with stock facts on Theses and Alerts (PR #48). Step 3, index pages, is merged (PR #49), and so are green and red title strips on Top gainers and losers (PR #50). Step 4, ETF pages, is merged (PR #51), and so is a loading sign when the market changes (PR #52). Step 5a, ETFs and indices in the watchlist, alerts and theses, is merged (PR #53). Step 5b, ETFs in the Screener, is merged (PR #54). Step 5c, ETFs in Compare, is merged (PR #55). Step 5d, news on index and ETF pages, is merged (PR #56). Step 6a, pages for REITs and InvITs, is merged (PR #57). Step 6b, both in the watchlist, alerts and theses, is merged (PR #58). Step 6c, both in the Screener, is merged (PR #59). Step 6d, both in Compare, is merged (PR #60). Its run on `main` passed, so 6c and 6d are live. Step 7, ways to invest, is merged and live (PR #61), which completes Phase 6. Phase 7, Pro only, is planned and not started.**
+**Phases 1 to 3 are done and merged (Phase 3: PRs #17 to #22), and Day Story on the overview (PR #23). Phase 4 (Compare), step 1 is merged too (PR #24). Step 2, battle mode, is merged (PR #25). Step 3, the watchlist, is merged too (PR #26). Step 4, more on the overview, is merged (PR #27). Step 5, dividends, is merged (PR #28). Step 6, news, is merged (PR #29), which completes Phase 4. Fixes to Day Story asked for by the user are merged (PR #30). Phase 5, step 1, the Time Machine, is merged (PR #31). Its chart tools, asked for by the user, are merged too (PR #32). Step 2, the Thesis Tracker, is merged (PR #33). Step 3, the Screener, is merged (PR #34). Step 4, What-if valuation, is merged (PR #35). Step 5, the last one, is merged (PR #36). This completes Phase 5, so every feature planned for the UI works on simulated data. Modals for the thesis and alert forms are merged (PR #38), see “Modals for forms”. Editing alerts, and both forms on the Watchlist, are merged (PR #39), see “More modals”. A bell in the Screener's rows is merged (PR #40), see “Alerts from the Screener”. The frontend is live on Vercel (PR #43). Phase 6 is planned (PR #44), and its step 1, the phone menu, is merged (PR #45). Step 2, types, is merged (PR #46), and so are the API spec for the backend (PR #47) and steady bubbles with stock facts on Theses and Alerts (PR #48). Step 3, index pages, is merged (PR #49), and so are green and red title strips on Top gainers and losers (PR #50). Step 4, ETF pages, is merged (PR #51), and so is a loading sign when the market changes (PR #52). Step 5a, ETFs and indices in the watchlist, alerts and theses, is merged (PR #53). Step 5b, ETFs in the Screener, is merged (PR #54). Step 5c, ETFs in Compare, is merged (PR #55). Step 5d, news on index and ETF pages, is merged (PR #56). Step 6a, pages for REITs and InvITs, is merged (PR #57). Step 6b, both in the watchlist, alerts and theses, is merged (PR #58). Step 6c, both in the Screener, is merged (PR #59). Step 6d, both in Compare, is merged (PR #60). Its run on `main` passed, so 6c and 6d are live. Step 7, ways to invest, is merged and live (PR #61), which completes Phase 6. Phase 7, Pro only, is built on `feat/pro-only` and waits for the user's OK to merge, see “Phase 7: Pro only”.**
 
 ## Done so far (session 1, 2026-12-23)
 1. **Stack** chosen and reviewed (details and reasons in `PROJECT.md`). Changes made during review:
@@ -43,7 +43,7 @@
 ## Phase 1, step 3: design tokens (2026-12-24)
 - `src/styles/theme.css` holds every colour from the approved mockups, for both themes. `tests/theme.test.ts` checks that both themes define the same tokens and that text has at least 4.5:1 contrast.
 - Added from the mockups: `header`, `inset`, `up`, `down`, `warning`, `chart-grid`, `chart-ma`. Removed shadcn's unused `sidebar-*` and `chart-1` to `chart-5`. Choose series colours for comparing stocks in Phase 4.
-- Spacing is Tailwind's 4px grid, which the mockups follow. Compact Pro density comes with the Beginner ⇄ Pro toggle in step 6.
+- Spacing is Tailwind's 4px grid, which the mockups follow. Pages are an eighth denser (`main` in `theme.css`).
 - `src/stores/preferences.ts` (Zustand, localStorage) keeps the theme. `src/app/theme.ts` applies it to `<html>` and follows other tabs. A small script in `index.html` applies it before first paint; keep its key and shape in step with the store.
 - `useChartColors()` in `ui-lib/charts` gives charts the token values and updates on a theme change.
 - `Segmented` in `ui-lib/common` is the shared selector for market, horizon and experience level.
@@ -70,9 +70,9 @@
 ## Phase 1, step 6: app shell (2026-12-24)
 - `src/app/app-shell.tsx` frames every page: "Simulated data" label, top bar, `<main>`. Pages don't render their own `<main>`.
 - The navigation has its own row under the controls. The mockup had it inline, but with the Watchlist link and theme toggle it no longer fits.
-- Market and experience level are saved with the theme in `src/stores/preferences.ts`. On a stock page the top bar follows the stock's market, and switching market there goes to the overview.
+- The market is saved with the theme in `src/stores/preferences.ts`. On a stock page the top bar follows the stock's market, and switching market there goes to the overview.
 - Stock pages are at `/stocks/NSE:RELIANCE`. Pages not built yet use `src/app/planned-page.tsx`; delete it when the last one is replaced.
-- Pro mode is denser through `data-level` on `<main>`, which shrinks Tailwind's spacing unit by an eighth (`theme.css`). The top bar keeps its size.
+- Pages are denser than the frame around them: `main` in `theme.css` shrinks Tailwind's spacing unit by an eighth (`theme.css`). The top bar keeps its size.
 - Search (`/` to focus) covers both markets. Its ranking is in `src/lib/market/search.ts`. It is hand-written, so there is no `cmdk` dependency.
 - Tab titles come from each route's `head`, through `pageTitle()`. `index.html` has no title on purpose.
 - Phones show only "NSE open" or "NSE closed" in the clock, without the time.
@@ -130,7 +130,7 @@
 
 ## Phase 2, step 6: explanations and Learn page (2026-12-24)
 - The user asked for this before Horizon Lens: explain terms where they appear, plus an educational page with detailed drawings and all abbreviations.
-- `src/lib/glossary.ts` holds every term, what it stands for and its lesson. The "?" (`HelpTip` in `ui-lib/common`) and the glossary page both read it. It opens on a click, because hovering doesn't work on phones, and shows in Beginner and Pro.
+- `src/lib/glossary.ts` holds every term, what it stands for and its lesson. The "?" (`HelpTip` in `ui-lib/common`) and the glossary page both read it. It opens on a click, because hovering doesn't work on phones.
 - `features/learn` has six lessons. The drawings are SVG in theme colours, 340 units wide so that text stays readable on a phone. The indicator drawings use `lib/indicators`, so they match the real chart.
 - `features/learn/contents.ts` holds the titles of all lessons and topics, for the headings and the linked list at the top of the page. A test checks that every term's lesson link is in it.
 - `info-page.tsx` moved to `ui-lib/common`. Text pages are 768px wide so that lines stay readable. Learn and Glossary set `wide`: from 1280px up, Learn has its list in a column on the left that follows the reader, and Glossary has two columns.
@@ -187,7 +187,6 @@
 - **Risk reality check:** the user enters an amount and the most they can accept to lose. It shows what past falls within the holding time would have done to it, and which amount fits. It uses the lowest point on the way, not the end. Day uses daily candles, as three weeks of 5-minute ones hold too few days.
 - **FOMO check:** whether the latest move is among the stock's biggest 10% up or down, and how often the price was higher after such moves, beside any other moment. Under 10 past cases it gives no share, which is nearly always so for Year.
 - The amounts are examples until the user changes them (₹50,000 and ₹2,500, or $1,000 and $50). They are kept per market in `stores/risk.ts`.
-- Beginner explains, Pro shows the figures behind it instead, in all three.
 - Learn has two new topics in the risk lesson, and the glossary "Bad stretch" and "FOMO".
 
 ## Phase 3, step 5: change beside the ranges (2026-12-25)
@@ -368,7 +367,7 @@ Asked for by the user. Built on `feat/modals`; the details were left to Claude.
 - Saving closes the modal. The focus returns to what opened it, or to the page if that is gone. “Start a thesis” and “Your thesis” are both links for that reason.
 - The label “Simulated data” stays above the dimmed page. New token: `overlay`.
 - The page's scrollbar stays while a modal or dropdown is open (`theme.css`), as hiding it left an empty strip. Radix stops the wheel and touch, and `scroll-keys.ts` the keys, so the page behind doesn't scroll.
-- Pro mode doesn't shrink modals, as they are outside `main`, like popovers.
+- The denser spacing of pages doesn't reach modals, as they are outside `main`, like popovers.
 - Not tried on a real phone: the on-screen keyboard can cover the buttons until it is closed.
 
 ## More modals (2026-12-27)
@@ -398,7 +397,7 @@ Asked for by the user, merged as PR #40.
 - The open panel is an entry of its own in the history (`isMoreOpen`), so Back closes it and stays on the page. A link in it takes the place of that entry.
 - **Popups have their own surface** (asked for by the user): the `floating` utility in `theme.css` also changes the lines, highlights and grey text inside. Use it for anything that opens over cards, as `--popover` was the same colour as `--card` before. Modals keep the colour of a card, because they dim the page.
 - `--phone-menu` in `theme.css` is the height of the bar, and 0 on larger screens. Whatever sticks to the bottom of the screen has to add it, as the notices and the What-if result do.
-- The clock moved to the first row and the Beginner/Pro and theme switches into "More" on phones, so the header is 34 px shorter there.
+- The clock moved to the first row and the theme switch into "More" on phones, so the header is 34 px shorter there.
 - Not tried on a real phone, only at phone sizes in Chrome.
 
 ## Phase 6, step 2: types (2026-12-28)
@@ -530,7 +529,7 @@ Asked for by the user, merged as PR #40.
 - Links to it: the trust page, the Screener and the watchlist. Suggestions are trusts that own the same, or else any others of the market.
 
 ## Phase 6, step 7: ways to invest (2026-12-29)
-- **“Ways to invest” on Markets** (`features/overview/ways-to-invest.tsx`): one company, many companies at once, gold, and buildings (in India also roads). Each says what you would own, how it can earn money and what can go wrong, and links to its list in the Screener and to its lesson. Pro leaves out the explanations. It is below Day Story, after “Unusual today”, as that line refers to the lists of movers above it.
+- **“Ways to invest” on Markets** (`features/overview/ways-to-invest.tsx`): one company, many companies at once, gold, and buildings (in India also roads). Each links to its list in the Screener and to its lesson. It is below Day Story, after “Unusual today”, as that line refers to the lists of movers above it.
 - **No returns or prices there, on purpose:** side by side, they would rank the types against each other. It shows only how many there are and the lowest fee (`lib/market/ways.ts`). A way that a market doesn't have is left out.
 - Below the cards is a link to the main index, whose page has the companies and the ETFs.
 - **Learn has a lesson 6, “Ways to invest: ETFs, gold and property”,** with six topics. The later lessons moved up by one number, and their addresses didn't change.
@@ -539,9 +538,18 @@ Asked for by the user, merged as PR #40.
 - “Done when” of Phase 6 has a browser test at phone size, from Markets to an index, one of its companies and the comparison of its two ETFs. `compare.spec.ts` has the part from the index on at desktop size.
 - The overview PDF doesn't have Phase 6 yet.
 
+## Phase 7: Pro only (2026-12-29)
+- There is no choice between Beginner and Pro any more. Everyone sees what Pro showed. A `level` saved in a browser is ignored and goes away with the next change of theme or market.
+- **Explanations belong in a `HelpTip`, the glossary or Learn**, and not in a second version of a section. The tips and terms listed in the roadmap replace what was needed to read a figure. New terms: growth before the fee, years profit rose, past month, past year, and fall from its high.
+- The help texts of the Screener's filters stay, as the menu to add one shows them. Those of the thesis conditions are gone.
+- Removed as nothing else used it: `gainToRecover()`, the ROE beside the sector in `valueAgainstSector()`, `isKnown` of a battle round, and the note of `SliderField`.
+- On phones, "More" has a row "Theme" where both switches were.
+- **Compared with the build before, in Pro:** 14 pages at 1280 and 375 px, in both themes, are exactly as tall as before and differ only in the new tips.
+- Several skeletons were already too low in Pro, mostly on phones, and now fit: the readings, the price against the sector, the costs of an ETF, What-if, both reality checks and Time Machine. Similar companies and the signal receipt still differ from stock to stock, as they depend on the result.
+
 ## Next steps
 1. The user creates the backend's repo and Vercel project, and builds it from `docs/API.md`, which has every address, the live stream, the types as Python models and what is still open. It can start on simulated data, with the data source as a part that can be replaced. **Update `docs/API.md` with every change to `lib/schemas` or `data/api`.**
-2. **Phase 7: Pro only** (see `ROADMAP.md`). The list of texts that only Beginner has was made and shown, and the decisions are in the roadmap, but no code has changed yet. The user wants to continue in a new session, on the local branch `feat/pro-only`.
+2. **Phase 7: Pro only** is ready to merge, once the user says so.
 3. Decide the market data provider with the user, before showing real prices.
 4. **Check by hand:** the Google News and SEC links on a stock page, and the Google News links on index, ETF and trust pages. (The user confirmed on 2026-12-27 that a real alert notification appears.) Both sites refuse automated visits. The NSE one answered with status 200.
 5. **Real news, for the backend:** it needs a server and a licence to display headlines. Research so far: Finnhub's free plan is for personal use, Marketaux's allows 100 requests a day with 3 articles each, and GDELT is said to allow commercial use with credit. Check their own terms, and whether they cover Indian stocks, before choosing one. Update the texts about sample stories then (About, Data and methods).

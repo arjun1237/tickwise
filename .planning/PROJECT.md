@@ -1,7 +1,7 @@
 # Tickwise: Project
 
 ## Vision
-A market analysis web app for India and US stocks that combines technical and fundamental analysis in one place, gives evidence-backed buy signals for day, month and year horizons, and works for both beginners and experienced traders.
+A market analysis web app for India and US stocks that combines technical and fundamental analysis in one place, gives evidence-backed buy signals for day, month and year horizons, and works for both beginners and experienced traders. Everyone sees the same pages, and a "?" explains the terms.
 
 ## Scope
 - **Markets:** India (NSE/BSE) and US, switchable in the UI.
@@ -18,7 +18,7 @@ A market analysis web app for India and US stocks that combines technical and fu
 3. Time Machine (practice mode)
 4. Thesis Tracker
 
-**Supporting:** plain-language indicators, Beginner ⇄ Pro toggle, market mood meter, comparison battle mode, "why is it moving" chart markers, what-if valuation, risk reality check, FOMO check, dual market clock.
+**Supporting:** plain-language indicators, market mood meter, comparison battle mode, "why is it moving" chart markers, what-if valuation, risk reality check, FOMO check, dual market clock.
 
 ## Stack (Phase 1)
 | Area | Choice |
@@ -55,7 +55,7 @@ src/
 Import direction: `routes → features → ui-lib / data / stores → lib`.
 
 ## Design
-- **Look:** "Calm Pro", with dark as the default theme and light via a toggle. Balanced density; Pro mode is more compact.
+- **Look:** "Calm Pro", with dark as the default theme and light via a toggle. Pages are compact, the top bar and modals a little roomier.
 - **Type:** Inter (UI), JetBrains Mono (prices).
 - **Up/down colours:** green/red, always with a sign, arrow or label so colour is never the only cue.
 - **Mockups:** dark and light stock page on the Tickwise design canvas (both approved).
@@ -107,3 +107,4 @@ Import direction: `routes → features → ui-lib / data / stores → lib`.
 | Real fees and fund houses for ETFs, with the date they were looked up (2026-12-28) | An invented fee beside a real fund could mislead, and the fee is what the page is about |
 | One request for the figures of all ETFs, `/api/etfs` (2026-12-28) | The Screener would need one request for each fund otherwise, and a real market has hundreds. `/api/etf` stays for the page, with every company inside |
 | One table for each type in the watchlist (2026-12-28) | Types never mix in a ranking, and sorting a list is one. An index moves less than most stocks and has no buy zone |
+| One version of every page, no choice between Beginner and Pro (2026-12-29) | The user's decision: everyone gets Pro. Terms are explained where they appear, in the glossary and on Learn |
