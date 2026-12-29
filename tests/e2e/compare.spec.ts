@@ -28,9 +28,14 @@ test('compares stocks of one market and can be shared as a link', async ({ page,
   ).toBeVisible()
   await expect(page).toHaveURL(/&range=5Y&dividends=true$/)
 
-  // The same comparison for someone else who opens the link
+  // The same comparison for someone else who opens the copied link
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeAttached()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toBe(page.url())
   const other = await context.newPage()
-  await other.goto(page.url())
+  await other.goto(link)
   await expect(other.getByRole('radio', { name: '5Y' })).toBeChecked()
   await expect(other.getByRole('checkbox', { name: 'Include dividends' })).toBeChecked()
   const figures = other.getByRole('region', { name: 'Side by side', exact: true })
