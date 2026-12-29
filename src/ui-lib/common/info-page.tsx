@@ -1,4 +1,6 @@
-import type { ReactNode } from 'react'
+import { useLocation } from '@tanstack/react-router'
+import { ChevronRightIcon } from 'lucide-react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { cn } from '@/ui-lib/utils'
 
@@ -31,12 +33,52 @@ export function InfoPage({
   )
 }
 
+const sectionLayout = 'grid gap-3 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1.5 [&_ul]:pl-5'
+
 export function InfoSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-3 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-1.5 [&_ul]:pl-5">
+    <section className={sectionLayout}>
       <h2 className="text-lg font-semibold text-foreground">{title}</h2>
       {children}
     </section>
+  )
+}
+
+/** Holds the `ClosedInfoSection`s of a page. */
+export const ClosedInfoSections = ({ children }: { children: ReactNode }) => (
+  <div className="divide-y border-y">{children}</div>
+)
+
+/** Starts closed. For a page where people look up one section. A link to its id opens it. */
+export function ClosedInfoSection({
+  id,
+  title,
+  children,
+}: {
+  id: string
+  title: string
+  children: ReactNode
+}) {
+  const details = useRef<HTMLDetailsElement>(null)
+  const isLinked = useLocation({ select: ({ hash }) => hash === id })
+
+  // Before the router scrolls to it, as the page may be too short for that while it is closed.
+  // Not an `open` prop: the browser opens it too, for a click or when it finds text in it.
+  useLayoutEffect(() => {
+    if (isLinked && details.current) details.current.open = true
+  }, [isLinked])
+
+  return (
+    <details ref={details} id={id} className="group scroll-mt-12">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-sm py-3 text-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon
+          aria-hidden
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
+        />
+        <h2 className="text-lg font-semibold">{title}</h2>
+      </summary>
+      <div className={cn(sectionLayout, 'pt-1 pb-6')}>{children}</div>
+    </details>
   )
 }
 
