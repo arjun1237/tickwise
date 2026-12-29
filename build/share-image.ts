@@ -9,9 +9,13 @@ const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
 await page.goto(new URL('../docs/share-image.html', import.meta.url).href)
 await page.evaluate(() => document.fonts.ready)
-await page.screenshot({ path: fileURLToPath(new URL('../public/share.png', import.meta.url)) })
+await page.screenshot({
+  path: fileURLToPath(new URL('../public/share.jpg', import.meta.url)),
+  type: 'jpeg',
+  quality: 90,
+})
 
-// Phones can't use the SVG, and round the corners themselves
+// Phones and some apps can't use the SVG. Phones round the corners themselves
 const logo = readFileSync(new URL('../public/favicon.svg', import.meta.url), 'utf8')
 await page.setViewportSize({ width: 180, height: 180 })
 await page.setContent(`<style>body { margin: 0 } svg { display: block }</style>${logo}`)

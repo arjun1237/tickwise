@@ -52,6 +52,12 @@ it('leaves out the address, as some apps would open it instead of the shared lin
   expect(previews.map(({ text }) => previewTags(text, true)).join()).not.toContain('og:url')
 })
 
+it('puts the usual attributes first, for simple readers', () => {
+  expect(previewTags(previews[0].text, true)).toContain(
+    '<meta property="og:image" content="https://',
+  )
+})
+
 it('has the picture', () => {
-  expect(existsSync('public/share.png')).toBe(true)
+  expect(existsSync('public/share.jpg')).toBe(true)
 })
