@@ -193,7 +193,10 @@ function Split({
   return (
     <section aria-label="What it is made of" className="grid gap-3">
       <div className="grid gap-1">
-        <h3 className="font-semibold">What it is made of</h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="font-semibold">What it is made of</h3>
+          <HelpTip terms={explain('payoutParts')} />
+        </div>
         <p className="text-secondary-foreground">
           Of every {formatRoundMoney(100, market)} paid out{' '}
           {endDate ? `in ${payoutYearName(endDate, market)}` : 'in the last twelve months'},{' '}

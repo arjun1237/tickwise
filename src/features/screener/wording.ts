@@ -49,7 +49,7 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
   },
   profitRises: {
     help: 'In how many of the last 10 years the profit was higher than the year before.',
-    terms: ['netProfit'],
+    terms: ['yearsProfitRose', 'netProfit'],
   },
   dividendYield: {
     help: 'The yearly dividend as a part of the price.',
@@ -80,8 +80,11 @@ export const filterWords: Record<FilterKind, { help: string; terms: TermId[] }> 
     terms: ['ownMoneyBack'],
   },
   today: { help: 'How far the price moved since the last close.', terms: ['previousClose'] },
-  month: { help: 'How far the price moved in 30 days.', terms: [] },
-  year: { help: 'How far the price moved in 365 days, without dividends or payouts.', terms: [] },
+  month: { help: 'How far the price moved in 30 days.', terms: ['pastMonth'] },
+  year: {
+    help: 'How far the price moved in 365 days, without dividends or payouts.',
+    terms: ['pastYear'],
+  },
   belowHigh: {
     help: 'How far the price is below its highest of the year. 0% is at the high.',
     terms: ['yearRange'],

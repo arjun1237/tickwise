@@ -66,7 +66,7 @@ export function FilterRow({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <h3 className="font-medium">{name}</h3>
-          {terms.length > 0 && <HelpTip terms={explain(...terms)} />}
+          <HelpTip terms={explain(...terms)} />
         </div>
         <Button
           variant="ghost"

@@ -85,11 +85,7 @@ export function ResultsTable({
             {heading('today', 'Price and today')}
             {kinds.map((kind) => {
               const { terms } = filterWords[kind]
-              return heading(
-                kind,
-                filterNames[kind],
-                terms.length > 0 && <HelpTip terms={explain(...terms)} />,
-              )
+              return heading(kind, filterNames[kind], <HelpTip terms={explain(...terms)} />)
             })}
             {action && (
               <th scope="col" className="w-10">

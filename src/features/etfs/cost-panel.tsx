@@ -99,6 +99,7 @@ function Cost({
         />
         <SliderField
           label="Growth before the fee"
+          help={<HelpTip terms={explain('growthBeforeFee')} />}
           value={growth}
           text={`${formatShare(growth)} a year`}
           {...growthLimits}

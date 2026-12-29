@@ -41,7 +41,7 @@ export const conditionWords: Record<ConditionKind, ConditionWords> = {
     before: 'Price stays within',
     after: 'of its highest close',
     help: 'Counts from the highest close since you wrote the thesis, so it moves up with the price.',
-    terms: ['worstFall'],
+    terms: ['fallFromHigh'],
   },
   salesGrowth: {
     name: 'Sales growth',
